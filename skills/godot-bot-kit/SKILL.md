@@ -62,11 +62,16 @@ A person takes the seat (`keys.has_player()`, `Mp.gate().joined_late`): `bot.que
 ## By turns (`BotBrain`)
 
 - **One node per option.** Each `BotOption` says how much it wants its thing: a fixed `score` in the inspector or `_score(context)` with the game's rules. Several choices from one node (one per enemy): `_choices(context)`. The game's choices that are not nodes (one per legal order): `brain.options = func(context) -> Array[BotChoice]`.
-- **Thinking:** `brain.think(context)` on each turn (the context reaches each option; null: the brain's parent), or `auto_think` every `think_s`. What it chose arrives in `chose(choice)`: `choice.id`, `choice.payload` (the `BotOption` node, or what the game put there).
+- **Thinking, when there is something to think about:** `brain.think(context)` when its turn starts or what it sees changes (a signal from the game); the context reaches each option (null: the brain's parent). What it chose arrives in `chose(choice)`: `choice.id`, `choice.payload` (the `BotOption` node, or what the game put there).
+  - Never from `_process`: a turn-based bot that thinks every frame spends the whole frame while nothing changed.
+  - With nothing to do, it stays still until the next signal. If the game wants a safety net, a `Timer` that calls it again every few seconds.
+  - `auto_think` (every `think_s`) is for a real-time bot, like a strategy game's.
+- **It waits for the screen.** What the player has to see before the rival plays (an animation, a notice, the panel to pick a card) holds the bot back from the game: the game does not call `think` while its presentation is busy (with `auto_think`, it turns it off meanwhile) and calls it when it ends ([presentation queue](../godot-composition-first/patterns.md#presentation-queue)). On the network, what holds a rival back is a phase of the rules, not one machine's animation (a dedicated server has no screen at all).
 - **The rules** (`BotBrainCore.best`): the highest score above 0 wins, the first between equal ones, and what it chose before (`current`) stays until another beats it. `current = null` forgets it.
 - **Difficulty by noise.** `noise` (0.15: each score ±15 %) makes an easy bot pick worse now and then. The noise comes from `rng`: assign the match's `RandomNumberGenerator` so the same seed picks the same way (or `rng_seed` in the inspector).
 - **With no nodes:** the game's rules call `BotBrainCore.best(choices, &"", rng, noise)` with `BotChoice.new(id, score, payload)` (plain data, on a server or in a tool that plays matches on its own).
 - **The bot sees what its player sees.** The context each option gets is what that player knows, never the whole match state.
+- **The context does not keep what it builds to decide.** If the context is an object of your own (`RefCounted`) and builds helpers (an agenda, a strategy) that hold it, every decision leaves a cycle Godot never frees. The helpers get the context as an argument, or the context lets them go when done ([godot-code-quality](../godot-code-quality/SKILL.md) §4).
 
 ```
 Villager (Node, villager.gd)          # the game's: its state; does what the brain chose (chose)
@@ -104,6 +109,7 @@ Start from `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (a robot that hu
 | Which goal it walks to | Which pickup is worth it for whom (`wanted`) |
 | Picking what it wants most | Its own behaviours (`BotMode`) |
 | Picking by score (`BotBrain`, `BotBrainCore`), the noise from the `rng` it is given | Which options there are, their scores, what each one does, what the bot sees |
+| Thinking when asked (`think`) | When it thinks: its turn, what changed, the screen free |
 | `pressed`, `released`, `value_changed` | The network, which seat a bot plays, when a person takes it |
 
 ## Done when
@@ -113,6 +119,7 @@ Start from `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (a robot that hu
 - With weapons: it switches weapon by distance; a grenade lands where it aimed.
 - In a network game: the bot plays on the server and a person who takes the seat replaces it with no stuck keys.
 - By turns: the `BotBrain` shows no warning, each option gives its score from the game's state, and the same seed plays the same turns.
+- By turns: at rest the bot does not think (no `think` per frame), does not play while the player's screen is busy, and 30 decisions leave no extra objects ([godot-testing](../godot-testing/SKILL.md)).
 - `godot --headless --path botkit_lab --script res://addons/bot_kit/tests/bot_test_runner.gd` gives `BOTKIT TESTS PASS` (in the kit's repo).
 
 ## Antipatterns
@@ -127,3 +134,6 @@ Start from `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (a robot that hu
 - A tree of `if`s that decides what a turn-based bot does: one `BotOption` per action, with its score.
 - A new `RandomNumberGenerator` for each bot's noise in a seeded match: assign the match's (`brain.rng`) or pass it to `BotBrainCore.best`.
 - An option that reads the whole match state: pass it, in the context, only what its player sees.
+- `brain.think()` in `_process` for a turn-based bot: think on a signal.
+- A rival that plays with the player's panel open or in the middle of an animation: the game does not call it until it ends.
+- A context and its helpers that hold each other: a leak per decision.

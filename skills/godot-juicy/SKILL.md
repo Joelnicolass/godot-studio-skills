@@ -25,7 +25,7 @@ Composition: [godot-composition-first](../godot-composition-first/SKILL.md). Sca
 | `@export` knobs (trauma, decay, amount, duration) | Magic numbers in the `.gd` |
 | Each peer paints juicy locally | Put juicy in `addons/mp_kit` or in the rules snapshot |
 
-On MP: the server decides **whether** a hit happened; the client (and listen host) paint the FX. Same 1P code (`OfflineMultiplayerPeer`).
+On MP: the server decides **whether** a hit happened; the client (and listen host) paint the FX. Same 1P code (`OfflineMultiplayerPeer`). A dedicated server paints nothing.
 
 ## Pick a tool (per effect)
 
@@ -70,5 +70,8 @@ If the user does not say how much: ask **subtle / medium / a lot**. Default **me
 - A shader from another title (CRT, wrap) copied from memory.
 - FX that spawns gameplay or adds score.
 - An autoload `JuicyManager` for *this* actor’s hit.
+- A flash or a tint that tweens the sky or the `Environment`: a tween writes every frame, and every sky change recomputes its light. Use a `ColorRect` or a pass.
+- An effect that holds the input (a long hit-stop, a cutscene) with no cap: it always gives it back, with a time cap and a `release_now()`.
+- Notices and animations that step on each other: a [presentation queue](../godot-composition-first/patterns.md#presentation-queue).
 
 Playtest: juicy is **played** (skill `godot-playtest`, [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) module), not unit-tested.

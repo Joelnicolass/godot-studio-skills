@@ -7,8 +7,8 @@ description: >-
   the editor preview. Prefer reusing components in shared/addons. Use when creating or editing .tscn,
   GDScript, shaders (Godot Shaders / Shadertoy), 2D sprites (Aseprite MCP),
   image pixel fonts, 3D models (Blender MCP), procedural materials (Material Maker), FSM, HUD,
-  touch controls (VirtualJoystick, TouchScreenButton, drag to look), or choosing between inheritance,
-  constants, Resources, and the inspector.
+  touch controls (VirtualJoystick, TouchScreenButton, drag to look), a day cycle, a phone's graphics
+  caps, a presentation queue, or choosing between inheritance, constants, Resources, and the inspector.
 ---
 
 # Godot — composition, editor, and reuse
@@ -74,6 +74,15 @@ Motion / juicy: [godot-animation](../godot-animation/SKILL.md) and [godot-juicy]
 **Look.** Every look resource someone will want to tweak or reuse is a named file with a suffix (`stone_material.tres`, `forest_env.tres`): materials, `Environment`, themes, curves, particle gradients, procedural textures. Resources with no art decision stay embedded in the scene: collision shapes, primitive placeholder meshes, a `StyleBox` the theme already defines. The folder: [godot-code-quality](../godot-code-quality/SKILL.md) §1.
 
 **Colors the game picks** (teams, rarity): they come from an `@export` or a named palette (`@export var team_colors: Array[Color]`), never from a literal in code.
+
+**What changes over time** (a day cycle, the weather, the fog). The clock advances in `_process`, but the `Environment`, the sky and the materials are written now and then (`@export var apply_every_s := 1.0`) and only when the value changed: compare the `float` or the `Color` before assigning it. A sky whose shader reads the sun or has uniforms (the `ProceduralSkyMaterial`) is processed in incremental mode: each change recomputes its light over several frames. Written every frame, that work never ends and spends CPU and GPU (on a phone, battery and heat too).
+
+**Phones.** A game with an iOS or Android export has per-platform graphics caps from day one:
+
+- `.mobile` overrides in Project Settings: shadows (`rendering/lights_and_shadows/directional_shadow/size.mobile` already defaults to 2048), MSAA (`rendering/anti_aliasing/quality/msaa_3d.mobile`) and FPS (`application/run/max_fps.mobile`, 60);
+- if the game has a quality menu, the node that applies it has its phone caps as `@export`s (shadows, MSAA, FPS): on a phone (`OS.has_feature("mobile")`) it starts on a preset that is not the highest, and no preset goes past those caps.
+
+Measuring on the phone: [godot-testing](../godot-testing/SKILL.md) ("On the phone").
 
 Current HP on the node. Do not mutate the `.tres` (`duplicate()` if you need a copy). Guide: [resources.md](resources.md).
 
@@ -154,6 +163,9 @@ Docs: [running code in the editor](https://docs.godotengine.org/en/stable/tutori
 - A look that only exists at runtime: materials assigned in `_ready`, props made in code with no preview.
 - The curve of a `Tween` (`TRANS_*`, `EASE_*`) written in code.
 - A variant made by copying nodes instead of an inherited scene.
+- The sky, the `Environment` or a material written every frame (a day cycle): now and then, and only when it changed.
+- A phone export with the PC's graphics: per-platform caps from day one.
+- Several things stepping on each other on screen (a cutscene, a notice, the panel to choose): a [presentation queue](patterns.md#presentation-queue).
 
 ## Checklist
 
@@ -166,6 +178,7 @@ Docs: [running code in the editor](https://docs.godotengine.org/en/stable/tutori
 - [ ] Is every material, `Environment`, theme, and curve that gets tweaked a named file with a suffix?
 - [ ] Does the scene look in the editor as it does in the game (materials, props)? Which part of the look only exists at runtime, and why?
 - [ ] Does the scene run with F6?
+- [ ] Does what changes over time write the engine now and then, and only when it changed? With a phone export, per-platform caps?
 - [ ] Catalog shader or documented port? 2D sprite: user OK + references + Aseprite, or placeholder? 3D: OK + Blender MCP + `.blend` or `.glb`, or placeholder?
 
 Patterns: [patterns.md](patterns.md). Resources: [resources.md](resources.md). Assets: [assets.md](assets.md). Code: [examples.md](examples.md).
