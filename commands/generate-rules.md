@@ -57,6 +57,10 @@ Generate the RULES.md by:
    - 2D sprites: ask; references; `godot-animation`; Aseprite MCP only with OK.
    - If 3D: ask; Blender MCP ([lab/mcp-server](https://www.blender.org/lab/mcp-server/)) only with OK + references; the `.blend` itself or a `.glb` (`assets.md`).
    - Multiplayer: cite `godot-mp-kit` **only** if there is MP: local/Wi-Fi = listen-server; online = dedicated (`host_dedicated`, same project, VPS, do not fake LAN). If no MP, do not cite the kit.
+   - Phone (iOS / Android), if the PRD names it, from day one:
+     - per-platform graphics caps: shadows, MSAA and `max_fps`, as `.mobile` overrides and as the quality menu's ceiling (`godot-composition-first` §3.1);
+     - logging to a file in test builds;
+     - a test that what runs in a loop does not grow (`godot-testing`, "On the phone").
    - Playtest in the binary (`godot-playtest`, module [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)) ≠ GUT. Automated tests: `godot-testing` (GUT for GDScript, GdUnit4 for C#) **only** if the user asks.
    - Do not copy a web checklist (responsive, auth, SQL) onto a game that has none of those
 

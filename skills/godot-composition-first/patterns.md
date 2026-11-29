@@ -56,6 +56,24 @@ The weapon exports `ProjectileType`. It spawns `type.scene` (or the single scene
 
 *New Inherited Scene* of the base (`tank.tscn` inherited from `enemy.tscn`): it swaps the mesh, adds a particle, and the rest follows the base. One level of inheritance.
 
+## Presentation queue
+
+When several things want the screen (a cutscene, an event notice, the round summary, the panel to choose), one node shows them one at a time:
+
+```
+Hud
+└── PresentationQueue (Node)    # is_busy(); signals busy_changed, idle
+    ├── Cinematic (scene)       # priority 0
+    ├── EventNotice (scene)     # 1
+    ├── RoundSummary (scene)    # 2
+    └── ChoicePanel (scene)     # 3: the one that waits for the player
+```
+
+- Each piece asks for its turn with its priority and says when it ends (`finished`). The queue shows the highest priority first and keeps the others waiting, in order.
+- `is_busy()` says whether something is on screen. Whoever has to wait (the rival bot, the next turn) asks it or listens to `idle`; nobody watches someone else's animation.
+- What blocks input has a cap (`@export var stall_s := 20.0`) and a `release_now()`: if an animation never ends or a node is freed halfway, the input comes back anyway.
+- On a dedicated server there is no screen: the queue does not run and the rules do not wait for it.
+
 ## When it does belong in code
 
 - Physics layers shared with the rules.

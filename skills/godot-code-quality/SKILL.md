@@ -123,6 +123,7 @@ Use these, and only these, so they are recognised on sight ([Game Programming Pa
 | A list of types to pick from (terrains, orders, waves) | **Catalog** | `Array[TerrainType]` with one file per entry (rule 0) |
 | A variant with another structure or other art | **Inherited scene** | *New Inherited Scene* of the base scene; only what differs changes. One level of inheritance, no more |
 | Creating entities | **Spawner** | One node per kind of thing instances the scene, sets it up, and adds it. On the network, a `MultiplayerSpawner` |
+| Several things that want the screen at once (a cutscene, a notice, the panel to choose) | **Queue (event queue)** | One node shows them one at a time, by priority, with a time cap that always gives the input back ([presentation queue](../godot-composition-first/patterns.md#presentation-queue)) |
 
 - Connect in the editor (Node › Signals panel) when both ends are in the same scene, and in `_ready` when one end is created at runtime. Never by a method-name string.
 - A signal carries typed data: listeners do not reach back into the emitter to find out what happened.
@@ -159,6 +160,20 @@ Follow the [style guide][s-style] and let `gdformat` decide the formatting.
 - One statement per line, under 100 columns, and two blank lines between functions.
 - **No cap on script length.** Split by responsibility, not by count. A low cap leads to compressed code (one-line `if`s, 160-column lines) and to splitting a cohesive class into several. gdlint only warns at 1000 lines or 20 public methods.
 - **Errors:** `push_error` for a broken setup, `push_warning` for a recoverable oddity, and `assert()` for programmer invariants (stripped from release builds). A game refusal (no mana, out of range) is an enum or a `StringName` constant, not free text.
+- **What runs every frame.** `_process` and `_physics_process` are for what changes every frame: moving, aiming, a clock that advances.
+  - A decision (a bot, an AI, a rule that checks the state) runs when something changed: a signal, and if you want a safety net, a `Timer` of a few seconds.
+  - An engine property (a material, the `Environment`, a label's text) is written only when its value changed. What changes slowly (a day cycle) is written now and then, with an `@export` in seconds ([godot-composition-first](../godot-composition-first/SKILL.md) §3.1).
+- **Memory: who holds whom.**
+  - A `RefCounted` is freed when nobody holds it, and Godot does not detect cycles. Two that hold each other (a view that holds its strategy and the strategy that holds the view) are never freed. If the cycle is built on every decision, memory grows until the system closes the game. Break it with one of these three, in this order:
+    1. pass the other one as an argument, without keeping it;
+    2. `weakref(owner)` in the one that looks up, and `get_ref()` when using it;
+    3. a `release()` that sets those references to `null`, which whoever built the cycle always calls when done.
+
+    And a test that it does not grow ([godot-testing](../godot-testing/SKILL.md)).
+  - A `Node` is not counted: it lives until its `free` or `queue_free`. A callback that names it (a `Timer`, a `Tween`, `create_timer`, a lambda) can run when that node is gone.
+    - Connect it to a method of the node itself, or make the `Timer` that node's child: the connection is cut on its own when the node is freed.
+    - If you cannot: `bind(node.get_instance_id())`, and inside `instance_from_id(id)` with `is_instance_valid()`.
+    - A lambda that captures a node does not disconnect on its own.
 
 ## 5. Comments and documentation
 
@@ -224,7 +239,8 @@ A custom check is only worth it for what the standard does not cover (a network 
 
 10. `##` only on the API and `#` inside functions, with no history or citations? `rg -n '^\s+##'` finds indented `##`.
 11. Logs and warnings in English, and player text in the translation file?
-12. `gdformat --check`, `gdlint`, and GUT green, if the project has them? Paste the output.
+12. Does anything decide, or write an engine property, every frame when nothing changed? Does a new `RefCounted` hold whoever created it or uses it? Does a `Timer`, `Tween` or lambda name a node that can be freed first? (§4)
+13. `gdformat --check`, `gdlint`, and GUT green, if the project has them? Paste the output.
 
 ## Sources
 

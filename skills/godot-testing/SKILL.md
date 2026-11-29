@@ -5,7 +5,9 @@ description: >-
   (GitHub Actions: gdformat, gdlint, headless import, and GUT). Use when
   writing unit tests, scene tests, Resource, signal, pure-rule, or RefCounted
   pure-core tests, when setting up headless CI, or when choosing a Godot test
-  runner.
+  runner. Also for memory leaks (counting objects, weakref), a scene that
+  measures with no window, and reading the log and memory on a phone (iOS,
+  Android).
 ---
 
 # Godot — tests and CI
@@ -21,6 +23,7 @@ Architecture: [godot-layered-architecture](../godot-layered-architecture/SKILL.m
 | Pure rules (`class_name` + `static func`) and a node's pure core (`RefCounted`, next to the node) | `MyRule.new()` or the static call. No scene, no autoloads. This is the first batch |
 | Type Resource | Construct the Resource or load the `.tres`; do not mutate the shared asset |
 | Node / component | Add it as a child of the test with `add_child_autofree`. Test signals |
+| What runs in a loop (a bot's decisions, a day cycle, notices that come and go) | Count the objects before and after N rounds, and a `weakref` of what must be freed ([below](#what-runs-in-a-loop-does-not-grow)) |
 | Feel / camera / juicy | Annotated playtest. A green unit test does not prove it feels right |
 
 No filler tests. Each test must **fail** if an acceptance criterion breaks.
@@ -44,6 +47,76 @@ godot --headless --path "$PWD" -s addons/gut/gut_cmdln.gd \
 ```
 
 It returns `0` if everything passes and `1` if anything fails: CI relies on that code. `-gjunit_xml_file=<path>` writes a JUnit report. Paste the real output.
+
+## What runs in a loop does not grow
+
+A leak breaks no rules test: it grows little by little until the phone closes the game. Everything that runs over and over gets a test that counts:
+
+```gdscript
+func test_thirty_decisions_leave_nothing_behind() -> void:
+	var bot := TurnBot.new(rules)
+	for i in 5:
+		bot.decide()  # warm-up: caches and first allocations
+	var before := Performance.get_monitor(Performance.OBJECT_COUNT)
+	for i in 30:
+		bot.decide()
+	var grown := Performance.get_monitor(Performance.OBJECT_COUNT) - before
+	assert_lt(grown, 300.0, "30 decisions keep at most a few objects (%d)" % grown)
+
+
+func test_a_finished_match_is_freed() -> void:
+	var rules := MatchRules.new()
+	var ref: WeakRef = weakref(rules)
+	rules.play_to_end()
+	rules = null
+	assert_null(ref.get_ref(), "nothing keeps a finished match alive")
+```
+
+- `OBJECT_COUNT` counts the whole process: the cap is loose (not zero) and the warm-up rounds go before measuring.
+- A `RefCounted` cycle does not show in `assert_no_new_orphans()`, which counts nodes: you need the count or the `weakref`. How to break the cycle: [godot-code-quality](../godot-code-quality/SKILL.md) §4.
+- For a whole match, a scene in `debug/` that plays on its own and prints the objects, the memory and the frame time every N frames, run with no window:
+
+  ```gdscript
+  extends Node
+  ## Prints objects, memory and frame time every `every_frames` frames.
+  ## What runs in a loop must stay flat.
+
+  @export_range(1, 6000, 1, "suffix:frames") var every_frames := 120
+
+  var _frames := 0
+
+
+  func _process(_delta: float) -> void:
+  	_frames += 1
+  	if _frames % every_frames != 0:
+  		return
+  	var objects := Performance.get_monitor(Performance.OBJECT_COUNT)
+  	var memory_mb := Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0
+  	var frame_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+  	print("soak frame=%d objects=%d mem_mb=%.1f ms=%.2f" % [_frames, objects, memory_mb, frame_ms])
+  ```
+
+  ```bash
+  godot --headless --path "$PWD" res://debug/soak.tscn --quit-after 3600
+  ```
+
+  After the first seconds, objects and memory stay flat. `MEMORY_STATIC` only exists in a debug build, and with no window the frame time is the scripts', not the GPU's.
+
+## On the phone
+
+A mobile game is measured on the phone: the PC shows neither the device's memory nor its heat.
+
+- **The log.** `debug/file_logging/enable_file_logging` is off outside the PC: turn it on for test builds (with a `.mobile` override). The log is at `user://logs/godot.log` (`debug/file_logging/log_path`).
+  - iOS: `user://` is the app's `Documents` folder.
+
+    ```bash
+    xcrun devicectl device copy from --device <udid> --domain-type appDataContainer \
+      --domain-identifier <bundle-id> --source Documents/logs --destination ./phone_logs
+    ```
+
+  - Android: `adb logcat -s godot` while it runs.
+- **iOS closes it with no crash log** (signal 9; with Xcode attached, `EXC_RESOURCE RESOURCE_TYPE_MEMORY`): it is almost always memory (jetsam), not an exception. Do not look for an error: watch Xcode's memory gauge (Debug navigator) while you play. Without Xcode, it is logged as a `JetsamEvent` in Settings › Privacy & Security › Analytics & Improvements › Analytics Data. Memory that goes up and never down is a leak: find it with the count above.
+- The same numbers as the `debug/` scene (objects, memory, ms per frame) in the phone's log tell whether it grows there too.
 
 ## GdUnit4 (C#)
 
@@ -88,5 +161,6 @@ jobs:
 - Installing GUT “just in case” in a game the user did not want tests for.
 - Testing the whole `.tscn` for a sum that lives in a pure rule.
 - Leaving nodes without free.
+- Something that runs in a loop (a bot, a day cycle) with no test that it does not grow.
 - Claiming feel coverage with an `assert_eq` on a shader float.
 - A CI that runs something different from what you run by hand.

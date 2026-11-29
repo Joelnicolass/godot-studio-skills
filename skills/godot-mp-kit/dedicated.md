@@ -78,6 +78,7 @@ Same scene, same `submit_*`, same authority. The server simulates; clients paint
 ## Anti-patterns
 
 - Dedicated spawning a pawn for itself (`local_slot() == 0`).
+- Presentation on the dedicated server (notices, cutscenes, a UI queue, sound): there is no screen. Turn it off with `MpKit.is_dedicated()`, and keep the rules from waiting for it.
 - Developing only with listen `host()` and expecting that to run on a VPS with no player.
 - Treating test `--headless` as dedicated.
 - Steam inside `mp_kit.gd`; per-match processes live in `lobby/` (`MpMatchLauncher`), not in `mp_kit.gd`.
