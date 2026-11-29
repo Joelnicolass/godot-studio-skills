@@ -78,6 +78,7 @@ Misma escena, mismos `submit_*`, misma autoridad. El servidor simula; los client
 ## Anti-patrones
 
 - Dedicated que spawnea un pawn para sí (`local_slot() == 0`).
+- Presentación en el dedicado (avisos, cinemáticas, una cola de UI, sonido): no hay pantalla. Apagala con `MpKit.is_dedicated()`, y que las reglas no la esperen.
 - Desarrollar solo con `host()` listen y esperar que eso corra en la VPS sin jugador.
 - Tratar `--headless` de tests como dedicated.
 - Steam metido en `mp_kit.gd`; los procesos por partida viven en `lobby/` (`MpMatchLauncher`), no en `mp_kit.gd`.

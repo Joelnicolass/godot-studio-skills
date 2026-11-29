@@ -56,6 +56,24 @@ El arma exporta `ProjectileType`. Crea `type.scene` (o la escena única) y le as
 
 *New Inherited Scene* de la base (`tank.tscn` heredada de `enemy.tscn`): cambia la malla, suma una partícula, y el resto sigue a la base. Un nivel de herencia.
 
+## Cola de presentación
+
+Cuando varias cosas quieren la pantalla (una cinemática, el aviso de un evento, el resumen de la ronda, el panel para elegir), un solo nodo las muestra de a una:
+
+```
+Hud
+└── PresentationQueue (Node)    # is_busy(); señales busy_changed, idle
+    ├── Cinematic (escena)      # prioridad 0
+    ├── EventNotice (escena)    # 1
+    ├── RoundSummary (escena)   # 2
+    └── ChoicePanel (escena)    # 3: la que espera al jugador
+```
+
+- Cada pieza pide su turno con su prioridad y avisa cuando termina (`finished`). La cola muestra primero la de mayor prioridad y deja las otras esperando, en orden.
+- `is_busy()` dice si hay algo en pantalla. Quien tiene que esperar (el bot rival, el próximo turno) lo pregunta o escucha `idle`; nadie mira la animación de otro.
+- Lo que bloquea el input tiene un tope (`@export var stall_s := 20.0`) y un `release_now()`: si una animación no termina o un nodo se libera a la mitad, el input vuelve igual.
+- En un servidor dedicado no hay pantalla: la cola no corre y las reglas no la esperan.
+
 ## Cuándo sí va en código
 
 - Layers de física compartidas con las reglas.

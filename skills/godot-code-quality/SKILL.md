@@ -123,6 +123,7 @@ Usá estos, y solo estos, para que se reconozcan a simple vista ([Game Programmi
 | Una lista de tipos para elegir (terrenos, órdenes, oleadas) | **Catálogo** | `Array[TerrainType]` con un archivo por entrada (regla 0) |
 | Una variante con otra estructura u otro arte | **Escena heredada** | *New Inherited Scene* de la escena base; solo cambia lo que difiere. Un nivel de herencia, no más |
 | Crear entidades | **Spawner** | Un nodo por clase de cosa instancia la escena, la configura y la agrega. Con red, un `MultiplayerSpawner` |
+| Varias cosas que quieren la pantalla a la vez (una cinemática, un aviso, el panel para elegir) | **Cola (event queue)** | Un nodo las muestra de a una, por prioridad, con un tope de tiempo que siempre devuelve el input ([cola de presentación](../godot-composition-first/patterns.md#cola-de-presentación)) |
 
 - Conectá en el editor (panel Nodo › Señales) si los dos extremos están en la misma escena, y en `_ready` si uno nace en runtime. Nunca por nombre de método en texto.
 - La señal lleva los datos tipados: quien escucha no vuelve a preguntarle al emisor qué pasó.
@@ -159,6 +160,20 @@ Seguí la [guía de estilo][s-style] y dejá que `gdformat` decida el formato.
 - Una sentencia por línea, menos de 100 columnas y dos líneas en blanco entre funciones.
 - **Sin tope de líneas por script.** Se parte por responsabilidad, no por cantidad. Un tope bajo lleva a comprimir código (`if` de una línea, líneas de 160 columnas) y a partir una clase cohesiva en varias. gdlint avisa recién a las 1000 líneas o a los 20 métodos públicos.
 - **Errores:** `push_error` para un setup roto, `push_warning` para una rareza recuperable y `assert()` para invariantes del programador (no llega al release). Un rechazo del juego (sin maná, fuera de rango) es un enum o una constante `StringName`, no texto libre.
+- **Lo que corre en cada frame.** `_process` y `_physics_process` son para lo que cambia en cada frame: mover, apuntar, un reloj que avanza.
+  - Una decisión (un bot, una IA, una regla que revisa el estado) corre cuando algo cambió: una señal, y si hace falta una red de seguridad, un `Timer` de pocos segundos.
+  - Una propiedad del motor (un material, el `Environment`, un texto) se escribe solo si el valor cambió. Lo que cambia despacio (un ciclo de día) se escribe cada tanto, con un `@export` en segundos ([godot-composition-first](../godot-composition-first/SKILL.md) §3.1).
+- **Memoria: quién guarda a quién.**
+  - Un `RefCounted` se libera cuando nadie lo guarda, y Godot no detecta ciclos. Dos que se guardan entre sí (una vista que guarda su estrategia y la estrategia que guarda la vista) no se liberan nunca. Si el ciclo se arma en cada decisión, la memoria crece hasta que el sistema cierra el juego. Rompelo con una de estas tres, en este orden:
+    1. pasá el otro como argumento, sin guardarlo;
+    2. `weakref(owner)` en el que mira hacia arriba, y `get_ref()` al usarlo;
+    3. un `release()` que pone esas referencias en `null`, que quien armó el ciclo llama siempre al terminar.
+
+    Y un test de que no crece ([godot-testing](../godot-testing/SKILL.md)).
+  - Un `Node` no se cuenta: vive hasta su `free` o su `queue_free`. Un callback que lo nombra (un `Timer`, un `Tween`, `create_timer`, una lambda) puede correr cuando ese nodo ya no está.
+    - Conectalo a un método del propio nodo, o hacé el `Timer` hijo de ese nodo: la conexión se corta sola cuando el nodo se libera.
+    - Si no se puede: `bind(node.get_instance_id())`, y adentro `instance_from_id(id)` con `is_instance_valid()`.
+    - Una lambda que captura un nodo no se desconecta sola.
 
 ## 5. Comentarios y documentación
 
@@ -224,7 +239,8 @@ Un chequeo propio solo vale para lo que el estándar no cubre (una frontera de r
 
 10. ¿`##` solo en la API y `#` dentro de las funciones, sin historial ni citas? `rg -n '^\s+##'` encuentra `##` indentados.
 11. ¿Logs y avisos en inglés, y textos del jugador en el archivo de traducciones?
-12. ¿`gdformat --check`, `gdlint` y GUT en verde, si el proyecto los tiene? Pegá la salida.
+12. ¿Algo decide o escribe una propiedad del motor en cada frame sin que haya cambiado? ¿Algún `RefCounted` nuevo guarda a quien lo creó o a quien lo usa? ¿Algún `Timer`, `Tween` o lambda nombra un nodo que se puede liberar antes? (§4)
+13. ¿`gdformat --check`, `gdlint` y GUT en verde, si el proyecto los tiene? Pegá la salida.
 
 ## Fuentes
 

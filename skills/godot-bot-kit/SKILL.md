@@ -62,11 +62,16 @@ Una persona toma el asiento (`keys.has_player()`, `Mp.gate().joined_late`): `bot
 ## Por turnos (`BotBrain`)
 
 - **Un nodo por opción.** Cada `BotOption` dice cuánto quiere lo suyo: `score` fijo en el inspector o `_score(context)` con las reglas del juego. Varias opciones desde un nodo (una por enemigo): `_choices(context)`. Las del juego que no son nodos (una por orden legal): `brain.options = func(context) -> Array[BotChoice]`.
-- **Pensar:** `brain.think(context)` en cada turno (el contexto llega a cada opción; null: el padre del cerebro), o `auto_think` cada `think_s`. Lo que eligió llega en `chose(choice)`: `choice.id`, `choice.payload` (el nodo `BotOption`, o lo que puso el juego).
+- **Pensar, cuando hay algo que pensar:** `brain.think(context)` cuando empieza su turno o cambia lo que ve (una señal del juego); el contexto llega a cada opción (null: el padre del cerebro). Lo que eligió llega en `chose(choice)`: `choice.id`, `choice.payload` (el nodo `BotOption`, o lo que puso el juego).
+  - Nunca desde `_process`: un bot por turnos que piensa en cada frame gasta el frame entero sin que nada haya cambiado.
+  - Sin nada que hacer, queda quieto hasta la próxima señal. Si el juego quiere una red de seguridad, un `Timer` que lo vuelve a llamar cada pocos segundos.
+  - `auto_think` (cada `think_s`) es para un bot de tiempo real, como el de un juego de estrategia.
+- **Espera a la pantalla.** Lo que el jugador tiene que ver antes de que juegue el rival (una animación, un aviso, el panel para elegir carta) frena al bot desde el juego: el juego no llama a `think` mientras su presentación está ocupada (con `auto_think`, lo apaga mientras dura) y lo llama cuando termina ([cola de presentación](../godot-composition-first/patterns.md#cola-de-presentación)). En red, lo que frena a un rival es una fase de las reglas, no la animación de una máquina (un dedicado ni tiene pantalla).
 - **Las reglas** (`BotBrainCore.best`): el puntaje más alto por encima de 0 gana, el primero entre iguales, y lo que eligió antes (`current`) se queda hasta que otra lo supera. `current = null` lo olvida.
 - **Dificultad por ruido.** `noise` (0,15: cada puntaje ±15 %) hace que un bot fácil elija peor a veces. El ruido sale de `rng`: asignale el `RandomNumberGenerator` de la partida para que la misma semilla elija igual (o `rng_seed` en el inspector).
 - **Sin nodos:** las reglas del juego llaman a `BotBrainCore.best(choices, &"", rng, noise)` con `BotChoice.new(id, score, payload)` (datos puros, en un servidor o en una herramienta de partidas automáticas).
 - **El bot ve lo que ve su jugador.** El contexto que recibe cada opción es lo que ese jugador sabe, nunca el estado entero de la partida.
+- **El contexto no guarda lo que arma para decidir.** Si el contexto es un objeto propio (`RefCounted`) y arma ayudantes (una agenda, una estrategia) que lo guardan a él, cada decisión deja un ciclo que Godot nunca libera. Los ayudantes reciben el contexto como argumento, o el contexto los suelta al terminar ([godot-code-quality](../godot-code-quality/SKILL.md) §4).
 
 ```
 Villager (Node, villager.gd)          # del juego: su estado; hace lo que eligió el cerebro (chose)
@@ -104,6 +109,7 @@ Arrancá desde `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (un robot qu
 | A qué meta camina | Qué pickup vale la pena para quién (`wanted`) |
 | Elegir lo que más quiere | Sus conductas propias (`BotMode`) |
 | Elegir por puntaje (`BotBrain`, `BotBrainCore`), el ruido con el `rng` que le dan | Qué opciones hay, sus puntajes, qué hace cada una, qué ve el bot |
+| Pensar cuando se lo piden (`think`) | Cuándo piensa: su turno, lo que cambió, la pantalla libre |
 | `pressed`, `released`, `value_changed` | La red, qué asiento juega un bot, cuándo lo toma una persona |
 
 ## Listo cuando
@@ -113,6 +119,7 @@ Arrancá desde `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (un robot qu
 - Con armas: cambia de arma según la distancia; una granada cae donde apuntó.
 - En red: el bot juega en el servidor y una persona que toma el asiento lo reemplaza sin teclas trabadas.
 - Por turnos: el `BotBrain` no muestra avisos, cada opción da su puntaje con el estado del juego, y la misma semilla juega los mismos turnos.
+- Por turnos: en reposo el bot no piensa (ningún `think` por frame), no juega con la pantalla del jugador ocupada, y 30 decisiones no dejan objetos de más ([godot-testing](../godot-testing/SKILL.md)).
 - `godot --headless --path botkit_lab --script res://addons/bot_kit/tests/bot_test_runner.gd` da `BOTKIT TESTS PASS` (en el repo del kit).
 
 ## Antipatrones
@@ -127,3 +134,6 @@ Arrancá desde `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn` (un robot qu
 - Un árbol de `if` que decide qué hace un bot por turnos: un `BotOption` por acción, con su puntaje.
 - Un `RandomNumberGenerator` nuevo para el ruido de cada bot en una partida con semilla: asigná el de la partida (`brain.rng`) o pasalo a `BotBrainCore.best`.
 - Una opción que lee el estado entero de la partida: pasale en el contexto solo lo que ve su jugador.
+- `brain.think()` en `_process` para un bot por turnos: pensá por señal.
+- Un rival que juega con el panel del jugador abierto o en medio de una animación: el juego no lo llama hasta que termine.
+- Un contexto y sus ayudantes que se guardan entre sí: una fuga por decisión.
