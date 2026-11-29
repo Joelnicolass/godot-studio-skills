@@ -9,7 +9,8 @@ description: >-
   Usar al crear o editar .tscn, GDScript, shaders (Godot Shaders / Shadertoy),
   sprites 2D (Aseprite MCP), fuentes pixel de imagen, modelos 3D (Blender MCP),
   materiales procedurales (Material Maker), FSM, HUD, controles táctiles
-  (VirtualJoystick, TouchScreenButton, mirar arrastrando), o al decidir
+  (VirtualJoystick, TouchScreenButton, mirar arrastrando), un ciclo de día,
+  los techos de gráficos de un teléfono, una cola de presentación, o al decidir
   entre herencia, constantes, Resources e inspector.
 ---
 
@@ -76,6 +77,15 @@ Motion / juicy: [godot-animation](../godot-animation/SKILL.md) y [godot-juicy](.
 **Look.** Es un archivo con nombre y sufijo (`stone_material.tres`, `forest_env.tres`) todo recurso de look que alguien va a querer retocar o reusar: materiales, `Environment`, temas, curvas, gradientes de partículas, texturas procedurales. Quedan embebidos en la escena los recursos sin decisión de arte: formas de colisión, mallas primitivas de placeholder, un `StyleBox` que el tema ya define. La carpeta: [godot-code-quality](../godot-code-quality/SKILL.md) §1.
 
 **Colores que elige el juego** (equipos, rareza): salen de un `@export` o de una paleta con nombre (`@export var team_colors: Array[Color]`), nunca de un literal en el código.
+
+**Lo que cambia con el tiempo** (un ciclo de día, el clima, la niebla). El reloj avanza en `_process`, pero el `Environment`, el cielo y los materiales se escriben cada tanto (`@export var apply_every_s := 1.0`) y solo si el valor cambió: compará el `float` o el `Color` antes de asignarlo. Un cielo cuyo shader lee el sol o tiene uniforms (el `ProceduralSkyMaterial`) se procesa en modo incremental: cada cambio vuelve a calcular su luz a lo largo de varios frames. Escrito en cada frame, ese cálculo no termina nunca y gasta CPU y GPU (en un teléfono, también batería y calor).
+
+**Teléfonos.** Un juego con export a iOS o Android trae techos de gráficos por plataforma desde el primer día:
+
+- overrides `.mobile` en Project Settings: sombras (`rendering/lights_and_shadows/directional_shadow/size.mobile` ya viene en 2048), MSAA (`rendering/anti_aliasing/quality/msaa_3d.mobile`) y FPS (`application/run/max_fps.mobile`, 60);
+- si el juego tiene un menú de calidad, el nodo que la aplica tiene sus techos de teléfono como `@export` (sombras, MSAA, FPS): en un teléfono (`OS.has_feature("mobile")`) arranca en un preset que no es el más alto y ningún preset pasa de esos techos.
+
+Medir en el teléfono: [godot-testing](../godot-testing/SKILL.md) («En el teléfono»).
 
 HP actual en el nodo. No mutar el `.tres` (`duplicate()` si hace falta una copia). Guía: [resources.md](resources.md).
 
@@ -156,6 +166,9 @@ Docs: [running code in the editor](https://docs.godotengine.org/en/stable/tutori
 - Un look que solo existe al correr: materiales asignados en `_ready`, props creados por código sin preview.
 - La curva de un `Tween` (`TRANS_*`, `EASE_*`) escrita en el código.
 - Una variante hecha copiando nodos en vez de una escena heredada.
+- El cielo, el `Environment` o un material escritos en cada frame (un ciclo de día): cada tanto, y solo si cambió.
+- Un export a teléfono con los gráficos de la PC: techos por plataforma desde el primer día.
+- Varias cosas que se pisan en pantalla (una cinemática, un aviso, el panel para elegir): una [cola de presentación](patterns.md#cola-de-presentación).
 
 ## Checklist
 
@@ -168,6 +181,7 @@ Docs: [running code in the editor](https://docs.godotengine.org/en/stable/tutori
 - [ ] ¿Cada material, `Environment`, tema y curva que se retoca es un archivo con nombre y sufijo?
 - [ ] ¿Abro la escena en el editor y se ve como en el juego (materiales, props)? ¿Qué parte del look solo existe al correr, y por qué?
 - [ ] ¿La escena corre con F6?
+- [ ] ¿Lo que cambia con el tiempo escribe el motor cada tanto y solo si cambió? ¿Con export a teléfono, techos por plataforma?
 - [ ] ¿Shader de catálogo o port documentado? ¿Sprite 2D: OK del usuario + referencias + Aseprite, o placeholder? ¿3D: OK + Blender MCP + `.blend` o `.glb`, o placeholder?
 
 Patrones: [patterns.md](patterns.md). Resources: [resources.md](resources.md). Assets: [assets.md](assets.md). Código: [examples.md](examples.md).

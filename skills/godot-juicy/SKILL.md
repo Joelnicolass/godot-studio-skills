@@ -25,7 +25,7 @@ Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Mo
 | Perillas `@export` (trauma, decay, amount, duration) | Magia en el `.gd` |
 | Cada peer pinta lo jugoso | Meter juicy en `addons/mp_kit` o en el snapshot de reglas |
 
-En MP: el servidor decide **si** hubo hit; el cliente (y el listen host) pintan el FX. Mismo código 1P (`OfflineMultiplayerPeer`).
+En MP: el servidor decide **si** hubo hit; el cliente (y el listen host) pintan el FX. Mismo código 1P (`OfflineMultiplayerPeer`). Un servidor dedicado no pinta nada.
 
 ## Elegí herramienta (por efecto)
 
@@ -70,5 +70,8 @@ Si el usuario no dice cuánto: preguntá **sutil / medio / mucho**. Default **me
 - Shader de otro título (CRT, wrap) copiado “de memoria”.
 - FX que spawnea gameplay o suma puntos.
 - Un autoload `JuicyManager` para el hit de *este* actor.
+- Un flash o un tinte que tweenea el cielo o el `Environment`: un tween escribe en cada frame, y cada cambio del cielo recalcula su luz. Va un `ColorRect` o un pass.
+- Un efecto que frena el input (un hit-stop largo, una cinemática) sin tope: siempre lo devuelve, con un tope de tiempo y un `release_now()`.
+- Avisos y animaciones que se pisan: una [cola de presentación](../godot-composition-first/patterns.md#cola-de-presentación).
 
 Playtest: lo jugoso se **juega** (skill `godot-playtest`, módulo [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)), no se unit-testea.
