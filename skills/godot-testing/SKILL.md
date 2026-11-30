@@ -117,6 +117,7 @@ A mobile game is measured on the phone: the PC shows neither the device's memory
   - Android: `adb logcat -s godot` while it runs.
 - **iOS closes it with no crash log** (signal 9; with Xcode attached, `EXC_RESOURCE RESOURCE_TYPE_MEMORY`): it is almost always memory (jetsam), not an exception. Do not look for an error: watch Xcode's memory gauge (Debug navigator) while you play. Without Xcode, it is logged as a `JetsamEvent` in Settings › Privacy & Security › Analytics & Improvements › Analytics Data. Memory that goes up and never down is a leak: find it with the count above.
 - The same numbers as the `debug/` scene (objects, memory, ms per frame) in the phone's log tell whether it grows there too.
+- **A hitch only the first time something appears** (an effect, a bullet, an enemy), worst on the web: it is its shader compiling, not a leak. WarmupKit (`godot-warmup-kit`) draws it once behind a loading screen; its lab measures the longest frame cold and warmed (`warmupkit_lab/run/stutter.sh`).
 
 ## GdUnit4 (C#)
 

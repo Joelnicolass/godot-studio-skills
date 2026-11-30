@@ -15,6 +15,7 @@ const OTHER_KITS: Array[String] = [
 	"perception_kit",
 	"spill_kit",
 	"agent_kit",
+	"warmup_kit",
 	"gesture_kit",
 	"command_kit",
 	"turn_kit",
@@ -61,7 +62,8 @@ const OTHER_KITS: Array[String] = [
 	"DiceRoller",
 	"DiceTray3D",
 	"GestureReader",
-	"GestureArea"
+	"GestureArea",
+	"Warmup"
 ]
 
 

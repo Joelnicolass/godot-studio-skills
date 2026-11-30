@@ -17,6 +17,7 @@ stat_kit	StatKit	emblem			addons/stat_kit/icons/stat_kit.svg	stat_kit
 turn_kit	TurnKit	emblem			addons/turn_kit/icons/turn_kit.svg	turn_kit	
 unlock_kit	UnlockKit	emblem			addons/unlock_kit/icons/unlock_kit.svg	unlock_kit	
 wallet_kit	WalletKit	emblem			addons/wallet_kit/icons/wallet_kit.svg	wallet_kit	
+warmup_kit	WarmupKit	emblem			addons/warmup_kit/icons/warmup_kit.svg	warmup_kit	
 bot_kit	Bot3D	node	Node3D	addons/bot_kit/nodes/bot_3d.gd	addons/bot_kit/icons/bot_3d.svg	robot	
 bot_kit	BotBrain	node	Node	addons/bot_kit/nodes/bot_brain.gd	addons/bot_kit/icons/bot_brain.svg	brain	
 bot_kit	BotDebug	node	Node3D	addons/bot_kit/core/bot_debug.gd	addons/bot_kit/icons/bot_debug.svg	bug	
@@ -163,3 +164,5 @@ unlock_kit	UnlockTree	node	Node	addons/unlock_kit/nodes/unlock_tree.gd	addons/un
 unlock_kit	UnlockTreeView	node	Control	addons/unlock_kit/nodes/unlock_tree_view.gd	addons/unlock_kit/icons/unlock_tree_view.svg	tech_tree_window	
 wallet_kit	Wallet	node	Node	addons/wallet_kit/nodes/wallet.gd	addons/wallet_kit/icons/wallet.svg	pouch	
 wallet_kit	WalletSubstitute	resource	Resource	addons/wallet_kit/resources/wallet_substitute.gd	addons/wallet_kit/icons/wallet_substitute.svg	exchange	
+warmup_kit	Warmup	node	Node	addons/warmup_kit/nodes/warmup.gd	addons/warmup_kit/icons/warmup.svg	flame	
+warmup_kit	WarmupScreen	node	CanvasLayer	addons/warmup_kit/screen/warmup_screen.gd	addons/warmup_kit/icons/warmup_screen.svg	loading_bar	

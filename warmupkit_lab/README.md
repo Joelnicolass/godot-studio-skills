@@ -1,0 +1,16 @@
+# warmupkit_lab
+
+- **What it is:** a small Godot project that runs WarmupKit's example, tests and hitch probe with no game.
+- **What it is not:** a game. `addons/warmup_kit` is a symlink to the kit's canonical copy. It uses the Compatibility renderer, the one where the hitch is worst.
+- **Who talks to whom:** nobody else. The tests build their own scenes (with scripts that mark when they run, to prove the copies run none) and drive the Warmup without a display.
+- **Verify:** `godot --headless --path warmupkit_lab --script res://addons/warmup_kit/tests/warmup_test_runner.gd` → `WARMUPKIT TESTS PASS (n)`. The first time, import once before (`godot --headless --path warmupkit_lab --import`). The project has GDScript's strict warnings on (`untyped_declaration` and `unsafe_*`).
+- **Install in an empty project:** create a folder with a minimal `project.godot`, run `./install.sh --addon-only <folder> warmup_kit` from the repo root, import (`godot --headless --path <folder> --import`) and run the kit's tests there (`--script res://addons/warmup_kit/tests/warmup_test_runner.gd`). It must give the same `PASS`.
+- **Play:** open the project and press F5: the menu (`menu.tscn`), Play, the screen while the level loads and warms, and Space fires a burst with no hitch.
+- **The hitch, measured:** `warmupkit_lab/run/stutter.sh [godot]` opens a 640 × 360 window four times (`probe/stutter.tscn`): 30 effects with new shaders appear one per frame, cold and after a Warmup, on Compatibility and on Forward+. Each run makes its shaders from the clock and the process, so Godot's shader cache on disk does not help (a seed that repeats would measure the cache). It prints the longest and the mean frame while they appear, and on Forward+ the pipelines compiled meanwhile. PASS when the warmed longest frame on Compatibility is under a third of the cold one, and the warmed Forward+ run compiles none. Measured on a Mac, under load: Compatibility 225–334 ms cold, 3–8 ms warmed (an idle frame); Forward+ 12–15 s cold, 12 ms warmed and 0 pipelines. With one pass (`max_passes = 1`) a batch sometimes stayed cold: the driver dropped the frame after a long compile.
+- **On the web:** export `probe/stutter.tscn` as the main scene with a Web preset without threads, serve it and open `index.html?warm=0` and `?warm=1` in a browser with the tab in front (a hidden tab gets no frames); the console prints the same `WARMUP STUTTER` line.
+- **Editor check:** `godot --headless --editor --path warmupkit_lab -- --warmupkit-editor-check` → `WARMUPKIT EDITOR CHECK PASS (n)`.
+  - The `editor_check` plugin only acts with that argument; without it, the lab opens normally.
+  - It checks that `Warmup` and `WarmupScreen` are classes with their icons, opens `minimal.tscn` (its Warmup has no warnings and runs nothing in the editor) and checks that scan finds the burst in the level's export, as the **List what it warms** button does.
+  - Through the inspector: its fields and the button; taking the screen away (a warning, undone with the shortcut) and turning scan off (a warning, undone).
+  - It opens `warmup_screen.tscn` and checks its nodes.
+  - It never saves the example: it saves a copy in `editor_check/tmp`, checks it and deletes it. At the end it checks that the example and the screen on disk did not change.

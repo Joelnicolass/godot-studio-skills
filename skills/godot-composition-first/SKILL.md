@@ -82,7 +82,7 @@ Motion / juicy: [godot-animation](../godot-animation/SKILL.md) and [godot-juicy]
 - `.mobile` overrides in Project Settings: shadows (`rendering/lights_and_shadows/directional_shadow/size.mobile` already defaults to 2048), MSAA (`rendering/anti_aliasing/quality/msaa_3d.mobile`) and FPS (`application/run/max_fps.mobile`, 60);
 - if the game has a quality menu, the node that applies it has its phone caps as `@export`s (shadows, MSAA, FPS): on a phone (`OS.has_feature("mobile")`) it starts on a preset that is not the highest, and no preset goes past those caps.
 
-Measuring on the phone: [godot-testing](../godot-testing/SKILL.md) ("On the phone").
+Measuring on the phone: [godot-testing](../godot-testing/SKILL.md) ("On the phone"). A hitch only the first time an effect, a bullet or an enemy appears (worst on the web) is its shader compiling: WarmupKit draws it once behind a loading screen (`godot-warmup-kit`, `/add-warmup`).
 
 Current HP on the node. Do not mutate the `.tres` (`duplicate()` if you need a copy). Guide: [resources.md](resources.md).
 
