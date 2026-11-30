@@ -116,6 +116,7 @@ Un juego móvil se mide en el teléfono: la PC no muestra ni la memoria ni el ca
   - Android: `adb logcat -s godot` mientras corre.
 - **iOS lo cierra sin crash log** (signal 9; con Xcode conectado, `EXC_RESOURCE RESOURCE_TYPE_MEMORY`): casi siempre es memoria (jetsam), no una excepción. No busques un error: mirá el medidor de memoria de Xcode (Debug navigator) mientras jugás. Sin Xcode, el aviso queda como `JetsamEvent` en Ajustes › Privacidad y seguridad › Análisis y mejoras › Datos de análisis. Si la memoria sube y no baja es una fuga: buscala con el conteo de arriba.
 - Los mismos números de la escena de `debug/` (objetos, memoria, ms por frame) en el log del teléfono dicen si ahí también crece.
+- **Un tirón solo la primera vez que aparece algo** (un efecto, una bala, un enemigo), peor en la web: es su shader que se compila, no una fuga. WarmupKit (`godot-warmup-kit`) lo dibuja una vez detrás de una pantalla de carga; su lab mide el frame más largo sin precalentar y precalentado (`warmupkit_lab/run/stutter.sh`).
 
 ## GdUnit4 (C#)
 

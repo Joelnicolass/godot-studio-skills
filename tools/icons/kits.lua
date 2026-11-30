@@ -26,6 +26,7 @@ local kits = {
 	{ id = "turn_kit", name = "TurnKit", color = "#c08a5c" }, -- copper
 	{ id = "unlock_kit", name = "UnlockKit", color = "#5ad368" }, -- green
 	{ id = "wallet_kit", name = "WalletKit", color = "#f4c531" }, -- gold
+	{ id = "warmup_kit", name = "WarmupKit", color = "#ff5e3a" }, -- ember
 }
 
 local icons = {
@@ -210,6 +211,10 @@ local icons = {
 	-- wallet_kit
 	Wallet = { "pouch" },
 	WalletSubstitute = { "exchange" },
+
+	-- warmup_kit
+	Warmup = { "flame" },
+	WarmupScreen = { "loading_bar" },
 }
 
 return { kits = kits, icons = icons }

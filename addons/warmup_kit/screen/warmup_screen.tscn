@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/warmup_kit/screen/warmup_screen.gd" id="1_screen"]
+
+[node name="WarmupScreen" type="CanvasLayer" node_paths=PackedStringArray("bar", "status", "cover")]
+layer = 100
+script = ExtResource("1_screen")
+bar = NodePath("Cover/Center/Box/Bar")
+status = NodePath("Cover/Center/Box/Status")
+cover = NodePath("Cover")
+
+[node name="Cover" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.067, 0.071, 0.09, 1)
+
+[node name="Center" type="CenterContainer" parent="Cover"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="Cover/Center"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Status" type="Label" parent="Cover/Center/Box"]
+layout_mode = 2
+text = "Loading"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Cover/Center/Box"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+show_percentage = false
