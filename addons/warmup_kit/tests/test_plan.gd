@@ -198,3 +198,59 @@ func test_scan_skips_the_kit_and_other_levels_and_takes_environments() -> void:
 	check(plan.items().has(night), "an environment of an export")
 	check(plan.size() == 1, "only that (%d)" % plan.size())
 	level.free()
+
+
+func test_a_hidden_node_freed_before_its_turn_is_skipped() -> void:
+	var level := Node3D.new()
+	level.name = "Level"
+	var kept := MeshInstance3D.new()
+	kept.name = "Kept"
+	kept.mesh = BoxMesh.new()
+	kept.visible = false
+	level.add_child(kept)
+	var gone := MeshInstance3D.new()
+	gone.name = "Gone"
+	gone.mesh = BoxMesh.new()
+	gone.visible = false
+	level.add_child(gone)
+	tree.root.add_child(level)
+	var plan := WarmupPlan.new()
+	plan.scan(level)
+	check(plan.size() == 2, "both hidden meshes are listed (%d)" % plan.size())
+	gone.free()
+	check(plan.items() == [kept], "items() leaves out the one the level freed")
+	var given := plan.next(2)
+	check(given == [kept], "next() gives only the one still there (%s)" % [given])
+	check(plan.is_done() and plan.progress() == 1.0, "and the freed one counts as given")
+	level.free()
+
+
+func test_a_warmup_whose_hidden_node_is_freed_still_finishes() -> void:
+	var level := Node3D.new()
+	level.name = "Level"
+	var camera := Camera3D.new()
+	level.add_child(camera)
+	var hidden: Array[Node] = []
+	for i in 6:
+		var mesh := MeshInstance3D.new()
+		mesh.name = "Hidden%d" % i
+		mesh.mesh = BoxMesh.new()
+		mesh.visible = false
+		level.add_child(mesh)
+		hidden.append(mesh)
+	var warmup := Warmup.new()
+	warmup.name = "Warmup"
+	warmup._draws = true
+	warmup.per_batch = 1
+	level.add_child(warmup)
+	tree.root.add_child(level)
+	await tree.process_frame
+	await tree.process_frame
+	for i in range(3, 6):
+		hidden[i].free()
+	for i in 60:
+		if warmup.is_done():
+			break
+		await tree.process_frame
+	check(warmup.is_done(), "it finishes after the level freed nodes it had listed")
+	level.free()

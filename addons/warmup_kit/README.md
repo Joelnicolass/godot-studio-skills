@@ -108,7 +108,7 @@ Cada jugador cuenta como cargado en la puerta de arranque cuando su mundo está 
 
 ### `WarmupPlan` (RefCounted)
 
-`add_scene(scene)`, `add_material(material)` (uno de cielo o niebla queda afuera), `add_environment(environment)`, `add_hidden(node)`, `scan(root)`, `size()`, `taken()`, `progress()`, `is_done()`, `next(count) -> Array[Object]`, `rewind()`, `clear()`, `items()`.
+`add_scene(scene)`, `add_material(material)` (uno de cielo o niebla queda afuera), `add_environment(environment)`, `add_hidden(node)`, `scan(root)`, `size()`, `taken()`, `progress()`, `is_done()`, `next(count) -> Array[Object]`, `rewind()`, `clear()`, `items()`. Un nodo oculto que el nivel liberó mientras tanto no sale en `next` ni en `items` (cuenta como dado).
 
 ### `WarmupGhost` (RefCounted, estático)
 
