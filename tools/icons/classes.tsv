@@ -145,3 +145,5 @@ unlock_kit	UnlockTree	node	Node	Node	addons/unlock_kit/nodes/unlock_tree.gd
 unlock_kit	UnlockTreeView	node	Control	Control	addons/unlock_kit/nodes/unlock_tree_view.gd
 wallet_kit	Wallet	node	Node	Node	addons/wallet_kit/nodes/wallet.gd
 wallet_kit	WalletSubstitute	resource	Resource	Resource	addons/wallet_kit/resources/wallet_substitute.gd
+warmup_kit	Warmup	node	Node	Node	addons/warmup_kit/nodes/warmup.gd
+warmup_kit	WarmupScreen	node	CanvasLayer	CanvasLayer	addons/warmup_kit/screen/warmup_screen.gd

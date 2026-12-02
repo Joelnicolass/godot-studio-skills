@@ -85,7 +85,7 @@ Motion / juicy: [godot-animation](../godot-animation/SKILL.md) y [godot-juicy](.
 - overrides `.mobile` en Project Settings: sombras (`rendering/lights_and_shadows/directional_shadow/size.mobile` ya viene en 2048), MSAA (`rendering/anti_aliasing/quality/msaa_3d.mobile`) y FPS (`application/run/max_fps.mobile`, 60);
 - si el juego tiene un menú de calidad, el nodo que la aplica tiene sus techos de teléfono como `@export` (sombras, MSAA, FPS): en un teléfono (`OS.has_feature("mobile")`) arranca en un preset que no es el más alto y ningún preset pasa de esos techos.
 
-Medir en el teléfono: [godot-testing](../godot-testing/SKILL.md) («En el teléfono»).
+Medir en el teléfono: [godot-testing](../godot-testing/SKILL.md) («En el teléfono»). Un tirón solo la primera vez que aparece un efecto, una bala o un enemigo (peor en la web) es su shader que se compila: WarmupKit lo dibuja una vez detrás de una pantalla de carga (`godot-warmup-kit`, `/add-warmup`).
 
 HP actual en el nodo. No mutar el `.tres` (`duplicate()` si hace falta una copia). Guía: [resources.md](resources.md).
 
