@@ -76,12 +76,16 @@ func is_done() -> bool:
 	return _taken >= _items.size()
 
 
-## The next `count` items (fewer at the end, none when done).
+## The next `count` items (fewer at the end, none when done). A hidden node freed meanwhile is skipped.
 func next(count: int) -> Array[Object]:
 	var out: Array[Object] = []
 	while out.size() < count and _taken < _items.size():
-		out.append(_items[_taken])
+		# A hidden node the level freed before its turn is skipped (it counts as given): a freed object pushed into a
+		# typed array is an engine error, and on the web it can stop the load.
+		var item: Variant = _items[_taken]
 		_taken += 1
+		if is_instance_valid(item):
+			out.append(item)
 	return out
 
 
@@ -97,9 +101,13 @@ func clear() -> void:
 	_taken = 0
 
 
-## Every item, oldest first.
+## Every item, oldest first (not a hidden node freed meanwhile).
 func items() -> Array[Object]:
-	return _items.duplicate()
+	var out: Array[Object] = []
+	for item: Variant in _items:
+		if is_instance_valid(item):
+			out.append(item)
+	return out
 
 
 func _add(item: Object) -> void:

@@ -108,7 +108,7 @@ Each player counts as loaded at the start gate once their world is warm. The gat
 
 ### `WarmupPlan` (RefCounted)
 
-`add_scene(scene)`, `add_material(material)` (a sky or fog one is left out), `add_environment(environment)`, `add_hidden(node)`, `scan(root)`, `size()`, `taken()`, `progress()`, `is_done()`, `next(count) -> Array[Object]`, `rewind()`, `clear()`, `items()`.
+`add_scene(scene)`, `add_material(material)` (a sky or fog one is left out), `add_environment(environment)`, `add_hidden(node)`, `scan(root)`, `size()`, `taken()`, `progress()`, `is_done()`, `next(count) -> Array[Object]`, `rewind()`, `clear()`, `items()`. A hidden node the level freed meanwhile is skipped by `next` and `items` (it counts as given).
 
 ### `WarmupGhost` (RefCounted, static)
 
