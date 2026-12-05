@@ -203,7 +203,7 @@ Cada tipo dibuja tres superficies (las gotas, las manchas y el charco), y cada u
    - si es un ShaderMaterial, el kit escribe la textura de la superficie en `texture_parameter` y `color` en `color_parameter`, cuando el shader los declara;
    - si es un BaseMaterial3D, el kit escribe `albedo_texture` (si no tiene uno) y `albedo_color`.
 
-   La sombra de cada mancha llega como color de vértice (`COLOR` en un shader), igual que el color de cada gota. Un shader de gotas tiene que mirar a la cámara (ver `examples/types/flat_ink.gdshader`); puede tomar su color de `COLOR` y no declarar ningún uniform.
+   La sombra de cada mancha llega como color de vértice (`COLOR` en un shader), igual que el color de cada gota. Un shader de gotas tiene que mirar a la cámara (ver `examples/types/flat_ink.gdshader`); puede tomar su color de `COLOR` y no declarar ningún uniform. Un shader que sombrea su color o lo divide en bandas lo hace en lineal, así se ve igual en la web: Compatibility toma los colores `source_color` y ALBEDO tal como vienen (`to_linear()` y `from_linear()` del ejemplo no hacen nada en los otros renderers).
 
 Todo eso anda en Compatibility y WebGL 2: los materiales del kit son StandardMaterial3D u ORMMaterial3D. En una pendiente, las normales del charco y de las manchas siguen al piso.
 

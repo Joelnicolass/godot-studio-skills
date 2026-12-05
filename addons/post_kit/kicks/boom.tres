@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PostKick" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/post_kit/core/post_kick.gd" id="1_kick"]
+
+[resource]
+script = ExtResource("1_kick")
+resource_name = "boom"
+ring_radius = 1.0
+ring_bend = 0.035
+ring_s = 0.7
+lens_pulse = 0.25
+lens_s = 0.35
+fringe_px = 8.0
+fringe_s = 0.45

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PostKick" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/post_kit/core/post_kick.gd" id="1_kick"]
+
+[resource]
+script = ExtResource("1_kick")
+resource_name = "hit"
+ring_radius = 0.25
+ring_bend = 0.012
+ring_s = 0.3
+lens_pulse = 0.0
+lens_s = 0.3
+fringe_px = 2.0
+fringe_s = 0.2

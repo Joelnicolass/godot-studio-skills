@@ -287,8 +287,9 @@ Incluilo en el shader del suelo del juego así el suelo y el pasto se encuentran
 #include "res://addons/grass_kit/field/grass_ground.gdshaderinc"
 ...
 float grass = grasskit_painted_grass(xz);          // el mapa de densidad pintado: 0 en un sendero
-vec3 ground = mix(soil, ground_color, smoothstep(0.1, 0.7, grass));
-ALBEDO = grasskit_ground_color(ground, xz, grass) * (1.0 + grasskit_ground_bands(xz, 0.12));
+vec3 ground = grasskit_from_linear(mix(grasskit_to_linear(soil), grasskit_to_linear(ground_color), smoothstep(0.1, 0.7, grass)));
+vec3 colour = grasskit_to_linear(grasskit_ground_color(ground, xz, grass));
+ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 ```
 
 - `grasskit_ground_color(rgb, xz, grass_here)`:
@@ -306,7 +307,7 @@ Los valores son uniforms globales de shader:
 
 El plugin agrega los que falten a Project Settings cada vez que arranca el editor y no toca ningún otro. Deshabilitarlo los deja, por si un shader del juego los lee. Sin el plugin, un campo los declara antes de que compilen sus propios shaders. Un solo campo por mundo los escribe.
 
-**En todos los renderers, un solo color.** Los colores compartidos de GrassKit son lineales. Forward+ y Mobile sombrean en lineal, mientras que Compatibility toma los colores `source_color` y ALBEDO tal como vienen. `grasskit_ground_color()` y las hojas convierten según `CURRENT_RENDERER` (`field/grass_color.gdshaderinc`), así el suelo bajo el pasto y el pasto lejano tienen el mismo color en los tres.
+**En todos los renderers, un solo color.** Los colores compartidos de GrassKit son lineales. Forward+ y Mobile sombrean en lineal, mientras que Compatibility toma los colores `source_color` y ALBEDO tal como vienen. `grasskit_ground_color()`, las hojas, los shaders de balanceo y las partículas de viento convierten según `CURRENT_RENDERER` (`field/grass_color.gdshaderinc`), así el suelo bajo el pasto, el pasto lejano y los props se ven igual en los tres. Un shader propio del juego que mezcla, tiñe o sombrea colores hace lo mismo: cada color por `grasskit_to_linear()`, la cuenta, y el resultado por `grasskit_from_linear()` (las dos no hacen nada fuera de Compatibility); un color × textura simple no necesita ninguna.
 
 ## La calidad (`GrassQuality`)
 

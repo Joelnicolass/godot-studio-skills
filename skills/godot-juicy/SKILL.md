@@ -39,6 +39,7 @@ No hay default. Evaluá el clip, igual que en animación.
 | Impacto / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (o CPU si el presupuesto es bajo) |
 | Flash / viñeta / hit tint | `ColorRect` + modulate, o un pass |
 | Bloom, grain, chromatic, freeze-frame look | Pass packed (`BackBufferCopy` + `ColorRect` + shader). Catálogo Godot Shaders / port Shadertoy |
+| 3D: un anillo de onda expansiva donde hay una explosión, destellos, desenfoque de velocidad, profundidad de campo, rayos de sol, viñeta (también en la web) | `PostStack` de PostKit (`fire(punto, fuerza, kick)`; `godot-post-kit`, `/add-post`) |
 | Hit-stop | Corto y **local al visual** (pausar `AnimationPlayer` / partículas). `Engine.time_scale` solo en 1P y con restore; en MP es peligroso |
 | Audio | `AudioStreamPlayer` hermano, no adentro del shader |
 
