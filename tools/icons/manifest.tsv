@@ -7,6 +7,7 @@ fsm_kit	FsmKit	emblem			addons/fsm_kit/icons/fsm_kit.svg	fsm_kit
 gesture_kit	GestureKit	emblem			addons/gesture_kit/icons/gesture_kit.svg	gesture_kit	
 grass_kit	GrassKit	emblem			addons/grass_kit/icons/grass_kit.svg	grass_kit	
 grid_kit	GridKit	emblem			addons/grid_kit/icons/grid_kit.svg	grid_kit	
+jiggle_kit	JiggleKit	emblem			addons/jiggle_kit/icons/jiggle_kit.svg	jiggle_kit	
 mp_kit	MpKit	emblem			addons/mp_kit/icons/mp_kit.svg	mp_kit	
 perception_kit	PerceptionKit	emblem			addons/perception_kit/icons/perception_kit.svg	perception_kit	
 plat_kit	PlatKit	emblem			addons/plat_kit/icons/plat_kit.svg	plat_kit	
@@ -55,6 +56,9 @@ grid_kit	GridCursor	node	Node3D	addons/grid_kit/nodes/grid_cursor.gd	addons/grid
 grid_kit	GridFog	node	Node3D	addons/grid_kit/nodes/grid_fog.gd	addons/grid_kit/icons/grid_fog.svg	fog	
 grid_kit	GridLayout	resource	Resource	addons/grid_kit/resources/grid_layout.gd	addons/grid_kit/icons/grid_layout.svg	grid_sheet	
 grid_kit	GridView3D	node	Node3D	addons/grid_kit/nodes/grid_view_3d.gd	addons/grid_kit/icons/grid_view_3d.svg	iso_tile	
+jiggle_kit	Jiggle3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd	addons/jiggle_kit/icons/jiggle_3d.svg	jelly	
+jiggle_kit	JiggleProfile	resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd	addons/jiggle_kit/icons/jiggle_profile.svg	spring	
+jiggle_kit	JiggleSphere3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd	addons/jiggle_kit/icons/jiggle_sphere_3d.svg	ball	
 mp_kit	MpActor	node	Node	addons/mp_kit/nodes/mp_actor.gd	addons/mp_kit/icons/mp_actor.svg	pawn	
 mp_kit	MpBootMenu	node	Control	addons/mp_kit/mp_boot_menu.gd	addons/mp_kit/icons/mp_boot_menu.svg	menu_window	
 mp_kit	MpCustomPipe	node	Node	addons/mp_kit/mp_custom_pipe.gd	addons/mp_kit/icons/mp_custom_pipe.svg	pipe	

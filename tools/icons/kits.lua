@@ -16,6 +16,7 @@ local kits = {
 	{ id = "gesture_kit", name = "GestureKit", color = "#ffa98c" }, -- peach
 	{ id = "grass_kit", name = "GrassKit", color = "#8fd03f" }, -- lime
 	{ id = "grid_kit", name = "GridKit", color = "#2fc4cc" }, -- cyan
+	{ id = "jiggle_kit", name = "JiggleKit", color = "#e3e84f" }, -- lemon
 	{ id = "mp_kit", name = "MpKit", color = "#3d8ef5" }, -- blue
 	{ id = "perception_kit", name = "PerceptionKit", color = "#a45ff0" }, -- violet
 	{ id = "plat_kit", name = "PlatKit", color = "#efe4c8" }, -- cream
@@ -82,6 +83,11 @@ local icons = {
 	GridFog = { "fog" },
 	GridLayout = { "grid_sheet" },
 	GridView3D = { "iso_tile" },
+
+	-- jiggle_kit
+	Jiggle3D = { "jelly" },
+	JiggleProfile = { "spring" },
+	JiggleSphere3D = { "ball" },
 
 	-- mp_kit
 	MpActor = { "pawn" },

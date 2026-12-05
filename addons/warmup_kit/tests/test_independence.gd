@@ -24,6 +24,7 @@ const OTHER_KITS: Array[String] = [
 	"stat_kit",
 	"deck_kit",
 	"dice_kit",
+	"jiggle_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
@@ -66,7 +67,8 @@ const OTHER_KITS: Array[String] = [
 	"DiceRoll",
 	"DiceRoller",
 	"DiceTray3D",
-	"Gesture"
+	"Gesture",
+	"Jiggle"
 ]
 
 

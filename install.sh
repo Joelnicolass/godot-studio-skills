@@ -43,6 +43,7 @@ SKILL_NAMES=(
   godot-dice-kit
   godot-gesture-kit
   godot-warmup-kit
+  godot-jiggle-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -77,10 +78,10 @@ Godot studio kit installer (skills + commands + subagents + addons).
   ./install.sh --all                Cursor and Claude Code
   ./install.sh --project            ./.cursor/ of cwd (./.claude/ with --claude; both with --all)
   ./install.sh --dest DIR           Skills in DIR (commands and agents alongside)
-  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|all]
+  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|all]
                                     Copy the addon into the Godot project (default: mp_kit)
                                     agent_kit is installed from godot-studio-playtest
-  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|all]
+  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|all]
                                     Addon only
   ./install.sh --agent-addon GODOT_ROOT
                                     Alias of --addon GODOT_ROOT agent_kit
@@ -481,6 +482,12 @@ install_addon() {
       echo "Enable the WarmupKit plugin (no autoload). Put a Warmup in the level (scan finds what your exports point to) with warmup_screen.tscn in screen,"
       echo "and start the match on finished. From a menu: WarmupScreen.change_scene(get_tree(), path). Start from addons/warmup_kit/examples/minimal."
       ;;
+    jiggle_kit)
+      copy_one_addon "$project" "jiggle_kit"
+      echo
+      echo "Enable the JiggleKit plugin (no autoload). Put a Jiggle3D over the soft meshes (a hat, ears, a jelly) with a preset in profile,"
+      echo "give their materials jiggle_standard.gdshader (or #include jiggle.gdshaderinc in yours) and press Wobble. Start from addons/jiggle_kit/examples/minimal."
+      ;;
     all)
       install_addon "$project" "mp_kit"
       echo
@@ -521,9 +528,11 @@ install_addon() {
       install_addon "$project" "gesture_kit"
       echo
       install_addon "$project" "warmup_kit"
+      echo
+      install_addon "$project" "jiggle_kit"
       ;;
     *)
-      echo "Unknown addon: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | all)" >&2
+      echo "Unknown addon: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | all)" >&2
       exit 1
       ;;
   esac
@@ -587,6 +596,7 @@ if [[ "$MODE" == "list" ]]; then
   echo "  - addons/dice_kit   (./install.sh --addon /path/to/godot-project dice_kit)"
   echo "  - addons/gesture_kit (./install.sh --addon /path/to/godot-project gesture_kit)"
   echo "  - addons/warmup_kit (./install.sh --addon /path/to/godot-project warmup_kit)"
+  echo "  - addons/jiggle_kit (./install.sh --addon /path/to/godot-project jiggle_kit)"
   echo
   echo "AgentKit / playtester (separate repo, this installer fetches it):"
   echo "  https://github.com/Joelnicolass/godot-studio-playtest"
@@ -641,6 +651,7 @@ install_harness() {
     echo "  dice:         godot-dice-kit"
     echo "  gestures:     godot-gesture-kit"
     echo "  warmup:       godot-warmup-kit"
+    echo "  jiggle:       godot-jiggle-kit"
     echo "  materials:    godot-material-maker"
     echo "  research:     godot-feature-research"
   fi
@@ -650,7 +661,7 @@ install_harness() {
     echo
     install_commands "$CMD_DEST"
     echo
-    echo "Done (commands). In ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /create-material, /research-feature, /create-prd, …"
+    echo "Done (commands). In ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /create-material, /research-feature, /create-prd, …"
   fi
 
   if [[ "$DO_AGENTS" -eq 1 ]]; then
