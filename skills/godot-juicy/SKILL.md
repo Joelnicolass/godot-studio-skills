@@ -39,6 +39,7 @@ No default. Evaluate the clip, same as animation.
 | Impact / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (CPU if budget is low) |
 | Flash / vignette / hit tint | `ColorRect` + modulate, or a pass |
 | Bloom, grain, chromatic, freeze-frame look | Packed pass (`BackBufferCopy` + `ColorRect` + shader). Godot Shaders catalog / Shadertoy port |
+| 3D: a shockwave ring where a blast is, glare, speed blur, depth of field, god rays, vignette (also on the web) | PostKit's `PostStack` (`fire(point, strength, kick)`; `godot-post-kit`, `/add-post`) |
 | Hit-stop | Short and **local to the visual** (pause `AnimationPlayer` / particles). `Engine.time_scale` only in 1P and restore; dangerous on MP |
 | Audio | Sibling `AudioStreamPlayer`, not inside the shader |
 

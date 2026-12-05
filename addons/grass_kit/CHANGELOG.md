@@ -1,5 +1,11 @@
 # GrassKit changelog
 
+## 0.3.1
+
+- **The props look the same on the web.** `sway_leaves`, `sway_solid` and the wind particles (`wind_drift`) now tint, recolor, shade and add moss in linear, as the blades and the ground already did: in Compatibility (the web's renderer), which takes colours as they are, the leaves came out darker and their palette mix off. Forward+ and Mobile draw exactly as before. The example's hills do the same, and the README's ground recipe shows how.
+
+Nothing to update in your project. A game shader of its own that mixes or shades colours can use `grasskit_to_linear()` and `grasskit_from_linear()` from `field/grass_color.gdshaderinc`.
+
 ## 0.3.0
 
 - **The wind moves the rest of the world** (`addons/grass_kit/wind/`), from the Agsy runner: trees, bushes, maize, flowers and fences bend, wobble and flutter with the grass's gusts, and pollen, leaves and streaks drift with them. One wind, no other kit needed.

@@ -287,8 +287,9 @@ Include it in the game's ground shader so the ground and the grass meet without 
 #include "res://addons/grass_kit/field/grass_ground.gdshaderinc"
 ...
 float grass = grasskit_painted_grass(xz);          // the painted density map: 0 on a path
-vec3 ground = mix(soil, ground_color, smoothstep(0.1, 0.7, grass));
-ALBEDO = grasskit_ground_color(ground, xz, grass) * (1.0 + grasskit_ground_bands(xz, 0.12));
+vec3 ground = grasskit_from_linear(mix(grasskit_to_linear(soil), grasskit_to_linear(ground_color), smoothstep(0.1, 0.7, grass)));
+vec3 colour = grasskit_to_linear(grasskit_ground_color(ground, xz, grass));
+ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 ```
 
 - `grasskit_ground_color(rgb, xz, grass_here)`:
@@ -306,7 +307,7 @@ The values are global shader uniforms:
 
 The plugin adds the missing ones to Project Settings each time the editor starts and touches no other. Disabling it leaves them, in case a game shader reads them. Without the plugin, a field declares them before its own shaders compile. One field per world writes them.
 
-**Every renderer, one colour.** GrassKit's shared colours are linear. Forward+ and Mobile shade in linear, while Compatibility takes `source_color` colours and ALBEDO as they are. `grasskit_ground_color()` and the blades convert by `CURRENT_RENDERER` (`field/grass_color.gdshaderinc`), so the ground under the grass and the far grass are the same colour in all three.
+**Every renderer, one colour.** GrassKit's shared colours are linear. Forward+ and Mobile shade in linear, while Compatibility takes `source_color` colours and ALBEDO as they are. `grasskit_ground_color()`, the blades, the sway shaders and the wind particles convert by `CURRENT_RENDERER` (`field/grass_color.gdshaderinc`), so the ground under the grass, the far grass and the props look the same in all three. A game's own shader that mixes, tints or shades colours does the same: each colour through `grasskit_to_linear()`, the math, the result through `grasskit_from_linear()` (both do nothing outside Compatibility); a plain colour × texture needs neither.
 
 ## The quality (`GrassQuality`)
 

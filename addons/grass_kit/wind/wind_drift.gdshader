@@ -5,12 +5,14 @@
 // The box turns with the emitter's heading only, never its pitch, so a camera looking down still
 // has it around its target. Particles live in world space (the emitter's local_coords off), so a
 // camera that carries the emitter runs through them. Presentation only. wind_particles.tscn has
-// three emitters with this shader (pollen, leaves, streaks).
+// three emitters with this shader (pollen, leaves, streaks). Each particle's shade is applied in
+// linear (grass_color.gdshaderinc), so it looks the same in every renderer.
 //
 // Adapted from the Agsy runner (field-game, wind_drift.gdshader).
 
 shader_type particles;
 
+#include "res://addons/grass_kit/field/grass_color.gdshaderinc"
 #include "res://addons/grass_kit/field/grass_wind.gdshaderinc"
 
 group_uniforms spawn;
@@ -73,7 +75,7 @@ void start() {
 	// x: phase, y: age (0..1), z: size, w: a random turn axis.
 	CUSTOM = vec4(rand(seed, 4u), 0.0, mix(size_m.x, size_m.y, rand(seed, 5u)), rand(seed, 6u));
 	float shade = 1.0 + (rand(seed, 7u) - 0.5) * 2.0 * color_variation;
-	COLOR = vec4(color.rgb * shade, 0.0);
+	COLOR = vec4(grasskit_from_linear(grasskit_to_linear(color.rgb) * shade), 0.0);
 }
 
 void process() {

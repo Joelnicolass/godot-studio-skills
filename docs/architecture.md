@@ -189,6 +189,7 @@ Each kit is an addon copied into the game with `./install.sh --addon <project> <
 | Touch gestures (swipe, double tap, long press, pinch, twist) | GestureKit | `/add-gestures` | `addons/gesture_kit/examples/minimal/` |
 | A hitch the first time an effect appears (warm shaders behind a loading screen) | WarmupKit | `/add-warmup` | `addons/warmup_kit/examples/minimal/` |
 | Soft parts that jiggle (a hat, ears, a tail, a belly, a jelly) | JiggleKit | `/add-jiggle` | `addons/jiggle_kit/examples/minimal/` |
+| Post-process on the web too (depth of field, speed blur, glare, shockwaves, god rays, AO, vignette) | PostKit | `/add-post` | `addons/post_kit/examples/minimal/` |
 
 The minimal example is the smallest integration that works; each kit's README explains its code and adds tips and recommendations. What the kit does not do (the rules, the score, how an RTS unit moves) stays in the game.
 

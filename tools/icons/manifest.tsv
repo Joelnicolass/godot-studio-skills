@@ -11,6 +11,7 @@ jiggle_kit	JiggleKit	emblem			addons/jiggle_kit/icons/jiggle_kit.svg	jiggle_kit
 mp_kit	MpKit	emblem			addons/mp_kit/icons/mp_kit.svg	mp_kit	
 perception_kit	PerceptionKit	emblem			addons/perception_kit/icons/perception_kit.svg	perception_kit	
 plat_kit	PlatKit	emblem			addons/plat_kit/icons/plat_kit.svg	plat_kit	
+post_kit	PostKit	emblem			addons/post_kit/icons/post_kit.svg	post_kit	
 prop_kit	PropKit	emblem			addons/prop_kit/icons/prop_kit.svg	prop_kit	
 rts_kit	RtsKit	emblem			addons/rts_kit/icons/rts_kit.svg	rts_kit	
 spill_kit	SpillKit	emblem			addons/spill_kit/icons/spill_kit.svg	spill_kit	
@@ -106,6 +107,9 @@ perception_kit	PerceptionSensor3D	node	Area3D	addons/perception_kit/sensors/perc
 perception_kit	PerceptionTarget2D	node	Area2D	addons/perception_kit/sensors/perception_target_2d.gd	addons/perception_kit/icons/perception_target_2d.svg	bullseye	2d
 perception_kit	PerceptionTarget3D	node	Area3D	addons/perception_kit/sensors/perception_target_3d.gd	addons/perception_kit/icons/perception_target_3d.svg	bullseye	3d
 plat_kit	PlatMotor	node	Node	addons/plat_kit/plat_motor.gd	addons/plat_kit/icons/plat_motor.svg	jump	
+post_kit	PostKick	resource	Resource	addons/post_kit/core/post_kick.gd	addons/post_kit/icons/post_kick.svg	shockwave	
+post_kit	PostPreset	resource	Resource	addons/post_kit/core/post_preset.gd	addons/post_kit/icons/post_preset.svg	bars	
+post_kit	PostStack	node	Node	addons/post_kit/nodes/post_stack.gd	addons/post_kit/icons/post_stack.svg	lens	
 prop_kit	PropBatch3D	node	Node3D	addons/prop_kit/draw/prop_batch_3d.gd	addons/prop_kit/icons/prop_batch_3d.svg	forest	
 prop_kit	PropFlatGround	resource	PropGround	addons/prop_kit/core/prop_flat_ground.gd	addons/prop_kit/icons/prop_flat_ground.svg	slab	
 prop_kit	PropGround	resource	Resource	addons/prop_kit/core/prop_ground.gd	addons/prop_kit/icons/prop_ground.svg	hill	

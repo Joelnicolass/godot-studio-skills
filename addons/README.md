@@ -23,6 +23,7 @@ Reusable pieces of the framework. Copy them to `res://addons/<name>/` in **each*
 | `gesture_kit` | Touch gestures Godot does not have: a tap with one, two or three fingers, double tap, long press, swipe, drag with the velocity on release, two-finger pinch and twist. A `GestureArea` (Control) that reports with signals and presses Input Map actions from the inspector, and a plain-data `GestureReader`. The mouse is a finger (Alt + drag is two). No stick or buttons (Godot has them), no camera or rules |
 | `warmup_kit` | A loading screen that warms shaders: a `Warmup` draws once, behind the screen and in front of the camera, what the level shows later (effects, bullets, enemies, materials), as copies with no game code, so nothing hitches the first time it appears; `scan` finds it in the exports. A `WarmupScreen` covers a scene change and loads it on a thread. No network, no rules |
 | `jiggle_kit` | Soft parts that jiggle: a `Jiggle3D` bends a hat, ears, a tail, a belly or a jelly on the GPU with a small lattice of springs, so they sway, lag and settle as the body moves; held on one side, kept out of a head with `JiggleSphere3D`, numbers in a `JiggleProfile` with presets, a Wobble button in the editor. No physics bodies, no network, no rules |
+| `post_kit` | Post-process that also runs on the web: a `PostStack` draws soft far depth of field, a speed blur, glare, shockwave rings (`fire()`), god rays, depth-only ambient occlusion and a vignette in one full-screen pass, in Compatibility (WebGL 2), Forward+ and Mobile; presets low, medium and high, a look material with the numbers, shown in the 3D view, Compatibility's tonemapper undone so the colours do not shift. No camera shake, no network, no rules |
 | `bot_kit` | Bots that play your character like a person, 3D: they press a player's keys (an `Input` of their own), see the nearest enemy with no wall in between, aim with a person's limits, pick the weapon by distance, walk the navmesh to goals and get out of where they are stuck; your own behaviours as child nodes, difficulty presets; `BotBrain` picks by score with no body (turns, cards, strategy). No network, no weapons or health |
 
 Every addon ships a **minimal example** (`examples/minimal_2d/` or `examples/minimal_3d/`: the smallest integration that works, F6) and, in its README, that code explained with **tips and recommendations**. The table with all of them is in the [repo README](../README.md#each-kits-examples).
@@ -55,4 +56,5 @@ Install into a project:
 ./install.sh --addon /path/to/godot-project gesture_kit
 ./install.sh --addon /path/to/godot-project warmup_kit
 ./install.sh --addon /path/to/godot-project jiggle_kit
+./install.sh --addon /path/to/godot-project post_kit
 ```

@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/post_kit/shaders/post.gdshader" id="1_post"]
+
+[resource]
+resource_name = "post_default"
+render_priority = 127
+shader = ExtResource("1_post")
