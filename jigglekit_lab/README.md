@@ -1,0 +1,17 @@
+# jigglekit_lab
+
+- **Qué es:** un proyecto Godot chico que corre el ejemplo, los tests, el chequeo del editor y la sonda de capturas de JiggleKit sin ningún juego.
+- **Qué no es:** un juego. `addons/jiggle_kit` es un symlink a la copia canónica del kit. Usa el renderer Compatibility, el que recibe un build web.
+- **Quién habla con quién:** nadie más. Los tests arman sus propias mallas y nodos Jiggle3D, hacen avanzar la grilla con frames fijos y leen lo que se escribió en los materiales, sin pantalla.
+- **Verificar:** `godot --headless --path jigglekit_lab --script res://addons/jiggle_kit/tests/jiggle_test_runner.gd` → `JIGGLEKIT TESTS PASS (n)`. La primera vez, importá una vez antes (`godot --headless --path jigglekit_lab --import`). El proyecto tiene prendidos los avisos estrictos de GDScript (`untyped_declaration` y `unsafe_*`).
+- **Instalar en un proyecto vacío:** creá una carpeta con un `project.godot` mínimo, corré `./install.sh --addon-only <carpeta> jiggle_kit` desde la raíz del repo, importá (`godot --headless --path <carpeta> --import`) y corré ahí los tests del kit (`--script res://addons/jiggle_kit/tests/jiggle_test_runner.gd`). Tiene que dar el mismo `PASS`.
+- **Jugar:** abrí el proyecto y apretá F5: el caminante camina, gira y salta, su sombrero se bambolea y no se mete en la cabeza, sus orejas se curvan en un giro; Espacio salta, y un clic en la gelatina la hace temblar ahí.
+- **Mirarlo:** `godot --path jigglekit_lab --script res://probe/shot.gd -- <carpeta> [segundos...]` abre el ejemplo en una ventana de 960 × 540 y guarda una captura en cada momento (0.5, 1, 1.6 y 2.2 s por defecto). Imprime `JIGGLE SHOT <archivo>` por captura y el desplazamiento más grande de la grilla de cada Jiggle3D. Sumá `--rendering-method forward_plus` (o `mobile`) para mirar Forward+ (o Mobile). Probado en una Mac: Compatibility (OpenGL), Forward+ y Mobile (Metal), el doblez, sus normales y la bola de la cabeza, sin errores de shader.
+- **En la web:** exportá el ejemplo con un preset Web (Compatibility), servilo y abrilo en un navegador con la pestaña al frente (una pestaña oculta recibe pocos frames, y sus frames largos se simulan más cortos, así que se ve más lento). Probado en WebGL 2: el mismo doblez, sin errores de shader.
+- **Chequeo del editor:** `godot --headless --editor --path jigglekit_lab -- --jigglekit-editor-check` → `JIGGLEKIT EDITOR CHECK PASS (n)`.
+  - El plugin `editor_check` solo actúa con ese argumento; sin él, el lab abre normal.
+  - Mira que `Jiggle3D`, `JiggleSphere3D` y `JiggleProfile` sean clases con sus íconos, abre `minimal.tscn` (sin avisos, nada corre en el editor, cada material como en el archivo, la grilla dibujada por el gizmo).
+  - Por el inspector: sus campos y el botón **Wobble**; sostener el sombrero arriba (la capa sostenida del gizmo sube) y una grilla demasiado grande (un aviso), cada uno deshecho con el atajo.
+  - **Wobble** sacude el sombrero unos segundos solo a través del RenderingServer: una copia guardada mientras tanto no lleva ningún override ni ningún valor del kit; después se detiene, queda quieto y suelta sus copias. Una grilla nueva mientras se sacude lo frena (deshecho con el atajo).
+  - **Fit to parent mesh** de un JiggleSphere3D toma el radio de la cabeza, y el atajo lo deshace en un paso.
+  - Nunca guarda el ejemplo: guarda una copia en `editor_check/tmp`, la revisa y la borra. Al final comprueba que el ejemplo en disco no cambió.
