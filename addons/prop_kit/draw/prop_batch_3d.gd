@@ -24,6 +24,12 @@ static var draw_anywhere := false
 ## Optional: `func(prop: Node3D, part: MeshInstance3D) -> Mesh`, the mesh to draw for that part
 ## (another look for the same prop, a level of detail...). Null answer = draw the part's own mesh.
 var mesh_of := Callable()
+## Optional: `func(prop: Node3D, part: MeshInstance3D) -> Color`, the instance custom data of that
+## part, for a shader that reads INSTANCE_CUSTOM (how a kind of tree sways in the wind, a tint...).
+## With it, the batches carry custom data and white instance colours (in Compatibility, Godot 4.7
+## hands a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the
+## props are batched, or call `rebuild_all()`.
+var custom_data_of := Callable()
 
 ## Chunk -> the parts drawn there; chunk -> its MultiMeshInstance3D nodes.
 var _parts: Dictionary[Vector2i, Array] = {}
@@ -170,18 +176,30 @@ func _build_chunk(chunk: Vector2i) -> void:
 		]
 		if not groups.has(key):
 			groups[key] = []
-		groups[key].append(to_local * part.global_transform)
+		var custom := Color(0.0, 0.0, 0.0, 0.0)
+		if custom_data_of.is_valid():
+			var data: Variant = custom_data_of.call(prop, part)
+			if data is Color:
+				custom = data
+		groups[key].append([to_local * part.global_transform, custom])
 		part.visible = false
 	_parts[chunk] = kept
 	var draws: Array = []
+	var with_custom := custom_data_of.is_valid()
 	for key in groups:
-		var transforms: Array = groups[key]
+		var instances: Array = groups[key]
 		var multimesh := MultiMesh.new()
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.use_custom_data = with_custom
+		multimesh.use_colors = with_custom
 		multimesh.mesh = key[0]
-		multimesh.instance_count = transforms.size()
-		for i in transforms.size():
-			multimesh.set_instance_transform(i, transforms[i])
+		multimesh.instance_count = instances.size()
+		for i in instances.size():
+			var instance: Array = instances[i]
+			multimesh.set_instance_transform(i, instance[0])
+			if with_custom:
+				multimesh.set_instance_custom_data(i, instance[1])
+				multimesh.set_instance_color(i, Color.WHITE)
 		var draw := MultiMeshInstance3D.new()
 		draw.name = "Batch"
 		draw.multimesh = multimesh

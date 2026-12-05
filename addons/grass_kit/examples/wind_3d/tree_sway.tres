@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GrassSway" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="1_sway"]
+[ext_resource type="Material" path="res://addons/grass_kit/examples/wind_3d/lone_trunk_material.tres" id="2_trunk"]
+[ext_resource type="Material" path="res://addons/grass_kit/examples/wind_3d/lone_crown_material.tres" id="3_crown"]
+
+[resource]
+script = ExtResource("1_sway")
+bend_m = 0.7
+height_m = 3.7
+wobble_m = 0.08
+wobble_hz = 0.35
+materials = Array[ShaderMaterial]([ExtResource("2_trunk"), ExtResource("3_crown")])

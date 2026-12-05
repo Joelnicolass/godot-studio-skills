@@ -1,5 +1,11 @@
 # Changelog de PropKit
 
+## 0.3.0
+
+- **Datos por instancia en los lotes.** `PropBatch3D.custom_data_of`: `func(prop, part) -> Color`, el INSTANCE_CUSTOM de cada parte dibujada en lote, para un shader que lo lee (cómo se mece un tipo de árbol en el viento, un tinte por tipo). Con él, los lotes llevan datos propios y colores por instancia en blanco (en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a COLOR cuando no tiene colores por instancia). Sin él, nada cambia.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.2.5
 
 - **Hornear sin pantalla no tira errores:** **Bake** guarda la escena antes de hornear. En un editor sin pantalla (`--headless`) ahora la guarda sin miniatura, porque no hay vista de la que sacarla y Godot reportaba `Parameter "t" is null`. Con pantalla, todo sigue igual.

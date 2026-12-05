@@ -124,6 +124,7 @@ Agregá un **PropBatch3D** y poné en **props** los padres de los props (los Pro
 - **`refresh(prop)`** después de ocultar un prop o moverlo dentro de su cuadrado.
 - **`rebuild_all()`** después de agregar props o de cambiar lo que responde `mesh_of`.
 - **`mesh_of`** (`func(prop, part) -> Mesh`) dibuja otro aspecto para el mismo prop, como el árbol de otro bioma, sin tocar la escena.
+- **`custom_data_of`** (`func(prop, part) -> Color`) le da a cada parte dibujada en lote su INSTANCE_CUSTOM, para un shader que lo lee: cómo se mece ese tipo de árbol en el viento, un tinte por tipo. Los lotes llevan entonces datos propios y colores por instancia en blanco (en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a COLOR cuando no tiene colores por instancia). Asignalo antes de que se armen los lotes, o llamá a `rebuild_all()`.
 - **Dónde no dibuja:** en el editor (cada prop se muestra solo, para moverlo), en un servidor dedicado o headless, y en una parte con materiales por superficie, que queda como está.
 
 En 2D no hay lotes: Godot ya agrupa los sprites.

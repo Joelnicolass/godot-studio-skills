@@ -4,12 +4,12 @@ class_name GrassWind
 extends Resource
 
 ## The wind of a world, shared by every shader that wants it: a GrassField3D's blades, and the
-## game's own ground, trees or particles through `field/grass_wind.gdshaderinc` (global shader
-## uniforms). Bands of wind travel across the ground along `direction` at `speed`, shaped by a
+## game's own ground, and trees, plants and particles (the `wind/` folder) through
+## `field/grass_wind.gdshaderinc` (global shader uniforms). Bands of wind travel across the ground along `direction` at `speed`, shaped by a
 ## seamless `noise`; their crests are gusts. A new direction or strength is reached over
 ## `blend_time` (a storm rising), and the pattern never jumps: its position is carried frame by
-## frame. A field ticks its wind once a frame; several fields can share one. The uniforms are in
-## GrassGlobals.
+## frame. A field ticks its wind once a frame, or a GrassWindTicker in a world with no field; several
+## can share one. The uniforms are in GrassGlobals.
 
 ## Where the wind blows to on the ground plane (x, z).
 @export var direction := Vector2(0.8, 0.6)

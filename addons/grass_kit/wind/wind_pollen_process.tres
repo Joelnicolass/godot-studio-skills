@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/grass_kit/wind/wind_drift.gdshader" id="1_drift"]
+
+[resource]
+resource_local_to_scene = true
+resource_name = "pollen"
+shader = ExtResource("1_drift")
+shader_parameter/wind_push = 5.0
+shader_parameter/rise_m_s = 0.15
+shader_parameter/wander_m_s = 0.5
+shader_parameter/tumble_turns_s = 0.0
+shader_parameter/stretch_s = 0.0
+shader_parameter/size_m = Vector2(0.14, 0.24)
+shader_parameter/aspect = 1.0
+shader_parameter/color = Color(1, 0.98, 0.85, 1)
+shader_parameter/color_variation = 0.15
+shader_parameter/calm_alpha = 0.6
+shader_parameter/fade = 0.12

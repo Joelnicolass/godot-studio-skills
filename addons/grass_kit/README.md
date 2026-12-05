@@ -240,6 +240,44 @@ El viento del mundo, compartido: el campo lo hace avanzar y cualquier shader lo 
 - **Compartido.** Varios campos pueden compartir un viento; avanza una vez por cuadro.
 - **En las hojas.** Una brisa pareja más ráfagas donde crestan las bandas del ruido. Cada hoja también tiembla a través del viento con su propia fase, y las ráfagas aclaran las puntas que pasan.
 - **Para otros shaders.** `field/grass_wind.gdshaderinc` da `grasskit_wind_wave(xz)` (0..1), `grasskit_wind_gust(xz)` y `grasskit_wind_push(xz)`.
+- **Sin campo.** Un mundo cuyos árboles o partículas se mueven sin un GrassField3D: un nodo `GrassWindTicker` con el viento lo hace avanzar en cada frame (también en el editor).
+
+## Árboles, plantas y partículas en el viento (`wind/`)
+
+El mismo viento mueve el resto del mundo: árboles, arbustos, maíz, flores y alambrados se doblan y se mecen con las ráfagas del pasto, y el polen, las hojas y las estelas van a la deriva con él. Todo está en `addons/grass_kit/wind/` y corre en Compatibility y WebGL 2 (sin uniforms por instancia).
+
+**Cómo se mueve un tipo de prop: `GrassSway`** (un Resource, uno por tipo, en el tipo propio del juego: `@export var sway: GrassSway`). Sus números viven solo ahí.
+
+| | |
+|---|---|
+| `bend_m` | Cuánto se dobla la punta en una ráfaga plena con el viento a fuerza 1 (menos en una brisa; 0: quieto, como una piedra) |
+| `height_m` | La altura donde se mueve del todo; lo de abajo se mueve menos (al cuadrado). La inclinación tiene tope en `max_lean` (un uniform del material, 0,45) de esta altura |
+| `wobble_m`, `wobble_hz` | Un vaivén propio a fuerza 1 (hasta la mitad más en una ráfaga), cada modelo a su fase |
+| `materials` | Materiales de modelos de este tipo dibujados solos: les escribe sus números, también en el editor |
+| `custom_data() -> Color` | Lo que leen los shaders: x vaivén, y frecuencia, z curva, w altura |
+| `static prepare(multimesh)`, `write_to(multimesh, i)` | Muchos modelos: el balanceo por instancia, así el tronco y las hojas de un árbol (dos materiales) se doblan juntos |
+| `apply_to(material)` | Un material desde código (lo que `materials` hace con su lista) |
+
+```gdscript
+GrassSway.prepare(multimesh)          # antes de instance_count
+multimesh.instance_count = spots.size()
+for i in spots.size():
+	multimesh.set_instance_transform(i, spots[i])
+	tree_type.sway.write_to(multimesh, i)
+```
+
+`prepare` también prende los colores por instancia, en blanco: en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a `COLOR` cuando no tiene colores por instancia. Un dibujante por lotes que pide los datos de cada instancia con un enganche puede recibir `func(prop, part): return <el tipo del prop>.sway.custom_data()`.
+
+**Los shaders.** El pie del modelo tiene que estar en su origen: la curva crece desde ahí. Sirve cualquier escala, incluso distinta en cada eje.
+
+- `sway_leaves.gdshader`: hojas, pétalos, maíz, matas (tarjetas recortadas por el alfa de la textura, dibujadas de los dos lados). `recolor` opcional con dos colores; con `gust_lighten`, las ráfagas que pasan se ven como bandas claras. Las hojas también tienen, como uniforms del material, `branch_sway` (las partes de afuera de la copa se mecen alrededor del tronco) y `flutter` (un temblor rápido a lo largo de la planta). Los dos son una parte de la curva de cada tipo, así un material que comparten un tipo alto y uno bajo queda liviano en el bajo.
+- `sway_solid.gdshader`: corteza, tallos, alambrados, piedras, con musgo opcional en las caras que miran arriba. Ramas y temblor quedan en 0, así la corteza se mueve igual que sus hojas.
+- `grass_sway.gdshaderinc` para los shaders propios del juego: `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);` y `grasskit_sway_shade(MODEL_MATRIX)` (un tono por modelo). Con `bend_from_color`, una mata se dobla según el rojo de su color de vértice (0 raíz, 1 punta) en vez de su altura. Doblado, la punta baja un poco, así hace un arco.
+- La fase y el tono salen de dónde está parado el modelo, a un cuarto de metro: para props quietos (uno que se mueve cambia de fase mientras avanza).
+
+**Partículas de viento.** Poné `wind/wind_particles.tscn` debajo de la cámara: polen, hojitas y estelas que nacen en una caja alrededor de ella, en el espacio del mundo (la cámara las atraviesa), van a la deriva con el empuje del viento y se ven más en una ráfaga. La caja gira con el rumbo de la cámara, nunca con su inclinación, así una cámara que mira hacia abajo no la pierde; las estelas miran a la cámara. Su raíz, un `GrassWindParticles`, fija para los tres emisores `box_center_m`, `box_half_m` (x derecha, y arriba, z atrás: -z es adelante) y `amount_ratio`, que un ajuste de calidad puede escalar; cada copia tiene los suyos. El material `wind_drift.gdshader` de cada emisor guarda su aspecto: velocidades, tamaño, color (tal cual se elige) y fundido; las tarjetas usan `soft_dot.png`.
+
+Ejemplo: `examples/wind_3d/wind_3d.tscn` (un bosquecito en MultiMesh con un GrassSway por tipo, un árbol suelto cuyos materiales están en el GrassSway de los árboles, las partículas debajo de la cámara; Espacio: brisa o tormenta).
 
 ## El suelo del juego (`grass_ground.gdshaderinc`)
 

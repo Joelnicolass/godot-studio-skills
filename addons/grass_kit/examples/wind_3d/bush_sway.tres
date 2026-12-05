@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GrassSway" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="1_sway"]
+
+[resource]
+script = ExtResource("1_sway")
+bend_m = 0.22
+height_m = 0.8
+wobble_m = 0.05
+wobble_hz = 0.8
