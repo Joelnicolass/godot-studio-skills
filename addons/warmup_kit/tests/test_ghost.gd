@@ -80,7 +80,9 @@ func test_a_3d_ghost_draws_what_the_scene_draws_and_runs_nothing() -> void:
 	check(not ghost.get_node_or_null("Sound") is AudioStreamPlayer3D, "no sound")
 	check(not ghost.get_node_or_null("Eye") is Camera3D, "no camera")
 	var ghost_sparks := ghost.get_node_or_null("Sparks") as GPUParticles3D
-	check(ghost_sparks != null and ghost_sparks.emitting, "particles that wait emit in the ghost")
+	tree.root.add_child(ghost)
+	check(ghost_sparks != null and ghost_sparks.emitting, "particles that wait emit in the ghost, once it is drawn")
+	tree.root.remove_child(ghost)
 	check(
 		ghost_sparks != null and ghost_sparks.amount == WarmupGhost.GHOST_PARTICLES,
 		"a few of them (%d)" % (ghost_sparks.amount if ghost_sparks != null else -1)
@@ -328,3 +330,57 @@ func test_a_viewport_texture_is_left_out() -> void:
 	check(ghost != null and not ghost.get_node("View") is SubViewport, "the viewport stands in")
 	if ghost != null:
 		ghost.free()
+
+
+func test_particles_copied_outside_the_tree_emit_once_inside_with_no_error() -> void:
+	var catch := InsideTreeErrors.new()
+	OS.add_logger(catch)
+	var root := Node3D.new()
+	root.name = "Sparks"
+	var cpu := CPUParticles3D.new()
+	cpu.name = "Cpu"
+	cpu.emitting = false
+	root.add_child(cpu)
+	var gpu := GPUParticles3D.new()
+	gpu.name = "Gpu"
+	gpu.emitting = false
+	root.add_child(gpu)
+	var ghost := WarmupGhost.of_scene(pack(root))
+	var before := catch.take()
+	tree.root.add_child(ghost)
+	var ghost_cpu := ghost.get_node("Cpu") as CPUParticles3D
+	var ghost_gpu := ghost.get_node("Gpu") as GPUParticles3D
+	check(ghost_cpu.emitting and ghost_gpu.emitting, "both emit once the copy is in the tree")
+	var after := catch.take()
+	OS.remove_logger(catch)
+	check(before == 0 and after == 0, "no «not inside tree» error (%d before, %d after)" % [before, after])
+	ghost.free()
+
+
+## Counts the engine errors about a node that is not in the tree.
+class InsideTreeErrors:
+	extends Logger
+	var _count := 0
+	var _lock := Mutex.new()
+
+	func _log_error(
+		_function: String,
+		_file: String,
+		_line: int,
+		code: String,
+		rationale: String,
+		_editor_notify: bool,
+		_error_type: int,
+		_script_backtraces: Array[ScriptBacktrace],
+	) -> void:
+		if (code + rationale).contains("is_inside_tree"):
+			_lock.lock()
+			_count += 1
+			_lock.unlock()
+
+	func take() -> int:
+		_lock.lock()
+		var seen := _count
+		_count = 0
+		_lock.unlock()
+		return seen

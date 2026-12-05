@@ -1,7 +1,8 @@
 // GrassKit's wind, for any shader: the grass reads it, and so can the ground (bands of light
 // crossing it), trees' leaves or particles, all with the same gusts. Include it with
 //   #include "res://addons/grass_kit/field/grass_wind.gdshaderinc"
-// The values are global uniforms a GrassWind writes every frame (a GrassField3D ticks it).
+// The values are global uniforms a GrassWind writes every frame (a GrassField3D or a GrassWindTicker
+// ticks it). Trees and plants sway with it through wind/grass_sway.gdshaderinc.
 
 // x, y: where the wind blows to on the ground (x, z), normalised. z: its strength (0 calm, 1 a
 // storm). w: the size of a band of wind (m).

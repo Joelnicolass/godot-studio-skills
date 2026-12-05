@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/grass_kit/wind/wind_drift.gdshader" id="1_drift"]
+
+[resource]
+resource_local_to_scene = true
+resource_name = "leaves"
+shader = ExtResource("1_drift")
+shader_parameter/wind_push = 6.0
+shader_parameter/rise_m_s = -0.6
+shader_parameter/wander_m_s = 0.7
+shader_parameter/tumble_turns_s = 1.2
+shader_parameter/stretch_s = 0.0
+shader_parameter/size_m = Vector2(0.26, 0.4)
+shader_parameter/aspect = 0.5
+shader_parameter/color = Color(0.6, 0.78, 0.3, 1)
+shader_parameter/color_variation = 0.3
+shader_parameter/calm_alpha = 0.6
+shader_parameter/fade = 0.12

@@ -240,6 +240,44 @@ The world's wind, shared: the field ticks it, and any shader can read it.
 - **Shared.** Several fields can share one wind; it moves once a frame.
 - **In the blades.** A steady breeze plus gusts where the noise's bands crest. Each blade also shivers across the wind at its own phase, and gusts lighten the tips they pass.
 - **For other shaders.** `field/grass_wind.gdshaderinc` gives `grasskit_wind_wave(xz)` (0..1), `grasskit_wind_gust(xz)` and `grasskit_wind_push(xz)`.
+- **With no field.** A world whose trees or particles sway with no GrassField3D: a `GrassWindTicker` node with the wind moves it every frame (in the editor too).
+
+## Trees, plants and particles in the wind (`wind/`)
+
+The same wind moves the rest of the world: trees, bushes, maize, flowers and fences bend and sway with the grass's gusts, and pollen, leaves and streaks drift with it. Everything is in `addons/grass_kit/wind/` and runs on Compatibility and WebGL 2 (no uniform per instance).
+
+**How a kind of prop moves: `GrassSway`** (a Resource, one per kind, on the game's own type: `@export var sway: GrassSway`). Its numbers live there only.
+
+| | |
+|---|---|
+| `bend_m` | How far the top bends away in a full gust at the wind's strength 1 (less in a breeze; 0: still, like a rock) |
+| `height_m` | The height where it moves fully; lower parts move less (by the square). The lean is capped at `max_lean` (a material uniform, 0.45) of this height |
+| `wobble_m`, `wobble_hz` | A back-and-forth of its own at strength 1 (up to half again in a gust), each model at its own phase |
+| `materials` | Materials of models of this kind drawn on their own: it writes its numbers to them, in the editor too |
+| `custom_data() -> Color` | What the shaders read: x wobble, y rate, z bend, w height |
+| `static prepare(multimesh)`, `write_to(multimesh, i)` | Many models: the sway per instance, so a tree's bark and leaves (two materials) bend as one |
+| `apply_to(material)` | One material from code (what `materials` does for its list) |
+
+```gdscript
+GrassSway.prepare(multimesh)          # before instance_count
+multimesh.instance_count = spots.size()
+for i in spots.size():
+	multimesh.set_instance_transform(i, spots[i])
+	tree_type.sway.write_to(multimesh, i)
+```
+
+`prepare` also turns on white instance colours: in Compatibility, Godot 4.7 hands a MultiMesh's custom data to `COLOR` when it has no instance colours. A batcher that asks for each instance's custom data with a hook can be given `func(prop, part): return <the prop's kind>.sway.custom_data()`.
+
+**The shaders.** The model's foot must be at its origin: the bend grows from there. Any scale works, even a different one on each axis.
+
+- `sway_leaves.gdshader`: leaves, petals, maize, tufts (cards cut by the texture's alpha, both sides drawn). Optional two-colour `recolor`; `gust_lighten` makes passing gusts read as bright bands. Leaves also have, as material uniforms, `branch_sway` (the crown's outer parts bob around the trunk) and `flutter` (a quick ripple along the plant). Both are shares of each kind's bend, so one material shared by a tall and a short kind stays light on the short one.
+- `sway_solid.gdshader`: bark, stems, fences, rocks, with optional moss on the faces that look up. Branches and flutter stay at 0, so bark moves exactly with its leaves.
+- `grass_sway.gdshaderinc` for the game's own shaders: `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);` and `grasskit_sway_shade(MODEL_MATRIX)` (a shade per model). With `bend_from_color`, a tuft bends by its vertex colour's red (0 root, 1 tip) instead of its height. Bent, the top dips a little, so it arcs.
+- The phase and the shade come from where a model stands, to a quarter metre: for props that stand still (one that moves changes its phase as it goes).
+
+**Wind particles.** Put `wind/wind_particles.tscn` under the camera: pollen, small leaves and streaks born in a box around it, in world space (the camera runs through them), drifting with the wind's push and showing more in a gust. The box turns with the camera's heading, never its pitch, so a camera looking down keeps it; streaks face the camera. Its root, a `GrassWindParticles`, sets for all three emitters `box_center_m`, `box_half_m` (x right, y up, z back: -z is ahead) and `amount_ratio`, which a quality setting can scale; each copy has its own. Each emitter's `wind_drift.gdshader` material keeps its look: speeds, size, colour (as picked) and fade; the cards use `soft_dot.png`.
+
+Example: `examples/wind_3d/wind_3d.tscn` (a grove in MultiMeshes with a GrassSway per kind, a lone tree whose materials are in the trees' GrassSway, the particles under the camera; Space: a breeze or a storm).
 
 ## The game's ground (`grass_ground.gdshaderinc`)
 
