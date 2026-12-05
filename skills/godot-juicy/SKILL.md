@@ -34,6 +34,7 @@ No hay default. Evaluá el clip, igual que en animación.
 | Efecto | Herramienta típica |
 |--------|-------------------|
 | Squash, punch, fade, knockback **visual** | Tween + `@export`, o `AnimationPlayer` si hay varios tracks |
+| Una parte blanda que tiembla donde la golpean (3D: un sombrero, una panza, una gelatina) | `push(direction * speed, hit_point)` de JiggleKit (`godot-jiggle-kit`) |
 | Cámara | Hijo `CameraShake` sobre `Camera2D`/`Camera3D` (`offset` / `h_offset`, no pelear con el follow) |
 | Impacto / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (o CPU si el presupuesto es bajo) |
 | Flash / viñeta / hit tint | `ColorRect` + modulate, o un pass |
