@@ -16,6 +16,7 @@ const OTHER_KITS: Array[String] = [
 	"agent_kit",
 	"warmup_kit",
 	"jiggle_kit",
+	"post_kit",
 	"gesture_kit",
 	"command_kit",
 	"turn_kit",
@@ -68,7 +69,11 @@ const OTHER_KITS: Array[String] = [
 	"GestureReader",
 	"GestureArea",
 	"Warmup",
-	"Jiggle"
+	"Jiggle",
+	"PostStack",
+	"PostPreset",
+	"PostKick",
+	"PostWaves"
 ]
 
 

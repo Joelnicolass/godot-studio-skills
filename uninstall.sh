@@ -26,6 +26,14 @@ SKILL_NAMES=(
   godot-turn-kit
   godot-wallet-kit
   godot-command-kit
+  godot-unlock-kit
+  godot-stat-kit
+  godot-deck-kit
+  godot-dice-kit
+  godot-gesture-kit
+  godot-warmup-kit
+  godot-jiggle-kit
+  godot-post-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -54,6 +62,14 @@ COMMAND_FILES=(
   add-turns.md
   add-wallet.md
   add-commands.md
+  add-unlocks.md
+  add-stats.md
+  add-deck.md
+  add-dice.md
+  add-gestures.md
+  add-warmup.md
+  add-jiggle.md
+  add-post.md
   create-material.md
   research-feature.md
   manage-changes.md

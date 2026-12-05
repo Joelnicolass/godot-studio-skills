@@ -1,0 +1,17 @@
+# PostKit changes
+
+## 0.1.0
+
+First version:
+
+- `PostStack` (Node): one full-screen pass (`shaders/post.gdshader`) with every effect, a switch each, in Compatibility (WebGL 2), Forward+ and Mobile. Drawn through the RenderingServer (nothing is added to the scene), on `layers`, last among the transparent things, hidden when nothing would draw, and always drawn the first frame. It goes into its camera's world (a SubViewport's own world too) and its box moves with the camera, so it draws however far from the origin; a freed `sun` or `camera` stops nothing. Shown in the editor's 3D view (`preview_in_editor`), with a **Fire a kick** button and warnings (a look without PostKit's uniforms, god rays with no sun). With no display it draws nothing.
+  - Effects: soft far depth of field (with an optional tilt), radial speed blur toward where the view is heading (`speed_amount`, `speed_heading`), anamorphic glare, shockwaves (refraction rings, a lens pulse, colour fringes), god rays from `sun` (`rays_tint`, `rays_scale`, `rays_offscreen_margin`), depth-only ambient occlusion, and the lens (vignette, steady colour fringes).
+  - `fire(world point)` and `fire_on_screen(pixel)` play a `PostKick` from its start (no ring behind the camera or too far off the screen); `clear()` ends them; `set_effect()` / `is_on()` over the preset, and a switch changed in the preset reaches the pass at once; `material()` is the copy of the look it draws, and in the editor a value changed in the look's file reaches it at once.
+  - Transparent things stay under the pass wherever it does not move the picture by a visible part of a pixel (colour fringes replace the picture only where they split a channel).
+  - Compatibility's colour: each frame the stack reads the camera's `Environment` (its tonemapper and parameters, exposure, and whether glow, SSAO, adjustments, a canvas background or a 3D scale move the tonemapper after the scene) and the pass undoes it (`post_display.gdshaderinc`), so it writes back the same pixel and adds its light in linear. In every renderer the stack also tells the pass how much light the screen keeps, and glare tests the weakest channel against `glare_threshold_display` where it is capped (a tonemapped Compatibility, Compatibility after the scene without glow, Mobile without HDR 2D). An exposure of 0 never divides by 0.
+- `PostPreset` (Resource): which effects run, emitting `changed` when one changes; `presets/` low (speed blur, shockwaves, lens), medium (+ depth of field, glare) and high (everything).
+- `PostKick` (Resource): a ring (radius, bend, time, curve), a lens pulse and colour fringes; `kicks/` hit, blast and boom.
+- `PostWaves` (RefCounted): the kicks on the screen, plain data: four rings, a fifth takes the oldest.
+- The sky is only where nothing was drawn (far hills are not sky to the god rays), and ambient occlusion keeps its size with an orthogonal camera.
+- `looks/default.tres`: every effect's numbers, grouped in the inspector.
+- Example `examples/minimal` (a road of pillars toward a low sun, lamps that glare), `postkit_lab` with its tests, an editor check, a check of Compatibility's colour (every tonemapper, glow, adjustments, a 3D scale, HDR 2D, MSAA: the same pixel, with a window and in WebGL 2; and a transparent quad that colour fringes leave in place), a check of the light it adds (the god rays, against Forward+) and a screenshot probe (also with glow, a 3D scale, HDR 2D or MSAA). Checked on Compatibility, Forward+ and Mobile with a window; the colour check also in a web build (WebGL 2).

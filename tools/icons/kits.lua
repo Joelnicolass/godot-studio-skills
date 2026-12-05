@@ -20,6 +20,7 @@ local kits = {
 	{ id = "mp_kit", name = "MpKit", color = "#3d8ef5" }, -- blue
 	{ id = "perception_kit", name = "PerceptionKit", color = "#a45ff0" }, -- violet
 	{ id = "plat_kit", name = "PlatKit", color = "#efe4c8" }, -- cream
+	{ id = "post_kit", name = "PostKit", color = "#6ff2c1" }, -- mint
 	{ id = "prop_kit", name = "PropKit", color = "#2faf7c" }, -- emerald
 	{ id = "rts_kit", name = "RtsKit", color = "#f58a33" }, -- orange
 	{ id = "spill_kit", name = "SpillKit", color = "#e5484d" }, -- red
@@ -142,6 +143,10 @@ local icons = {
 	-- plat_kit
 	PlatMotor = { "jump" },
 
+	-- post_kit
+	PostKick = { "shockwave" },
+	PostPreset = { "bars" },
+	PostStack = { "lens" },
 	-- prop_kit
 	PropBatch3D = { "forest" },
 	PropFlatGround = { "slab" },

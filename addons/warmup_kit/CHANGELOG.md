@@ -1,5 +1,11 @@
 # WarmupKit changes
 
+## 0.1.2
+
+- **The example's flash looks the same on the web.** `examples/minimal/burst_flash.gdshader` brightens its colour in linear: in Compatibility (the web's renderer), which takes colours as they are, the flash came out darker. Forward+ and Mobile draw exactly as before.
+
+Nothing to update in your project.
+
 ## 0.1.1
 
 - **No error from particles in a copy.** A copy turned its particles on before it was in the tree, and a CPUParticles3D then asks for its global transform: Godot printed «Condition "!is_inside_tree()" is true» once per copy, dozens of times per Warmup (found by the Agsy runner). Now particles start emitting as the copy enters the tree.

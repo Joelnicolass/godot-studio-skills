@@ -86,6 +86,9 @@ perception_kit	PerceptionSensor3D	node	Area3D	Area3D	addons/perception_kit/senso
 perception_kit	PerceptionTarget2D	node	Area2D	Area2D	addons/perception_kit/sensors/perception_target_2d.gd
 perception_kit	PerceptionTarget3D	node	Area3D	Area3D	addons/perception_kit/sensors/perception_target_3d.gd
 plat_kit	PlatMotor	node	Node	Node	addons/plat_kit/plat_motor.gd
+post_kit	PostKick	resource	Resource	Resource	addons/post_kit/core/post_kick.gd
+post_kit	PostPreset	resource	Resource	Resource	addons/post_kit/core/post_preset.gd
+post_kit	PostStack	node	Node	Node	addons/post_kit/nodes/post_stack.gd
 prop_kit	PropBatch3D	node	Node3D	Node3D	addons/prop_kit/draw/prop_batch_3d.gd
 prop_kit	PropFlatGround	resource	PropGround	Resource	addons/prop_kit/core/prop_flat_ground.gd
 prop_kit	PropGround	resource	Resource	Resource	addons/prop_kit/core/prop_ground.gd

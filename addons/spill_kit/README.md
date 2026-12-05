@@ -203,7 +203,7 @@ Each type draws three surfaces (the drops, the marks and the puddle), and each o
    - on a ShaderMaterial, the kit writes the surface's texture into `texture_parameter` and `color` into `color_parameter`, when the shader declares them;
    - on a BaseMaterial3D, the kit writes `albedo_texture` (if it has none) and `albedo_color`.
 
-   Each mark's shade comes in as vertex colour (`COLOR` in a shader), like each drop's colour. A drops shader has to face the camera (see `examples/types/flat_ink.gdshader`); it may take its colour from `COLOR` and declare no uniform.
+   Each mark's shade comes in as vertex colour (`COLOR` in a shader), like each drop's colour. A drops shader has to face the camera (see `examples/types/flat_ink.gdshader`); it may take its colour from `COLOR` and declare no uniform. A shader that shades or bands its colour does it in linear, so it looks the same on the web: Compatibility takes `source_color` colours and ALBEDO as they are (the example's `to_linear()` and `from_linear()` do nothing in the other renderers).
 
 All of that works in Compatibility and WebGL 2: the kit's materials are StandardMaterial3D or ORMMaterial3D. On a slope, the puddle's and the marks' normals follow the floor.
 

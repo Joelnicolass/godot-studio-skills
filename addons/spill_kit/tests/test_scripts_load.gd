@@ -19,8 +19,10 @@ func test_every_script_compiles() -> void:
 func test_no_other_kit() -> void:
 	var kits := [
 		"mp_kit", "fsm_kit", "rts_kit", "prop_kit", "grass_kit", "plat_kit", "perception_kit",
+		"bot_kit", "grid_kit", "turn_kit", "wallet_kit", "command_kit", "unlock_kit", "stat_kit",
+		"deck_kit", "dice_kit", "gesture_kit", "warmup_kit", "jiggle_kit", "post_kit",
 		"MpKit", "MpActor", "MpSync", "FsmMachine", "FsmState", "Rts", "GrassField", "Perception",
-		"PlatKit", "PropKit",
+		"PlatKit", "PropKit", "Jiggle3D", "PostStack",
 	]
 	var seen := 0
 	for path in _kit_files(["gd", "tscn", "tres", "gdshader", "cfg"], false):

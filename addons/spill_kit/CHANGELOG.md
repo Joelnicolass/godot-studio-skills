@@ -1,5 +1,11 @@
 # SpillKit changelog
 
+## 0.2.4
+
+- **The ink example looks the same on the web.** `examples/types/flat_ink.gdshader` bands and shades its colour in linear: in Compatibility (the web's renderer), which takes colours as they are, the ink came out darker and its bands fell elsewhere. Forward+ and Mobile draw exactly as before. The README says how a game's own shader does the same.
+
+Nothing to update in your project.
+
 ## 0.2.3
 
 - **Its own icons in the editor:** every node and resource of the kit has one, in the kit's colour: they show in the scene tree, in "Add Node" and in the FileSystem.

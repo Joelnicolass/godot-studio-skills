@@ -1,0 +1,396 @@
+extends "res://addons/post_kit/tests/post_test.gd"
+
+## PostStack as a game uses it: the preset turns effects on in the pass (also a switch changed in the preset),
+## set_effect() changes this stack and not the preset's file, the look's file is never written, the pass hides when
+## nothing would draw, the sun and the heading land where the camera sees them, fire() takes a world point, a freed
+## sun or camera stops nothing, the pass goes to the camera's world, and Compatibility gets the Environment's
+## tonemapper and every renderer the light its screen keeps, as Godot sets them up. Headless: no pass is drawn and
+## _process is called by hand.
+
+
+func test_the_preset_turns_effects_on() -> void:
+	var stack := stack_in_tree(func(s: PostStack) -> void: s.preset = LOW)
+	var low := LOW.switches()
+	for effect: int in PostStack.Effect.values():
+		check(stack.is_on(effect) == low[effect], "%s follows the preset" % PostStack.SWITCHES[effect])
+		check(switch_of(stack, effect) == low[effect], "and so does the pass's %s" % PostStack.SWITCHES[effect])
+	stack.preset = null
+	for effect: int in PostStack.Effect.values():
+		check(stack.is_on(effect) and switch_of(stack, effect), "no preset: %s is on" % PostStack.SWITCHES[effect])
+	drop(stack)
+
+
+func test_set_effect_leaves_the_preset_alone() -> void:
+	var stack := stack_in_tree(func(s: PostStack) -> void: s.preset = HIGH)
+	stack.set_effect(PostStack.Effect.GOD_RAYS, false)
+	check(not stack.is_on(PostStack.Effect.GOD_RAYS), "god rays are off on this stack")
+	check(not switch_of(stack, PostStack.Effect.GOD_RAYS), "and in its pass")
+	check(HIGH.god_rays, "the preset's file still has them on")
+	stack.preset = MEDIUM
+	check(stack.is_on(PostStack.Effect.DOF) == MEDIUM.dof, "a new preset sets every switch again")
+	stack.preset = HIGH
+	check(stack.is_on(PostStack.Effect.GOD_RAYS), "back to high, god rays are on again")
+	drop(stack)
+
+
+func test_the_look_file_is_never_written() -> void:
+	var before := {}
+	for info in LOOK.shader.get_shader_uniform_list():
+		before[info["name"]] = LOOK.get_shader_parameter(info["name"])
+	var stack := stack_in_tree()
+	stack.set_effect(PostStack.Effect.DOF, false)
+	stack.speed_amount = 0.7
+	stack.fire_on_screen(Vector2(10.0, 10.0))
+	stack._process(0.016)
+	stack.material().set_shader_parameter(&"glare_strength", 1.7)
+	var changed: Array[String] = []
+	for name: StringName in before:
+		if LOOK.get_shader_parameter(name) != before[name]:
+			changed.append(name)
+	check(changed.is_empty(), "the look's file has the same values: %s" % [changed])
+	check(stack.material() != LOOK, "the stack draws a copy")
+	check(stack.material().shader == LOOK.shader, "of the same shader")
+	var own := LOOK.duplicate() as ShaderMaterial
+	own.set_shader_parameter(&"glare_strength", 0.2)
+	stack.look = own
+	check(stack.material() != own, "a look of the game's is copied too")
+	check(is_equal_approx(stack.material().get_shader_parameter(&"glare_strength"), 0.2), "with its values")
+	check(stack.material().get_shader_parameter(&"dof_on") == false, "and the stack's switches written into the copy")
+	drop(stack)
+
+
+func test_headless_draws_nothing() -> void:
+	var stack := stack_in_tree()
+	check(not stack._instance.is_valid(), "with no display there is no pass to draw")
+	check(not stack.is_processing(), "and the stack does not process")
+	stack._process(0.016)
+	check(not stack._instance.is_valid(), "still none after a frame")
+	drop(stack)
+
+
+func test_the_pass_hides_when_nothing_draws() -> void:
+	var stack := stack_in_tree()
+	check(stack._draws(), "the first frame always draws (the shader compiles before a kick needs it)")
+	for effect: int in PostStack.Effect.values():
+		stack.set_effect(effect, false)
+	check(not stack._draws(), "every effect off: nothing to draw")
+	stack.set_effect(PostStack.Effect.SPEED_BLUR, true)
+	check(not stack._draws(), "the speed blur with no speed draws nothing")
+	stack.speed_amount = 0.5
+	check(stack._draws(), "with speed it draws")
+	stack.speed_amount = 0.0
+	stack.set_effect(PostStack.Effect.SPEED_BLUR, false)
+	stack.set_effect(PostStack.Effect.SHOCKWAVES, true)
+	check(not stack._draws(), "shockwaves with no kick draw nothing")
+	stack.fire_on_screen(Vector2(4.0, 4.0))
+	check(stack._draws(), "a kick draws")
+	stack.set_effect(PostStack.Effect.SHOCKWAVES, false)
+	check(not stack.waves.is_active(), "shockwaves off end the kicks on the screen")
+	stack.set_effect(PostStack.Effect.GOD_RAYS, true)
+	stack.sun = null
+	check(not stack._draws(), "god rays with no sun draw nothing")
+	stack.set_effect(PostStack.Effect.LENS, true)
+	check(stack._draws(), "the lens always draws")
+	stack.preview_in_editor = false
+	check(stack._draws(), "preview_in_editor only matters in the editor")
+	drop(stack)
+
+
+func test_the_sun_on_the_screen() -> void:
+	var stack := stack_in_tree()
+	var camera := camera_of(stack)
+	var ahead := PostStack._sun_on_screen(camera, stack.sun.global_basis.z, 0.35)
+	var expected := camera.unproject_position(camera.global_position + stack.sun.global_basis.z * 100.0)
+	expected /= PostStack._size_of(camera)
+	check(Vector2(ahead.x, ahead.y).distance_to(expected) < 0.001, "the sun lands where the camera sees it: %s" % ahead)
+	check(ahead.y < 0.5, "above the middle (it is up): %f" % ahead.y)
+	check(is_equal_approx(ahead.z, 1.0), "fully visible: %f" % ahead.z)
+	var behind := PostStack._sun_on_screen(camera, Vector3(0.0, 0.3, 1.0), 0.35)
+	check(behind == PostStack.NO_SUN, "behind the camera: no sun (%s)" % behind)
+	var side := PostStack._sun_on_screen(camera, Vector3(1.0, 0.0, -0.6), 0.35)
+	check(side.x > 1.0 and side.z < 1.0, "off the right edge it fades: %s" % side)
+	var far_side := PostStack._sun_on_screen(camera, Vector3(1.0, 0.0, -0.1), 0.35)
+	check(is_zero_approx(far_side.z), "far off the screen it is gone: %s" % far_side)
+	stack._write_sun(camera)
+	var color: Vector3 = stack.material().get_shader_parameter(&"rays_color")
+	var linear := stack.sun.light_color.srgb_to_linear()
+	check(color.is_equal_approx(Vector3(linear.r, linear.g, linear.b)), "the shafts take the sun's colour, linear")
+	stack.rays_scale = 0.5
+	stack.rays_tint = Color(1.0, 0.0, 0.0)
+	stack._write_sun(camera)
+	color = stack.material().get_shader_parameter(&"rays_color")
+	check(color.is_equal_approx(Vector3(linear.r * 0.5, 0.0, 0.0)), "times the tint and the scale: %s" % color)
+	stack.sun.visible = false
+	stack._write_sun(camera)
+	var hidden: Vector3 = stack.material().get_shader_parameter(&"sun_screen")
+	check(is_zero_approx(hidden.z), "a hidden sun casts nothing")
+	drop(stack)
+
+
+func test_the_heading_on_the_screen() -> void:
+	var stack := stack_in_tree()
+	var camera := camera_of(stack)
+	var middle := PostStack._heading_on_screen(camera, Vector3.ZERO)
+	check(middle.distance_to(Vector2(0.5, 0.5)) < 0.001, "no heading: where the camera looks (%s)" % middle)
+	var right := PostStack._heading_on_screen(camera, Vector3(0.3, 0.0, -1.0))
+	check(
+		right.x > 0.5 and is_equal_approx(right.y, 0.5), "heading right of the view: right of the middle (%s)" % right
+	)
+	var back := PostStack._heading_on_screen(camera, Vector3(-0.3, 0.0, 1.0))
+	check(right.distance_to(back) < 0.001, "backing away, the point it moves away from (%s)" % back)
+	stack.speed_amount = 3.0
+	check(stack.speed_amount == 1.0, "speed_amount stays within 0..1")
+	stack.speed_heading = Vector3(0.3, 0.0, -1.0)
+	stack._write_speed(camera)
+	var vp: Vector2 = stack.material().get_shader_parameter(&"vanishing_point")
+	check(vp.distance_to(right) < 0.001, "the pass gets the vanishing point: %s" % vp)
+	drop(stack)
+
+
+func test_fire_takes_a_world_point() -> void:
+	var stack := stack_in_tree()
+	var camera := camera_of(stack)
+	var at := Vector3(1.0, -0.5, -6.0)
+	stack.fire(at, 1.0, HIT)
+	var ring := stack.waves.rings()[0]
+	var expected := camera.unproject_position(at) / PostStack._size_of(camera)
+	check(Vector2(ring.x, ring.y).distance_to(expected) < 0.001, "the ring starts where the point is seen: %s" % ring)
+	check(is_equal_approx(ring.w, HIT.ring_bend), "with the kind given: %f" % ring.w)
+	stack.clear()
+	stack.fire(Vector3(0.0, 0.0, 5.0), 1.0, BOOM)
+	check(stack.waves.rings()[0] == Vector4.ZERO, "behind the camera: no ring")
+	check(stack.waves.lens() > 0.0, "but the boom still pulses the lens")
+	stack.clear()
+	stack.fire(at)
+	check(is_equal_approx(stack.waves.rings()[0].w, PostStack.DEFAULT_KICK.ring_bend), "no kind, no kick: blast")
+	stack.clear()
+	stack.kick = HIT
+	stack.fire(at, 0.5)
+	check(is_equal_approx(stack.waves.rings()[0].w, HIT.ring_bend * 0.5), "no kind: the stack's kick, with strength")
+	stack.clear()
+	stack.fire_on_screen(PostStack._size_of(camera) * Vector2(0.25, 0.75))
+	var on_screen := stack.waves.rings()[0]
+	check(Vector2(on_screen.x, on_screen.y).is_equal_approx(Vector2(0.25, 0.75)), "fire_on_screen takes pixels")
+	stack.set_effect(PostStack.Effect.SHOCKWAVES, false)
+	stack.fire(at)
+	check(not stack.waves.is_active(), "with shockwaves off, fire() does nothing")
+	drop(stack)
+
+
+func test_process_feeds_the_pass() -> void:
+	var stack := stack_in_tree()
+	stack.fire_on_screen(Vector2(8.0, 8.0), 1.0, BOOM)
+	stack._process(0.05)
+	var rings: PackedVector4Array = stack.material().get_shader_parameter(&"rings")
+	check(rings.size() == PostWaves.RING_COUNT and rings[0].w > 0.0, "the live rings reach the pass")
+	check(is_equal_approx(rings[0].w, BOOM.ring_bend), "a kick is drawn from its start, not a frame in: %s" % rings[0])
+	check(stack.material().get_shader_parameter(&"lens_pulse") > 0.0, "and the lens pulse")
+	check(stack.material().get_shader_parameter(&"kick_fringe_px") > 0.0, "and the fringes")
+	var sun: Vector3 = stack.material().get_shader_parameter(&"sun_screen")
+	check(sun.z > 0.0, "and the sun: %s" % sun)
+	stack._process(5.0)
+	check(not stack.waves.is_active(), "after its time the kick ends")
+	stack._process(0.016)
+	rings = stack.material().get_shader_parameter(&"rings")
+	check(rings[0] == Vector4.ZERO, "and the next frame it is gone from the pass")
+	check(is_zero_approx(stack.material().get_shader_parameter(&"lens_pulse")), "its pulse too")
+	drop(stack)
+
+
+func test_a_freed_sun_or_camera() -> void:
+	var stack := stack_in_tree(func(s: PostStack) -> void: s.preset = HIGH)
+	var sun := stack.sun
+	sun.get_parent().remove_child(sun)
+	sun.free()
+	stack._process(0.016)
+	var hidden: Vector3 = stack.material().get_shader_parameter(&"sun_screen")
+	check(is_zero_approx(hidden.z), "and casts nothing")
+	check(stack._get_configuration_warnings().size() == 1, "the warning asks for a sun")
+	for effect: int in PostStack.Effect.values():
+		stack.set_effect(effect, effect == PostStack.Effect.GOD_RAYS)
+	check(not stack._draws(), "god rays alone with a freed sun draw nothing")
+	var camera := stack.camera
+	var other := Camera3D.new()
+	stack.get_parent().add_child(other)
+	other.make_current()
+	camera.get_parent().remove_child(camera)
+	camera.free()
+	check(stack._view_camera() == other, "a freed camera: the viewport's camera")
+	stack.fire(Vector3(0.0, 0.0, -5.0))
+	stack._process(0.016)
+	drop(stack)
+
+
+func test_the_pass_goes_where_the_camera_is() -> void:
+	var stack := stack_in_tree()
+	var viewport := SubViewport.new()
+	viewport.own_world_3d = true
+	var far_camera := Camera3D.new()
+	viewport.add_child(far_camera)
+	stack.get_parent().add_child(viewport)
+	check(stack._world_of(stack.camera) == stack.get_viewport().find_world_3d(), "the camera's own world")
+	stack.camera = far_camera
+	var world := stack._world_of(stack._view_camera())
+	var own_world := viewport.find_world_3d()
+	check(world == own_world and world != stack.get_viewport().find_world_3d(), "a camera in another world")
+	check(stack._world_of(null) == stack.get_viewport().find_world_3d(), "no camera: the stack's viewport's world")
+	drop(stack)
+
+
+func test_a_preset_changed_in_place() -> void:
+	var own := HIGH.duplicate() as PostPreset
+	var stack := stack_in_tree(func(s: PostStack) -> void: s.preset = own)
+	own.ao = false
+	check(not stack.is_on(PostStack.Effect.AO), "a switch turned off in the preset reaches the stack")
+	check(not switch_of(stack, PostStack.Effect.AO), "and its pass")
+	own.ao = true
+	check(stack.is_on(PostStack.Effect.AO), "and back on")
+	stack.preset = LOW
+	own.ao = false
+	check(stack.is_on(PostStack.Effect.AO) == LOW.ao, "a preset it no longer uses does not move it")
+	drop(stack)
+
+
+func test_a_new_stack_has_its_material() -> void:
+	var stack := PostStack.new()
+	check(stack.material() != null, "material() before the stack is in a tree")
+	check(stack.material().render_priority == Material.RENDER_PRIORITY_MAX, "drawn last among the transparent")
+	var own := LOOK.duplicate() as ShaderMaterial
+	own.render_priority = 0
+	stack.look = own
+	check(stack.material().render_priority == Material.RENDER_PRIORITY_MAX, "whatever the look's file says")
+	stack.free()
+
+
+func test_fire_far_off_the_screen() -> void:
+	var stack := stack_in_tree()
+	var camera := camera_of(stack)
+	stack.fire(Vector3(400.0, 0.0, -10.0), 1.0, HIT)
+	check(stack.waves.rings()[0] == Vector4.ZERO, "a ring that could never reach the screen takes no slot")
+	check(stack.waves.fringe_px() > 0.0, "the fringes still play")
+	var size := PostStack._size_of(camera)
+	var just_off := camera.project_position(size * Vector2(1.1, 0.5), 10.0)
+	stack.fire(just_off, 1.0, BLAST)
+	check(stack.waves.rings()[0].w > 0.0, "a ring that reaches in from just off the edge plays")
+	drop(stack)
+
+
+func test_warnings() -> void:
+	var stack := stack_in_tree(func(s: PostStack) -> void: s.preset = HIGH)
+	check(stack._get_configuration_warnings().is_empty(), "a stack with a sun has no warning")
+	stack.sun = null
+	check(stack._get_configuration_warnings().size() == 1, "god rays on and no sun: one warning")
+	stack.preset = LOW
+	check(stack._get_configuration_warnings().is_empty(), "a preset without god rays needs no sun")
+	var wrong := ShaderMaterial.new()
+	wrong.shader = Shader.new()
+	wrong.shader.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"
+	stack.look = wrong
+	check(stack._get_configuration_warnings().size() == 1, "a look without the pass's uniforms: a warning")
+	drop(stack)
+
+
+func test_compatibility_gets_the_tonemapper() -> void:
+	var stack := stack_in_tree()
+	var camera := camera_of(stack)
+	var env := Environment.new()
+	camera.environment = env
+	check(PostStack._environment_of(camera) == env, "the camera's own Environment comes first")
+	camera.environment = null
+	var world_env := Environment.new()
+	camera.get_world_3d().environment = world_env
+	check(PostStack._environment_of(camera) == world_env, "then its world's")
+	camera.get_world_3d().environment = null
+	camera.environment = env
+	var cases: Array[Array] = [
+		[Environment.TONE_MAPPER_FILMIC, {}, Environment.TONE_MAPPER_FILMIC],
+		[Environment.TONE_MAPPER_AGX, {"glow_enabled": true}, PostStack.TONEMAP_AFTER],
+		[Environment.TONE_MAPPER_ACES, {"ssao_enabled": true}, PostStack.TONEMAP_AFTER],
+		[Environment.TONE_MAPPER_REINHARDT, {"adjustment_enabled": true}, PostStack.TONEMAP_AFTER],
+		[Environment.TONE_MAPPER_LINEAR, {}, Environment.TONE_MAPPER_LINEAR],
+	]
+	for setup in cases:
+		env.tonemap_mode = setup[0]
+		env.glow_enabled = setup[1].get("glow_enabled", false)
+		env.ssao_enabled = setup[1].get("ssao_enabled", false)
+		env.adjustment_enabled = setup[1].get("adjustment_enabled", false)
+		stack._write_display(camera)
+		var got: int = stack.material().get_shader_parameter(&"display_tonemapper")
+		check(got == setup[2], "tonemapper %d with %s: %d" % [setup[0], setup[1], got])
+	env.glow_enabled = false
+	env.ssao_enabled = false
+	env.adjustment_enabled = false
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	camera.get_viewport().scaling_3d_scale = 0.75
+	stack._write_display(camera)
+	check(stack.material().get_shader_parameter(&"display_tonemapper") == PostStack.TONEMAP_AFTER, "3D scaling: after")
+	camera.get_viewport().scaling_3d_scale = 1.0
+	env.tonemap_exposure = 1.6
+	stack._write_display(camera)
+	check(is_equal_approx(stack.material().get_shader_parameter(&"display_exposure"), 1.6), "the exposure reaches it")
+	env.tonemap_exposure = 0.0
+	stack._write_display(camera)
+	check(stack.material().get_shader_parameter(&"display_exposure") > 0.0, "a fade to exposure 0 is never 0")
+	env.tonemap_exposure = 1.6
+	camera.environment = null
+	stack._write_display(camera)
+	check(stack.material().get_shader_parameter(&"display_tonemapper") == 0, "no Environment: nothing to undo")
+	check(is_equal_approx(stack.material().get_shader_parameter(&"display_exposure"), 1.0), "exposure 1")
+	drop(stack)
+
+
+func test_the_light_the_screen_keeps() -> void:
+	var env := Environment.new()
+	var viewport := SubViewport.new()
+	var after := PostStack.TONEMAP_AFTER
+	var filmic := Environment.TONE_MAPPER_FILMIC
+	var linear := Environment.TONE_MAPPER_LINEAR
+	check(PostStack._display_cap("forward_plus", filmic, env, viewport) == 0.0, "Forward+ keeps any light")
+	check(PostStack._display_cap("mobile", filmic, env, viewport) == 2.0, "Mobile keeps up to 2")
+	check(PostStack._display_cap("gl_compatibility", filmic, env, viewport) == 1.0, "tonemapped: display colour")
+	check(PostStack._display_cap("gl_compatibility", after, env, viewport) == 1.0, "after, with no glow: capped at 1")
+	env.glow_enabled = true
+	check(PostStack._display_cap("gl_compatibility", after, env, viewport) == 0.0, "glow gives the 10-bit screen room")
+	viewport.transparent_bg = true
+	check(PostStack._display_cap("gl_compatibility", after, env, viewport) == 1.0, "not on an 8-bit transparent one")
+	viewport.transparent_bg = false
+	env.glow_enabled = false
+	viewport.use_hdr_2d = true
+	check(PostStack._display_cap("mobile", filmic, env, viewport) == 0.0, "HDR 2D: Mobile keeps any light")
+	check(PostStack._display_cap("gl_compatibility", after, env, viewport) == 0.0, "and Compatibility after the scene")
+	check(
+		PostStack._display_cap("gl_compatibility", filmic, env, viewport) == 1.0, "tonemapped is still display colour"
+	)
+	check(PostStack._display_cap("gl_compatibility", linear, env, viewport) == 0.0, "but linear keeps light over 1")
+	viewport.free()
+
+
+func test_tonemap_parameters_are_godots() -> void:
+	# Worked out from Godot 4.7.2's environment_storage.cpp, by hand.
+	var env := Environment.new()
+	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
+	env.tonemap_white = 6.0
+	check(PostStack._tonemap_params(env).is_equal_approx(Vector4(36.0, 0.0, 0.0, 0.0)), "Reinhard: white squared")
+	env.tonemap_white = 0.5
+	check(is_equal_approx(PostStack._tonemap_params(env).x, 1.0), "Reinhard's white is at least 1")
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.tonemap_white = 1.0
+	check(absf(PostStack._tonemap_params(env).x - 0.578355) < 0.00001, "Filmic: the curve at white")
+	env.tonemap_white = 3.0
+	check(absf(PostStack._tonemap_params(env).x - 0.795092) < 0.00001, "Filmic at white 3")
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_white = 1.0
+	check(absf(PostStack._tonemap_params(env).x - 0.781071) < 0.00001, "ACES: the curve at white times 1.8")
+	env.tonemap_white = 4.0
+	check(absf(PostStack._tonemap_params(env).x - 0.957040) < 0.00001, "ACES at white 4")
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_agx_white = 16.29
+	env.tonemap_agx_contrast = 1.25
+	var agx := PostStack._tonemap_params(env)
+	check(agx.is_equal_approx(Vector4(1.25, 0.534112, 1.025, 324.415125)), "AgX by default: %s" % agx)
+	env.tonemap_agx_white = 8.0
+	env.tonemap_agx_contrast = 1.6
+	agx = PostStack._tonemap_params(env)
+	check(agx.is_equal_approx(Vector4(1.6, 0.293074, 1.312, 97.84384)), "AgX at white 8, contrast 1.6: %s" % agx)
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	check(PostStack._tonemap_params(env) == Vector4.ZERO, "Linear has none")
