@@ -5,12 +5,14 @@ description: >-
   alrededor de la cámara en celdas que se mueven con ella, pintado a mano con
   pinceles en la vista 3D (dónde crece, qué tan alto, el color del suelo, dónde
   crecen las flores), un suelo leído de los colliders (alturas exactas, normales,
-  pendiente), cualquier malla como hoja con texturas PBR, un viento compartido,
-  claros, pisoteo que se recupera y looks que cambian en el juego. Usar cuando el
-  usuario quiere pasto, una pradera, flores entre el pasto, senderos en el pasto,
-  pintar pasto, vegetación que se mece con el viento, pasto en laderas, pasto
-  pisado, pasto que cuesta demasiado o /add-grass. No son props como árboles y
-  rocas (PropKit) ni lo que significa el pasto para el juego.
+  pendiente), cualquier malla como hoja con texturas PBR, un viento compartido que
+  también mece árboles, arbustos, maíz y flores (GrassSway, shaders de balanceo) y
+  lleva polen, hojas y estelas (partículas de viento), claros, pisoteo que se
+  recupera y looks que cambian en el juego. Usar cuando el usuario quiere pasto,
+  una pradera, flores entre el pasto, senderos en el pasto, pintar pasto, árboles o
+  plantas que se mecen con el viento, partículas de viento, pasto en laderas, pasto
+  pisado, pasto que cuesta demasiado o /add-grass. No es ubicar props como árboles
+  y rocas (PropKit) ni lo que significa el pasto para el juego.
 ---
 
 # Godot — pasto (GrassKit)
@@ -30,7 +32,9 @@ Habilitá el plugin **GrassKit**. Pedido acotado: `/add-grass`. Composición: [g
 - **La persona pinta, el agente arma.** Dónde crece el pasto, los senderos, el pasto corto, el color del suelo y las manchas de flores se pintan a mano: seleccioná el GrassField3D y usá los pinceles arriba de la vista 3D (Grass, Height, Colour, Kind; Ctrl/Cmd borra, Shift suaviza, `[` `]` tamaño, `-` `=` fuerza). Nunca escribas esos mapas por código para el nivel de una persona; el agente agrega el campo, el look y los shaders, y le dice a la persona cómo pintar. El código pinta solo lo que el juego cambia en el juego (`ground.paint()` con un `GrassBrush`: una mancha quemada, un sendero gastado).
 - **Un nodo, cuatro recursos.** Un `GrassField3D` en el origen con `ground` (GrassGround), `look` (GrassLook), `quality` (GrassQuality) y `wind` (GrassWind). Agregado en el editor se arma solo (`set_up()`: un suelo ajustado a los colliders, el look meadow, calidad media, un viento) y hornea cuando la escena está guardada.
 - **Los looks son `.tres`.** Arrancá desde `addons/grass_kit/looks/` (meadow, autumn, lush, steppe); uno por bioma, estación o paleta. Tipos de hoja (`GrassMesh`: la hoja del kit o cualquier malla, texturas PBR, alpha scissor) mezclados por peso; un tipo con `map_name` crece donde lo pinta el pincel Kind, sumando sus hojas. Cambiar looks o valores son solo uniforms.
-- **El viento es compartido.** Los árboles, las partículas y el suelo del juego lo leen con `#include "res://addons/grass_kit/field/grass_wind.gdshaderinc"`. El clima fija `wind.strength` y `wind.direction`; los cambios entran mezclándose.
+- **El viento es compartido.** Los árboles, las partículas y el suelo del juego lo leen con `#include "res://addons/grass_kit/field/grass_wind.gdshaderinc"`. El clima fija `wind.strength` y `wind.direction`; los cambios entran mezclándose. Un mundo sin GrassField3D hace avanzar su viento con un `GrassWindTicker`.
+- **Los props se mecen con los shaders del kit, no con los del agente.** Árboles, arbustos, maíz, flores y alambrados usan `wind/sway_leaves.gdshader` / `sway_solid.gdshader`, o el shader propio del juego con `#include "res://addons/grass_kit/wind/grass_sway.gdshaderinc"` y `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);`. Cómo se mueve cada tipo es un `GrassSway` en el tipo del juego (`@export var sway: GrassSway`: `bend_m` en una ráfaga plena a fuerza 1, `height_m`, `wobble_m`, `wobble_hz`), nunca números en un material: en un MultiMesh, `GrassSway.prepare(multimesh)` y `sway.write_to(multimesh, i)` (el tronco y las hojas se doblan juntos); modelos solos, sus materiales en los `materials` del sway (él los escribe, también en el editor). El pie del modelo en su origen; props quietos. Con el `PropBatch3D` de PropKit, el juego conecta `batch.custom_data_of = func(prop, part): return <el tipo del prop>.sway.custom_data()`.
+- **Partículas de viento debajo de la cámara.** `wind/wind_particles.tscn` como hijo de la Camera3D: polen, hojas y estelas en el espacio del mundo, a la deriva con el viento. La caja y cuántas se ven están en su raíz (`GrassWindParticles`: `box_center_m`, `box_half_m`, `amount_ratio`, que escala el ajuste de calidad del juego); el material de cada emisor guarda su aspecto (velocidades, tamaño, color). No el shader.
 - **El suelo del juego incluye `grass_ground.gdshaderinc`.** `grasskit_ground_color(rgb, xz, grass_here)` toma el color del pasto bajo las hojas (`look.under_grass`, `under_relief`) y se encuentra con el pasto lejano; `grasskit_painted_grass(xz)` muestra tierra en un sendero pintado. `color_texture` es el suelo *con* ese color: GrassKit ▸ Bake ground colour (`await field.bake_ground_color()`, el suelo en `ground.color_layers`) lo renderiza; un juego que renderiza su propia vista pone `field.ground_bake_view` (o llama a `GrassGlobals.write_bake_view(look, ground)` antes de que dibuje cualquier campo), sin escribir nunca él mismo los globales de GrassKit.
 - **El suelo son los colliders del juego.** «Bake ground» los lee (alturas exactas y normales); un juego con sus propios datos de altura llama a `ground.set_heights_image(image)` (rojo = metros; 4 veces más rápido que `set_heights(rect, sampler)`). `texel_size` de como mucho un cuarto de los triángulos del terreno; el inspector avisa cuando un horneado se agranda. El área sigue a los colliders (GrassKit ▸ Fit area) o a sus asas.
 - **Un cambio en el juego es una llamada, no una reconstrucción.** Suelo: `field.ground_changed(position, radius)`. Look, paleta: asigná o editá el `GrassLook`. Calidad: asigná otro `GrassQuality`. Apagado: `enabled = false`.

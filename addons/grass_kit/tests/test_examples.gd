@@ -19,7 +19,10 @@ func test_minimal_3d_runs() -> void:
 	var field := scene.get_node(^"GrassField3D") as GrassField3D
 	for i in 6:
 		await tree.process_frame
-	check(field.ground.data != null and near(field.ground.height_at(Vector2(3, -4)), 0.0, 0.05), "it read the floor's height from its collider")
+	check(
+		field.ground.data != null and near(field.ground.height_at(Vector2(3, -4)), 0.0, 0.05),
+		"it read the floor's height from its collider"
+	)
 	check(field.stats.cells > 0 and field.stats.blades > 0, "cells around the camera: %s" % field.stats)
 	var first := field.look
 	var event := InputEventAction.new()
@@ -40,7 +43,10 @@ func test_grass_3d_runs() -> void:
 		await tree.process_frame
 	check(field.ground.data != null, "it baked its ground from the hills")
 	check(near(field.ground.height_at(Vector2(4, 7)), hills.call(&"height_at", 4.0, 7.0), 0.1), "the hills' height")
-	check(field.ground.slope_keep(Vector2(33.5, -25)) < 0.05, "no grass on the steep mound's side (%.0f°)" % field.ground.slope_at(Vector2(33.5, -25)))
+	check(
+		field.ground.slope_keep(Vector2(33.5, -25)) < 0.05,
+		"no grass on the steep mound's side (%.0f°)" % field.ground.slope_at(Vector2(33.5, -25))
+	)
 	check(field.stats.cells > 0 and field.stats.blades > 0, "cells drawn: %s" % field.stats)
 	var medium := field.stats.blades
 	_key(scene, KEY_1)
@@ -60,6 +66,59 @@ func test_grass_3d_runs() -> void:
 	var before := field.ground.height_at(Vector2(10, 10))
 	var other := field.ground.height_at(Vector2(-40, -40))
 	await scene.call(&"dig_at", Vector3(10, before, 10))
-	check(field.ground.height_at(Vector2(10, 10)) < before - 2.0, "the crater is lower (%.2f -> %.2f)" % [before, field.ground.height_at(Vector2(10, 10))])
+	check(
+		field.ground.height_at(Vector2(10, 10)) < before - 2.0,
+		"the crater is lower (%.2f -> %.2f)" % [before, field.ground.height_at(Vector2(10, 10))]
+	)
 	check(near(field.ground.height_at(Vector2(-40, -40)), other), "the rest as it was")
+	GrassField3D.draw_anywhere = false
+
+
+func test_wind_3d_runs() -> void:
+	GrassField3D.draw_anywhere = true
+	var scene := (load("res://addons/grass_kit/examples/wind_3d/wind_3d.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	for i in 4:
+		await tree.process_frame
+	var grove := scene.get_node(^"Grove")
+	var batches: Array[MultiMeshInstance3D] = []
+	for child in grove.get_children():
+		if child is MultiMeshInstance3D:
+			batches.append(child as MultiMeshInstance3D)
+	check(batches.size() == 3, "trunks, crowns and bushes, each in a MultiMesh (%d)" % batches.size())
+	var counts: Array[int] = []
+	var carry := true
+	for batch in batches:
+		counts.append(batch.multimesh.instance_count)
+		carry = carry and batch.multimesh.use_custom_data and batch.multimesh.use_colors
+	check(counts == [24, 24, 60], "24 trees, two parts each, and 60 bushes (%s)" % [counts])
+	check(carry, "each MultiMesh carries its sway (custom data and white colours)")
+	var lone := grove.get_node_or_null(^"LoneTree")
+	var crown := lone.get_child(1) as MeshInstance3D if lone != null else null
+	var crown_material := crown.material_override as ShaderMaterial if crown != null else null
+	var tree_sway := load("res://addons/grass_kit/examples/wind_3d/tree_sway.tres") as GrassSway
+	check(
+		crown_material != null and near(float(crown_material.get_shader_parameter(&"sway_bend_m")), tree_sway.bend_m),
+		"the lone tree sways with the trees' GrassSway (written to its materials)"
+	)
+	grove.call(&"rebuild")
+	grove.call(&"rebuild")
+	await tree.process_frame
+	var batches_after := 0
+	var lone_trees := 0
+	for child in grove.get_children():
+		batches_after += 1 if child is MultiMeshInstance3D else 0
+		lone_trees += 1 if String(child.name).begins_with("LoneTree") else 0
+	check(batches_after == 3 and lone_trees == 1, "rebuilt twice: still 3 batches and one lone tree")
+	check(
+		scene.get_node_or_null(^"Camera/WindParticles/Leaves") is GPUParticles3D, "the wind particles ride the camera"
+	)
+	var field := scene.get_node(^"GrassField3D") as GrassField3D
+	var event := InputEventAction.new()
+	event.action = &"ui_accept"
+	event.pressed = true
+	scene.call(&"_unhandled_input", event)
+	check(near(field.wind.strength, 1.2), "Space: a storm")
+	scene.call(&"_unhandled_input", event)
+	check(near(field.wind.strength, 0.45), "Space again: a breeze")
 	GrassField3D.draw_anywhere = false

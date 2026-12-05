@@ -1,5 +1,11 @@
 # Cambios de WarmupKit
 
+## 0.1.1
+
+- **Sin errores por las partículas de una copia.** Una copia prendía sus partículas antes de estar en el árbol, y un CPUParticles3D pide entonces su transformación global: Godot imprimía «Condition "!is_inside_tree()" is true» una vez por copia, decenas de veces por Warmup (lo encontró el runner de Agsy). Ahora las partículas empiezan a emitir cuando la copia entra al árbol.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.1.0
 
 Primera versión:

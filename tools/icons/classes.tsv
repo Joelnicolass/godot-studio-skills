@@ -27,7 +27,10 @@ grass_kit	GrassLook	resource	Resource	Resource	addons/grass_kit/core/grass_look.
 grass_kit	GrassMap	resource	ImageTexture	ImageTexture	addons/grass_kit/core/grass_map.gd
 grass_kit	GrassMesh	resource	Resource	Resource	addons/grass_kit/core/grass_mesh.gd
 grass_kit	GrassQuality	resource	Resource	Resource	addons/grass_kit/core/grass_quality.gd
+grass_kit	GrassSway	resource	Resource	Resource	addons/grass_kit/wind/grass_sway.gd
 grass_kit	GrassWind	resource	Resource	Resource	addons/grass_kit/core/grass_wind.gd
+grass_kit	GrassWindParticles	node	Node3D	Node3D	addons/grass_kit/wind/grass_wind_particles.gd
+grass_kit	GrassWindTicker	node	Node	Node	addons/grass_kit/wind/grass_wind_ticker.gd
 grid_kit	GridBoard	node	Node	Node	addons/grid_kit/nodes/grid_board.gd
 grid_kit	GridCursor	node	Node3D	Node3D	addons/grid_kit/nodes/grid_cursor.gd
 grid_kit	GridFog	node	Node3D	Node3D	addons/grid_kit/nodes/grid_fog.gd

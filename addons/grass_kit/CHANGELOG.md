@@ -1,5 +1,16 @@
 # Changelog de GrassKit
 
+## 0.3.0
+
+- **El viento mueve el resto del mundo** (`addons/grass_kit/wind/`), del runner de Agsy: árboles, arbustos, maíz, flores y alambrados se doblan, se mecen y tiemblan con las ráfagas del pasto, y el polen, las hojas y las estelas van a la deriva con ellas. Un solo viento, sin otro kit.
+  - `GrassSway` (Resource): cómo se mueve un tipo de prop (`bend_m` en una ráfaga plena a fuerza 1, `height_m`, `wobble_m`, `wobble_hz`). `prepare(multimesh)` y `write_to(multimesh, i)` lo ponen en cada instancia (así el tronco y las hojas se doblan juntos); sus `materials` (modelos dibujados solos) reciben sus números, también en el editor.
+  - `grass_sway.gdshaderinc`: `grasskit_sway(...)` en cuatro capas (la curva con las ráfagas, un vaivén propio, ramas, temblor), para cualquier escala, con tope en `max_lean` de la altura para que una ráfaga nunca rompa la forma. `sway_leaves.gdshader` y `sway_solid.gdshader` listos para usar.
+  - `wind_particles.tscn` (polen, hojas, estelas con `wind_drift.gdshader`) para poner debajo de la cámara; su raíz `GrassWindParticles` fija la caja y `amount_ratio`. La caja sigue el rumbo de la cámara, así una cámara que mira hacia abajo no la pierde.
+  - `GrassWindTicker` (Node): hace avanzar un viento sin GrassField3D, también en el editor.
+  - Ejemplo `examples/wind_3d/`.
+
+Nada que actualizar en tu proyecto. Para pasar el viento propio de los props de un juego al kit: sus shaders incluyen `wind/grass_sway.gdshaderinc`, y sus tipos llevan un `GrassSway`.
+
 ## 0.2.3
 
 - **Iconos propios en el editor:** cada nodo y recurso del kit tiene el suyo, del color del kit: se ven en el árbol de escena, en «Agregar nodo» y en el FileSystem. El emblema del kit está en su barra de la vista 3D.

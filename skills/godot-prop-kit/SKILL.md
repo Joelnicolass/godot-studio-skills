@@ -50,7 +50,7 @@ Arrancá desde `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn` (lo mínimo
 | Kit | Juego |
 |---|---|
 | Dónde va cada prop, cuántos, qué variante | Qué es un prop (vida, botín, una animación de tala) |
-| Dibujarlos barato | Sus mallas y materiales; otro aspecto por bioma (`mesh_of`) |
+| Dibujarlos barato | Sus mallas y materiales; otro aspecto por bioma (`mesh_of`); datos por instancia para sus shaders (`custom_data_of`, por ejemplo un `GrassSway` de GrassKit para que sus árboles se mezan) |
 | Obstrucciones, zonas, rehorneados, el índice | Cuándo rehornear, el transporte, el tick en que se aplica |
 | El contrato del suelo (`PropGround`) | Los datos del terreno detrás |
 

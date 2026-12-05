@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/grass_kit/wind/sway_solid.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "lone_trunk_material"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.42, 0.3, 0.2, 1)
+shader_parameter/moss_amount = 0.35

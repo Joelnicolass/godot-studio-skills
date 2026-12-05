@@ -11,7 +11,12 @@ func test_every_script_compiles() -> void:
 		for sub in DirAccess.get_directories_at(dir):
 			stack.append(dir.path_join(sub))
 		for file in DirAccess.get_files_at(dir):
-			if file.ends_with(".gd") or file.ends_with(".tres") or file.ends_with(".tscn") or file.ends_with(".gdshader"):
+			if (
+				file.ends_with(".gd")
+				or file.ends_with(".tres")
+				or file.ends_with(".tscn")
+				or file.ends_with(".gdshader")
+			):
 				var path := dir.path_join(file)
 				var res := load(path)
 				check(res != null, "%s loads" % path)
@@ -25,7 +30,12 @@ func test_every_script_compiles() -> void:
 ## MultiMesh custom data and material uniforms only.
 func test_no_instance_uniforms() -> void:
 	var found := PackedStringArray()
-	for dir in ["res://addons/grass_kit/field", "res://addons/grass_kit/examples/grass_3d"]:
+	for dir in [
+		"res://addons/grass_kit/field",
+		"res://addons/grass_kit/wind",
+		"res://addons/grass_kit/examples/grass_3d",
+		"res://addons/grass_kit/examples/wind_3d",
+	]:
 		for file in DirAccess.get_files_at(dir):
 			if file.ends_with(".gdshader") or file.ends_with(".gdshaderinc"):
 				var code := FileAccess.get_file_as_string(dir.path_join(file))

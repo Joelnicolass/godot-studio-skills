@@ -46,7 +46,10 @@ grass_kit	GrassLook	resource	Resource	addons/grass_kit/core/grass_look.gd	addons
 grass_kit	GrassMap	resource	ImageTexture	addons/grass_kit/core/grass_map.gd	addons/grass_kit/icons/grass_map.svg	painted_map	
 grass_kit	GrassMesh	resource	Resource	addons/grass_kit/core/grass_mesh.gd	addons/grass_kit/icons/grass_mesh.svg	blade_mesh	
 grass_kit	GrassQuality	resource	Resource	addons/grass_kit/core/grass_quality.gd	addons/grass_kit/icons/grass_quality.svg	blade_levels	
+grass_kit	GrassSway	resource	Resource	addons/grass_kit/wind/grass_sway.gd	addons/grass_kit/icons/grass_sway.svg	bent_tree	
 grass_kit	GrassWind	resource	Resource	addons/grass_kit/core/grass_wind.gd	addons/grass_kit/icons/grass_wind.svg	wind	
+grass_kit	GrassWindParticles	node	Node3D	addons/grass_kit/wind/grass_wind_particles.gd	addons/grass_kit/icons/grass_wind_particles.svg	wind	slots
+grass_kit	GrassWindTicker	node	Node	addons/grass_kit/wind/grass_wind_ticker.gd	addons/grass_kit/icons/grass_wind_ticker.svg	wind	burst
 grid_kit	GridBoard	node	Node	addons/grid_kit/nodes/grid_board.gd	addons/grid_kit/icons/grid_board.svg	checker	
 grid_kit	GridCursor	node	Node3D	addons/grid_kit/nodes/grid_cursor.gd	addons/grid_kit/icons/grid_cursor.svg	cell_cursor	
 grid_kit	GridFog	node	Node3D	addons/grid_kit/nodes/grid_fog.gd	addons/grid_kit/icons/grid_fog.svg	fog	

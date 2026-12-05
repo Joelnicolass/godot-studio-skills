@@ -261,15 +261,24 @@ static func _draw_now(node: Node) -> void:
 	if node is GPUParticles3D:
 		var particles := node as GPUParticles3D
 		particles.amount = mini(particles.amount, GHOST_PARTICLES)
-		particles.emitting = true
+		_emit(node)
 	elif node is GPUParticles2D:
 		var particles_2d := node as GPUParticles2D
 		particles_2d.amount = mini(particles_2d.amount, GHOST_PARTICLES)
-		particles_2d.emitting = true
-	elif node is CPUParticles3D:
-		(node as CPUParticles3D).emitting = true
-	elif node is CPUParticles2D:
-		(node as CPUParticles2D).emitting = true
+		_emit(node)
+	elif node is CPUParticles3D or node is CPUParticles2D:
+		_emit(node)
+
+
+## Particles emitting: now when the copy is in the tree, else as it enters it (a CPUParticles3D turned on
+## outside the tree asks for its global transform and Godot prints an error each time).
+static func _emit(node: Node) -> void:
+	if node.is_inside_tree():
+		node.set(&"emitting", true)
+		return
+	var turn_on := Callable(node, &"set").bind(&"emitting", true)
+	if not node.tree_entered.is_connected(turn_on):
+		node.tree_entered.connect(turn_on, CONNECT_ONE_SHOT)
 
 
 ## A node with no code that only keeps the layout: a Node3D in a 3D scene, a Node2D in a 2D one.
