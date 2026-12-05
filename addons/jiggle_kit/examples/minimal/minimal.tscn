@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/jiggle_kit/examples/minimal/minimal.gd" id="1_gx0l4"]
+[ext_resource type="Script" path="res://addons/jiggle_kit/nodes/jiggle_sphere_3d.gd" id="2_1ebse"]
+[ext_resource type="Script" path="res://addons/jiggle_kit/nodes/jiggle_3d.gd" id="3_qtglw"]
+[ext_resource type="Resource" path="res://addons/jiggle_kit/presets/hat.tres" id="4_g6duq"]
+[ext_resource type="Shader" path="res://addons/jiggle_kit/shaders/jiggle_standard.gdshader" id="5_06amx"]
+[ext_resource type="Resource" path="res://addons/jiggle_kit/presets/ear.tres" id="6_wq2ay"]
+[ext_resource type="Resource" path="res://addons/jiggle_kit/presets/jelly.tres" id="7_g6085"]
+
+[sub_resource type="Environment" id="Environment_fj618"]
+background_mode = 1
+background_color = Color(0.17, 0.19, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.6, 0.7, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kiv2w"]
+albedo_color = Color(0.36, 0.38, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_r7gvp"]
+material = SubResource("StandardMaterial3D_kiv2w")
+size = Vector2(10, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wt272"]
+albedo_color = Color(0.95, 0.78, 0.62, 1)
+roughness = 0.7
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rcxnv"]
+material = SubResource("StandardMaterial3D_wt272")
+radius = 0.28
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_0y1rp"]
+material = SubResource("StandardMaterial3D_wt272")
+radius = 0.24
+height = 0.48
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i8yil"]
+albedo_color = Color(0.08, 0.08, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_pxb01"]
+material = SubResource("StandardMaterial3D_i8yil")
+radius = 0.035
+height = 0.07
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ov50j"]
+render_priority = 0
+shader = ExtResource("5_06amx")
+shader_parameter/albedo_color = Color(0.7, 0.1, 0.13, 1)
+shader_parameter/roughness = 0.95
+
+[sub_resource type="SphereMesh" id="SphereMesh_3plf0"]
+material = SubResource("ShaderMaterial_ov50j")
+radius = 0.28
+height = 0.2
+radial_segments = 32
+rings = 16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2mcnx"]
+material = SubResource("ShaderMaterial_ov50j")
+top_radius = 0.012
+bottom_radius = 0.02
+height = 0.06
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jdj6i"]
+render_priority = 0
+shader = ExtResource("5_06amx")
+shader_parameter/albedo_color = Color(0.93, 0.7, 0.55, 1)
+shader_parameter/roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_hna3n"]
+material = SubResource("ShaderMaterial_jdj6i")
+size = Vector3(0.035, 0.3, 0.13)
+subdivide_height = 8
+subdivide_depth = 3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2lgrq"]
+render_priority = 0
+shader = ExtResource("5_06amx")
+shader_parameter/albedo_color = Color(0.35, 0.85, 0.4, 1)
+shader_parameter/roughness = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_82ywh"]
+material = SubResource("ShaderMaterial_2lgrq")
+size = Vector3(0.5, 0.5, 0.5)
+subdivide_width = 6
+subdivide_height = 6
+subdivide_depth = 6
+
+[node name="Minimal" type="Node3D" unique_id=902314858 node_paths=PackedStringArray("walker", "jelly", "jelly_mesh", "camera")]
+script = ExtResource("1_gx0l4")
+walker = NodePath("Walker")
+jelly = NodePath("Jelly")
+jelly_mesh = NodePath("Jelly/Cube")
+camera = NodePath("Camera3D")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1420464743]
+transform = Transform3D(1, 0, 0, 0, 0.9757896, 0.21871147, 0, -0.21871147, 0.9757896, 0.1, 1.45, 2.9)
+fov = 50.0
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2122019122]
+transform = Transform3D(0.81915206, -0.43938506, 0.36868784, 0, 0.64278764, 0.76604444, -0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=528209687]
+environment = SubResource("Environment_fj618")
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=649544800]
+mesh = SubResource("PlaneMesh_r7gvp")
+
+[node name="Walker" type="Node3D" parent="." unique_id=401428757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Walker" unique_id=200608004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CapsuleMesh_rcxnv")
+
+[node name="Head" type="MeshInstance3D" parent="Walker" unique_id=1632722466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+mesh = SubResource("SphereMesh_0y1rp")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="Walker/Head" unique_id=1528294013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, 0.04, -0.215)
+mesh = SubResource("SphereMesh_pxb01")
+
+[node name="EyeRight" type="MeshInstance3D" parent="Walker/Head" unique_id=1936953508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08, 0.04, -0.215)
+mesh = SubResource("SphereMesh_pxb01")
+
+[node name="HeadBall" type="Node3D" parent="Walker/Head" unique_id=1591599191]
+script = ExtResource("2_1ebse")
+radius_m = 0.26
+
+[node name="Hat" type="Node3D" parent="Walker/Head" unique_id=1369514569 node_paths=PackedStringArray("colliders")]
+script = ExtResource("3_qtglw")
+profile = ExtResource("4_g6duq")
+colliders = [NodePath("../HeadBall")]
+
+[node name="Crown" type="MeshInstance3D" parent="Walker/Head/Hat" unique_id=2027285671]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("SphereMesh_3plf0")
+
+[node name="Stem" type="MeshInstance3D" parent="Walker/Head/Hat" unique_id=1109349663]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)
+mesh = SubResource("CylinderMesh_2mcnx")
+
+[node name="EarLeft" type="Node3D" parent="Walker/Head" unique_id=652478220]
+transform = Transform3D(0.9781476, 0.2079117, 0, -0.2079117, 0.9781476, 0, 0, 0, 1, -0.235, 0.06, 0)
+script = ExtResource("3_qtglw")
+profile = ExtResource("6_wq2ay")
+held_side = 1
+particles_per_axis = Vector3i(2, 4, 2)
+
+[node name="Ear" type="MeshInstance3D" parent="Walker/Head/EarLeft" unique_id=618750818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("BoxMesh_hna3n")
+
+[node name="EarRight" type="Node3D" parent="Walker/Head" unique_id=2050910462]
+transform = Transform3D(0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 0, 0, 1, 0.235, 0.06, 0)
+script = ExtResource("3_qtglw")
+profile = ExtResource("6_wq2ay")
+held_side = 1
+particles_per_axis = Vector3i(2, 4, 2)
+
+[node name="Ear" type="MeshInstance3D" parent="Walker/Head/EarRight" unique_id=765244804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("BoxMesh_hna3n")
+
+[node name="Jelly" type="Node3D" parent="." unique_id=795859835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0.2)
+script = ExtResource("3_qtglw")
+profile = ExtResource("7_g6085")
+
+[node name="Cube" type="MeshInstance3D" parent="Jelly" unique_id=1589922763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("BoxMesh_82ywh")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JiggleProfile" format=3]
+
+[ext_resource type="Script" path="res://addons/jiggle_kit/core/jiggle_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+held_hz = 14.0
+held_damping = 1.0
+soft_hz = 3.2
+tip_hz = 2.4
+soft_damping = 0.22
+shape_hz = 4.0
+shape_damping = 0.2
+gravity_m_s2 = 3.0
+air_drag_per_s = 1.2
+max_offset_m = 0.2

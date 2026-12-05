@@ -23,14 +23,14 @@ With the kit:
 - Standard Godot code: proven patterns (signals, `Events` bus, FSM, components…), real typing, `gdformat` / `gdlint`, and GUT + CI when there are tests (skill `godot-code-quality`).
 - One RFC at a time, with a **file tree** approved, review, playtest and visual pass if you ask
 - MpKit kept off gameplay; notes across sessions in Engram or `.studio/MEMORY.md` if needed.
-- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Piece               | Where                                                                          | What it is                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orchestrator        | `skills/godot-studio-workflow/`                                                | The chat agent: interview + `/implement-feature` (PRD/RFC optional)                              |
 | How to write Godot  | `skills/`                                                                      | Architecture, composition, code quality, MpKit, FSM, 2D platformer, RTS controls, props and their navmesh, grass, perception, blood and other substances, bots, boards, turns, resources and moves, touch gestures, a loading screen that warms shaders, juicy, materials, feature research, visual, memory, tests and CI, a determinism bench (with AgentKit) |
 | Subagents           | `agents/`                                                                      | Tech lead, developer, reviewer; optional tester and visual. Playtester: playtest module         |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer with nodes and no hand-written RPCs: the game in one `.tres` (`MpGame`), the world in one node (`MpWorld`), the match's verbs in `Mp`, plus `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (the moves of a turn-based game, or one with no pawns), `MpSeatState` (what only one seat sees) and `MpSeatBots` (bots in the free seats). Prediction, adaptive buffers, lag compensation and network quality; LAN, dedicated, online rooms, private matches, web, a relay for servers without a public IP (Railway), VPS deploy and a *Setup game* wizard. **Zero** gameplay. Start with `addons/mp_kit/QUICKSTART.md` (step by step: `GUIDE.md`); game-free checks in `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | Agent CLI + harness. This kit installs it; it is not maintained here.                            |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. No autoload.                                                          |
@@ -51,6 +51,7 @@ With the kit:
 | DiceKit             | `addons/dice_kit/`                                                             | Dice: `DieData` (faces with a value, tags and an icon; d4 to d20 ready) and `DiceRoll` (plain data: `sum()`, `count(tag)`, the highest or lowest, rerolling some, mixed dice, `to_dict`), rolled with your `RandomNumberGenerator` (same seed, same rolls), the `DiceRoller` node (a Roll button in the inspector, extra dice) and `DiceTray3D` (the dice tumble and land in 3D, with your mesh). No game rules, no physics, no network. Start with `addons/dice_kit/README.md`; tests in `dicekit_lab/`. |
 | GestureKit          | `addons/gesture_kit/`                                                          | Touch gestures Godot does not have: taps with several fingers, double tap, long press, swipe, drag with the velocity on release, pinch and twist. A `GestureArea` (Control) that reports with signals or presses Input Map actions, and a plain-data `GestureReader`. The mouse is a finger (Alt + drag is two). No stick or buttons (Godot has them), no camera. Start with `addons/gesture_kit/README.md`; tests in `gesturekit_lab/`. |
 | WarmupKit           | `addons/warmup_kit/`                                                           | A loading screen that warms shaders: a `Warmup` draws once, behind the screen, what the level shows later (effects, bullets, enemies, materials), as copies with no game code, so nothing hitches the first time it appears (worst on the web). It finds what to warm in the exports, and a `WarmupScreen` covers the change from the menu and loads the level on a thread. Start with `addons/warmup_kit/README.md`; tests in `warmupkit_lab/`. |
+| JiggleKit           | `addons/jiggle_kit/`                                                           | Soft parts that jiggle: a `Jiggle3D` over a hat, ears, a tail, a belly or a jelly makes them sway, lag and settle as the body moves, bent on the GPU by a small lattice of springs; held on one side, kept out of a head with spheres, with presets and a Wobble button in the editor. Start with `addons/jiggle_kit/README.md`; tests in `jigglekit_lab/`. |
 
 What **does not** belong here: score, product copy, a title’s scenes, `GameSession`, `SceneDirector`. That is game code.
 
@@ -118,10 +119,11 @@ Short path (default):
 18. `/add-dice` — dice: faces with numbers or symbols, sum and count by tag, advantage and rerolls, seed, a 3D tray (DiceKit addon)
 19. `/add-gestures` — touch gestures: taps with several fingers, double tap, long press, swipe, drag and throw, pinch and twist, with the mouse as a finger (GestureKit addon)
 20. `/add-warmup` — a loading screen that warms shaders and assets, so nothing hitches the first time it appears (WarmupKit addon)
-21. `/new-mp-feature` — MpKit actor scaffold only
-22. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-23. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
-24. `/workflow-status`
+21. `/add-jiggle` — soft parts that jiggle: a hat, ears, a tail, a belly, a jelly that sway and settle as the body moves (JiggleKit addon)
+22. `/new-mp-feature` — MpKit actor scaffold only
+23. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+24. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
+25. `/workflow-status`
 
 Written contract, if you ask:
 
@@ -158,6 +160,7 @@ Written contract, if you ask:
 ./install.sh --addon /path/to/godot-project dice_kit   # DiceKit
 ./install.sh --addon /path/to/godot-project gesture_kit # GestureKit
 ./install.sh --addon /path/to/godot-project warmup_kit  # WarmupKit
+./install.sh --addon /path/to/godot-project jiggle_kit  # JiggleKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (fetched from the playtest repo)
 ```
 
@@ -192,6 +195,7 @@ Every kit ships a **minimal example**: the smallest integration that works, to o
 | DiceKit | `addons/dice_kit/examples/minimal/minimal.tscn`: a die of its own (3 hit, 2 blank, 1 crit) rolled 1, 2 or 3 at a time on a 3D tray; the same seed brings back the same rolls | — | [README](addons/dice_kit/README.md) | `dicekit_lab/` |
 | GestureKit | `addons/gesture_kit/examples/minimal/minimal.tscn`: a card that is dragged and thrown, pinched and twisted with two fingers (Alt + drag with the mouse), comes back with a double tap, is marked by holding it and changes color with a swipe | — | [README](addons/gesture_kit/README.md) | `gesturekit_lab/` |
 | WarmupKit | `addons/warmup_kit/examples/minimal/menu.tscn`: Play covers the change to the level with the loading screen; the level warms its burst (sparks, a flash with its own shader, a light) and Space fires it with no hitch the first time | — | [README](addons/warmup_kit/README.md) | `warmupkit_lab/` |
+| JiggleKit | `addons/jiggle_kit/examples/minimal/minimal.tscn`: a walker with a hat kept off its head and two hanging ears walks, turns and hops; a jelly shakes when it lands and wobbles where it is clicked | — | [README](addons/jiggle_kit/README.md) | `jigglekit_lab/` |
 
 Each lab is a small Godot project with the kit as a symlink; its README says how to run the tests.
 
@@ -219,6 +223,7 @@ addons/deck_kit/
 addons/dice_kit/
 addons/gesture_kit/
 addons/warmup_kit/
+addons/jiggle_kit/
 mpkit_lab/                     # MpKit's tests, network runs and examples, no game
 fsmkit_lab/                    # FsmKit's tests and example, no game
 platkit_lab/                   # PlatKit's tests and example, no game
@@ -234,6 +239,7 @@ deckkit_lab/                   # DeckKit tests and example, no game
 dicekit_lab/                   # DiceKit tests and example, no game
 gesturekit_lab/                # GestureKit tests and example, no game
 warmupkit_lab/                 # WarmupKit tests, example and hitch probe, no game
+jigglekit_lab/                 # JiggleKit tests, example, editor check and screenshot probe, no game
 grasskit_lab/                  # GrassKit's tests and examples, no game
 perceptionkit_lab/             # PerceptionKit's tests and examples, no game
 spillkit_lab/                  # SpillKit's tests and examples, no game
@@ -267,6 +273,7 @@ skills/
   godot-dice-kit/
   godot-gesture-kit/
   godot-warmup-kit/
+  godot-jiggle-kit/
   godot-material-maker/
   godot-feature-research/
   godot-determinism/
