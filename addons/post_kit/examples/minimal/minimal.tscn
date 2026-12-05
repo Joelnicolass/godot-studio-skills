@@ -1,0 +1,317 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/post_kit/examples/minimal/minimal.gd" id="1_script"]
+[ext_resource type="Script" path="res://addons/post_kit/nodes/post_stack.gd" id="2_stack"]
+[ext_resource type="Resource" path="res://addons/post_kit/presets/high.tres" id="3_high"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.32, 0.45, 0.68, 1)
+sky_horizon_color = Color(0.78, 0.72, 0.62, 1)
+ground_horizon_color = Color(0.78, 0.72, 0.62, 1)
+ground_bottom_color = Color(0.25, 0.24, 0.22, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Ground_mat"]
+albedo_color = Color(0.36, 0.38, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="Ground_mesh"]
+material = SubResource("Ground_mat")
+size = Vector2(60, 200)
+
+[sub_resource type="StandardMaterial3D" id="Pillar_mat"]
+albedo_color = Color(0.62, 0.58, 0.52, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="Pillar_mesh"]
+material = SubResource("Pillar_mat")
+size = Vector3(0.8, 7, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="Crate_mat"]
+albedo_color = Color(0.55, 0.4, 0.26, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Crate_mesh"]
+material = SubResource("Crate_mat")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="Lamp_mat"]
+albedo_color = Color(0.2, 0.19, 0.17, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.85, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="SphereMesh" id="Lamp_mesh"]
+material = SubResource("Lamp_mat")
+radius = 0.3
+height = 0.6
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.970, 0.242, 0, 0.242, -0.970, 0, 10, 0)
+light_color = Color(1, 0.92, 0.78, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground_mesh")
+
+[node name="Pillars" type="Node3D" parent="."]
+
+[node name="Pillar1" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 50)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar2" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 50)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar3" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 40)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar4" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 40)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar5" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 30)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar6" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 30)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar7" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 20)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar8" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 20)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar9" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 10)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar10" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 10)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar11" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, 0)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar12" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, 0)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar13" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -10)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar14" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -10)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar15" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -20)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar16" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -20)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar17" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -30)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar18" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -30)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar19" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -40)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar20" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -40)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar21" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -50)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar22" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -50)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar23" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -60)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar24" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -60)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar25" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -70)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar26" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -70)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar27" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -80)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar28" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -80)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar29" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 3.5, -90)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Pillar30" type="MeshInstance3D" parent="Pillars"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3.5, -90)
+mesh = SubResource("Pillar_mesh")
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, 40)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp2" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, 40)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp3" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, 20)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp4" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, 20)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp5" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, 0)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp6" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, 0)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp7" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, -20)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp8" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, -20)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp9" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, -40)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp10" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, -40)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp11" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, -60)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp12" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, -60)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp13" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.3, -80)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Lamp14" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 7.3, -80)
+cast_shadow = 0
+mesh = SubResource("Lamp_mesh")
+
+[node name="Crates" type="Node3D" parent="."]
+
+[node name="Crate1" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.5, 34)
+mesh = SubResource("Crate_mesh")
+
+[node name="Crate2" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.5, 21)
+mesh = SubResource("Crate_mesh")
+
+[node name="Crate3" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.5, 8)
+mesh = SubResource("Crate_mesh")
+
+[node name="Crate4" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.5, -6)
+mesh = SubResource("Crate_mesh")
+
+[node name="Crate5" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.5, -19)
+mesh = SubResource("Crate_mesh")
+
+[node name="Crate6" type="MeshInstance3D" parent="Crates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.5, -33)
+mesh = SubResource("Crate_mesh")
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.9976, 0.0698, 0, -0.0698, 0.9976, 0, 1.7, 60)
+current = true
+far = 400.0
+
+[node name="PostStack" type="Node" parent="." node_paths=PackedStringArray("camera", "sun")]
+unique_name_in_owner = true
+script = ExtResource("2_stack")
+preset = ExtResource("3_high")
+camera = NodePath("../Camera")
+speed_heading = Vector3(0, 0, -1)
+sun = NodePath("../Sun")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 420.0
+offset_bottom = 220.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "PostKit"

@@ -44,5 +44,9 @@ func test_no_other_kit() -> void:
 			if not (file.ends_with(".gd") or file.ends_with(".tscn")):
 				continue
 			var code := FileAccess.get_file_as_string(dir.path_join(file))
-			for kit in ["mp_kit", "fsm_kit", "rts_kit", "prop_kit", "grass_kit", "plat_kit", "MpKit", "FsmMachine", "FsmState"]:
+			for kit in [
+				"mp_kit", "fsm_kit", "rts_kit", "prop_kit", "grass_kit", "plat_kit", "spill_kit", "bot_kit", "grid_kit",
+				"turn_kit", "wallet_kit", "command_kit", "unlock_kit", "stat_kit", "deck_kit", "dice_kit", "gesture_kit",
+				"warmup_kit", "jiggle_kit", "post_kit", "MpKit", "FsmMachine", "FsmState", "Jiggle3D", "PostStack",
+			]:
 				check(not code.contains(kit), "%s names no other kit (%s)" % [file, kit])

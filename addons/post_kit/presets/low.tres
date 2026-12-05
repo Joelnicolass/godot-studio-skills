@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PostPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/post_kit/core/post_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+resource_name = "low"
+dof = false
+speed_blur = true
+glare = false
+shockwaves = true
+god_rays = false
+ao = false
+lens = true

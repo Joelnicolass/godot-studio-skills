@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Quita skills, commands y subagentes de este kit. No toca otras piezas en ~/.cursor ni ~/.claude.
+# Remove this kit's skills, commands, and subagents. Leaves other ~/.cursor and ~/.claude files alone.
 #   ./uninstall.sh [--cursor | --claude | --all] [--project | --dest DIR]   (default: --cursor)
-# También quita godot-playtest / godot-agent-kit / /agent-kit / studio-playtester
-# si este instalador los copió desde godot-studio-playtest.
+# Also removes godot-playtest / godot-agent-kit / /agent-kit / studio-playtester
+# if this installer copied them from godot-studio-playtest.
 set -euo pipefail
 
 SKILL_NAMES=(
@@ -26,6 +26,14 @@ SKILL_NAMES=(
   godot-turn-kit
   godot-wallet-kit
   godot-command-kit
+  godot-unlock-kit
+  godot-stat-kit
+  godot-deck-kit
+  godot-dice-kit
+  godot-gesture-kit
+  godot-warmup-kit
+  godot-jiggle-kit
+  godot-post-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -54,6 +62,14 @@ COMMAND_FILES=(
   add-turns.md
   add-wallet.md
   add-commands.md
+  add-unlocks.md
+  add-stats.md
+  add-deck.md
+  add-dice.md
+  add-gestures.md
+  add-warmup.md
+  add-jiggle.md
+  add-post.md
   create-material.md
   research-feature.md
   manage-changes.md
@@ -85,11 +101,11 @@ while [[ $# -gt 0 ]]; do
     --all) HARNESS="all"; shift ;;
     --dest)
       MODE="custom"
-      DEST="${2:?--dest requiere un directorio}"
+      DEST="${2:?--dest requires a directory}"
       shift 2
       ;;
     *)
-      echo "Uso: $0 [--cursor | --claude | --all] [--project | --dest DIR]" >&2
+      echo "Usage: $0 [--cursor | --claude | --all] [--project | --dest DIR]" >&2
       exit 1
       ;;
   esac
@@ -99,16 +115,16 @@ remove_named() {
   local target="$1"
   shift
   if [[ ! -d "$target" ]]; then
-    echo "ausente  ${target}"
+    echo "missing  ${target}"
     return
   fi
   local name
   for name in "$@"; do
     if [[ -e "${target}/${name}" ]]; then
       rm -rf "${target}/${name}"
-      echo "quitado  ${name}"
+      echo "removed  ${name}"
     else
-      echo "ausente  ${name}"
+      echo "missing  ${name}"
     fi
   done
 }

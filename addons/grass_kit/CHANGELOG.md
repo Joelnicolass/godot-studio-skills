@@ -1,5 +1,11 @@
 # Changelog de GrassKit
 
+## 0.3.1
+
+- **Los props se ven igual en la web.** `sway_leaves`, `sway_solid` y las partículas de viento (`wind_drift`) ahora tiñen, recolorean, sombrean y suman musgo en lineal, como ya lo hacían las hojas del pasto y el suelo: en Compatibility (el renderer de la web), que toma los colores tal como vienen, las hojas salían más oscuras y la mezcla de su paleta, corrida. Forward+ y Mobile dibujan exactamente como antes. Las colinas del ejemplo hacen lo mismo, y la receta del suelo del README muestra cómo.
+
+Nada que actualizar en tu proyecto. Un shader propio del juego que mezcla o sombrea colores puede usar `grasskit_to_linear()` y `grasskit_from_linear()` de `field/grass_color.gdshaderinc`.
+
 ## 0.3.0
 
 - **El viento mueve el resto del mundo** (`addons/grass_kit/wind/`), del runner de Agsy: árboles, arbustos, maíz, flores y alambrados se doblan, se mecen y tiemblan con las ráfagas del pasto, y el polen, las hojas y las estelas van a la deriva con ellas. Un solo viento, sin otro kit.
