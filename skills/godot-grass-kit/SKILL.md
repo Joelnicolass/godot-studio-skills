@@ -5,11 +5,14 @@ description: >-
   around the camera in cells that move with it, painted by hand with brushes in the
   3D view (where it grows, how tall, the ground's colour, where flowers grow), a
   ground read from the colliders (exact heights, normals, slope fade), any mesh as
-  a blade with PBR textures, a shared wind, clearings, trampling that recovers, and
-  looks that change in play. Use when the user wants grass, a meadow, flowers in
-  grass, paths through grass, painting grass, vegetation that sways in the wind,
+  a blade with PBR textures, a shared wind that also bends trees, bushes, maize
+  and flowers (GrassSway, sway shaders) and drifts pollen, leaves and streaks
+  (wind particles), clearings, trampling that recovers, and looks that change in
+  play. Use when the user wants grass, a meadow, flowers in grass, paths through
+  grass, painting grass, trees or plants that sway in the wind, wind particles,
   grass on slopes, trampled grass, grass that costs too much, or /add-grass. Not
-  props such as trees and rocks (PropKit) and not what grass means to the game.
+  placing props such as trees and rocks (PropKit) and not what grass means to the
+  game.
 ---
 
 # Godot — grass (GrassKit)
@@ -29,7 +32,9 @@ Enable plugin **GrassKit**. Bounded request: `/add-grass`. Composition: [godot-c
 - **The person paints, the agent sets up.** Where grass grows, paths, short grass, the ground's colour and flower patches are painted by hand: select the GrassField3D and use the brushes on top of the 3D view (Grass, Height, Colour, Kind; Ctrl/Cmd erases, Shift smooths, `[` `]` size, `-` `=` strength). Never write those maps by code for a person's level; the agent adds the field, the look and the shaders, and tells the person how to paint. Code paints only what the game changes in play (`ground.paint()` with a `GrassBrush`: a burnt patch, a worn path).
 - **One node, four resources.** A `GrassField3D` at the origin with `ground` (GrassGround), `look` (GrassLook), `quality` (GrassQuality) and `wind` (GrassWind). Added in the editor it sets itself up (`set_up()`: a ground fitted to the colliders, the meadow look, medium quality, a wind) and bakes when the scene is saved.
 - **Looks are `.tres`.** Start from `addons/grass_kit/looks/` (meadow, autumn, lush, steppe); one per biome, season or palette. Kinds of blade (`GrassMesh`: the kit's blade or any mesh, PBR textures, alpha scissor) mixed by weight; a kind with a `map_name` grows where the Kind brush paints it, adding its blades. Swapping looks or values is uniforms only.
-- **The wind is shared.** The game's trees, particles and ground read it with `#include "res://addons/grass_kit/field/grass_wind.gdshaderinc"`. Weather sets `wind.strength` and `wind.direction`; changes blend in.
+- **The wind is shared.** The game's trees, particles and ground read it with `#include "res://addons/grass_kit/field/grass_wind.gdshaderinc"`. Weather sets `wind.strength` and `wind.direction`; changes blend in. A world with no GrassField3D moves its wind with a `GrassWindTicker`.
+- **Props sway with the kit's shaders, not the agent's.** Trees, bushes, maize, flowers and fences use `wind/sway_leaves.gdshader` / `sway_solid.gdshader`, or the game's own shader with `#include "res://addons/grass_kit/wind/grass_sway.gdshaderinc"` and `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);`. How each kind moves is a `GrassSway` on the game's type (`@export var sway: GrassSway`: `bend_m` in a full gust at strength 1, `height_m`, `wobble_m`, `wobble_hz`), never numbers in a material: in a MultiMesh, `GrassSway.prepare(multimesh)` and `sway.write_to(multimesh, i)` (bark and leaves bend as one); models on their own, their materials in the sway's `materials` (it writes them, in the editor too). The model's foot at its origin; props that stand still. With PropKit's `PropBatch3D`, the game connects `batch.custom_data_of = func(prop, part): return <prop's kind>.sway.custom_data()`.
+- **Wind particles under the camera.** `wind/wind_particles.tscn` as a child of the Camera3D: pollen, leaves and streaks in world space, drifting with the wind. The box and how many show are on its root (`GrassWindParticles`: `box_center_m`, `box_half_m`, `amount_ratio`, which the game's quality setting scales); each emitter's material keeps its look (speeds, size, colour). Not the shader.
 - **The game's ground includes `grass_ground.gdshaderinc`.** `grasskit_ground_color(rgb, xz, grass_here)` takes the grass's colour under the blades (`look.under_grass`, `under_relief`) and meets the far grass; `grasskit_painted_grass(xz)` shows soil on a painted path. `color_texture` is the ground *with* that colour: GrassKit ▸ Bake ground colour (`await field.bake_ground_color()`, the ground on `ground.color_layers`) renders it; a game rendering its own view sets `field.ground_bake_view` (or calls `GrassGlobals.write_bake_view(look, ground)` before any field draws), never writing GrassKit's globals itself.
 - **The ground is the game's colliders.** «Bake ground» reads them (exact heights and normals); a game with its own height data calls `ground.set_heights_image(image)` (red = metres; 4× quicker than `set_heights(rect, sampler)`). `texel_size` at most a quarter of the terrain's triangles; the inspector warns when a bake gets big. The area follows the colliders (GrassKit ▸ Fit area) or its handles.
 - **A change in play is a call, not a rebuild.** Ground: `field.ground_changed(position, radius)`. Look, palette: assign or edit the `GrassLook`. Quality: assign another `GrassQuality`. Off: `enabled = false`.

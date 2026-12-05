@@ -124,6 +124,7 @@ Add a **PropBatch3D** and set **props** to the parents of the props (the PropSca
 - **`refresh(prop)`** after hiding a prop or moving it inside its square.
 - **`rebuild_all()`** after adding props or changing what `mesh_of` answers.
 - **`mesh_of`** (`func(prop, part) -> Mesh`) draws another look for the same prop, such as another biome's tree, without touching the scene.
+- **`custom_data_of`** (`func(prop, part) -> Color`) gives each batched part its INSTANCE_CUSTOM, for a shader that reads it: how that kind of tree sways in a wind, a tint per kind. The batches then carry custom data and white instance colours (in Compatibility, Godot 4.7 hands a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the props are batched, or call `rebuild_all()`.
 - **Where it draws nothing:** in the editor (each prop shows itself, so you can move it), on a dedicated server or headless, and for a part with per-surface override materials, which is left as it is.
 
 In 2D there is no batch: Godot already batches sprites.

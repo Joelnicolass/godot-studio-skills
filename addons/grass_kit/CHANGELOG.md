@@ -1,5 +1,16 @@
 # GrassKit changelog
 
+## 0.3.0
+
+- **The wind moves the rest of the world** (`addons/grass_kit/wind/`), from the Agsy runner: trees, bushes, maize, flowers and fences bend, wobble and flutter with the grass's gusts, and pollen, leaves and streaks drift with them. One wind, no other kit needed.
+  - `GrassSway` (Resource): how a kind of prop moves (`bend_m` in a full gust at strength 1, `height_m`, `wobble_m`, `wobble_hz`). `prepare(multimesh)` and `write_to(multimesh, i)` put it on each instance (so bark and leaves bend as one); its `materials` (models drawn on their own) get its numbers, in the editor too.
+  - `grass_sway.gdshaderinc`: `grasskit_sway(...)` in four layers (bend by the gusts, a wobble of its own, branches, flutter), for any scale, capped at `max_lean` of the height so a gust never breaks a shape. `sway_leaves.gdshader` and `sway_solid.gdshader` ready to use.
+  - `wind_particles.tscn` (pollen, leaves, streaks with `wind_drift.gdshader`) to put under the camera; its `GrassWindParticles` root sets the box and `amount_ratio`. The box keeps to the camera's heading, so a camera looking down keeps it.
+  - `GrassWindTicker` (Node): moves a wind with no GrassField3D, in the editor too.
+  - Example `examples/wind_3d/`.
+
+Nothing to update in your project. To move a game's own prop wind to the kit: its sway shaders include `wind/grass_sway.gdshaderinc`, and its kinds carry a `GrassSway`.
+
 ## 0.2.3
 
 - **Its own icons in the editor:** every node and resource of the kit has one, in the kit's colour: they show in the scene tree, in "Add Node" and in the FileSystem. The kit's emblem is in its bar of the 3D view.

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/grass_kit/wind/sway_leaves.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "bush_material"
+shader = ExtResource("1_shader")
+shader_parameter/tint = Color(0.3, 0.5, 0.25, 1)
+shader_parameter/flutter = 0.15
+shader_parameter/flutter_wavelength_m = 0.8
+shader_parameter/gust_lighten = 0.25

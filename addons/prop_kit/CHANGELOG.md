@@ -1,5 +1,11 @@
 # PropKit changelog
 
+## 0.3.0
+
+- **Per-instance data in the batches.** `PropBatch3D.custom_data_of`: `func(prop, part) -> Color`, the INSTANCE_CUSTOM of each batched part, for a shader that reads it (how a kind of tree sways in a wind, a tint per kind). With it, the batches carry custom data and white instance colours (in Compatibility, Godot 4.7 hands a MultiMesh's custom data to COLOR when it has no instance colours). Without it, nothing changes.
+
+Nothing to update in your project.
+
 ## 0.2.5
 
 - **Baking without a screen prints no errors:** **Bake** saves the scene before baking. In an editor with no screen (`--headless`) it now saves it without a thumbnail, since there is no view to take one from and Godot reported `Parameter "t" is null`. With a screen, nothing changes.

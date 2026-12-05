@@ -1,5 +1,11 @@
 # WarmupKit changes
 
+## 0.1.1
+
+- **No error from particles in a copy.** A copy turned its particles on before it was in the tree, and a CPUParticles3D then asks for its global transform: Godot printed «Condition "!is_inside_tree()" is true» once per copy, dozens of times per Warmup (found by the Agsy runner). Now particles start emitting as the copy enters the tree.
+
+Nothing to update in your project.
+
 ## 0.1.0
 
 First version:

@@ -50,7 +50,7 @@ Start from `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn` (the minimum: s
 | Kit | Game |
 |---|---|
 | Where props stand, how many, which variant | What a prop is (health, loot, a chop animation) |
-| Drawing them cheaply | Its meshes and materials; another look per biome (`mesh_of`) |
+| Drawing them cheaply | Its meshes and materials; another look per biome (`mesh_of`); per-instance data for its shaders (`custom_data_of`, e.g. a GrassKit `GrassSway` so its trees sway) |
 | Obstructions, zones, re-bakes, the index | When to re-bake, the transport, the tick to apply |
 | The ground contract (`PropGround`) | The terrain's data behind it |
 

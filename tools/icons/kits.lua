@@ -71,7 +71,10 @@ local icons = {
 	GrassMap = { "painted_map" },
 	GrassMesh = { "blade_mesh" },
 	GrassQuality = { "blade_levels" },
+	GrassSway = { "bent_tree" },
 	GrassWind = { "wind" },
+	GrassWindParticles = { "wind", badge = "slots" },
+	GrassWindTicker = { "wind", badge = "burst" },
 
 	-- grid_kit
 	GridBoard = { "checker" },
