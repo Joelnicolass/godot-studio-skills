@@ -2,8 +2,9 @@ class_name TuningPanel
 extends CanvasLayer
 
 ## A panel over the meadow to turn its effects on and off while it runs, with the frame time:
-## Godot's SSAO and SSIL, PostKit's AO, the haze and the lens, ways to give the clock more weight,
-## and the parts that cost the most. Nothing it changes is saved. Tab hides it.
+## Godot's SSAO and SSIL, PostKit's AO, the haze and the lens, the low mist, ways to give the clock
+## more weight, and the parts that cost the most. Nothing it changes is saved. It starts hidden; P
+## shows and hides it.
 
 ## The meadow (meadow.tscn) it tunes.
 @export var meadow: Node3D
@@ -23,6 +24,7 @@ var _camera: OrbitCamera
 var _sun: DirectionalLight3D
 var _field: GrassField3D
 var _clock: Node3D
+var _mist: MistField3D
 var _clear: GrassClear3D
 var _clock_body: BaseMaterial3D
 var _pool: SpotLight3D
@@ -40,18 +42,22 @@ var _elapsed := 0.0
 
 
 func _ready() -> void:
+	# A child of the meadow is ready before the meadow itself.
+	if not meadow.is_node_ready():
+		await meadow.ready
 	_env = (meadow.get_node("WorldEnvironment") as WorldEnvironment).environment
 	_stack = meadow.get_node("PostStack") as PostStack
 	_camera = meadow.get_node("%Camera") as OrbitCamera
 	_sun = meadow.get_node("Sun") as DirectionalLight3D
 	_field = meadow.get_node("%GrassField3D") as GrassField3D
 	_clock = meadow.get_node("%GrandfatherClock") as Node3D
+	_mist = meadow.get_node("%MistField3D") as MistField3D
 	_clear = _clock.get_node("GrassClear3D") as GrassClear3D
 	_clock_body = load("res://clock/materials/clock_body.tres") as BaseMaterial3D
 	for key in HAZE_BEFORE:
 		_haze_now[key] = _env.get(key)
 	for holder in meadow.get_node("Candles").get_children():
-		_candles_casting.append(holder.shadows)
+		_candles_casting.append(holder.get_meta(&"casts", holder.shadows))
 	_pool = SpotLight3D.new()
 	_pool.name = "SunPool"
 	_pool.spot_range = 70.0
@@ -85,7 +91,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_TAB:
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_P:
 		_panel.visible = not _panel.visible
 		get_viewport().set_input_as_handled()
 
@@ -98,6 +104,7 @@ func _build() -> void:
 	_panel.add_theme_stylebox_override(&"panel", style)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	_panel.offset_left = -380.0
+	_panel.visible = false
 	add_child(_panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -108,7 +115,7 @@ func _build() -> void:
 	_fps = Label.new()
 	_fps.add_theme_font_size_override(&"font_size", 22)
 	box.add_child(_fps)
-	_note(box, "Tab hides this panel. Nothing here is saved.")
+	_note(box, "P hides this panel. Nothing here is saved.")
 
 	_section(box, "Frame")
 	_check(box, "V-Sync (off: the real frame time)", DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED,
@@ -154,6 +161,19 @@ func _build() -> void:
 	_slider(box, "Cloud shadows", 0.0, 1.0, 0.05, meadow.get_node("SkyCloudShadows").get(&"darkness"),
 		func(v: float) -> void: meadow.get_node("SkyCloudShadows").set(&"darkness", v))
 
+	_section(box, "Low mist (MistKit)")
+	_check(box, "On", _mist.visible, func(on: bool) -> void: _mist.visible = on)
+	_slider(box, "Top (m)", 0.3, 3.0, 0.05, _mist.height, func(v: float) -> void: _mist.height = v)
+	_slider(box, "Density", 0.05, 2.0, 0.05, _mist.density, func(v: float) -> void: _mist.density = v)
+	_color(box, "Colour", _mist.color, func(c: Color) -> void: _mist.color = c)
+	_slider(box, "Banks (1: everywhere)", 0.0, 1.0, 0.05, _mist.coverage, func(v: float) -> void: _mist.coverage = v)
+	_slider(box, "Bank size (m)", 2.0, 60.0, 1.0, _mist.bank_size, func(v: float) -> void: _mist.bank_size = v)
+	_slider(box, "Wisps", 0.0, 1.0, 0.05, _mist.breakup, func(v: float) -> void: _mist.breakup = v)
+	_slider(box, "Its own wind (m/s)", 0.0, 1.0, 0.01, _mist.wind.length(), func(v: float) -> void: _mist.wind = Vector2(0.05, 0.14).normalized() * v)
+	_slider(box, "Banks change shape (m/s)", 0.0, 1.0, 0.01, _mist.evolve, func(v: float) -> void: _mist.evolve = v)
+	_slider(box, "Goes round the clock and candles", 0.0, 1.0, 0.05, 1.0, _set_mist_parting)
+	_slider(box, "Steps (cost)", 2.0, 32.0, 1.0, _mist.steps, func(v: float) -> void: _mist.steps = int(v))
+
 	_section(box, "The clock")
 	_slider(box, "Wood roughness", 0.2, 1.0, 0.05, _clock_body.roughness, func(v: float) -> void: _clock_body.roughness = v)
 	_check(box, "Close framing (12 m, 22° lens)", false, func(on: bool) -> void:
@@ -171,7 +191,7 @@ func _build() -> void:
 	_slider(box, "Grass reach (m)", 20.0, 50.0, 1.0, _field.quality.radius, func(v: float) -> void: _field.quality.radius = v)
 	_check(box, "Woods", true, func(on: bool) -> void: (meadow.get_node("Woods") as Node3D).visible = on)
 	_check(box, "Sun's shadow", _sun.shadow_enabled, func(on: bool) -> void: _sun.shadow_enabled = on)
-	_check(box, "Candles' shadows", true, func(on: bool) -> void:
+	_check(box, "Candles' shadows", meadow.get_node("Candles").get_children().any(func(h: Node) -> bool: return h.shadows), func(on: bool) -> void:
 		var holders := meadow.get_node("Candles").get_children()
 		for i in holders.size():
 			holders[i].shadows = on and _candles_casting[i])
@@ -190,6 +210,12 @@ func _set_haze(volumetric: bool) -> void:
 		_env.set(key, _haze_now[key] if volumetric else HAZE_BEFORE[key])
 
 
+# Every stirrer in the meadow: the clock's and the candleholders'.
+func _set_mist_parting(strength: float) -> void:
+	for node in get_tree().get_nodes_in_group(MistStirrer3D.GROUP):
+		(node as MistStirrer3D).strength = strength
+
+
 # The post pass draws a copy of its look: change the copy.
 func _param(name: StringName) -> float:
 	var value: Variant = _stack.material().get_shader_parameter(name)
@@ -199,7 +225,8 @@ func _param(name: StringName) -> float:
 
 
 func _set_param(name: StringName, value: float) -> void:
-	_stack.material().set_shader_parameter(name, value)
+	# Both of the stack's passes (the shade pass has the AO and contact shadows).
+	_stack.set_look_value(name, value)
 
 
 func _section(box: VBoxContainer, text: String) -> void:
@@ -226,6 +253,22 @@ func _check(box: VBoxContainer, text: String, on: bool, apply: Callable) -> void
 	check.focus_mode = Control.FOCUS_NONE
 	check.toggled.connect(apply)
 	box.add_child(check)
+
+
+func _color(box: VBoxContainer, text: String, value: Color, apply: Callable) -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 150.0
+	var picker := ColorPickerButton.new()
+	picker.color = value
+	picker.edit_alpha = false
+	picker.custom_minimum_size = Vector2(60.0, 24.0)
+	picker.focus_mode = Control.FOCUS_NONE
+	picker.color_changed.connect(apply)
+	row.add_child(label)
+	row.add_child(picker)
+	box.add_child(row)
 
 
 func _slider(box: VBoxContainer, text: String, low: float, high: float, step: float, value: float, apply: Callable) -> void:

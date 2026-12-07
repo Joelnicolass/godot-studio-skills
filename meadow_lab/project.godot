@@ -24,16 +24,13 @@ gdscript/warnings/unsafe_call_argument=1
 
 [display]
 
-window/size/viewport_width=1920
-window/size/viewport_height=1080
-window/size/window_width_override=1600
-window/size/window_height_override=900
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/mode="viewport"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/grass_kit/plugin.cfg", "res://addons/sky_kit/plugin.cfg", "res://addons/post_kit/plugin.cfg")
+enabled=PackedStringArray("res://addons/grass_kit/plugin.cfg", "res://addons/sky_kit/plugin.cfg", "res://addons/post_kit/plugin.cfg", "res://addons/mist_kit/plugin.cfg")
 
 [layer_names]
 

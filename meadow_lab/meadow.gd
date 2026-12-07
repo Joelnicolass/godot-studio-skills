@@ -1,10 +1,12 @@
 extends Node3D
 
 ## The meadow: a grandfather clock in a field of grass under a fir wood, with a volumetric sky, its
-## day and weather (SkyKit), the grass, the trees' wind, pollen, blown blades and rain (GrassKit)
-## and god rays, glare and a lens (PostKit). The kits do not know each other; this script is the
-## only place that joins them: the clock reads the day's hour, and the rain key moves the weather,
-## the wind and the rain together. Every node is set up in the inspector; this only reacts to keys.
+## day and weather (SkyKit), the grass, the trees' wind, pollen, blown blades and rain (GrassKit),
+## god rays, glare and a lens (PostKit), and low mist (MistKit). The kits do not know each other;
+## this script is the only place that joins them: the clock reads the day's hour, the candles the
+## grass's wind, and the rain key moves the weather, the wind and the rain together. The low mist
+## keeps a slow wind of its own (set on the MistField3D), so it does not move to the grass's beat.
+## Every node is set up in the inspector; this only joins them and reacts to keys.
 ##
 ## The day runs from the start, an hour every 10 s, and the clouds with it (SkyDayCycle.day_length,
 ## SkyComposer.time_scale).
@@ -171,5 +173,5 @@ func _help_text() -> String:
 			"rain" if _raining else "",
 		]
 		+ "Drag: turn   Wheel: closer   1-4: views   Space: wind   R: rain   F: lightning\n"
-		+ "T: next hour   Y: stop / run the day   C: crowns   H: hide"
+		+ "T: next hour   Y: stop / run the day   C: crowns   P: settings   H: hide"
 	)
