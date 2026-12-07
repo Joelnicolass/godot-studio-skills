@@ -3,9 +3,9 @@
 class_name PostPreset
 extends Resource
 ## Which effects of a PostStack run: one `.tres` per quality level. An effect that is off costs
-## nothing; a stack with nothing to draw hides its pass. `presets/` has low, medium and high (the
-## costly effects only in high). How each effect looks is in the stack's look, not here. A switch
-## changed here (in the inspector too) emits `changed`: the stacks using it follow at once.
+## nothing; a pass with nothing to draw hides. `presets/` has low, medium and high (see the README's
+## costs). How each effect looks is in the stack's look, not here. A switch changed here (in the
+## inspector too) emits `changed`: the stacks using it follow at once.
 
 ## Soft blur of the far background (8 colour and 8 depth taps a pixel, where it blurs).
 @export var dof: bool = true:
@@ -32,7 +32,9 @@ extends Resource
 	set(value):
 		god_rays = value
 		emit_changed()
-## Contact darkening where things meet, from depth only (6 depth taps).
+## Ambient occlusion: darkening where things meet, from depth only (6 depth taps, and 4 for a sharper
+## normal with a sun, in the shade pass), off the sun's light. In Forward+, Godot's own SSAO (the
+## Environment's) looks better for the same job, but its normal pass draws every opaque thing again.
 @export var ao: bool = true:
 	set(value):
 		ao = value
@@ -42,8 +44,17 @@ extends Resource
 	set(value):
 		lens = value
 		emit_changed()
+## Thin shadows toward PostStack.sun where things touch (feet, posts, grass at its root), which the
+## sun's shadow map misses (4 depth taps plus the look's contact_steps, in the shade pass). They take
+## only the sun's share of the light: in Forward+ and Mobile the shade pass reads the sun's own
+## shadow, so what it shades never darkens twice; Compatibility guesses from how bright a pixel is and
+## the sun's light.
+@export var contact_shadows: bool = true:
+	set(value):
+		contact_shadows = value
+		emit_changed()
 
 
 ## The switches in PostStack.Effect order.
 func switches() -> Array[bool]:
-	return [dof, speed_blur, glare, shockwaves, god_rays, ao, lens]
+	return [dof, speed_blur, glare, shockwaves, god_rays, ao, lens, contact_shadows]

@@ -5,19 +5,21 @@ description: >-
   addon PostKit: un PostStack dibuja profundidad de campo suave en lo
   lejano, un desenfoque radial de velocidad, encandilamiento anamórfico en
   el sol y las lámparas, ondas de choque con un pulso de lente y bordes de
-  color, rayos de sol, oclusión ambiental solo con la profundidad y una
-  viñeta, en una pasada a pantalla completa, en Compatibility (WebGL 2),
-  Forward+ y Mobile. Presets low, medium y high, un material de look con
-  todos los números, fire() para explosiones y golpes, se ve en la vista 3D
-  del editor, y el tonemapper de Compatibility deshecho para que los
-  colores no cambien. Usar cuando el usuario quiere postproceso,
-  post-processing, efectos de pantalla, profundidad de campo, tilt-shift,
-  motion blur o desenfoque de velocidad, encandilamiento tipo bloom,
-  estelas de lens flare, ondas de choque, distorsión de pantalla en
-  explosiones, aberración cromática, rayos de sol, haces de luz (god rays),
-  SSAO en la web, una viñeta, presets de calidad de los efectos o
-  /add-post. No es el temblor de cámara, el hit-stop, las partículas, el
-  color grading con LUTs, ni lo que hace una explosión en el juego.
+  color, rayos de sol, oclusión ambiental solo con la profundidad y sombras
+  de contacto hacia el sol que dejan claro el piso al sol, y una viñeta, en
+  dos pasadas a pantalla completa, en Compatibility (WebGL 2), Forward+ y
+  Mobile. Presets low, medium y high, un material de look con todos los
+  números, fire() para explosiones y golpes, se ve en la vista 3D del
+  editor, y el tonemapper de Compatibility deshecho para que los colores no
+  cambien. Usar cuando el usuario quiere postproceso, post-processing,
+  efectos de pantalla, profundidad de campo, tilt-shift, motion blur o
+  desenfoque de velocidad, encandilamiento tipo bloom, estelas de lens
+  flare, ondas de choque, distorsión de pantalla en explosiones, aberración
+  cromática, rayos de sol, haces de luz (god rays), SSAO en la web, sombras
+  de contacto (cosas que flotan, pasto o piedritas sin sombra), una viñeta,
+  presets de calidad de los efectos o /add-post. No es el temblor de
+  cámara, el hit-stop, las partículas, el color grading con LUTs, ni lo que
+  hace una explosión en el juego.
 ---
 
 # Godot — postproceso en todos los renderers (PostKit)
@@ -34,15 +36,18 @@ Habilitá el plugin **PostKit**. Pedido acotado: `/add-post`. Composición: [god
 
 ## Reglas
 
-- **Solo presentación.** La pasada lee la pantalla y dibuja encima: ningún gameplay la lee. Sin pantalla (un servidor dedicado), el stack no dibuja nada.
-- **Un PostStack por vista.** Su `camera` es la cámara de la vista; su `sun`, la `DirectionalLight3D` de los rayos de sol. Una segunda cámara del mismo mundo (un minimapa) deja las `layers` del stack fuera de su cull mask, y también un ReflectionProbe.
-- **Preguntá primero el renderer.** En la web o en un teléfono viejo (Compatibility), PostKit es la única forma de tener profundidad de campo, oclusión ambiental y rayos de sol. En una computadora con Forward+, el SSAO, el glow y la profundidad de campo propios de Godot (`Environment`, `CameraAttributes`) se ven mejor: apagá ahí la oclusión ambiental y la profundidad de campo de PostKit, y dejá el resto.
-- **Un preset por nivel de calidad.** `presets/high.tres` en una computadora, medium o low en un teléfono o en la web; el menú de opciones del juego cambia `preset`. Los rayos de sol y la oclusión ambiental están solo en high: son los que más profundidad leen.
-- **El look son los números.** `looks/default.tres`, o una copia por nivel o por clima (duplicalo, cambiá la copia, ponela en `look`). Un dueño por número: el look. En el juego, cambiá `material()` (la copia del stack), nunca el `.tres` compartido.
+- **Solo presentación.** Las pasadas leen la pantalla y dibujan encima: ningún gameplay la lee. Sin pantalla (un servidor dedicado), el stack no dibuja nada.
+- **Un PostStack por vista.** Su `camera` es la cámara de la vista; su `sun`, la `DirectionalLight3D` de los rayos de sol y las sombras de contacto. Una segunda cámara del mismo mundo (un minimapa) deja las `layers` del stack fuera de su cull mask, y también un ReflectionProbe. La `light_cull_mask` del sol las incluye.
+- **Preguntá primero el renderer.** En la web o en un teléfono viejo (Compatibility), PostKit es la única forma de tener profundidad de campo, oclusión ambiental y rayos de sol. En una computadora con Forward+, el SSAO, el glow y la profundidad de campo propios de Godot (`Environment`, `CameraAttributes`) se ven mejor: apagá ahí la oclusión ambiental y la profundidad de campo de PostKit, y dejá el resto. Godot no tiene sombras de contacto: dejá las de PostKit con el SSAO de Godot.
+- **Dos pasadas.** La pasada de sombra oscurece (oclusión ambiental, sombras de contacto) y la pasada principal dibuja el resto. Las sombras de contacto sacan solo la luz del sol, y la oclusión ambiental el resto (`ao_light_affect` en 0, como el SSAO de Godot por defecto). En Forward+ y Mobile la pasada de sombra lee la sombra del sol mismo en cada píxel (no oscurece dos veces, nada de noche); en Compatibility estima por el brillo de cada píxel (`sunlit_floor`) y la luz del sol, y sigue la pasada propia de Compatibility para un sol con sombras. Las cosas finas (pasto, varillas) quieren un `contact_thickness_m` chico. En una escena con muchas lámparas con sombra, poné las `layers` del stack en una capa que las lámparas dejan afuera de su `light_cull_mask`.
+- **Las decals emisivas** también caen sobre la pasada de sombra iluminada: dejá las `layers` del stack fuera de su `cull_mask` (el stack avisa).
+- **Dejá afuera lo que se sombrea solo.** Pasto con su propio sombreado, una cara: su material escribe un valor de stencil (`StandardMaterial3D`: stencil Custom, Write, Always; un shader: `stencil_mode write, compare_always, 128;`) y el `shade_skip_stencil` del stack es ese valor.
+- **Un preset por nivel de calidad.** `presets/high.tres` en una computadora, medium o low en un teléfono o en la web; el menú de opciones del juego cambia `preset`. Los rayos de sol y la oclusión ambiental están solo en high: son los que más profundidad leen. Las sombras de contacto están en medium y high (`contact_steps` en el look).
+- **El look son los números.** `looks/default.tres`, o una copia por nivel o por clima (duplicalo, cambiá la copia, ponela en `look`). Un dueño por número: el look. En el juego, `set_look_value(name, value)` (las dos copias del stack), nunca el `.tres` compartido.
 - **Alimentalo, no lo manejes.** `speed_amount` (0 a 1) y `speed_heading` desde la rapidez y la velocidad del jugador; `fire(punto_del_mundo, strength, kick)` desde la explosión o el golpe del juego; `fire_on_screen(píxel)` para un golpe en el HUD; `clear()` en un corte o un menú; `rays_scale` desde un ciclo de día.
-- **Los golpes son recursos.** `kicks/hit.tres`, `blast.tres`, `boom.tres`, o un `PostKick` propio del juego por tipo de evento; `strength` lo escala según qué tan grande fue. Dentro de un anillo y donde los bordes de color separan la imagen, las cosas transparentes (las partículas de una explosión) no se ven mientras dura el golpe: un golpe con `fringe_px` en 0 las oculta solo dentro de su anillo.
+- **Los golpes son recursos.** `kicks/hit.tres`, `blast.tres`, `boom.tres`, o un `PostKick` propio del juego por tipo de evento; `strength` lo escala según qué tan grande fue. Dentro de un anillo, las cosas transparentes (las partículas de una explosión) no se ven mientras dura el golpe; los bordes de color las conservan.
 - **El encandilamiento necesita luz por encima del umbral:** un material emisivo (`emission_energy_multiplier` por encima de 2) o el disco del sol; un material unshaded no tiene emisión.
-- **Precalentalo.** La pasada se compila la primera vez que dibuja (el stack siempre dibuja su primer frame). En Compatibility eso es un tirón: tené el stack en el nivel mientras carga, o detrás de una pantalla de carga que precaliente shaders (WarmupKit: `/add-warmup`).
+- **Precalentalo.** Las pasadas se compilan la primera vez que dibujan (el stack siempre dibuja su primer frame, la pasada de sombra iluminada cuando tiene un sol): poné `sun` y `shade_skip_stencil` en la escena, no después. En Compatibility eso es un tirón: tené el stack en el nivel mientras carga, o detrás de una pantalla de carga que precaliente shaders (WarmupKit: `/add-warmup`).
 - **Ningún kit depende de otro.** El juego llama a `fire()` desde su propia explosión, y pone `speed_amount` desde su propia velocidad.
 
 ## Árbol
@@ -57,7 +62,7 @@ Level (Node3D)
 └── PostStack                             # preset desde las opciones; camera = Camera3D; sun = Sun
 ```
 
-Arrancá desde `addons/post_kit/examples/minimal/minimal.tscn` (un camino de columnas hacia un sol bajo; teclas para prender y apagar cada efecto).
+Arrancá desde `addons/post_kit/examples/minimal/minimal.tscn` (un camino de columnas hacia un sol bajo, piedritas sin sombra propia; las teclas 1 a 8 prenden y apagan cada efecto).
 
 ## Qué va dónde
 
@@ -66,7 +71,7 @@ Arrancá desde `addons/post_kit/examples/minimal/minimal.tscn` (un camino de col
 | La pasada, sus efectos, los interruptores, los presets | Qué preset (un menú de opciones), qué efectos apaga un nivel |
 | El look (`looks/default.tres`) | Sus propios looks por nivel o por clima |
 | `fire`, `fire_on_screen`, `clear`, los golpes | Cuándo algo explota o golpea, qué tan grande; sus propios golpes |
-| `speed_amount`, `speed_heading`, `sun`, `rays_scale` | Su rapidez, su velocidad, su sol, su ciclo de día |
+| `speed_amount`, `speed_heading`, `sun`, `rays_scale` | Su rapidez, su velocidad, su sol (también para las sombras de contacto), su ciclo de día |
 | El color de Compatibility (el tonemapper deshecho) | Su `Environment` |
 
 ## Listo cuando
@@ -79,8 +84,8 @@ Arrancá desde `addons/post_kit/examples/minimal/minimal.tscn` (un camino de col
 
 ## Antipatrones
 
-- Dos pasadas a pantalla completa que deberían encadenarse (un desenfoque, después un anillo): leen la misma copia de la pantalla; por eso los efectos de PostKit son una sola pasada.
+- Dos pasadas a pantalla completa que deberían encadenarse (un desenfoque, después un anillo): leen la misma copia de la pantalla; por eso la pasada principal de PostKit tiene todos los efectos que mueven o desenfocan la imagen, y su pasada de sombra solo oscurece.
 - Un shader propio del juego que lee la pantalla en Compatibility y devuelve lo que leyó: aclara una imagen que ya pasó por el tonemapper (`post_display.gdshaderinc` de PostKit muestra el camino de vuelta).
 - Todos los efectos prendidos en un teléfono: usá un preset.
-- Pintar el look compartido en el juego: cambiá `material()`.
+- Pintar el look compartido en el juego, o `material()` para la oclusión ambiental y las sombras de contacto (la pasada de sombra tiene su propia copia): usá `set_look_value()`.
 - Esperar de PostKit un temblor de cámara o un hit-stop: eso es del juego (godot-juicy).

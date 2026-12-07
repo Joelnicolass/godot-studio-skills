@@ -2,17 +2,20 @@
 @icon("res://addons/post_kit/icons/post_stack.svg")
 class_name PostStack
 extends Node
-## Post-process for a 3D view that works in every renderer, the web's Compatibility included. One
-## full-screen pass (shaders/post.gdshader) draws every effect with a switch each: soft far depth of
-## field, radial speed blur, glare, shockwaves (rings, lens pulse, colour fringes), god rays, ambient
-## occlusion and the lens (vignette, fringes). Full-screen passes do not chain in Godot (they all
-## read the same copy of the screen), so it is one shader.
+## Post-process for a 3D view that works in every renderer, the web's Compatibility included, with a
+## switch per effect. The main pass (shaders/post.gdshader) draws soft far depth of field, radial
+## speed blur, glare, shockwaves (rings, lens pulse, colour fringes), god rays and the lens (vignette,
+## fringes) in one full-screen quad: full-screen passes do not chain in Godot (they all read the same
+## copy of the screen). Just before it, the shade pass (shaders/post_shade.gdshader) darkens: ambient
+## occlusion and contact shadows, lit by the sun in Forward+ and Mobile so each takes only its share
+## of the light, and able to skip what the game marks with a stencil value.
 ##
-## Which effects run is [member preset]; how they look is [member look] (this node draws a copy,
-## [method material]). Feed it: [member speed_amount] for the speed blur, [member sun] for the god
-## rays, [method fire] for the kicks. The pass is drawn with the RenderingServer, so nothing is
-## added to the scene, and it shows in the editor's 3D view too. It hides when nothing would draw.
-## Presentation only: with no display (a dedicated server) it draws nothing.
+## Which effects run is [member preset]; how they look is [member look] (this node draws copies,
+## [method material] and [method shade_material]). Feed it: [member speed_amount] for the speed blur,
+## [member sun] for the god rays and the shade, [method fire] for the kicks. The passes are drawn
+## with the RenderingServer, so nothing is added to the scene, and they show in the editor's 3D view
+## too. Each hides when it would draw nothing. Presentation only: with no display (a dedicated
+## server) it draws nothing.
 
 ## The effects, as [method set_effect] and [method is_on] take them.
 enum Effect {
@@ -21,13 +24,14 @@ enum Effect {
 	GLARE,  ## Streaks on the brightest pixels.
 	SHOCKWAVES,  ## The rings, lens pulse and fringes of fire().
 	GOD_RAYS,  ## Light shafts from the sun.
-	AO,  ## Contact darkening where things meet.
+	AO,  ## Ambient occlusion: darkening where things meet (the shade pass).
 	LENS,  ## Vignette and steady colour fringes.
+	CONTACT_SHADOWS,  ## Thin shadows toward the sun where things touch (the shade pass).
 }
 
 ## The shader switch of each effect, in Effect order.
 const SWITCHES: Array[StringName] = [
-	&"dof_on", &"speed_blur_on", &"glare_on", &"shockwaves_on", &"rays_on", &"ao_on", &"lens_on"
+	&"dof_on", &"speed_blur_on", &"glare_on", &"shockwaves_on", &"rays_on", &"ao_on", &"lens_on", &"contact_on"
 ]
 ## The uniforms this node writes (post_feed.gdshaderinc): a look's own values for them are not used.
 const FED: Array[StringName] = [
@@ -38,6 +42,10 @@ const FED: Array[StringName] = [
 	&"rays_on",
 	&"ao_on",
 	&"lens_on",
+	&"contact_on",
+	&"sun_direction",
+	&"sun_light",
+	&"sun_own_pass",
 	&"rings",
 	&"lens_pulse",
 	&"kick_fringe_px",
@@ -50,8 +58,19 @@ const FED: Array[StringName] = [
 	&"display_exposure",
 	&"display_cap",
 ]
+## The uniforms of FED that only the shade pass reads: a look made from 0.1.0's post.gdshader, which
+## lacks them, still works for the main pass.
+const SHADE_FED: Array[StringName] = [&"contact_on", &"sun_direction", &"sun_light", &"sun_own_pass"]
 ## The look a stack draws with when it has none.
 const DEFAULT_LOOK := preload("res://addons/post_kit/looks/default.tres")
+## PostKit's main pass (the default look's shader).
+const PASS_SHADER := preload("res://addons/post_kit/shaders/post.gdshader")
+## The shade pass (ambient occlusion, contact shadows), unlit: Compatibility, no sun, vertex shading.
+const SHADE_SHADER := preload("res://addons/post_kit/shaders/post_shade.gdshader")
+## The shade pass lit by the sun, which reads the sun's shadow (Forward+ and Mobile, with a sun).
+const SHADE_LIT_SHADER := preload("res://addons/post_kit/shaders/post_shade_lit.gdshader")
+## The line of the shade shaders that a stencil test replaces (see [member shade_skip_stencil]).
+const STENCIL_MARK := "//postkit:stencil"
 ## The kick fire() plays when it gets none and the stack has none.
 const DEFAULT_KICK := preload("res://addons/post_kit/kicks/blast.tres")
 ## How far toward the sun (or the heading) a point is projected to find it on the screen, and how far
@@ -64,6 +83,9 @@ const NO_SUN := Vector3(0.5, -0.2, 0.0)
 ## display_tonemapper when the tonemapper runs after the scene.
 const TONEMAP_AFTER := -1
 
+# The shade shaders with a stencil test, by base shader and value, shared by every stack.
+static var _stencil_shaders: Dictionary = {}
+
 ## Which effects run (a copy is read, so [method set_effect] never writes the file). Empty: every
 ## effect. [code]presets/[/code] has low, medium and high. A switch changed in the preset (in the
 ## inspector too) reaches the pass at once, and like a new preset it resets [method set_effect].
@@ -75,8 +97,9 @@ const TONEMAP_AFTER := -1
 		if preset != null:
 			preset.changed.connect(_use_preset)
 		_use_preset()
-## How the effects look: a ShaderMaterial with post.gdshader ([code]looks/[/code]). Empty:
-## looks/default.tres. This node draws a copy of it; [method material] gives that copy.
+## How the effects look: a ShaderMaterial with post.gdshader ([code]looks/[/code]), holding the
+## numbers of both passes. Empty: looks/default.tres. This node draws two copies of it:
+## [method material] (the main pass) and [method shade_material] (the shade pass).
 @export var look: ShaderMaterial:
 	set(value):
 		look = value
@@ -87,13 +110,34 @@ const TONEMAP_AFTER := -1
 ## The camera the effects are for: it places the sun, the vanishing point and fire()'s point on the
 ## screen. Empty: the viewport's current camera.
 @export var camera: Camera3D
-## The visual layers the pass is drawn on. Another camera of the same world (a minimap, a mirror)
+## The sun (its -Z is where its light goes): the god rays' shafts come from it, the contact shadows
+## fall away from it, and the ambient occlusion leaves its light alone. In Forward+ and Mobile it
+## lights the shade pass: its light_cull_mask must keep [member layers]. Hidden, dark, negative or sky
+## only: no shafts, no contact shadows, and the occlusion takes all of the light. Set it in the scene:
+## a stack that gets its first sun later compiles the lit shade pass then.
+@export var sun: DirectionalLight3D:
+	set(value):
+		sun = value
+		_pick_shade_shader()
+		update_configuration_warnings()
+## The visual layers the passes are drawn on. Another camera of the same world (a minimap, a mirror)
 ## whose cull mask leaves them out gets no post-process.
 @export_flags_3d_render var layers: int = 1:
 	set(value):
 		layers = value
-		if _instance.is_valid():
-			RenderingServer.instance_set_layer_mask(_instance, layers)
+		for instance in [_instance, _shade_instance]:
+			if (instance as RID).is_valid():
+				RenderingServer.instance_set_layer_mask(instance, layers)
+		update_configuration_warnings()
+## The shade pass (ambient occlusion, contact shadows) skips the pixels whose stencil value is this,
+## 1 to 255: what the game marks there (thin grass that shades itself, a character's face) gets
+## neither. 0: none. The game's materials write it ([code]stencil_mode write, compare_always, N;[/code]
+## in a shader, or a StandardMaterial3D's stencil). Each value builds its own shader once, compiled
+## the first time it draws: set it in the scene, not later.
+@export_range(0, 255) var shade_skip_stencil: int = 0:
+	set(value):
+		shade_skip_stencil = clampi(value, 0, 255)
+		_pick_shade_shader()
 ## Shows the effects in the editor's 3D view.
 @export var preview_in_editor: bool = true
 ## Plays the kick in the middle of the editor's 3D view (nothing is saved).
@@ -108,11 +152,6 @@ const TONEMAP_AFTER := -1
 @export var speed_heading: Vector3 = Vector3.ZERO
 
 @export_group("God rays")
-## The light the shafts come from (its -Z is where its light goes). Empty or hidden: no shafts.
-@export var sun: DirectionalLight3D:
-	set(value):
-		sun = value
-		update_configuration_warnings()
 ## Multiplies the sun's light colour for the shafts.
 @export var rays_tint: Color = Color.WHITE
 ## How strong the shafts are now, times the look's rays_strength (a day cycle lowers it at noon).
@@ -124,19 +163,30 @@ const TONEMAP_AFTER := -1
 var waves := PostWaves.new()
 
 var _material: ShaderMaterial
-var _on: Array[bool] = _all_on()
+var _shade: ShaderMaterial
+var _look_shader: Shader
+var _on: Array[bool] = PostPreset.new().switches()
 var _fed: Dictionary = {}
 var _look_uniforms: Array[StringName] = []
 var _instance := RID()
+var _shade_instance := RID()
 var _quad: QuadMesh
 var _scenario := RID()
 var _at := Vector3.INF
 var _shown := false
+var _shade_shown := false
 var _warm := true
 var _rings_live := false
+var _sun_mask := -1
 # The renderer the game runs with ("gl_compatibility", "mobile" or "forward_plus").
 var _renderer := RenderingServer.get_current_rendering_method()
 var _compatibility := _renderer == "gl_compatibility"
+# Vertex shading forced: no light() runs, so the shade pass stays unlit.
+var _vertex_lit := bool(ProjectSettings.get_setting_with_override(&"rendering/shading/overrides/force_vertex_shading"))
+# Physical light units: the sun's light is in lux (_sun_light).
+var _physical_light := bool(
+	ProjectSettings.get_setting_with_override(&"rendering/lights_and_shadows/use_physical_light_units")
+)
 
 
 func _enter_tree() -> void:
@@ -160,26 +210,60 @@ func _process(delta: float) -> void:
 		return
 	if Engine.is_editor_hint():
 		_sync_look()
+		_watch_sun()
 	var view := _view_camera()
 	_follow(view)
 	# The kicks as they are now, then aged: one fired this frame is drawn from its start.
 	_write_waves()
 	if _on[Effect.GOD_RAYS]:
 		_write_sun(view)
+	if _on[Effect.AO] or _on[Effect.CONTACT_SHADOWS]:
+		_write_sunlight(view)
 	if _on[Effect.SPEED_BLUR]:
 		_write_speed(view)
 	_write_display(view)
-	_show(_draws())
+	# The first frame always draws both passes, so their shaders are ready before they are needed.
+	var warm := _warm
+	_warm = false
+	_show(_draws(warm), _shade_draws(warm))
 	waves.step(delta)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var out := PackedStringArray()
-	if _material != null and not _has_feed(_material.shader):
+	if _material != null and not _has_feed(_look_shader):
 		out.append("The look needs PostKit's post.gdshader (or a copy of it with the same uniforms).")
-	if _on[Effect.GOD_RAYS] and not is_instance_valid(sun):
-		var rays := "God rays are on, but there is no sun: set 'sun' to the DirectionalLight3D"
-		out.append(rays + " (or turn god_rays off in the preset).")
+	var needs: Array[String] = []
+	if _on[Effect.GOD_RAYS]:
+		needs.append("god rays")
+	if _on[Effect.CONTACT_SHADOWS]:
+		needs.append("contact shadows")
+	if not needs.is_empty() and not is_instance_valid(sun):
+		var what := " and ".join(needs)
+		what = what.left(1).to_upper() + what.substr(1) + " are on, but there is no sun"
+		out.append(what + ": set 'sun' to the DirectionalLight3D (or turn them off in the preset).")
+	var shade := _on[Effect.AO] or _on[Effect.CONTACT_SHADOWS]
+	if shade and _shade_lit() and (sun.light_cull_mask & layers) == 0:
+		var mask := "The sun's light_cull_mask leaves out the passes' layers: the shade pass needs the sun to light"
+		out.append(mask + " it (put 'layers' on a layer the sun lights).")
+	if shade and _shade_lit() and is_inside_tree():
+		var root := get_tree().edited_scene_root if Engine.is_editor_hint() else get_tree().current_scene
+		var glowing := _emissive_decals(root, layers)
+		if not glowing.is_empty():
+			var decals := "Emissive decals project on the passes' layers (%s): the lit shade pass" % ", ".join(glowing)
+			out.append(decals + " shows their glow a second time. Leave the stack's 'layers' out of their cull_mask.")
+	return out
+
+
+# The names of the emissive decals under root that project on these layers: the lit shade pass is a
+# material they land on, and it adds their emission again.
+static func _emissive_decals(root: Node, on_layers: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if root == null:
+		return out
+	for decal: Decal in root.find_children("*", "Decal", true, false):
+		if decal.texture_emission != null and decal.emission_energy > 0.0 and (decal.cull_mask & on_layers) != 0:
+			out.append(decal.name)
 	return out
 
 
@@ -232,13 +316,34 @@ func clear() -> void:
 	waves.clear()
 
 
-## The ShaderMaterial the pass draws with: a copy of [member look] (made when the look is set, or
-## here the first time). Change a look value of this stack at runtime here (a day cycle tinting the
-## glare).
+## Sets a look value of this stack at runtime, in both passes (a day cycle tinting the glare, a
+## quality setting that shortens the contact shadows); the look's file is not changed. A new
+## [member look] starts from its own values, and in the editor the look's file wins. The values the
+## stack writes itself ([constant FED]) are not set here.
+func set_look_value(name: StringName, value: Variant) -> void:
+	if FED.has(name):
+		push_error("PostStack: '%s' is written by the stack itself, not by a look." % name)
+		return
+	material().set_shader_parameter(name, value)
+	_shade.set_shader_parameter(name, value)
+
+
+## The ShaderMaterial the main pass draws with: a copy of [member look] (made when the look is set,
+## or here the first time). Read this stack's look values here; change them with
+## [method set_look_value], which also reaches [method shade_material].
 func material() -> ShaderMaterial:
 	if _material == null:
 		_make_material()
 	return _material
+
+
+## The ShaderMaterial the shade pass (ambient occlusion, contact shadows) draws with: another copy of
+## [member look], with shaders/post_shade.gdshader (lit by the sun: post_shade_lit.gdshader; with a
+## stencil test: a copy of either).
+func shade_material() -> ShaderMaterial:
+	if _shade == null:
+		_make_material()
+	return _shade
 
 
 func _kick_for(kind: PostKick) -> PostKick:
@@ -256,7 +361,8 @@ func _fire_in_editor() -> void:
 
 
 func _use_preset() -> void:
-	_on = preset.switches() if preset != null else _all_on()
+	var source := preset if preset != null else PostPreset.new()
+	_on = source.switches()
 	if not _on[Effect.SHOCKWAVES]:
 		waves.clear()
 	_write_switches()
@@ -266,44 +372,86 @@ func _use_preset() -> void:
 func _make_material() -> void:
 	var source := look if look != null else DEFAULT_LOOK
 	_material = source.duplicate() as ShaderMaterial
+	_look_shader = _material.shader
+	# The shade pass's copy keeps the look's values: its shaders have the same uniforms.
+	_shade = source.duplicate() as ShaderMaterial
+	_shade.shader = _shade_shader()
 	# Last among the transparent things, whatever the look's file says.
 	_material.render_priority = Material.RENDER_PRIORITY_MAX
+	_shade.render_priority = Material.RENDER_PRIORITY_MAX
 	_fed.clear()
 	_look_uniforms.clear()
-	if _material.shader != null:
-		for info in _material.shader.get_shader_uniform_list():
+	if _look_shader != null:
+		for info in _look_shader.get_shader_uniform_list():
 			var name: StringName = info["name"]
 			if not FED.has(name):
 				_look_uniforms.append(name)
 	_write_switches()
 	if _instance.is_valid():
 		RenderingServer.instance_geometry_set_material_override(_instance, _material.get_rid())
+		RenderingServer.instance_geometry_set_material_override(_shade_instance, _shade.get_rid())
 
 
-# In the editor, the look's file is the one being tuned: its values reach the copy as they change.
+# In the editor, the look's file is the one being tuned: its values reach the copies as they change.
 func _sync_look() -> void:
 	var source := look if look != null else DEFAULT_LOOK
-	if source.shader != _material.shader:
+	if source.shader != _look_shader:
 		_make_material()
 		return
 	for name in _look_uniforms:
 		var value: Variant = source.get_shader_parameter(name)
-		if _material.get_shader_parameter(name) != value:
-			_material.set_shader_parameter(name, value)
+		for copy in [_material, _shade]:
+			if (copy as ShaderMaterial).get_shader_parameter(name) != value:
+				(copy as ShaderMaterial).set_shader_parameter(name, value)
 
 
+# Each pass gets the switches of its own effects (a copied look that still draws the shade in its
+# main pass does not draw it twice).
 func _write_switches() -> void:
 	if _material == null:
 		return
 	for effect: int in Effect.values():
-		_feed(SWITCHES[effect], _on[effect])
+		var shade := effect == Effect.AO or effect == Effect.CONTACT_SHADOWS
+		_material.set_shader_parameter(SWITCHES[effect], _on[effect] and not shade)
+		_shade.set_shader_parameter(SWITCHES[effect], _on[effect] and shade)
+	_pick_shade_shader()
 
 
+func _pick_shade_shader() -> void:
+	if _shade == null:
+		return
+	var shader := _shade_shader()
+	if _shade.shader != shader:
+		_shade.shader = shader
+
+
+# Lit by the sun while the stack has a sun, in Forward+ and Mobile (Compatibility's shadow lookup is
+# per vertex, and forced vertex shading runs no light()). Not whether the shade runs, nor whether the
+# sun shines now: the first frame warms the shader the game will need, and a sunset or a quality
+# setting swaps no shader (the first swap compiles one).
+func _shade_lit() -> bool:
+	return is_instance_valid(sun) and not _compatibility and not _vertex_lit
+
+
+func _shade_shader() -> Shader:
+	var base := SHADE_LIT_SHADER if _shade_lit() else SHADE_SHADER
+	if shade_skip_stencil <= 0:
+		return base
+	var key := "%s %d" % [base.resource_path, shade_skip_stencil]
+	if not _stencil_shaders.has(key):
+		var shader := Shader.new()
+		shader.code = base.code.replace(STENCIL_MARK, "stencil_mode read, compare_not_equal, %d;" % shade_skip_stencil)
+		_stencil_shaders[key] = shader
+	return _stencil_shaders[key]
+
+
+# Both passes read what the stack writes.
 func _feed(name: StringName, value: Variant) -> void:
 	if _fed.has(name) and _fed[name] == value:
 		return
 	_fed[name] = value
 	_material.set_shader_parameter(name, value)
+	_shade.set_shader_parameter(name, value)
 
 
 # The sun on the screen (UV and how visible) and the shafts' colour, linear.
@@ -316,6 +464,51 @@ func _write_sun(view: Camera3D) -> void:
 		color = sun.light_color.srgb_to_linear() * rays_tint.srgb_to_linear() * rays_scale
 	_feed(&"sun_screen", at)
 	_feed(&"rays_color", Vector3(color.r, color.g, color.b))
+
+
+# Toward the sun and how much light it gives (post_sun.gdshaderinc), or none while it does not shine:
+# none set, hidden, dark, negative or only lighting the sky. Compatibility adds a sun with shadows in a
+# pass of its own, in sRGB (Godot's docs, "3D lights and shadows"; measured in 4.7).
+func _write_sunlight(view: Camera3D) -> void:
+	var shines := is_instance_valid(sun) and sun.is_inside_tree() and sun.is_visible_in_tree()
+	shines = shines and sun.light_energy > 0.0 and not sun.light_negative
+	shines = shines and sun.sky_mode != DirectionalLight3D.SKY_MODE_SKY_ONLY
+	_feed(&"sun_direction", sun.global_basis.z.normalized() if shines else Vector3.ZERO)
+	_feed(&"sun_light", _sun_light(view) if shines else 0.0)
+	_feed(&"sun_own_pass", shines and _compatibility and sun.shadow_enabled)
+
+
+# The light the sun gives a white surface facing it, as Godot lights a material: its colour's luma
+# (linear) times its energy, times its intensity in lux over pi with physical light units, times the
+# camera attributes' exposure (the camera's, else the world's).
+func _sun_light(view: Camera3D) -> float:
+	var color := sun.light_color.srgb_to_linear()
+	var light := (0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b) * sun.light_energy
+	if _physical_light:
+		light *= sun.light_intensity_lux / PI
+	var attributes: CameraAttributes = null
+	if view != null:
+		attributes = view.attributes
+		if attributes == null and view.get_world_3d() != null:
+			attributes = view.get_world_3d().camera_attributes
+	if attributes != null:
+		light *= attributes.exposure_multiplier
+		if _physical_light:
+			light *= _exposure_normalization(attributes)
+	return light
+
+
+# Godot's exposure normalization of camera attributes with physical light units (camera_attributes.cpp).
+static func _exposure_normalization(attributes: CameraAttributes) -> float:
+	if attributes is CameraAttributesPhysical:
+		var physical := attributes as CameraAttributesPhysical
+		var aperture := physical.exposure_aperture
+		var stops := aperture * aperture * physical.exposure_shutter_speed
+		var e := stops * (100.0 / maxf(physical.exposure_sensitivity, 0.0001))
+		return 1.0 / maxf(e * 1.2, 0.0001)
+	if attributes is CameraAttributesPractical:
+		return attributes.exposure_sensitivity / 3072007.0
+	return 1.0
 
 
 # How strong the speed blur is, and where the view is heading on the screen.
@@ -356,25 +549,43 @@ func _write_display(view: Camera3D) -> void:
 	_feed(&"display_cap", _display_cap(_renderer, tonemapper, env, viewport))
 
 
-func _draws() -> bool:
+# Whether the main pass draws (warm: the first frame, which always does).
+func _draws(warm: bool = false) -> bool:
 	if Engine.is_editor_hint() and not preview_in_editor:
 		return false
-	if _warm:
-		# The first frame always draws, so the shader is ready before a kick needs it.
-		_warm = false
+	if warm:
 		return true
-	var always := _on[Effect.DOF] or _on[Effect.GLARE] or _on[Effect.AO] or _on[Effect.LENS]
+	var always := _on[Effect.DOF] or _on[Effect.GLARE] or _on[Effect.LENS]
 	always = always or (_on[Effect.GOD_RAYS] and is_instance_valid(sun))
 	var fed := _on[Effect.SHOCKWAVES] and waves.is_active()
 	fed = fed or (_on[Effect.SPEED_BLUR] and speed_amount > AMOUNT_EPSILON)
 	return always or fed
 
 
-func _show(draws: bool) -> void:
-	if draws == _shown or not _instance.is_valid():
+# Whether the shade pass draws.
+func _shade_draws(warm: bool = false) -> bool:
+	if Engine.is_editor_hint() and not preview_in_editor:
+		return false
+	return warm or _on[Effect.AO] or (_on[Effect.CONTACT_SHADOWS] and is_instance_valid(sun))
+
+
+func _show(draws: bool, shade_draws: bool) -> void:
+	if not _instance.is_valid():
 		return
-	_shown = draws
-	RenderingServer.instance_set_visible(_instance, draws)
+	if draws != _shown:
+		_shown = draws
+		RenderingServer.instance_set_visible(_instance, draws)
+	if shade_draws != _shade_shown:
+		_shade_shown = shade_draws
+		RenderingServer.instance_set_visible(_shade_instance, shade_draws)
+
+
+# In the editor, a sun whose light_cull_mask changes in the inspector updates the warnings.
+func _watch_sun() -> void:
+	var mask := sun.light_cull_mask if is_instance_valid(sun) else -1
+	if mask != _sun_mask:
+		_sun_mask = mask
+		update_configuration_warnings()
 
 
 func _make_instance() -> void:
@@ -387,23 +598,35 @@ func _make_instance() -> void:
 	_quad.size = Vector2(2.0, 2.0)
 	_scenario = world.scenario
 	_at = Vector3.INF
-	_instance = RenderingServer.instance_create2(_quad.get_rid(), _scenario)
-	RenderingServer.instance_geometry_set_material_override(_instance, _material.get_rid())
+	_instance = _make_quad(_material)
+	_shade_instance = _make_quad(_shade)
+	# Sorted a meter further than the main pass's (both boxes are around the camera): drawn just before it.
+	RenderingServer.instance_set_pivot_data(_shade_instance, -1.0, true)
+	_shown = false
+	_shade_shown = false
+
+
+func _make_quad(drawn_with: ShaderMaterial) -> RID:
+	var instance := RenderingServer.instance_create2(_quad.get_rid(), _scenario)
+	RenderingServer.instance_geometry_set_material_override(instance, drawn_with.get_rid())
 	# A box around the camera (_follow moves it there): never culled, and the camera's layers still
 	# count (ignoring culling would draw it for every camera, whatever its cull mask).
-	RenderingServer.instance_set_custom_aabb(_instance, AABB(Vector3.ONE * -FAR_M, Vector3.ONE * 2.0 * FAR_M))
-	RenderingServer.instance_geometry_set_cast_shadows_setting(_instance, RenderingServer.SHADOW_CASTING_SETTING_OFF)
-	RenderingServer.instance_set_layer_mask(_instance, layers)
-	RenderingServer.instance_set_visible(_instance, false)
-	_shown = false
+	RenderingServer.instance_set_custom_aabb(instance, AABB(Vector3.ONE * -FAR_M, Vector3.ONE * 2.0 * FAR_M))
+	RenderingServer.instance_geometry_set_cast_shadows_setting(instance, RenderingServer.SHADOW_CASTING_SETTING_OFF)
+	RenderingServer.instance_set_layer_mask(instance, layers)
+	RenderingServer.instance_set_visible(instance, false)
+	return instance
 
 
 func _free_instance() -> void:
-	if _instance.is_valid():
-		RenderingServer.free_rid(_instance)
+	for instance in [_instance, _shade_instance]:
+		if (instance as RID).is_valid():
+			RenderingServer.free_rid(instance)
 	_instance = RID()
+	_shade_instance = RID()
 	_scenario = RID()
 	_shown = false
+	_shade_shown = false
 
 
 # The pass goes where the view is: into its world (a camera in a SubViewport with a world of its
@@ -415,10 +638,12 @@ func _follow(view: Camera3D) -> void:
 	if world != null and world.scenario != _scenario:
 		_scenario = world.scenario
 		RenderingServer.instance_set_scenario(_instance, _scenario)
+		RenderingServer.instance_set_scenario(_shade_instance, _scenario)
 	var at := view.global_position if view != null else Vector3.ZERO
 	if at != _at:
 		_at = at
 		RenderingServer.instance_set_transform(_instance, Transform3D(Basis.IDENTITY, at))
+		RenderingServer.instance_set_transform(_shade_instance, Transform3D(Basis.IDENTITY, at))
 
 
 func _world_of(view: Camera3D) -> World3D:
@@ -541,13 +766,9 @@ static func _has_feed(shader: Shader) -> bool:
 	for info in shader.get_shader_uniform_list():
 		names.append(info["name"])
 	for name in FED:
-		if not names.has(name):
+		if not names.has(name) and not SHADE_FED.has(name):
 			return false
 	return true
-
-
-static func _all_on() -> Array[bool]:
-	return [true, true, true, true, true, true, true]
 
 
 static func _headless() -> bool:

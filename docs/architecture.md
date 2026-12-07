@@ -189,7 +189,7 @@ Cada kit es un addon que se copia al juego con `./install.sh --addon <proyecto> 
 | Gestos táctiles (swipe, doble toque, mantener, pellizcar, girar) | GestureKit | `/add-gestures` | `addons/gesture_kit/examples/minimal/` |
 | Un tirón la primera vez que aparece un efecto (precalentar shaders detrás de una pantalla de carga) | WarmupKit | `/add-warmup` | `addons/warmup_kit/examples/minimal/` |
 | Partes blandas que tiemblan (un sombrero, orejas, una cola, una panza, una gelatina) | JiggleKit | `/add-jiggle` | `addons/jiggle_kit/examples/minimal/` |
-| Postproceso también en la web (profundidad de campo, desenfoque de velocidad, destellos, ondas expansivas, rayos de sol, AO, viñeta) | PostKit | `/add-post` | `addons/post_kit/examples/minimal/` |
+| Postproceso también en la web (profundidad de campo, desenfoque de velocidad, destellos, ondas expansivas, rayos de sol, AO, sombras de contacto, viñeta) | PostKit | `/add-post` | `addons/post_kit/examples/minimal/` |
 | Un cielo de cualquier tipo, un ciclo de día y noche, nubes, clima y relámpagos, las sombras de las nubes | SkyKit | `/add-sky` | `addons/sky_kit/examples/minimal/` |
 | Bruma baja que reacciona (los cuerpos la abren, espadas y hechizos la empujan), en bancos, sobre un mundo grande | MistKit | `/add-mist` | `addons/mist_kit/examples/minimal/` |
 

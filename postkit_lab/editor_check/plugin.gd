@@ -3,10 +3,11 @@ extends EditorPlugin
 
 ## Checks PostKit in the real editor, with a window (the preview needs a display): the classes and their icons, the
 ## example opened as a person would (no warnings, the pass drawn in the 3D view through the RenderingServer, nothing
-## added to the scene), the inspector (its fields and the Fire a kick button), the kick played in the editor (a copy
-## saved meanwhile carries none of it), preview_in_editor and the preset changed and undone with the shortcut, a
-## look value tuned in its file reaching the copy the stack draws, and a switch turned off in the preset itself reaching
-## the pass. It does nothing at all unless the editor was started with `--postkit-editor-check`:
+## added to the scene; the shade pass lit by the sun where the renderer can), the inspector (its fields and the Fire a
+## kick button), the kick played in the editor (a copy saved meanwhile carries none of it), preview_in_editor and the
+## preset changed and undone with the shortcut, a look value tuned in its file reaching the copies both passes draw,
+## and switches changed in the preset itself reaching the passes. It does nothing at all unless the editor was
+## started with `--postkit-editor-check` (add `--rendering-method forward_plus` for the lit shade pass):
 ##   godot --editor --path postkit_lab -- --postkit-editor-check
 ## It prints one PASS or FAIL line per check, then POSTKIT EDITOR CHECK PASS (n) or FAIL: k of n, and exits with 0 or
 ## 1. It never saves the example or the look: the one save is a copy in res://editor_check/tmp, deleted at the end.
@@ -113,6 +114,11 @@ func _check_example() -> void:
 	var editor_camera := EditorInterface.get_editor_viewport_3d(0).get_camera_3d()
 	_check("b: the effects follow the editor's camera", view != null and view == editor_camera)
 	_check("b: it draws a copy of the look", stack.material() != load(LOOK))
+	_check("b: the main pass draws the look's shader", stack.material().shader == PostStack.PASS_SHADER)
+	var shade_shader := PostStack.SHADE_SHADER if stack._compatibility else PostStack.SHADE_LIT_SHADER
+	var shade_ok := stack.shade_material().shader == shade_shader
+	_check("b: the shade pass lit where the renderer reads the sun's shadow", shade_ok)
+	_check("b: and drawn too", stack._shade_instance.is_valid() and stack._shade_shown)
 	await _select(stack)
 	for property_name: StringName in [
 		&"preset",
@@ -165,7 +171,7 @@ func _check_the_kick(stack: PostStack) -> void:
 	_check("d: a copy saved while it plays has the stack", saved.contains("post_stack.gd"))
 	_check(
 		"d: and none of the kick (no material, no ring)",
-		not saved.contains("rings") and not saved.contains("ShaderMaterial")
+		not saved.contains("shader_parameter/") and not saved.contains("ShaderMaterial")
 	)
 	var end := Time.get_ticks_msec() + 3000
 	while Time.get_ticks_msec() < end and stack.waves.is_active():
@@ -186,6 +192,15 @@ func _check_the_look_reaches_the_copy(stack: PostStack) -> void:
 	look.set_shader_parameter(&"glare_strength", before)
 	await _frames(3)
 	_check("h: and back", stack.material().get_shader_parameter(&"glare_strength") == before)
+	var length: Variant = look.get_shader_parameter(&"contact_length_m")
+	look.set_shader_parameter(&"contact_length_m", 0.77)
+	await _frames(3)
+	_check(
+		"h: and the shade pass's copy, lit or not",
+		is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_length_m"), 0.77)
+	)
+	look.set_shader_parameter(&"contact_length_m", length)
+	await _frames(3)
 
 
 # A switch changed in the preset (in its inspector: the setter runs) reaches the pass at once; never saved.
@@ -195,11 +210,19 @@ func _check_a_preset_switch_reaches_the_pass(stack: PostStack) -> void:
 	high.ao = false
 	await _frames(3)
 	_check("i: ao turned off in the preset: off in the stack", not stack.is_on(PostStack.Effect.AO))
-	var ao_on: Variant = stack.material().get_shader_parameter(PostStack.SWITCHES[PostStack.Effect.AO])
-	_check("i: and in its pass", ao_on == false)
+	var ao_on: Variant = stack.shade_material().get_shader_parameter(PostStack.SWITCHES[PostStack.Effect.AO])
+	_check("i: and in its pass (the shade pass)", ao_on == false)
 	high.ao = true
 	await _frames(3)
 	_check("i: and back on", stack.is_on(PostStack.Effect.AO))
+	high.ao = false
+	high.contact_shadows = false
+	await _frames(3)
+	_check("i: no shade in the preset: the shade pass hides", not stack._shade_shown)
+	high.ao = true
+	high.contact_shadows = true
+	await _frames(3)
+	_check("i: and shows again", stack._shade_shown)
 
 
 # --- driving the editor -----------------------------------------------------------------------

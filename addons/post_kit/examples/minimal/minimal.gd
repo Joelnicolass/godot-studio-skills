@@ -2,11 +2,12 @@ extends Node3D
 ## PostKit's minimal example: a camera runs down a road of pillars toward a low sun, past lamps that
 ## glow. The PostStack (preset high) draws every effect: the far pillars blur, the lamps and the sun
 ## streak, shafts of light fall between the pillars, the pillars darken where they meet the ground,
-## the corners are a little darker. This script only moves the camera and feeds the stack:
+## the pebbles along the road (which cast no shadow of their own, as small things often do not) get
+## contact shadows, the corners are a little darker. This script only moves the camera and feeds the stack:
 ## [member PostStack.speed_amount] from the speed, [method PostStack.fire] on a click.
 ##
 ## Keys: Shift runs faster (the speed blur), a click fires a blast where it lands on the ground,
-## Space a boom in the middle of the screen, 1-7 turn each effect on or off, Q / W / E use the
+## Space a boom in the middle of the screen, 1-8 turn each effect on or off, Q / W / E use the
 ## presets low, medium and high.
 
 const PRESETS: Array[PostPreset] = [
@@ -17,7 +18,7 @@ const PRESETS: Array[PostPreset] = [
 const PRESET_NAMES: Array[String] = ["low", "medium", "high"]
 const BOOM := preload("res://addons/post_kit/kicks/boom.tres")
 const EFFECT_NAMES: Array[String] = [
-	"depth of field", "speed blur", "glare", "shockwaves", "god rays", "ambient occlusion", "lens"
+	"depth of field", "speed blur", "glare", "shockwaves", "god rays", "ambient occlusion", "lens", "contact shadows"
 ]
 ## Where the camera starts and where it goes back to the start (z, meters).
 const ROAD_START_Z := 60.0
@@ -52,7 +53,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo:
-		if key.keycode >= KEY_1 and key.keycode <= KEY_7:
+		if key.keycode >= KEY_1 and key.keycode <= KEY_8:
 			toggle((key.keycode - KEY_1) as PostStack.Effect)
 		elif key.keycode == KEY_Q:
 			use_preset(0)
