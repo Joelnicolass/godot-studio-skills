@@ -138,6 +138,52 @@ func test_no_global_random() -> void:
 	check(offenders.is_empty(), "no global random call in the product: %s" % [offenders])
 
 
+# Two scripts that name each other stay loaded at exit in Godot 4.7, and with other plugins on they
+# keep those plugins' scripts from being freed (leaks at the end of an import or an editor session).
+func test_no_scripts_name_each_other() -> void:
+	var classes := {}
+	var code := {}
+	var declared := RegEx.create_from_string("(?m)^class_name\\s+(\\w+)")
+	for path in _scripts(ROOT):
+		if path.get_extension() != "gd" or path.begins_with(ROOT.path_join("tests")):
+			continue
+		var lines: Array[String] = []
+		for line in FileAccess.get_file_as_string(path).split("\n"):
+			lines.append(line.get_slice("#", 0))
+		code[path] = "\n".join(lines)
+		var found := declared.search(code[path])
+		if found != null:
+			classes[found.get_string(1)] = path
+	var names := {}
+	for path: String in code:
+		var named: Array[String] = []
+		for name: String in classes:
+			var other: String = classes[name]
+			if other != path and RegEx.create_from_string("\\b%s\\b" % name).search(code[path]) != null:
+				named.append(other)
+		names[path] = named
+	var loops: Array[String] = []
+	for path: String in names:
+		var way := _way_back(names, path, path, [])
+		if not way.is_empty():
+			loops.append(" -> ".join(way.map(func(p: String) -> String: return p.get_file())))
+	check(loops.is_empty(), "no scripts name each other: %s" % [loops])
+
+
+# The scripts from `from` that lead back to `to`, or none.
+func _way_back(names: Dictionary, from: String, to: String, seen: Array[String]) -> Array[String]:
+	for next: String in names[from]:
+		if next == to:
+			return [from, to] as Array[String]
+		if next in seen:
+			continue
+		seen.append(next)
+		var rest := _way_back(names, next, to, seen)
+		if not rest.is_empty():
+			return ([from] as Array[String]) + rest
+	return [] as Array[String]
+
+
 func _mentions(text: String, pattern: String) -> bool:
 	if pattern.begins_with("addons/"):
 		return text.contains(pattern)

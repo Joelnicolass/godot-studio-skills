@@ -30,6 +30,8 @@ enum GroundFrom {
 
 ## The group every MistField3D in the tree is in.
 const GROUP := &"mist_kit_fields"
+## The group every MistStirrer3D in the tree is in ([constant MistStirrer3D.GROUP]).
+const STIRRERS := &"mist_kit_stirrers"
 ## The effect of [method stir] when none is given: a body walking through.
 const WALK := preload("res://addons/mist_kit/presets/walk.tres")
 ## The kit's tiling noise: the banks' shape by default, and the wisps.
@@ -756,18 +758,22 @@ static func _padded(values: PackedVector4Array) -> PackedVector4Array:
 	return out
 
 
+# The stirrers are read by their properties, not as MistStirrer3D: two scripts that name each other
+# stay loaded at exit in Godot 4.7, and with other plugins on they keep those plugins' scripts from
+# being freed (leaks at exit).
 func _gather_stirrers() -> void:
-	for node in get_tree().get_nodes_in_group(MistStirrer3D.GROUP):
-		var stirrer := node as MistStirrer3D
-		if stirrer == null or not stirrer.stir_while_moving or not stirrer.is_visible_in_tree():
+	for stirrer: Node3D in get_tree().get_nodes_in_group(STIRRERS):
+		if not stirrer.get(&"stir_while_moving") or not stirrer.is_visible_in_tree():
 			continue
-		var through := stirrer.velocity
-		if stirrer.stir_in_wind:
+		var moving: Vector3 = stirrer.get(&"velocity")
+		var through := moving
+		if stirrer.get(&"stir_in_wind"):
 			through -= Vector3(wind.x, 0.0, wind.y)
-		if through.length() < stirrer.min_speed:
+		if through.length() < float(stirrer.get(&"min_speed")):
 			continue
 		# Gathered once a step: a whole step's push.
-		_stir(stirrer.global_position, stirrer.velocity, stirrer.effect, stirrer.strength, 0.0)
+		var effect := stirrer.get(&"effect") as MistPush
+		_stir(stirrer.global_position, moving, effect, float(stirrer.get(&"strength")), 0.0)
 
 
 func _stir(at: Vector3, velocity: Vector3, effect: MistPush, strength: float, seconds: float) -> void:
