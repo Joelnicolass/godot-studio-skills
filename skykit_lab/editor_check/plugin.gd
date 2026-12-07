@@ -221,6 +221,10 @@ func _check_example() -> void:
 		&"north",
 		&"moon_start",
 		&"month_days",
+		&"weather",
+		&"overcast_light",
+		&"overcast_color",
+		&"storm_fog",
 	]:
 		_check("c: the day cycle's inspector shows %s" % property_name, _property(property_name) != null)
 	var hour_before := cycle.hour

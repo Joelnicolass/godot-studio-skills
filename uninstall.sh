@@ -35,6 +35,7 @@ SKILL_NAMES=(
   godot-jiggle-kit
   godot-post-kit
   godot-sky-kit
+  godot-mist-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -72,6 +73,7 @@ COMMAND_FILES=(
   add-jiggle.md
   add-post.md
   add-sky.md
+  add-mist.md
   create-material.md
   research-feature.md
   manage-changes.md

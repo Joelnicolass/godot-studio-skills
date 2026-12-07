@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://wind/blade_card.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://grass/textures/blades_albedo.webp" id="2_blades"]
+
+[resource]
+resource_name = "blade_card"
+shader = ExtResource("1_shader")
+shader_parameter/blades = ExtResource("2_blades")

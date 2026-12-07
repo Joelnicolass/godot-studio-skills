@@ -1,5 +1,29 @@
 # PostKit changes
 
+## 0.2.0
+
+- **A shade pass.** Ambient occlusion and contact shadows moved to a second full-screen pass (`shaders/post_shade.gdshader`), drawn just before the main pass, that only darkens: black with a share of the light to take away, which blends the same in every renderer. In Forward+ and Mobile, while the stack has a `sun`, it is lit by the sun (`shaders/post_shade_lit.gdshader`): each pixel is lit where the picture is, so the sun's own shadow and light decide its share of the pixel's light (judged against `scene_albedo`). Compatibility and forced vertex shading guess: a pixel at least `sunlit_floor` bright is out of the sun's shadow, and the sun's light there (its colour, energy, lux with physical light units, the camera's exposure: the `sun_light` uniform the stack writes) tells its share. Compatibility adds a sun with shadows in a pass of its own, in sRGB (`sun_own_pass`): there the share is of the screen's value. The shader follows the sun being set, not the sun shining or the effects, so neither a sunset nor a settings menu swaps it; the first frame compiles it.
+- **Contact shadows** (`PostPreset.contact_shadows`, `PostStack.Effect.CONTACT_SHADOWS`, the `contact_shadows` group of the look): from each point the shade pass steps toward `sun` against the depth buffer (`contact_steps`, from a per-pixel jittered start) and takes the sun's light where something stands within `contact_length_m`. They ground what the shadow map leaves floating or never shades (shadowless grass and pebbles, the bias gap where things touch the ground). They take only the sun's share of the light: none inside the shadow map's shadow, weaker under a weak sun, none at night. On in medium and high.
+- **Ambient occlusion leaves the sun's light** (`ao_light_affect`, 0 by default): like Godot's SSAO with `light_affect` 0, it darkens the light other than the sun's, so sunlit ground stays bright and the shade darkens. 1 darkens all of it, as 0.1.0 did.
+- **`shade_skip_stencil`**: the shade pass skips the pixels whose stencil holds that value (1 to 255), which the game's materials write (grass that shades itself, a face). The stack builds a copy of the shade shader with the test, once per value. Checked in every renderer and in WebGL 2.
+- `set_look_value(name, value)` changes a look value for the stack in both passes; `shade_material()` is the shade pass's copy. `material()` is still the main pass's.
+- The passes' body moved to `shaders/post_pass.gdshaderinc`, included by the three shaders; the sun's share is `post_sun.gdshaderinc` (the `sunlight` group: `scene_albedo`, `sunlit_floor`). `PostStack.PASS_SHADER`, `SHADE_SHADER`, `SHADE_LIT_SHADER`, `STENCIL_MARK`, `SHADE_FED` (the uniforms only the shade pass reads). A copy of `post.gdshader`, also one made from 0.1.0's, still works as a look: the main pass draws it, the shade pass stays the kit's.
+- **Colour fringes keep what is under them.** The lens's and the kicks' fringes add their difference from the screen copy over what is there, instead of drawing the copy: transparent things (mist, particles, glass) and the shade stay under them, a little dimmer only where a fringe darkens a channel at a sharp edge. 0.1.0 erased them wherever a fringe split a channel by more than half a pixel. Rings, the lens pulse, depth of field and speed blur still draw the copy. The display check measures it (a transparent quad over the whole view under the lens's fringes).
+- With an orthogonal camera the normal from depth faces the camera, so ambient occlusion and contact shadows shade there too.
+- `PostStack` warns when contact shadows have no sun, when the sun's `light_cull_mask` leaves out the stack's `layers` (the shade pass needs the sun to light it), and of emissive decals on those layers (they land on the lit shade pass, and their emission shows twice). Its `sun` and `layers` setters refresh the warnings, and so does a change of the sun's mask in the editor.
+- Cost on an Apple M4 at 1600 × 900: contact shadows +0.75 ms in Forward+ and +0.46 ms in Mobile; ambient occlusion +0.73 ms and +0.45 ms (0.1.0: +0.24 ms and +0.46 ms; in Forward+ the difference is the second quad and reading the sun's shadow); the two together +1.11 ms and +0.69 ms.
+- The example's road has pebbles that cast no shadow; key 8 turns contact shadows on and off.
+- `postkit_lab`: `checks/contact_check.tscn` (in each renderer and in WebGL 2: contact shadows at things that cast no shadow, away from the sun, none on open sunlit ground, none inside the sun's shadow, none at night; a stencil value skipped and another not; ambient occlusion that leaves the sun's light) and `probe/cost.gd` (GPU time per effect); the editor check also checks the shade pass, lit in Forward+. The contact check also checks the draw order (no contact shadows where a depth of field blurs everything), and `tests/test_sun.gd` what the stack feeds the passes about the sun.
+
+Upgrading from 0.1.0:
+
+- A preset of your own gets contact shadows: `contact_shadows` is true by default. Set it false to keep 0.1.0's picture.
+- Ambient occlusion no longer darkens sunlit pixels by default. `set_look_value(&"ao_light_affect", 1.0)`, or 1 in your look, brings 0.1.0's back.
+- A look value changed at runtime through `material()` reaches only the main pass: change ambient occlusion and contact shadows (and anything else) with `set_look_value()`. A new `look` starts from its own values.
+- A stack with a `sun` in Forward+ or Mobile compiles the lit shade pass on its first frame, even with neither ambient occlusion nor contact shadows on: set `sun` in the scene so that happens while the level loads.
+- With a stack with no preset (every effect on) and a `sun`, contact shadows run.
+- With ambient occlusion on, the stack draws a second quad, and in Forward+ and Mobile it is lit by the sun: keep the sun's `light_cull_mask` on the stack's `layers`.
+
 ## 0.1.0
 
 First version:

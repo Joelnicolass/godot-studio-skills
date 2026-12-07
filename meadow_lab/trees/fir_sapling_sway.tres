@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GrassSway" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="1_sway"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_a_twigs.tres" id="2_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_b_twigs.tres" id="3_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_c_twigs.tres" id="4_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_bark.tres" id="5_mat"]
+
+[resource]
+script = ExtResource("1_sway")
+resource_name = "fir_sapling"
+bend_m = 2.0
+height_m = 13.0
+wobble_m = 0.5
+wobble_hz = 0.35
+materials = Array[ShaderMaterial]([ExtResource("2_mat"), ExtResource("3_mat"), ExtResource("4_mat"), ExtResource("5_mat")])

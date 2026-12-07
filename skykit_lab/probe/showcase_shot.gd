@@ -46,6 +46,18 @@ func _run() -> void:
 		box.button_pressed = not box.button_pressed
 		await _frames(3)
 	print("SHOWCASE toggled %d check boxes" % boxes.size())
+	# The weather's box gives the day cycle its weather, and takes it away.
+	var cycle: SkyDayCycle = _show.get(&"cycle")
+	var weather: SkyWeather = _show.get(&"weather")
+	for box: CheckBox in boxes:
+		if box.text == "A covered sky dims the sun":
+			box.button_pressed = false
+			var off := cycle.weather == null
+			box.button_pressed = true
+			if not off or cycle.weather != weather:
+				print("SHOWCASE FAIL the weather's check box: off %s, on %s" % [off, cycle.weather])
+				quit(1)
+				return
 	for slider: HSlider in rows.find_children("*", "HSlider", true, false):
 		slider.value = slider.min_value + (slider.max_value - slider.min_value) * 0.7
 		await _frames(3)

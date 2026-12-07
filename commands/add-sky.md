@@ -51,7 +51,7 @@ Follow [godot-sky-kit](../skills/godot-sky-kit/SKILL.md) and `addons/sky_kit/REA
 
 - A `SkyComposer` with the game's copy of the closest recipe, tuned in the inspector while the 3D view shows it; its `wind` carries the clouds and its `cloud_evolution` changes their shape (0 for both only if the sky should look painted).
 - A `SkyDayCycle` with its sun and moon lights and a palette (`palettes/earth.tres`, `toon.tres`, or the game's copy); the game's clock sets `hour` with `running` off, or `running` with `day_length`; `sync()` in multiplayer; `latitude` and `season` for the world's place.
-- A `SkyWeather` if the weather changes: the game's events call `change_to()` (cover 0.5 leaves each deck as the recipe set it, 0 clears the sky, 1 covers it); `struck` plays the thunder after `thunder_in`; a `flash_light` with Sky Mode Light Only.
+- A `SkyWeather` if the weather changes: the game's events call `change_to()` (cover 0.5 leaves each deck as the recipe set it, 0 clears the sky, 1 covers it); `struck` plays the thunder after `thunder_in`; a `flash_light` with Sky Mode Light Only. Give it to the `SkyDayCycle` (`weather`) so a covered sky dims the sun and a storm thickens the fog (`storm_fog`).
 - A `SkyCloudShadows` for the clouds' shadows; `SkyCloudPuffs3D` for mesh clouds; `SkyCloudPass` to fly through volumetric clouds (every renderer); a `SkyCloudBuffer` with volumetric clouds, for no grain and fewer rays.
 - On the web: volumetric clouds with a `SkyCloudBuffer`. On a weak phone: 2D clouds (`on_compatibility = FALLBACK` for a volumetric deck), fewer atmosphere steps, mesh clouds at `detail = 1`.
 - Tell the person how to check it: select the SkyDayCycle and scrub `hour`; select the SkyWeather and press **Strike**; play and fly.

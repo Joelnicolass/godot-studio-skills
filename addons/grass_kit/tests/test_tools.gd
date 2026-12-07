@@ -138,6 +138,44 @@ func test_the_ground_under_the_grass() -> void:
 	_after()
 
 
+func test_the_root_wears_the_ground() -> void:
+	var look := GrassLook.new()
+	var as_before := near(look.ground_reach, 1.0) and near(look.under_shade, 0.0)
+	check(as_before, "by default the ground fades along the whole blade and the ground is unshaded")
+	var base := look.base_color.srgb_to_linear()
+	var tip := look.tip_color.srgb_to_linear()
+	var ground := look.ground_color.srgb_to_linear()
+	var palette := base.lerp(tip, 0.5) * (1.0 - look.root_shade * 0.5)
+	var before := base.lerp(tip, 0.5).lerp(ground, look.ground_tint * 0.5) * (1.0 - look.root_shade * 0.5)
+	check(look.average_color().is_equal_approx(before), "the far colour as before")
+	look.ground_tint = 1.0
+	var whole := _distance(look.average_color(), palette)
+	look.ground_reach = 0.3
+	var short := _distance(look.average_color(), palette)
+	check(short < whole, "a short reach: the far colour is less the ground's (%.3f < %.3f)" % [short, whole])
+	look.under_shade = 0.4
+	check(near(look.ground_under().w, 0.4), "the shade under the grass reaches grass_ground.gdshaderinc")
+	var field := _field()
+	field.look = look
+	await _frames()
+	var materials := _materials(field)
+	check(not materials.is_empty(), "the field draws")
+	for material in materials:
+		var reach: float = material.get_shader_parameter(&"ground_reach")
+		var shade: float = material.get_shader_parameter(&"under_shade")
+		check(near(reach, 0.3) and near(shade, 0.4), "each kind's shader gets the reach and the shade")
+	var body := FileAccess.get_file_as_string("res://addons/grass_kit/field/grass_body.gdshaderinc")
+	check(body.contains("ALBEDO = mix(own, v_ground, foot);"), "the root wears the ground over its own colour and texture")
+	var text := FileAccess.get_file_as_string("res://addons/grass_kit/field/grass_ground.gdshaderinc")
+	var cover := "float grasskit_under_cover(vec2 xz, float grass_here)"
+	check(text.contains(cover), "the game's shader can ask how much the blades cover its ground")
+	_after()
+
+
+func _distance(a: Color, b: Color) -> float:
+	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+
+
 func test_a_view_of_the_ground_for_its_colour() -> void:
 	var look := GrassLook.new()
 	look.under_grass = 0.9

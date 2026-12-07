@@ -1,5 +1,5 @@
 ---
-description: "Post-process that also runs on the web (PostKit addon): one PostStack draws depth of field, speed blur, glare, shockwaves, god rays, AO and a vignette in one pass, with presets low, medium and high; fire() for blasts."
+description: "Post-process that also runs on the web (PostKit addon): one PostStack draws depth of field, speed blur, glare, shockwaves, god rays, AO, contact shadows and a vignette in two full-screen passes, with presets low, medium and high; fire() for blasts."
 ---
 
 Add **post-process** to the **game's Godot project** with the PostKit addon:
@@ -26,10 +26,10 @@ Enable **PostKit**. If `godot-studio-workflow` is loaded: orchestrator → tree 
 If missing, ask in one batch:
 
 1. Which renderer and targets: the web or a phone (Compatibility), a computer (Forward+, Mobile)? A settings menu with quality levels?
-2. Which effects: depth of field (and a tilt-shift feel), speed blur, glare on lights, shockwaves on blasts and hits, god rays from the sun, ambient occlusion, vignette. A reference (a screenshot, a game) helps.
+2. Which effects: depth of field (and a tilt-shift feel), speed blur, glare on lights, shockwaves on blasts and hits, god rays from the sun, ambient occlusion, contact shadows (things that look like they float, grass or pebbles with no shadow), vignette. A reference (a screenshot, a game) helps.
 3. What moves fast (a car, a runner) and where its speed comes from.
 4. What explodes or hits, and how big: a hit, a blast, a boom.
-5. The sun: a `DirectionalLight3D`? A day cycle?
+5. The sun: a `DirectionalLight3D`? A day cycle? Lamps with shadows?
 6. Other cameras of the same world (a minimap, a mirror) that should not get the effects.
 
 ## 2. Plan
@@ -51,12 +51,13 @@ Start from `addons/post_kit/examples/minimal/minimal.tscn`.
 
 Follow [godot-post-kit](../skills/godot-post-kit/SKILL.md) and `addons/post_kit/README.md`.
 
-- One `PostStack` per level: `camera`, `sun`, a preset (high on a computer, medium or low on a phone or the web). In Forward+, Godot's own SSAO and depth of field instead of PostKit's.
-- A look: the default, or a copy for the level, tuned in the inspector while the 3D view shows it.
+- One `PostStack` per level: `camera`, `sun`, a preset (high on a computer, medium or low on a phone or the web). In Forward+, Godot's own SSAO and depth of field look better than PostKit's (PostKit's AO costs less); PostKit's contact shadows stay (Godot has none). The sun's `light_cull_mask` keeps the stack's `layers`; shadowed lamps leave them out.
+- What shades itself (grass with its own shading) writes a stencil value, and `shade_skip_stencil` is that value.
+- A look: the default, or a copy for the level, tuned in the inspector while the 3D view shows it. At runtime (a day cycle, a settings menu), `set_look_value()`.
 - The player's speed → `speed_amount` (0 to 1) and its velocity → `speed_heading`.
 - Each blast or hit → `fire(point, strength, kick)` (the kit's kicks or the game's own `PostKick`); a HUD hit → `fire_on_screen`; a cut or a menu → `clear()`.
 - A minimap camera leaves the stack's `layers` out of its cull mask.
-- Tell the person how to check it: select the PostStack, press **Fire a kick**; then play: run, blow something up, look at the sun.
+- Tell the person how to check it: select the PostStack, press **Fire a kick**; then play: run, blow something up, look at the sun, look at where things touch the ground.
 
 ## 4. Done when
 
