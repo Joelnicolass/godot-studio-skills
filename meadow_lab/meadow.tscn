@@ -15,9 +15,8 @@
 [ext_resource type="PackedScene" path="res://wind/near_blades.tscn" id="13_tvcqd"]
 [ext_resource type="PackedScene" path="res://wind/rain_particles.tscn" id="14_qu2jd"]
 [ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_composer.gd" id="15_acd2g"]
-[ext_resource type="Resource" path="res://addons/sky_kit/recipes/volumetric_day.tres" id="16_wlvyg"]
+[ext_resource type="Resource" path="res://sky/meadow_sky.tres" id="16_wlvyg"]
 [ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_day_cycle.gd" id="17_4uowb"]
-[ext_resource type="Resource" path="res://addons/sky_kit/palettes/earth.tres" id="18_ljpdk"]
 [ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_weather.gd" id="19_yd42a"]
 [ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_shadows.gd" id="20_baml7"]
 [ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_buffer.gd" id="21_tpfgb"]
@@ -164,7 +163,6 @@ reflections_every = 0.25
 [node name="SkyDayCycle" type="Node" parent="." unique_id=14567161 node_paths=PackedStringArray("sun", "world_environment")]
 unique_name_in_owner = true
 script = ExtResource("17_4uowb")
-palette = ExtResource("18_ljpdk")
 hour = 17.1
 day_length = 240.0
 sun = NodePath("../Sun")
