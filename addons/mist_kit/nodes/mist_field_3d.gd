@@ -157,10 +157,11 @@ const GROUND_READS_PER_FRAME := 256
 		if _draw != null:
 			_draw.shader = _draw_shader()
 ## How global illumination (SDFGI, VoxelGI, LightmapGI) takes the box the mist is drawn in, as a
-## GeometryInstance3D's. Disabled keeps the box out of it, and the mist takes the Environment's ambient
-## light as with no GI. Static lets SDFGI take the box's faces as surfaces: a lid over what lies under
-## the mist. Dynamic lights the mist with SDFGI's light without that lid (a cave, under trees), but a
-## VoxelGI takes the box every frame; with a LightmapGI, Dynamic lights it from its probes.
+## GeometryInstance3D's. Disabled keeps the box out of it: the mist's own light is the Environment's
+## ambient light (what shows through it still takes the GI's). Static lets SDFGI take the box's faces
+## as surfaces: a lid over what lies under the mist. Dynamic lights the mist with SDFGI's light
+## without that lid (a cave, under trees), but a VoxelGI takes the box every frame; with a LightmapGI,
+## Dynamic lights it from its probes.
 @export var gi_mode: GeometryInstance3D.GIMode = GeometryInstance3D.GI_MODE_DISABLED:
 	set(value):
 		gi_mode = value
