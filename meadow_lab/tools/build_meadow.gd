@@ -41,8 +41,9 @@ func _own(node: Node, parent: Node, unique := false) -> Node:
 
 # The candles round the clock (its face looks to +z), in the clearing (_paint_grass_maps): two big
 # candelabra at its sides, three of three candles round it and single candles in an arc in front.
-# The five candelabra's lights cast shadows (of the clock and the candleholders only: about 4 ms
-# at night), the single candles' do not. Model, x, z, turn (°), shadows.
+# None casts a shadow in the scene (about 4 ms at night); the five candelabra are the ones the
+# settings panel can turn on (of the clock and the candleholders only). Model, x, z, turn (°), can
+# cast.
 const CANDLES := [
 	["03", -1.05, -0.1, 90.0, true],
 	["03", 1.05, -0.1, 90.0, true],
@@ -74,11 +75,19 @@ func _place_candles(parent: Node) -> void:
 		holder.name = "CandleHolder%d" % (i + 1)
 		var turn := deg_to_rad(entry[3] + rng.randf_range(-8.0, 8.0))
 		holder.transform = Transform3D(Basis(Vector3.UP, turn), Vector3(x, _height(x, z), z))
-		holder.shadows = entry[4]
+		# Off: the candles' shadows cost about 4 ms at night. The panel turns on the ones marked here.
+		holder.shadows = false
+		holder.set_meta(&"casts", entry[4])
 		_own(holder, candles)
 		var model: Node3D = (load("res://candles/candleholder_%s.glb" % entry[0]) as PackedScene).instantiate()
 		model.name = "Model"
 		_own(model, holder)
+		# The low mist goes round it (see the mist, further down).
+		var stirrer := MistStirrer3D.new()
+		stirrer.name = "MistStirrer3D"
+		stirrer.effect = load("res://mist/candle_push.tres")
+		stirrer.min_speed = 0.0
+		_own(stirrer, holder)
 
 
 func _height(x: float, z: float) -> float:
@@ -301,6 +310,38 @@ func _build() -> void:
 	# --- The candles round the clock ---
 	_place_candles(scene_root)
 
+	# --- Low mist over the meadow ---
+	# Banks of mist among the grass, round the clock and fading out among the trees, where the haze
+	# takes over: every view looks at the clock, so the window stays on it. It moves on its own, not
+	# to the grass's beat: a wind of its own, across the grass's, and banks that change shape as they
+	# go, broken into wisps. Warm grey, so the candles and the low sun tint it. 512 cells over 48 m:
+	# about 9 cm a cell, fine enough for the mist to go round a candleholder's foot. The clock and
+	# each candleholder clear it where they stand and leave a wake (a stirrer at each foot, with an
+	# effect of the lab's own in mist/), so the mist goes round them instead of through them; with no
+	# motion of their own they stir in calm air too.
+	var mist := MistField3D.new()
+	mist.name = "MistField3D"
+	mist.position = Vector3(0.0, _height(0.0, 0.0), 0.0)
+	mist.size = Vector2(48.0, 48.0)
+	mist.resolution = 512
+	mist.steps = 23
+	mist.height = 1.2
+	mist.density = 0.55
+	mist.color = Color(0.75, 0.725, 0.6)
+	mist.coverage = 0.5
+	mist.bank_size = 20.0
+	mist.breakup = 1.0
+	mist.evolve = 0.68
+	mist.wind = Vector2(0.336, 0.942)
+	mist.glow = 0.4
+	mist.edge_fade = 10.0
+	_own(mist, scene_root, true)
+	var stirrer := MistStirrer3D.new()
+	stirrer.name = "MistStirrer3D"
+	stirrer.effect = load("res://mist/clock_push.tres")
+	stirrer.min_speed = 0.0
+	_own(stirrer, clock)
+
 	# --- The woods ---
 	var woods := Node3D.new()
 	woods.name = "Woods"
@@ -346,6 +387,13 @@ func _build() -> void:
 	help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_own(help, hud, true)
+
+	# The settings panel (tuning/), hidden until P.
+	var panel := TuningPanel.new()
+	panel.name = "TuningPanel"
+	panel.layer = 2
+	panel.meadow = scene_root
+	_own(panel, scene_root)
 
 	var sways: Array[GrassSway] = [load("res://trees/fir_tree_sway.tres"), load("res://trees/fir_sapling_sway.tres")]
 	meadow.sways = sways

@@ -20,4 +20,4 @@ shader_parameter/glare_tint = Color(1, 0.92, 0.78, 1)
 shader_parameter/vignette_strength = 0.6
 shader_parameter/vignette_start = 0.35
 shader_parameter/vignette_end = 1.2
-shader_parameter/fringe_px = 1.5
+shader_parameter/fringe_px = 0.0

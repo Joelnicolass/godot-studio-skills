@@ -47,6 +47,7 @@ func _initialize() -> void:
 	# The window stays on top: a mouse or a key over it must not move the camera or the weather.
 	camera.set_process_unhandled_input(false)
 	meadow.set_process_unhandled_key_input(false)
+	meadow.get_node("TuningPanel").set_process_unhandled_key_input(false)
 	if dry:
 		meadow.call(&"_set_rain", false, 0.0)
 	if freeze:
