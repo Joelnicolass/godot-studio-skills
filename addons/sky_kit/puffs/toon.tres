@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SkyPuffProfile" format=3 uid="uid://1hkupp7drmd"]
+
+[ext_resource type="Script" uid="uid://hyv3yhlloqgi" path="res://addons/sky_kit/core/sky_puff_profile.gd" id="1_o14cq"]
+
+[resource]
+resource_name = "toon"
+script = ExtResource("1_o14cq")
+puffs = 7
+puff_size = 85.0
+edge_size = 0.6
+lumpiness = 0.0
+flat_base = 0.9
+merge = 0.9
+style = 1
+shade = Color(0.7, 0.76, 0.95, 1)
+rim = 0.3

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="SkyPalette" format=3 uid="uid://bvxvwr4bykxo4"]
+
+[ext_resource type="Script" uid="uid://ctn036831xsch" path="res://addons/sky_kit/core/sky_palette.gd" id="1_ormjk"]
+
+[sub_resource type="Gradient" id="Gradient_y4kl3"]
+interpolation_color_space = 2
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.62, 0.72, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_ager0"]
+interpolation_color_space = 2
+offsets = PackedFloat32Array(0, 0.20833333, 0.25, 0.33333334, 0.5, 0.6666667, 0.75, 0.7916667, 1)
+colors = PackedColorArray(1, 0.55, 0.3, 0, 1, 0.5, 0.3, 0, 1, 0.6, 0.35, 0.9, 1, 0.85, 0.7, 0.25, 1, 0.95, 0.85, 0.15, 1, 0.85, 0.7, 0.25, 1, 0.5, 0.25, 0.9, 1, 0.45, 0.3, 0, 1, 0.55, 0.3, 0)
+
+[sub_resource type="Gradient" id="Gradient_rfxvy"]
+interpolation_color_space = 2
+offsets = PackedFloat32Array(0, 0.1875, 0.22916667, 0.25, 0.29166666, 0.33333334, 0.6666667, 0.7083333, 0.75, 0.7708333, 0.8125, 1)
+colors = PackedColorArray(0.018, 0.024, 0.054, 1, 0.030000001, 0.036, 0.072, 1, 0.252, 0.192, 0.24000001, 1, 0.588, 0.372, 0.24000001, 1, 0.51, 0.48000002, 0.468, 1, 0.432, 0.498, 0.558, 1, 0.444, 0.498, 0.552, 1, 0.528, 0.468, 0.39600003, 1, 0.588, 0.31199998, 0.168, 1, 0.33, 0.18, 0.192, 1, 0.036, 0.036, 0.077999994, 1, 0.018, 0.024, 0.054, 1)
+
+[sub_resource type="Gradient" id="Gradient_mgs7e"]
+interpolation_color_space = 2
+offsets = PackedFloat32Array(0, 0.1875, 0.22916667, 0.25, 0.29166666, 0.33333334, 0.6666667, 0.7083333, 0.75, 0.7708333, 0.8125, 1)
+colors = PackedColorArray(0.03, 0.04, 0.09, 1, 0.05, 0.06, 0.12, 1, 0.42, 0.32, 0.4, 1, 0.98, 0.62, 0.4, 1, 0.85, 0.8, 0.78, 1, 0.72, 0.83, 0.93, 1, 0.74, 0.83, 0.92, 1, 0.88, 0.78, 0.66, 1, 0.98, 0.52, 0.28, 1, 0.55, 0.3, 0.32, 1, 0.06, 0.06, 0.13, 1, 0.03, 0.04, 0.09, 1)
+
+[sub_resource type="Gradient" id="Gradient_31yqt"]
+interpolation_color_space = 2
+offsets = PackedFloat32Array(0, 0.1875, 0.22916667, 0.25, 0.29166666, 0.5, 0.7083333, 0.75, 0.7708333, 0.8125, 1)
+colors = PackedColorArray(0.012, 0.018, 0.045, 1, 0.02, 0.03, 0.08, 1, 0.1, 0.14, 0.3, 1, 0.22, 0.3, 0.55, 1, 0.26, 0.44, 0.78, 1, 0.22, 0.45, 0.85, 1, 0.26, 0.44, 0.78, 1, 0.24, 0.27, 0.52, 1, 0.1, 0.12, 0.28, 1, 0.02, 0.03, 0.08, 1, 0.012, 0.018, 0.045, 1)
+
+[resource]
+script = ExtResource("1_ormjk")
+sky_top = SubResource("Gradient_31yqt")
+sky_horizon = SubResource("Gradient_mgs7e")
+sky_ground = SubResource("Gradient_rfxvy")
+sky_glow = SubResource("Gradient_ager0")
+moon_color = SubResource("Gradient_y4kl3")
+fog_follows_horizon = false

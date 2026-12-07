@@ -23,14 +23,14 @@ With the kit:
 - Standard Godot code: proven patterns (signals, `Events` bus, FSM, components…), real typing, `gdformat` / `gdlint`, and GUT + CI when there are tests (skill `godot-code-quality`).
 - One RFC at a time, with a **file tree** approved, review, playtest and visual pass if you ask
 - MpKit kept off gameplay; notes across sessions in Engram or `.studio/MEMORY.md` if needed.
-- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Piece               | Where                                                                          | What it is                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orchestrator        | `skills/godot-studio-workflow/`                                                | The chat agent: interview + `/implement-feature` (PRD/RFC optional)                              |
 | How to write Godot  | `skills/`                                                                      | Architecture, composition, code quality, MpKit, FSM, 2D platformer, RTS controls, props and their navmesh, grass, perception, blood and other substances, bots, boards, turns, resources and moves, touch gestures, a loading screen that warms shaders, juicy, materials, feature research, visual, memory, tests and CI, a determinism bench (with AgentKit) |
 | Subagents           | `agents/`                                                                      | Tech lead, developer, reviewer; optional tester and visual. Playtester: playtest module         |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer with nodes and no hand-written RPCs: the game in one `.tres` (`MpGame`), the world in one node (`MpWorld`), the match's verbs in `Mp`, plus `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (the moves of a turn-based game, or one with no pawns), `MpSeatState` (what only one seat sees) and `MpSeatBots` (bots in the free seats). Prediction, adaptive buffers, lag compensation and network quality; LAN, dedicated, online rooms, private matches, web, a relay for servers without a public IP (Railway), VPS deploy and a *Setup game* wizard. **Zero** gameplay. Start with `addons/mp_kit/QUICKSTART.md` (step by step: `GUIDE.md`); game-free checks in `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | Agent CLI + harness. This kit installs it; it is not maintained here.                            |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. No autoload.                                                          |
@@ -53,6 +53,7 @@ With the kit:
 | WarmupKit           | `addons/warmup_kit/`                                                           | A loading screen that warms shaders: a `Warmup` draws once, behind the screen, what the level shows later (effects, bullets, enemies, materials), as copies with no game code, so nothing hitches the first time it appears (worst on the web). It finds what to warm in the exports, and a `WarmupScreen` covers the change from the menu and loads the level on a thread. Start with `addons/warmup_kit/README.md`; tests in `warmupkit_lab/`. |
 | JiggleKit           | `addons/jiggle_kit/`                                                           | Soft parts that jiggle: a `Jiggle3D` over a hat, ears, a tail, a belly or a jelly makes them sway, lag and settle as the body moves, bent on the GPU by a small lattice of springs; held on one side, kept out of a head with spheres, with presets and a Wobble button in the editor. Start with `addons/jiggle_kit/README.md`; tests in `jigglekit_lab/`. |
 | PostKit             | `addons/post_kit/`                                                             | Post-process that also runs on the web: a `PostStack` draws depth of field, a speed blur, glare, shockwave rings on blasts, god rays, ambient occlusion and a vignette in one pass, in Compatibility (WebGL 2), Forward+ and Mobile, with presets low, medium and high and a look with the numbers, shown in the 3D view. Start with `addons/post_kit/README.md`; tests in `postkit_lab/`. |
+| SkyKit              | `addons/sky_kit/`                                                              | Skies of any kind: a `SkyComposer` stacks layers into one sky shader (a physical atmosphere, gradients, the sun, the moon with phases, stars, auroras, space, 2D clouds in realistic, toon, painted or pixel style, volumetric clouds, hills, sun rays, lightning) from 14 recipes, with clouds that drift and change shape; a `SkyDayCycle` moves the sun and the moon through the day and sets the light and fog by the hour; `SkyWeather` brings storms and lightning, the clouds cast shadows on the ground, mesh clouds, volumetric clouds to fly through. Compatibility (WebGL 2), Forward+ and Mobile, shown in the 3D view. Start with `addons/sky_kit/README.md`; tests in `skykit_lab/`. |
 
 What **does not** belong here: score, product copy, a title’s scenes, `GameSession`, `SceneDirector`. That is game code.
 
@@ -122,10 +123,11 @@ Short path (default):
 20. `/add-warmup` — a loading screen that warms shaders and assets, so nothing hitches the first time it appears (WarmupKit addon)
 21. `/add-jiggle` — soft parts that jiggle: a hat, ears, a tail, a belly, a jelly that sway and settle as the body moves (JiggleKit addon)
 22. `/add-post` — post-process that also runs on the web: depth of field, speed blur, glare, shockwaves on blasts, god rays, AO and a vignette in one pass, with presets (PostKit addon)
-23. `/new-mp-feature` — MpKit actor scaffold only
-24. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-25. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
-26. `/workflow-status`
+23. `/add-sky` — skies of any kind: realistic, volumetric, toon, painted, pixel, space, storm; a day and night cycle, weather and lightning, clouds' shadows on the ground (SkyKit addon)
+24. `/new-mp-feature` — MpKit actor scaffold only
+25. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+26. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
+27. `/workflow-status`
 
 Written contract, if you ask:
 
@@ -164,6 +166,7 @@ Written contract, if you ask:
 ./install.sh --addon /path/to/godot-project warmup_kit  # WarmupKit
 ./install.sh --addon /path/to/godot-project jiggle_kit  # JiggleKit
 ./install.sh --addon /path/to/godot-project post_kit    # PostKit
+./install.sh --addon /path/to/godot-project sky_kit     # SkyKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (fetched from the playtest repo)
 ```
 
@@ -200,6 +203,7 @@ Every kit ships a **minimal example**: the smallest integration that works, to o
 | WarmupKit | `addons/warmup_kit/examples/minimal/menu.tscn`: Play covers the change to the level with the loading screen; the level warms its burst (sparks, a flash with its own shader, a light) and Space fires it with no hitch the first time | — | [README](addons/warmup_kit/README.md) | `warmupkit_lab/` |
 | JiggleKit | `addons/jiggle_kit/examples/minimal/minimal.tscn`: a walker with a hat kept off its head and two hanging ears walks, turns and hops; a jelly shakes when it lands and wobbles where it is clicked | — | [README](addons/jiggle_kit/README.md) | `jigglekit_lab/` |
 | PostKit | `addons/post_kit/examples/minimal/minimal.tscn`: a camera runs down a road of pillars toward a low sun; the far pillars blur, the lamps and the sun glare, light falls in shafts; Shift streaks the view, a click fires a blast, 1-7 and Q / W / E turn effects and presets | — | [README](addons/post_kit/README.md) | `postkit_lab/` |
+| SkyKit | `addons/sky_kit/examples/minimal/minimal.tscn`: a field with pillars under a clear sky, the day running in two minutes, from the afternoon to a starry night with the moon; `examples/showcase/showcase.tscn` has every recipe and every piece (layers, the day, the weather, the shadows, the pass, the buffer, mesh clouds) turned on and off from a panel, and a camera that flies (through volumetric clouds) | — | [README](addons/sky_kit/README.md) | `skykit_lab/` |
 
 Each lab is a small Godot project with the kit as a symlink; its README says how to run the tests.
 
@@ -229,6 +233,7 @@ addons/gesture_kit/
 addons/warmup_kit/
 addons/jiggle_kit/
 addons/post_kit/
+addons/sky_kit/
 mpkit_lab/                     # MpKit's tests, network runs and examples, no game
 fsmkit_lab/                    # FsmKit's tests and example, no game
 platkit_lab/                   # PlatKit's tests and example, no game
@@ -246,6 +251,7 @@ gesturekit_lab/                # GestureKit tests and example, no game
 warmupkit_lab/                 # WarmupKit tests, example and hitch probe, no game
 jigglekit_lab/                 # JiggleKit tests, example, editor check and screenshot probe, no game
 postkit_lab/                   # PostKit tests, example, editor check, colour check and screenshot probe, no game
+skykit_lab/                    # SkyKit tests, examples, editor check, recipe generators and screenshot probes, no game
 grasskit_lab/                  # GrassKit's tests and examples, no game
 perceptionkit_lab/             # PerceptionKit's tests and examples, no game
 spillkit_lab/                  # SpillKit's tests and examples, no game
@@ -281,6 +287,7 @@ skills/
   godot-warmup-kit/
   godot-jiggle-kit/
   godot-post-kit/
+  godot-sky-kit/
   godot-material-maker/
   godot-feature-research/
   godot-determinism/

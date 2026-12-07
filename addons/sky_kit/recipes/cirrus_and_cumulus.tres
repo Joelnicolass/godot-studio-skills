@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://bggdenrh2fj5i"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_dgl7n"]
+[ext_resource type="Script" uid="uid://dxftuytjk8gfo" path="res://addons/sky_kit/layers/sky_atmosphere.gd" id="2_3i7ot"]
+[ext_resource type="Script" uid="uid://b5io01uvs37c7" path="res://addons/sky_kit/layers/sky_stars.gd" id="3_o2os4"]
+[ext_resource type="Script" uid="uid://dtd3rpan5ll1l" path="res://addons/sky_kit/layers/sky_moon.gd" id="4_c6lt1"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="5_1q6c2"]
+[ext_resource type="Script" uid="uid://be1wqarv0rbs8" path="res://addons/sky_kit/layers/sky_clouds.gd" id="6_yrvn4"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="7_xddas"]
+
+[sub_resource type="Resource" id="Resource_6q3uh"]
+script = ExtResource("2_3i7ot")
+ozone = 2.0
+
+[sub_resource type="Resource" id="Resource_aon4q"]
+script = ExtResource("3_o2os4")
+
+[sub_resource type="Resource" id="Resource_cou5s"]
+script = ExtResource("4_c6lt1")
+
+[sub_resource type="Resource" id="Resource_r3ah7"]
+script = ExtResource("5_1q6c2")
+
+[sub_resource type="Resource" id="Resource_gybik"]
+resource_name = "cirrus"
+script = ExtResource("6_yrvn4")
+height = 8000.0
+thickness = 300.0
+size = 5000.0
+cover = 0.4
+softness = 0.9
+detail = 0.35
+stretch = 6.0
+drift = 1.6
+opacity = 0.55
+reach = 120000.0
+casts_shadows = false
+light_steps = 1
+silver = 1.5
+translucency = 0.9
+
+[sub_resource type="Resource" id="Resource_iqxfx"]
+resource_name = "cumulus"
+script = ExtResource("6_yrvn4")
+cover = 0.35
+
+[resource]
+script = ExtResource("7_xddas")
+layers = Array[ExtResource("1_dgl7n")]([SubResource("Resource_6q3uh"), SubResource("Resource_aon4q"), SubResource("Resource_cou5s"), SubResource("Resource_r3ah7"), SubResource("Resource_gybik"), SubResource("Resource_iqxfx")])

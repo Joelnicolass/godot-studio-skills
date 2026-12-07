@@ -1,0 +1,89 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_composer.gd" id="1_composer"]
+[ext_resource type="Resource" path="res://addons/sky_kit/recipes/clear_day.tres" id="2_recipe"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_day_cycle.gd" id="3_cycle"]
+[ext_resource type="Resource" path="res://addons/sky_kit/palettes/earth.tres" id="4_palette"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_density = 0.4
+fog_aerial_perspective = 0.8
+fog_sky_affect = 0.0
+fog_depth_begin = 60.0
+fog_depth_end = 600.0
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.38, 0.42, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+size = Vector2(1200, 1200)
+
+[sub_resource type="StandardMaterial3D" id="Material_stone"]
+albedo_color = Color(0.72, 0.7, 0.66, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+material = SubResource("Material_stone")
+size = Vector3(1.2, 7, 1.2)
+
+[sub_resource type="SphereMesh" id="Mesh_ball"]
+radius = 1.0
+height = 2.0
+
+[node name="Minimal" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0, 20, 0)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 0.0
+visible = false
+
+[node name="SkyComposer" type="Node" parent="."]
+script = ExtResource("1_composer")
+recipe = ExtResource("2_recipe")
+
+[node name="SkyDayCycle" type="Node" parent="." node_paths=PackedStringArray("moon")]
+script = ExtResource("3_cycle")
+palette = ExtResource("4_palette")
+moon = NodePath("../Moon")
+hour = 16.5
+day_length = 120.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_ground")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.5, -14)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Pillar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3.5, -22)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Pillar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.5, -9)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, -6)
+mesh = SubResource("Mesh_ball")
+surface_material_override/0 = SubResource("Material_stone")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.819152, 0.079826, 0.567994, 0, 0.990268, -0.139173, -0.573576, 0.114004, 0.81118, 2, 1.7, 2)
+fov = 70.0
