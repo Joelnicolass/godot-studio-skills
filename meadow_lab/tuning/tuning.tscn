@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://meadow.tscn" id="1_meadow"]
+[ext_resource type="Script" path="res://tuning/tuning_panel.gd" id="2_panel"]
+
+[node name="Tuning" type="Node"]
+
+[node name="Meadow" parent="." instance=ExtResource("1_meadow")]
+
+[node name="TuningPanel" type="CanvasLayer" parent="." node_paths=PackedStringArray("meadow")]
+layer = 2
+script = ExtResource("2_panel")
+meadow = NodePath("../Meadow")

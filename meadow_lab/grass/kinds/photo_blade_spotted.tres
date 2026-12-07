@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_kind")
 resource_name = "photo_blade_spotted"
-weight = 7.0
+weight = 3.0
 size = 0.95
 albedo_texture = ExtResource("3_albedo")
 palette = 0.3

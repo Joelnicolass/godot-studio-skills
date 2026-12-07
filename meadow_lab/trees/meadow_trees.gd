@@ -4,8 +4,12 @@ extends Node3D
 
 ## Many copies of one tree, drawn with MultiMeshes: one per square of ground (`cell_m`), so each
 ## square is culled on its own and takes its own level of detail, and a few hundred trees cost a
-## few dozen draws. Beyond `far_from_m` from the camera a square draws `far_model` instead (a lighter
-## trunk, half the cards). Squares farther than `shadow_reach_m` from this node cast no shadow.
+## few hundred draws. Godot makes the levels of detail when it imports a model (generate_lods) and
+## picks one for a whole square from its nearest point: a small square fits each tree's distance.
+## Beyond `far_from_m` from the camera a square draws `far_model` instead (a lighter trunk, half the
+## cards). Nearer, the tree you see is `model` and its shadow is `far_model`'s, drawn for the shadow
+## only: the sun's shadow draws every tree once or twice more, and half the cards hardly show in a
+## shadow on the grass. Squares farther than `shadow_reach_m` from this node cast no shadow.
 ## Built when the node enters the tree and whenever a value changes, in the editor too. Only
 ## `trees` is saved; the MultiMeshes are made again from it.
 
@@ -25,7 +29,7 @@ extends Node3D
 		trees = value
 		_rebuild()
 ## The side of a square (m).
-@export_range(5.0, 200.0, 1.0, "suffix:m") var cell_m := 32.0:
+@export_range(5.0, 200.0, 1.0, "suffix:m") var cell_m := 16.0:
 	set(value):
 		cell_m = value
 		_rebuild()
@@ -66,13 +70,20 @@ func _rebuild() -> void:
 	for key in cells:
 		var middle := Vector3((key.x + 0.5) * cell_m, 0.0, (key.y + 0.5) * cell_m)
 		var shadow := Vector2(middle.x, middle.z).length() <= shadow_reach_m
-		var near_cell := _cell(near, cells[key], middle, shadow)
-		if not far.is_empty():
-			near_cell.visibility_range_end = far_from_m
-			near_cell.visibility_range_end_margin = 4.0
-			var far_cell := _cell(far, cells[key], middle, shadow)
-			far_cell.visibility_range_begin = far_from_m
-			far_cell.visibility_range_begin_margin = 4.0
+		var on := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if far.is_empty():
+			_cell(near, cells[key], middle, on)
+			continue
+		var near_cell := _cell(near, cells[key], middle, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		near_cell.visibility_range_end = far_from_m
+		near_cell.visibility_range_end_margin = 4.0
+		if shadow:
+			var near_shadow := _cell(far, cells[key], middle, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+			near_shadow.visibility_range_end = far_from_m
+			near_shadow.visibility_range_end_margin = 4.0
+		var far_cell := _cell(far, cells[key], middle, on)
+		far_cell.visibility_range_begin = far_from_m
+		far_cell.visibility_range_begin_margin = 4.0
 
 
 # The mesh of a scene's first MeshInstance3D and where it sits in the scene: [mesh, transform].
@@ -94,7 +105,8 @@ func _mesh_of(scene: PackedScene) -> Array:
 	return found
 
 
-func _cell(mesh: Array, cell_trees: Array, middle: Vector3, shadow: bool) -> MultiMeshInstance3D:
+func _cell(mesh: Array, cell_trees: Array, middle: Vector3,
+		casting: GeometryInstance3D.ShadowCastingSetting) -> MultiMeshInstance3D:
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh[0] as Mesh
@@ -106,7 +118,7 @@ func _cell(mesh: Array, cell_trees: Array, middle: Vector3, shadow: bool) -> Mul
 	var cell := MultiMeshInstance3D.new()
 	cell.multimesh = multimesh
 	cell.position = middle
-	cell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cell.cast_shadow = casting
 	add_child(cell, false, INTERNAL_MODE_FRONT)
 	_built.append(cell)
 	return cell

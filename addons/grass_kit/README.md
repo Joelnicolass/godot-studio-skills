@@ -198,18 +198,22 @@ Where grass grows and how high the ground is, over `area`.
 
 A `.tres` to duplicate and edit in the inspector; a game keeps several (a meadow, a desert, snow, flowers) and swaps them in play. `looks/` has four to start from: meadow, autumn, lush and steppe.
 
-- **Shape:** `height_range` (0.25 to 0.8 m by default, right for an RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Blades in a clump are taller near its heart, lean out of it and share its shade.
+- **Shape:** `height_range` (0.25 to 0.8 m by default, right for an RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Blades in a clump are taller near its heart, lean out of it and share its shade. Four more under **Advanced**, all 0 (off) by default, keep blades from looking alone and stiff; all together they make the grass look unkempt, so turn them up one at a time:
+  - `clump_pull`: the blades gather towards their clump's heart and grow alike in height, so they read as tufts;
+  - `lean_variation`: how much the rest lean changes from blade to blade;
+  - `droop`: a long blade's tip falls under its own weight;
+  - `twist`: a blade's flat side turns away from the way it leans, at random, so blades catch the light at different angles.
 - **Colour:**
   - `base_color` and `tip_color`, with `color_variation`;
   - `ground_tint` (how much of the ground's colour the root wears, over the blade's own colour and texture: 1 = the root is the ground's colour), `ground_reach` (how far up the blade it reaches before giving way to the blade's colour: 1 = all along it, 0.3 = a short fade at the root) and `ground_color` (where the ground has no colour map);
   - `fade_to_ground` and `far_grass` (where the far grass and the game's ground meet, below);
   - `roughness`.
-- **Light:** `translucency` (light through the blades from behind, more at the thin tip), `root_shade`, `roundness` (a blade's normal turns out at its edges), `view_thicken` (blades seen edge-on widen, so a field never looks thin from the side).
-- **Wind:** `wind_response`, `flutter` (each blade's own shiver across the wind), `gust_lighten` (gusts lighten the tips and their shine, so waves read from far away).
+- **Light:** `translucency` (light through the blades from behind, more at the thin tip), `root_shade` (how dark the bottom of the grass is where it grows thick: the blades shade each other as ambient occlusion would, by how high each point stands against the grass's height there, so a short blade under tall grass stays dark), `roundness` (a blade's normal turns out at its edges), `view_thicken` (blades seen edge-on widen, so a field never looks thin from the side).
+- **Wind:** `wind_response`, `wind_variation` (under **Advanced**, 0 by default: how much it changes from blade to blade, so a gust does not comb the grass one way), `flutter` (each blade's own shiver across the wind), `gust_lighten` (gusts lighten the tips and their shine, so waves read from far away).
 - **Ground under the grass:**
   - `under_grass` (0.6): how much the game's ground takes the grass's colour under the drawn blades, so what shows between them reads as more grass, not bare mottled ground;
   - `under_relief` (0.35): how much of the ground's own light and dark it keeps there;
-  - `under_shade` (0): how dark the blades' shade leaves the ground under them, as the bottom of a lawn is. Sunlit soil between the blades stops reading as bare patches, and `root_shade` only adds the shade past this one, so the roots wear the ground's colour unshaded twice.
+  - `under_shade` (0): how dark the blades' shade leaves the ground under them, as the bottom of a lawn is. Sunlit soil between the blades stops reading as bare patches, and `root_shade` only adds the shade past this one, so a root on that ground is not shaded twice. Both lighten where the grass grows thin.
 - **Meshes:** the kinds of blade (below).
 
 Every value is a shader uniform: another look, or a changed value, rebuilds nothing. Only other meshes, or other weights, build the field's meshes again.

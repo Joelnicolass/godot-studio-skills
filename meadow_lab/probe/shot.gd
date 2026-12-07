@@ -6,8 +6,9 @@ extends SceneTree
 ## Plays meadow.tscn, waits for the clouds and the shaders to settle, and saves one frame per view
 ## (meadow_<hour>_<view>.png). --dry stops the rain first; --freeze holds the wind at one moment (the
 ## same blades every run). Prints MEADOW SHOT <file> with the frames per second over a second of each
-## view and the triangles drawn, then MEADOW SHOTS DONE. A window that other windows cover is not
-## drawn (macOS): keep it on top, or the frames per second and the pictures are wrong.
+## view and the triangles drawn, then MEADOW SHOTS DONE. V-Sync is off while it runs, so the frames
+## per second are the scene's own, not rounded to the screen's refresh. A window that other windows
+## cover is not drawn (macOS): keep it on top, or the frames per second and the pictures are wrong.
 
 const SCENE := "res://meadow.tscn"
 const SETTLE_FRAMES := 150
@@ -31,6 +32,8 @@ func _initialize() -> void:
 			freeze = true
 		elif arg.begins_with("--views="):
 			views = arg.get_slice("=", 1)
+	# V-Sync waits for the screen's next refresh, so it rounds every frame up to a step of it.
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var meadow := (load(SCENE) as PackedScene).instantiate()
 	root.add_child(meadow)
 	await process_frame
