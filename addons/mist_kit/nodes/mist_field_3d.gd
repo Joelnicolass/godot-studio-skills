@@ -12,7 +12,8 @@ extends Node3D
 ## ([member refill_seconds]).
 ##
 ## The field simulates and draws a window of [member size] around itself, or around [member follow]
-## (the camera, the player) as it moves, in whole cells: the mist stays where it is in the world, the cost stays the same over a terrain of any size, and the window fades
+## (the camera, the player) as it moves, in whole cells: the mist stays where it is in the world, the
+## cost stays the same over a terrain of any size, and the window fades
 ## out at its edge (let the scene's fog take over farther away). The mist lies on the ground under it,
 ## read from the colliders on [member ground_mask], and Godot lights it like any material: the sun
 ## with its shadows, the ambient light and the fog, so it takes the scene's light and the day's
@@ -306,7 +307,8 @@ func _process(delta: float) -> void:
 ## Applies `effect` (null: a body walking through, [constant WALK]) at `at` (the world) for this
 ## frame, moving with `velocity` (metres a second), at `strength` 0 to 1. Something that moves calls
 ## it every frame; a MistStirrer3D does it by itself. Its heaps and eddies follow how it moves through
-## the mist: something standing still in the [member wind] parts the mist around it. Away from the mist (more than the effect's
+## the mist: something standing still in the [member wind] parts the mist around it. Away from the
+## mist (more than the effect's
 ## radius over its top) or off the window it does nothing.
 func stir(at: Vector3, velocity: Vector3, effect: MistPush = null, strength := 1.0) -> void:
 	# This call stands for one frame (a physics frame from _physics_process): a step that holds several
@@ -419,7 +421,9 @@ func _read_some_ground() -> void:
 	var cells := patch.ground_cells
 	var ray_y := _ray_height()
 	for index in patch.unread(GROUND_READS_PER_FRAME):
-		patch.set_height(index, _lowest_hit(space, query, global_transform * patch.ground_point(index % cells.x, index / cells.x), ray_y))
+		patch.set_height(
+			index, _lowest_hit(space, query, global_transform * patch.ground_point(index % cells.x, index / cells.x), ray_y)
+		)
 	_ground_dirty = true
 
 
@@ -504,7 +508,9 @@ func _ground_query() -> PhysicsRayQueryParameters3D:
 # The height, in the field's space, of the lowest collider on ground_mask under `point` (the world),
 # looked for GROUND_REACH around `ray_y`, or NAN: what stands on the ground (a post, a rock, a house)
 # pokes out of the mist instead of carrying it on top.
-func _lowest_hit(space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D, point: Vector3, ray_y: float) -> float:
+func _lowest_hit(
+	space: PhysicsDirectSpaceState3D, query: PhysicsRayQueryParameters3D, point: Vector3, ray_y: float
+) -> float:
 	point.y = ray_y
 	query.from = point + Vector3.UP * GROUND_REACH
 	query.to = point - Vector3.UP * GROUND_REACH
@@ -670,7 +676,9 @@ func _mask_changed() -> void:
 		material.set_shader_parameter(&"mask_outside", mask_outside)
 		if on:
 			material.set_shader_parameter(&"mist_mask", mask.texture())
-			material.set_shader_parameter(&"mask_area", Vector4(mask.area.position.x, mask.area.position.y, mask.area.size.x, mask.area.size.y))
+			material.set_shader_parameter(
+				&"mask_area", Vector4(mask.area.position.x, mask.area.position.y, mask.area.size.x, mask.area.size.y)
+			)
 
 
 func _place() -> void:
@@ -730,7 +738,14 @@ func _draw_shader() -> Shader:
 # still (a dither that changes every frame would crawl).
 func _match_temporal() -> void:
 	var view := get_viewport()
-	var temporal := view != null and (view.use_taa or view.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 or view.scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_TEMPORAL)
+	var temporal := (
+		view != null
+		and (
+			view.use_taa
+			or view.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2
+			or view.scaling_3d_mode == Viewport.SCALING_3D_MODE_METALFX_TEMPORAL
+		)
+	)
 	if temporal != _temporal:
 		_temporal = temporal
 		_draw.set_shader_parameter(&"temporal_dither", temporal)

@@ -127,29 +127,9 @@ func input(camera: Camera3D, event: InputEvent) -> int:
 	if event is InputEventKey:
 		return _key(event as InputEventKey)
 	if event is InputEventMouseMotion:
-		var motion := event as InputEventMouseMotion
-		# The button's release was lost (the window lost the focus mid-stroke): the stroke ends here.
-		if _painting and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
-			_end_stroke()
-		var hit: Variant = _aim(camera, motion.position)
-		_show_cursor(hit, _erasing(motion))
-		if _painting and hit != null:
-			_drag_to(_flat(hit), motion)
-		return EditorPlugin.AFTER_GUI_INPUT_STOP if _painting else EditorPlugin.AFTER_GUI_INPUT_PASS
+		return _motion(camera, event as InputEventMouseMotion)
 	if event is InputEventMouseButton:
-		var button := event as InputEventMouseButton
-		if button.button_index != MOUSE_BUTTON_LEFT:
-			return EditorPlugin.AFTER_GUI_INPUT_PASS
-		if button.pressed:
-			var hit: Variant = _aim(camera, button.position)
-			if hit == null:
-				return EditorPlugin.AFTER_GUI_INPUT_PASS
-			if _begin_stroke():
-				_dab(_flat(hit), button, 1.0)
-			return EditorPlugin.AFTER_GUI_INPUT_STOP
-		if _painting:
-			_end_stroke()
-			return EditorPlugin.AFTER_GUI_INPUT_STOP
+		return _button(camera, event as InputEventMouseButton)
 	return EditorPlugin.AFTER_GUI_INPUT_PASS
 
 
@@ -165,6 +145,33 @@ func save_painted() -> void:
 
 
 # --- painting ------------------------------------------------------------------------------------
+
+
+func _motion(camera: Camera3D, motion: InputEventMouseMotion) -> int:
+	# The button's release was lost (the window lost the focus mid-stroke): the stroke ends here.
+	if _painting and (motion.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
+		_end_stroke()
+	var hit: Variant = _aim(camera, motion.position)
+	_show_cursor(hit, _erasing(motion))
+	if _painting and hit != null:
+		_drag_to(_flat(hit), motion)
+	return EditorPlugin.AFTER_GUI_INPUT_STOP if _painting else EditorPlugin.AFTER_GUI_INPUT_PASS
+
+
+func _button(camera: Camera3D, button: InputEventMouseButton) -> int:
+	if button.button_index != MOUSE_BUTTON_LEFT:
+		return EditorPlugin.AFTER_GUI_INPUT_PASS
+	if button.pressed:
+		var hit: Variant = _aim(camera, button.position)
+		if hit == null:
+			return EditorPlugin.AFTER_GUI_INPUT_PASS
+		if _begin_stroke():
+			_dab(_flat(hit), button, 1.0)
+		return EditorPlugin.AFTER_GUI_INPUT_STOP
+	if _painting:
+		_end_stroke()
+		return EditorPlugin.AFTER_GUI_INPUT_STOP
+	return EditorPlugin.AFTER_GUI_INPUT_PASS
 
 
 func _key(key: InputEventKey) -> int:
@@ -453,7 +460,9 @@ func _update_overlay() -> void:
 
 # A grid over `area` laid on the ground (rays onto the colliders, the field's plane where none).
 func _build_overlay_mesh(area: Rect2) -> void:
-	var steps := Vector2i(clampi(ceili(area.size.x / OVERLAY_STEP), 2, 160), clampi(ceili(area.size.y / OVERLAY_STEP), 2, 160))
+	var steps := Vector2i(
+		clampi(ceili(area.size.x / OVERLAY_STEP), 2, 160), clampi(ceili(area.size.y / OVERLAY_STEP), 2, 160)
+	)
 	var space := field.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.new()
 	query.collision_mask = field.ground_mask
@@ -619,7 +628,8 @@ func _update_status() -> void:
 	var texels := map.image.get_size()
 	var unsaved := " (unsaved)" if _edited.has(map) else ""
 	var where := map.resource_path.get_file() if not map.resource_path.is_empty() else "in the scene"
-	_status.text = "Mask %s%s · %d × %d · %.1f × %.1f m" % [where, unsaved, texels.x, texels.y, map.area.size.x, map.area.size.y]
+	var size := map.area.size
+	_status.text = "Mask %s%s · %d × %d · %.1f × %.1f m" % [where, unsaved, texels.x, texels.y, size.x, size.y]
 	if not painting_on:
 		_status.text += " · press Mask to paint"
 
