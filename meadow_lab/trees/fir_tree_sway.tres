@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GrassSway" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="1_sway"]
+[ext_resource type="Material" path="res://trees/materials/fir_tree_b_twigs.tres" id="2_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_tree_c_twigs.tres" id="3_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_tree_bark.tres" id="4_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_trunk_b.tres" id="5_mat"]
+[ext_resource type="Material" path="res://trees/materials/fir_trunk_c.tres" id="6_mat"]
+
+[resource]
+script = ExtResource("1_sway")
+resource_name = "fir_tree"
+bend_m = 4.0
+height_m = 40.0
+wobble_m = 0.9
+wobble_hz = 0.22
+materials = Array[ShaderMaterial]([ExtResource("2_mat"), ExtResource("3_mat"), ExtResource("4_mat"), ExtResource("5_mat"), ExtResource("6_mat")])

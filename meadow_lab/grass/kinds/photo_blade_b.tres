@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GrassMesh" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="1_kind"]
+[ext_resource type="Texture2D" path="res://grass/textures/blade_green_b.webp" id="3_albedo"]
+
+[resource]
+script = ExtResource("1_kind")
+resource_name = "photo_blade_b"
+weight = 30.0
+size = 0.9
+albedo_texture = ExtResource("3_albedo")
+palette = 0.35

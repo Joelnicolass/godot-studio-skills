@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GrassLook" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_look.gd" id="1_look"]
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="2_kind"]
+[ext_resource type="Resource" path="res://grass/kinds/photo_blade_a.tres" id="3_photo_blade_a"]
+[ext_resource type="Resource" path="res://grass/kinds/photo_blade_b.tres" id="4_photo_blade_b"]
+[ext_resource type="Resource" path="res://grass/kinds/photo_blade_yellow.tres" id="5_photo_blade_yellow"]
+[ext_resource type="Resource" path="res://grass/kinds/photo_blade_spotted.tres" id="6_photo_blade_spotted"]
+[ext_resource type="Resource" path="res://grass/kinds/photo_blade_dry.tres" id="7_photo_blade_dry"]
+[ext_resource type="Resource" path="res://grass/kinds/blade_clump_a.tres" id="8_blade_clump_a"]
+[ext_resource type="Resource" path="res://grass/kinds/blade_clump_b.tres" id="9_blade_clump_b"]
+[ext_resource type="Resource" path="res://grass/kinds/bermuda_blade_a.tres" id="10_bermuda_blade_a"]
+[ext_resource type="Resource" path="res://grass/kinds/bermuda_blade_b.tres" id="11_bermuda_blade_b"]
+[ext_resource type="Resource" path="res://grass/kinds/bermuda_seedling.tres" id="12_bermuda_seedling"]
+[ext_resource type="Resource" path="res://grass/kinds/green_cards.tres" id="13_green_cards"]
+[ext_resource type="Resource" path="res://grass/kinds/tall_tuft_a.tres" id="14_tall_tuft_a"]
+[ext_resource type="Resource" path="res://grass/kinds/tall_tuft_b.tres" id="15_tall_tuft_b"]
+[ext_resource type="Resource" path="res://grass/kinds/tall_tuft_c.tres" id="16_tall_tuft_c"]
+[ext_resource type="Resource" path="res://grass/kinds/dry_tuft.tres" id="17_dry_tuft"]
+
+[resource]
+script = ExtResource("1_look")
+resource_name = "meadow_photo"
+height_range = Vector2(0.3, 0.85)
+width = 0.05
+tip_width = 0.3
+lean = 0.18
+align_to_normal = 0.6
+clump_size = 1.8
+base_color = Color(0.14, 0.26, 0.06, 1)
+tip_color = Color(0.42, 0.56, 0.18, 1)
+color_variation = 0.32
+ground_tint = 0.3
+ground_color = Color(0.2, 0.27, 0.08, 1)
+fade_to_ground = 0.45
+roughness = 0.65
+translucency = Color(0.34, 0.46, 0.1, 1)
+root_shade = 0.6
+roundness = 0.35
+view_thicken = 0.35
+wind_response = 0.38
+flutter = 0.2
+gust_lighten = 0.6
+far_grass = 0.7
+under_grass = 0.7
+under_relief = 0.55
+meshes = Array[ExtResource("2_kind")]([ExtResource("3_photo_blade_a"), ExtResource("4_photo_blade_b"), ExtResource("5_photo_blade_yellow"), ExtResource("6_photo_blade_spotted"), ExtResource("7_photo_blade_dry"), ExtResource("8_blade_clump_a"), ExtResource("9_blade_clump_b"), ExtResource("10_bermuda_blade_a"), ExtResource("11_bermuda_blade_b"), ExtResource("12_bermuda_seedling"), ExtResource("13_green_cards"), ExtResource("14_tall_tuft_a"), ExtResource("15_tall_tuft_b"), ExtResource("16_tall_tuft_c"), ExtResource("17_dry_tuft")])

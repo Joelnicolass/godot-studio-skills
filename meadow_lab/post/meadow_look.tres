@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://addons/post_kit/shaders/post.gdshader" id="1_post"]
+
+[resource]
+resource_name = "meadow_look"
+render_priority = 127
+shader = ExtResource("1_post")
+shader_parameter/rays_strength = 0.55
+shader_parameter/rays_length = 0.55
+shader_parameter/rays_decay = 0.95
+shader_parameter/rays_reach = 0.8
+shader_parameter/rays_on_sky = 0.25
+shader_parameter/rays_air_m = 90.0
+shader_parameter/glare_threshold = 2.6
+shader_parameter/glare_strength = 0.22
+shader_parameter/glare_length_px = 90.0
+shader_parameter/glare_vertical_ratio = 0.15
+shader_parameter/glare_tint = Color(1, 0.92, 0.78, 1)
+shader_parameter/vignette_strength = 0.28
+shader_parameter/vignette_start = 0.5
+shader_parameter/vignette_end = 1.25
+shader_parameter/fringe_px = 0.6

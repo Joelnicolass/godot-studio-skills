@@ -1,0 +1,41 @@
+# meadow_lab
+
+- **What it is:** a photoreal scene with no game. A grandfather clock stands in a meadow ringed by a fir wood, late in the afternoon, with the sun low behind the trees and rain falling. It puts the kits together, plus what Godot brings:
+  - **GrassKit:** the grass, with photo blades and scanned tufts, painted maps for density, height, colour, dry and tall patches, and a wind marked in waves. The same wind moves the firs, the pollen and the leaves, and **Fit crown** lights each crown as one volume.
+  - **SkyKit:** volumetric clouds, the day, rain and lightning, and the clouds' shadows on the ground.
+  - **PostKit:** god rays, glare and a lens.
+  - **Godot:** FSR 2, volumetric fog and the camera's depth of field.
+
+  The models and textures are scans from Poly Haven.
+- **What it is not:** a kit, a test or an example to copy whole. No kit changes for it. The kits never name each other: the lab joins them.
+  - It needs SkyKit (v0.62.0).
+  - Forward+ only, on a desktop. It is not checked on the web or on a phone.
+- **Who talks to whom:** only `meadow.gd`, and only to react to keys.
+  - The clock's hands follow `SkyDayCycle.hour`.
+  - The rain key moves the weather (`SkyWeather.change_to`), the wind step and the rain together.
+  - The firs read GrassKit's wind through their materials (`GrassSway`), and the `SkyComposer` gets the same direction for its clouds.
+  - The rain and the wind particles ride the camera.
+  - The `PostStack` reads the sun that `SkyDayCycle` turns.
+- **Play:** open the project and press F5. The camera looks at the clock from the front.
+  - Drag with either mouse button to turn; the wheel brings it closer.
+  - 1 to 4: views (front, close, from the side, from above the meadow).
+  - Space: calm, breeze, gale. R: rain on and off. F: a lightning strike.
+  - T: the next hour. Y: the day runs or stops.
+  - C: the firs' crowns on and off (with them off, each card is lit on its own). H: hides the help.
+  - The help shows the frames per second.
+- **Look at it:** `godot --always-on-top --path meadow_lab --script res://probe/shot.gd -- <out_dir>`. It plays the scene with the camera stopped and saves one frame per view (`meadow_<hour>_<view>.png`). It prints `MEADOW SHOT <file>` with the frames per second and the triangles drawn, then `MEADOW SHOTS DONE`.
+  - Options after `<out_dir>`: `--views=13` picks views, `--hour=<h>` sets the hour, `--dry` stops the rain, `--freeze` holds the wind at one moment.
+  - Keep the window on top: on a Mac, a window that others cover is not drawn, and the numbers and the pictures come out wrong.
+- **What it costs:** an Apple M4 with a 1600 × 900 window, FSR 2 at 0.67 as the only anti-aliasing (no TAA, no MSAA), raining. 36 to 40 fps in views 1 to 3, about 30 in view 4, about 2.2 million triangles.
+  - **The woods:** about 360 firs. `MeadowTrees` draws each model with MultiMeshes, one per 32 m square, so each square culls and takes its level of detail on its own. Beyond 60 m from the camera a square draws the model's `_far.glb`, with a trunk of a few hundred triangles and half the cards. Squares past 88 m from the clock cast no shadow.
+  - **The sun:** two shadow splits.
+  - **The grass:** the kit's own blade wearing a photo is cheap, and the bulk of the meadow is made of it. Scanned tufts are a mesh per blade at every distance, so they are kept to low weights.
+  - **No trunk clearings:** grass is thinned at the foot of each fir in the painted density map instead. Forty-eight clearings cost about 12 ms here.
+  - **No SSAO:** it cost 4 to 5 ms, and the grass shades its own roots.
+- **Build it again:**
+  - **Scene:** `godot --headless --path meadow_lab -s res://tools/build_meadow.gd` writes `meadow.tscn` from code: the light and the sky, the camera, the ground, the grass and its painted maps, the clock, the woods from a seed, and the forest floor's mask. It also fits the firs' crowns. The editor's changes to the scene are lost when you run it. When the woods change, import and run it again, because the ground reads the new mask after an import.
+  - **Models and textures:** `tools/export_assets.py` (Blender 5.2, headless) turns the sources into `.glb`, `.obj` and WebP files. Its header has a table of jobs. It also makes the lighter near and far firs.
+  - **Photo blades:** `tools/cut_blades.py` cuts them out of `Blades of Grass.png`.
+- **Assets:**
+  - From [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01`, `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`. The ground's textures are `leafy_grass` (the meadow's soil) and `forrest_ground_03` (the forest floor).
+  - Two grass packs given for the lab: `grass variations.fbx` with `Blades of Grass.png`, and `Grass_green.fbx`.

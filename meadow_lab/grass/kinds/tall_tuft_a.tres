@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GrassMesh" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="1_kind"]
+[ext_resource type="ArrayMesh" path="res://grass/meshes/medium_tall_a.obj" id="2_mesh"]
+[ext_resource type="Texture2D" path="res://grass/textures/medium_albedo.webp" id="3_albedo"]
+[ext_resource type="Texture2D" path="res://grass/textures/medium_normal.webp" id="4_normal"]
+[ext_resource type="Texture2D" path="res://grass/textures/medium_orm.webp" id="5_orm"]
+
+[resource]
+script = ExtResource("1_kind")
+resource_name = "tall_tuft_a"
+mesh = ExtResource("2_mesh")
+weight = 2.0
+size = 1.35
+map_name = &"tall"
+albedo_texture = ExtResource("3_albedo")
+normal_texture = ExtResource("4_normal")
+orm_texture = ExtResource("5_orm")
+alpha_scissor = 0.5
+palette = 0.1

@@ -252,6 +252,7 @@ warmupkit_lab/                 # WarmupKit tests, example and hitch probe, no ga
 jigglekit_lab/                 # JiggleKit tests, example, editor check and screenshot probe, no game
 postkit_lab/                   # PostKit tests, example, editor check, colour check and screenshot probe, no game
 skykit_lab/                    # SkyKit tests, examples, editor check, recipe generators and screenshot probes, no game
+meadow_lab/                    # GrassKit, SkyKit and PostKit together: a photoreal meadow with a clock, no game
 grasskit_lab/                  # GrassKit's tests and examples, no game
 perceptionkit_lab/             # PerceptionKit's tests and examples, no game
 spillkit_lab/                  # SpillKit's tests and examples, no game
