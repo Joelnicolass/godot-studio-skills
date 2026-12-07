@@ -4,7 +4,8 @@ class_name MistPush
 extends Resource
 ## What something does to the mist where it is: clears it, thickens it, lifts it, drags it along,
 ## pushes it out, turns it around, and, while it moves through the mist (or the wind blows the mist
-## past it), heaps the mist it pushed aside and leaves eddies behind. One resource is one effect (a step, a sword's sweep, a gust, a whirl); tune it in
+## past it), heaps the mist it pushed aside and leaves eddies behind. One resource is one effect
+## (a step, a sword's sweep, a gust, a whirl); tune it in
 ## the inspector and save it as a .tres. A MistStirrer3D applies its effect while it moves, and once
 ## with [method MistStirrer3D.play]; code applies one with [method MistField3D.stir] (one frame) or
 ## [method MistField3D.play] (for [member seconds]).

@@ -28,11 +28,17 @@ func test_paint_and_erase() -> void:
 	var rect := map.paint(Vector2(5.0, 5.0), 1.0, 1.0, false, 0.5)
 	check(rect.has_area() and rect.size.x <= 10 and rect.size.x >= 7, "changes the texels under the dab: %s" % rect)
 	check(map.value_at(Vector2(5.0, 5.0)) > 0.95, "full in the middle: %f" % map.value_at(Vector2(5.0, 5.0)))
-	check(map.value_at(Vector2(5.0, 5.8)) < 0.6 and map.value_at(Vector2(5.0, 5.8)) > 0.0, "fading at the edge: %f" % map.value_at(Vector2(5.0, 5.8)))
+	check(
+		map.value_at(Vector2(5.0, 5.8)) < 0.6 and map.value_at(Vector2(5.0, 5.8)) > 0.0,
+		"fading at the edge: %f" % map.value_at(Vector2(5.0, 5.8)),
+	)
 	check(map.value_at(Vector2(8.0, 8.0)) == 0.0, "nothing far away")
 	check(told[0] == 1, "it tells it changed")
 	map.paint(Vector2(5.0, 5.0), 1.0, 0.5, true, 0.5)
-	check(absf(map.value_at(Vector2(5.0, 5.0)) - 0.5) < 0.02, "erasing at half strength: halfway back: %f" % map.value_at(Vector2(5.0, 5.0)))
+	check(
+		absf(map.value_at(Vector2(5.0, 5.0)) - 0.5) < 0.02,
+		"erasing at half strength: halfway back: %f" % map.value_at(Vector2(5.0, 5.0)),
+	)
 	check(not map.paint(Vector2(50.0, 50.0), 1.0, 1.0).has_area(), "off the area: nothing")
 
 
@@ -67,5 +73,8 @@ func test_a_thin_image() -> void:
 	var thin := Image.create_empty(1, 3, false, Image.FORMAT_L8)
 	thin.fill(Color(0.6, 0.6, 0.6))
 	map.image = thin
-	check(absf(map.value_at(Vector2(2.0, 2.0)) - 0.6) < 0.01, "an image a texel wide reads that texel: %f" % map.value_at(Vector2(2.0, 2.0)))
+	check(
+		absf(map.value_at(Vector2(2.0, 2.0)) - 0.6) < 0.01,
+		"an image a texel wide reads that texel: %f" % map.value_at(Vector2(2.0, 2.0)),
+	)
 	check(MistMap.new().region(Rect2i(0, 0, 1, 1)) == null, "no image: no region")

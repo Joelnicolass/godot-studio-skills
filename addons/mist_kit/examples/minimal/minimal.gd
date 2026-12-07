@@ -16,12 +16,12 @@ const WHIRL := preload("res://addons/mist_kit/presets/whirl.tres")
 ## How high it hops, in metres a second upward.
 @export var hop_speed := 5.5
 
+var _angle := 0.0
+var _until_hop := 0.0
+
 @onready var _walker: CharacterBody3D = %Walker
 @onready var _mist: MistField3D = %MistField3D
 @onready var _camera: Camera3D = %Camera3D
-
-var _angle := 0.0
-var _until_hop := 0.0
 
 
 func _ready() -> void:

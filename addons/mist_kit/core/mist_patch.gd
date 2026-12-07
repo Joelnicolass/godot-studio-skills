@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 @tool
 class_name MistPatch
 extends RefCounted
@@ -200,7 +201,9 @@ func play(effect: MistPush, local: Vector3, velocity := Vector3.ZERO, strength :
 	if _plays.size() >= MAX_WAITING:
 		_plays.pop_front()
 	var lasts := effect.seconds if seconds < 0.0 else seconds
-	_plays.append({"effect": effect, "at": local, "velocity": velocity, "strength": strength, "lasts": lasts, "left": lasts})
+	_plays.append(
+		{"effect": effect, "at": local, "velocity": velocity, "strength": strength, "lasts": lasts, "left": lasts}
+	)
 
 
 ## How many played effects are still going.
@@ -249,7 +252,9 @@ func waiting() -> int:
 ## share of the step its call stood for (see [method stir]). At most MAX_PUSHES, the newest: the older
 ## ones are dropped, since a push stands for one step only.
 func take_pushes(step_seconds := 0.0) -> Array[PackedVector4Array]:
-	var out: Array[PackedVector4Array] = [PackedVector4Array(), PackedVector4Array(), PackedVector4Array(), PackedVector4Array()]
+	var out: Array[PackedVector4Array] = []
+	for kind in 4:
+		out.append(PackedVector4Array())
 	for i in range(maxi(_pushes.size() - MAX_PUSHES, 0), _pushes.size()):
 		var push: Array = _pushes[i]
 		var at: Vector4 = push[0]

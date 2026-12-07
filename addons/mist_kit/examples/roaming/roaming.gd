@@ -14,12 +14,12 @@ const GUST := preload("res://addons/mist_kit/presets/gust.tres")
 ## How far behind and above the walker the camera stays, in metres.
 @export var camera_offset := Vector3(0.0, 4.5, 9.0)
 
+var _heading := 0.0
+
 @onready var _walker: CharacterBody3D = %Walker
 @onready var _mist: MistField3D = %MistField3D
 @onready var _camera: Camera3D = %Camera3D
 @onready var _help: Label = %Help
-
-var _heading := 0.0
 
 
 func _ready() -> void:

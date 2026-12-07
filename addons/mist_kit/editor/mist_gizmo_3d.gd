@@ -71,7 +71,9 @@ static func patch_lines(field: MistField3D) -> Array[PackedVector3Array]:
 ## The edge of `area` (the field's space, x and z), on the field's plane.
 static func area_lines(area: Rect2) -> PackedVector3Array:
 	var out := PackedVector3Array()
-	var corners: Array[Vector2] = [area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y), area.position]
+	var corners: Array[Vector2] = [
+		area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y), area.position
+	]
 	for side in 4:
 		out.append(Vector3(corners[side].x, 0.0, corners[side].y))
 		out.append(Vector3(corners[side + 1].x, 0.0, corners[side + 1].y))

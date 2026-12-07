@@ -29,7 +29,9 @@ func test_cells() -> void:
 	check(patch.heights().size() == 48 * 24, "one height a cell")
 	patch.ground_cells = Vector2i(1, 5000)
 	check(patch.ground_cells == Vector2i(2, 1024), "cells clamped: %s" % patch.ground_cells)
-	check(patch.ground_point(0, 0).is_equal_approx(patch.local_of(Vector2(0.25, 0.5 / 1024.0))), "a cell's point is its middle")
+	check(
+		patch.ground_point(0, 0).is_equal_approx(patch.local_of(Vector2(0.25, 0.5 / 1024.0))), "a cell's point is its middle"
+	)
 
 
 func test_ground_between_cells() -> void:
@@ -37,12 +39,17 @@ func test_ground_between_cells() -> void:
 	patch.size = Vector2(4.0, 4.0)
 	patch.ground_cells = Vector2i(2, 2)
 	patch.set_ground(PackedFloat32Array([0.0, 2.0, 0.0, 2.0]))
-	check(is_equal_approx(patch.ground_at(Vector3(0.0, 0.0, 0.0)), 1.0), "halfway between two cells: %f" % patch.ground_at(Vector3.ZERO))
+	check(
+		is_equal_approx(patch.ground_at(Vector3(0.0, 0.0, 0.0)), 1.0),
+		"halfway between two cells: %f" % patch.ground_at(Vector3.ZERO),
+	)
 	check(is_equal_approx(patch.ground_at(Vector3(-1.0, 0.0, 0.0)), 0.0), "at a cell's middle, its height")
 	check(is_equal_approx(patch.ground_at(Vector3(-5.0, 0.0, 0.0)), 0.0), "off the window, the edge's height")
 	check(patch.ground_range() == Vector2(0.0, 2.0), "the range: %s" % patch.ground_range())
 	var image := patch.ground_image()
-	check(image.get_format() == Image.FORMAT_RH and image.get_size() == Vector2i(2, 2), "a half-float image a texel a cell")
+	check(
+		image.get_format() == Image.FORMAT_RH and image.get_size() == Vector2i(2, 2), "a half-float image a texel a cell"
+	)
 	check(is_equal_approx(image.get_pixel(1, 0).r, 2.0), "holding the heights: %f" % image.get_pixel(1, 0).r)
 
 
@@ -63,7 +70,10 @@ func test_move_keeps_the_ground_in_the_world() -> void:
 	check(is_equal_approx(patch.ground_at(Vector3(1.5, 0.0, 0.5)), before), "a height stays where it is in the world")
 	check(patch.unread_count() == 8 + 2 * 7, "the cells that came in wait to be read: %d" % patch.unread_count())
 	var unread := patch.unread()
-	check(unread.has(0) and unread.has(7) and unread.has(1 * 8 + 6) and not unread.has(1 * 8 + 5), "the new row and the new columns")
+	check(
+		unread.has(0) and unread.has(7) and unread.has(1 * 8 + 6) and not unread.has(1 * 8 + 5),
+		"the new row and the new columns",
+	)
 	check(patch.unread(5).size() == 5, "a few at a time")
 	for index in unread:
 		patch.set_height(index, -1.0)
@@ -80,7 +90,10 @@ func test_waiting_pushes_follow_a_move() -> void:
 	patch.stir(_walk(), Vector3(1.0, 0.0, 1.0))
 	patch.move_to(Vector2(2.0, 0.0))
 	var at: Vector4 = patch.take_pushes()[0][0]
-	check(Vector2(at.x, at.y).is_equal_approx(patch.uv_of(Vector3(1.0, 0.0, 1.0))), "a push queued before the move stays where it was: %s" % at)
+	check(
+		Vector2(at.x, at.y).is_equal_approx(patch.uv_of(Vector3(1.0, 0.0, 1.0))),
+		"a push queued before the move stays where it was: %s" % at,
+	)
 
 
 func test_stir_packs_an_effect() -> void:
@@ -94,7 +107,10 @@ func test_stir_packs_an_effect() -> void:
 	var packed := patch.take_pushes()
 	check(packed.size() == 4 and packed[0].size() == 1, "four arrays of one")
 	check(packed[0][0].is_equal_approx(Vector4(0.5, 0.5, 1.5, 0.5)), "where, radius, strength: %s" % packed[0][0])
-	check(is_equal_approx(Vector2(packed[1][0].x, packed[1][0].y).length(), MistPatch.MAX_SPEED), "its velocity held to the most the mist moves")
+	check(
+		is_equal_approx(Vector2(packed[1][0].x, packed[1][0].y).length(), MistPatch.MAX_SPEED),
+		"its velocity held to the most the mist moves",
+	)
 	check(is_equal_approx(packed[1][0].y, 0.0), "on x and z: %s" % packed[1][0])
 	check(packed[2][0].x == 3.0 and packed[3][0].x == 0.5, "its rates")
 	patch.stir(push, Vector3(50.0, 0.0, 0.0))
@@ -140,7 +156,10 @@ func test_a_frame_weighs_its_share_of_a_step() -> void:
 	patch.stir(_walk(), Vector3.ZERO, Vector3.ZERO, 1.0, 1.0 / 120.0)
 	patch.stir(_walk(), Vector3(0.5, 0.0, 0.0), Vector3.ZERO, 1.0, 1.0 / 120.0)
 	var both := patch.take_pushes(1.0 / 60.0)
-	check(is_equal_approx(both[0][0].w, 0.5) and is_equal_approx(both[0][1].w, 0.5), "two frames in a step: half each: %s" % [both[0]])
+	check(
+		is_equal_approx(both[0][0].w, 0.5) and is_equal_approx(both[0][1].w, 0.5),
+		"two frames in a step: half each: %s" % [both[0]],
+	)
 	patch.stir(_walk(), Vector3.ZERO, Vector3.ZERO, 0.8)
 	check(is_equal_approx(patch.take_pushes(1.0 / 60.0)[0][0].w, 0.8), "a whole step's push (no seconds): all of it")
 	patch.stir(_walk(), Vector3.ZERO, Vector3.ZERO, 1.0, 1.0 / 30.0)
@@ -172,10 +191,18 @@ func test_move_the_other_way() -> void:
 	patch.set_ground(values)
 	var before := patch.ground_at(Vector3(-1.5, 0.0, -0.5))
 	check(patch.move_to(Vector2(-2.0, -1.0)) == Vector2i(-2, -1), "back on x and z")
-	check(is_equal_approx(patch.ground_at(Vector3(-1.5, 0.0, -0.5)), before), "a height stays where it is in the world: %f" % patch.ground_at(Vector3(-1.5, 0.0, -0.5)))
+	check(
+		is_equal_approx(patch.ground_at(Vector3(-1.5, 0.0, -0.5)), before),
+		"a height stays where it is in the world: %f" % patch.ground_at(Vector3(-1.5, 0.0, -0.5)),
+	)
 	var unread := patch.unread()
-	check(unread.size() == 8 + 2 * 7 and unread.has(0) and unread.has(8 + 1) and not unread.has(8 + 2), "the new row and columns, on the other side")
-	check(is_equal_approx(patch.heights()[8], patch.heights()[8 + 2]), "the cells that came in take their neighbour's height")
+	check(
+		unread.size() == 8 + 2 * 7 and unread.has(0) and unread.has(8 + 1) and not unread.has(8 + 2),
+		"the new row and columns, on the other side",
+	)
+	check(
+		is_equal_approx(patch.heights()[8], patch.heights()[8 + 2]), "the cells that came in take their neighbour's height"
+	)
 
 
 func test_heights_one_by_one() -> void:
