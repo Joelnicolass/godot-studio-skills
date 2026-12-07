@@ -16,7 +16,7 @@ global uniform vec4 grasskit_field;
 global uniform vec4 grasskit_grass;
 // x: how much the ground under the drawn blades takes the grass's colour (GrassLook.under_grass).
 // y: how much of its own light and dark it keeps (under_relief). z: the brightness that counts as
-// neither (the look's ground_color, linear).
+// neither (the look's ground_color, linear). w: how dark the blades' shade leaves it (under_shade).
 global uniform vec4 grasskit_under;
 // Where grass grows (red), the ground's painted density map, over grasskit_area (x, z, width,
 // depth).
@@ -33,17 +33,26 @@ float grasskit_painted_grass(vec2 xz) {
 	return texture(grasskit_density, uv).r;
 }
 
+// How much the drawn blades cover the ground at `xz` (0..1), where grass grows by `grass_here`: 1
+// under the drawn grass, 0 where it has faded to the far colour. For what the blades would hide,
+// such as the ground's shine against a low sun (SPECULAR, ROUGHNESS) and its normal map's relief.
+float grasskit_under_cover(vec2 xz, float grass_here) {
+	float far = smoothstep(grasskit_field.w, grasskit_field.z, distance(xz, grasskit_field.xy));
+	return clamp(grass_here, 0.0, 1.0) * (1.0 - far);
+}
+
 // The ground's colour `ground_rgb` (as ALBEDO takes it: a `source_color` uniform or texture) at
 // `xz`, where grass grows by `grass_here` (0..1, from the game's own map). Under the drawn blades it
-// takes the grass's colour (so the ground between them reads as grass); from where the blades fade,
-// it goes to the colour the far grass fades to. The same in every renderer.
+// takes the grass's colour (so the ground between them reads as grass) and lies in their shade;
+// from where the blades fade, it goes to the colour the far grass fades to. The same in every
+// renderer.
 vec3 grasskit_ground_color(vec3 ground_rgb, vec2 xz, float grass_here) {
 	float d = distance(xz, grasskit_field.xy);
 	float far = smoothstep(grasskit_field.w, grasskit_field.z, d);
 	vec3 ground = grasskit_to_linear(ground_rgb);
 	float light = dot(ground, vec3(0.2126, 0.7152, 0.0722)) / max(grasskit_under.z, 0.001);
 	vec3 under = grasskit_grass.rgb * mix(1.0, clamp(light, 0.3, 2.0), grasskit_under.y);
-	vec3 near = mix(ground, under, grasskit_under.x);
+	vec3 near = mix(ground, under, grasskit_under.x) * (1.0 - grasskit_under.w);
 	vec3 meet = mix(ground, grasskit_grass.rgb, grasskit_grass.a);
 	vec3 coloured = mix(ground, mix(near, meet, far), clamp(grass_here, 0.0, 1.0));
 	return grasskit_from_linear(coloured);

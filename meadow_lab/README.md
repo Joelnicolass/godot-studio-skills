@@ -1,0 +1,44 @@
+# meadow_lab
+
+- **Qué es:** una escena fotorrealista sin juego. Un reloj de pie está en una pradera rodeada por un bosque de abetos, a la tarde, con el sol bajo detrás de los árboles y lluvia. Junta los kits, más lo que trae Godot:
+  - **GrassKit:** el pasto, con hojas de foto y matas escaneadas, mapas pintados de densidad, altura y manchas secas y altas, y un viento marcado en ondas. Cada hoja sale del suelo: su raíz lleva el color horneado del suelo y se funde en el suyo hacia arriba, y el suelo entre las hojas queda en su sombra. El mismo viento mueve los abetos, el polen, las hojas y hojas de pasto que vuelan frente a la lente, y **Fit crown** ilumina cada copa como un solo volumen.
+  - **SkyKit:** nubes volumétricas, el día, lluvia y rayos, y las sombras de las nubes en el suelo.
+  - **PostKit:** rayos de sol, destellos y una lente.
+  - **Godot:** FSR 2, niebla volumétrica y la profundidad de campo de la cámara, que empieza unos metros detrás del reloj y crece despacio.
+
+  Los modelos y las texturas son escaneos de Poly Haven.
+- **Qué no es:** un kit, un test ni un ejemplo para copiar entero. Le pidió una sola cosa a GrassKit 0.5.0: hojas que salen del suelo (`ground_reach`, `under_shade`, `grasskit_under_cover`). Los kits nunca se nombran entre sí: el lab los junta.
+  - Necesita SkyKit (v0.62.0).
+  - Solo Forward+, en una computadora. No está probado en la web ni en un teléfono.
+- **Quién habla con quién:** solo `meadow.gd`, y solo para responder a las teclas.
+  - Las agujas del reloj siguen `SkyDayCycle.hour`.
+  - La tecla de lluvia mueve juntos el clima (`SkyWeather.change_to`), el paso del viento y la lluvia.
+  - Los abetos leen el viento de GrassKit en sus materiales (`GrassSway`), y el `SkyComposer` recibe la misma dirección para sus nubes.
+  - La lluvia, las partículas del viento y las hojas de pasto que vuelan van con la cámara; la tecla del viento también pone cuántas vuelan.
+  - El `PostStack` lee el sol que gira `SkyDayCycle`.
+- **Jugar:** abrí el proyecto y apretá F5. La cámara mira el reloj de frente, a unos metros.
+  - Arrastrá con cualquier botón del mouse para girar; la rueda la acerca.
+  - 1 a 4: vistas (de frente, de cerca, de costado, desde arriba y más lejos).
+  - Espacio: calma, brisa, ventarrón. R: prende y apaga la lluvia. F: un rayo.
+  - T: la hora siguiente. Y: el día corre o se detiene.
+  - C: prende y apaga las copas de los abetos (apagadas, cada tarjeta se ilumina sola). H: oculta la ayuda.
+  - La ayuda muestra los frames por segundo.
+- **Mirarlo:** `godot --always-on-top --path meadow_lab --script res://probe/shot.gd -- <carpeta>`. Juega la escena con la cámara quieta y guarda un frame por vista (`meadow_<hora>_<vista>.png`). Imprime `MEADOW SHOT <archivo>` con los frames por segundo y los triángulos dibujados, y después `MEADOW SHOTS DONE`.
+  - Opciones después de `<carpeta>`: `--views=13` elige vistas, `--hour=<h>` pone la hora, `--dry` para la lluvia, `--freeze` deja el viento quieto en un momento.
+  - Dejá la ventana adelante: en una Mac, una ventana tapada por otras no se dibuja, y los números y las imágenes salen mal.
+- **Lo que cuesta:** una Apple M4 con una ventana de 1600 × 900, FSR 2 a 0.67 como único antialiasing (sin TAA ni MSAA), con lluvia. Vista 1: 40 fps, vista 2: 42, vista 3: 37, vista 4: 30. De dos a tres millones de triángulos.
+  - **FSR 2 en una Mac:** Godot 4.7 trae `rendering/scaling_3d/mode.macos = 0` (bilineal), que le gana a `mode`, por eso `project.godot` también pone `mode.macos=2`. Sin eso el lab corre bilineal: unos 3 ms más rápido y más borroso, sin antialiasing. La sonda imprime con qué escalador corrió.
+  - **El bosque:** unos 360 abetos. `MeadowTrees` dibuja cada modelo con MultiMeshes, uno por cuadrado de 32 m, así cada cuadrado se descarta y elige su nivel de detalle por su cuenta. A más de 60 m de la cámara, un cuadrado dibuja el `_far.glb` del modelo, con un tronco de unos cientos de triángulos y la mitad de las tarjetas. Los cuadrados a más de 88 m del reloj no proyectan sombra.
+  - **El sol:** dos cortes de sombra en un atlas de 2048 (con 4096 costaba unos 5 ms más), sombras suaves por el tamaño del sol (`light_angular_distance`, unos 2 ms).
+  - **El pasto:** 40 hojas por metro cuadrado hasta 14 m, raleando hasta 50 m. La hoja propia del kit con una foto puesta es barata, y la mayor parte de la pradera está hecha con ella. Las matas escaneadas son una malla por hoja a cualquier distancia (unos 2 ms acá), por eso tienen pesos bajos.
+  - **El suelo:** cada uno de sus dos juegos de texturas se lee solo donde se ve.
+  - **Sin claros en los troncos:** en su lugar, el pasto se raleó al pie de cada abeto en el mapa de densidad pintado. Cuarenta y ocho claros cuestan unos 12 ms acá.
+  - **Sin SSAO:** costaba de 4 a 5 ms, y el pasto sombrea sus propias raíces.
+- **Armarlo de nuevo:**
+  - **Escena:** `godot --headless --path meadow_lab -s res://tools/build_meadow.gd` escribe `meadow.tscn` desde código: la luz y el cielo, la cámara, el suelo, el pasto y sus mapas pintados, el reloj, el bosque desde una semilla y la máscara del suelo del bosque. También ajusta las copas de los abetos. Al correrlo se pierden los cambios hechos a la escena en el editor. Cuando cambia el bosque, importá y corrélo otra vez, porque el suelo lee la máscara nueva después de importar.
+  - **El color de las raíces:** `godot --always-on-top --path meadow_lab -s res://tools/bake_ground_color.gd` lo hornea desde el suelo (el **Bake ground colour** de GrassKit, que también está en el menú GrassKit del editor). Corrélo después de la escena, y después de cambiar el suelo, el bosque o el `under_grass` o el `under_shade` del look. El armador de la escena conserva el último horneado. El suelo está en la capa de render 2 (`ground`), la única que ve el horneado.
+  - **Modelos y texturas:** `tools/export_assets.py` (Blender 5.2, sin ventana) convierte las fuentes en archivos `.glb`, `.obj` y WebP. Su encabezado tiene una tabla de trabajos. También hace los abetos más livianos, de cerca y de lejos.
+  - **Hojas de foto:** `tools/cut_blades.py` las recorta de `Blades of Grass.png`.
+- **Assets:**
+  - De [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01`, `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`. Las texturas del suelo son `leafy_grass` (la tierra de la pradera) y `forrest_ground_03` (el suelo del bosque).
+  - Dos paquetes de pasto dados para el lab: `grass variations.fbx` con `Blades of Grass.png`, y `Grass_green.fbx`.

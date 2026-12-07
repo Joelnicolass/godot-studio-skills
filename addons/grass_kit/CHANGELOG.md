@@ -1,5 +1,17 @@
 # Changelog de GrassKit
 
+## 0.5.0
+
+- **Las hojas salen del suelo** (pedido en el lab de la pradera). La raíz de una hoja lleva el color del suelo y se funde en su propio color hacia arriba, así el pasto crece desde el suelo en vez de estar parado encima:
+  - `ground_tint` ahora pone el color del suelo **sobre** el color y la textura de la hoja. Antes una hoja con textura la multiplicaba por el color del suelo, y su raíz nunca se veía como el suelo. Con 1 la raíz es del color del suelo.
+  - `ground_reach` (nuevo, 1 por defecto): hasta dónde sube el color del suelo por la hoja antes de dejarle paso al de la hoja. 1 se desvanece a lo largo de toda la hoja, como antes; 0,3 es un degradé corto en la raíz.
+  - Con **Bake ground colour** la raíz toma el color que muestra el suelo justo ahí.
+- **El suelo bajo el pasto en su sombra.** `under_shade` (nuevo, 0 por defecto): qué tan oscuro deja la sombra de las hojas al suelo del juego de abajo (`grasskit_ground_color()`), como el fondo de un césped. La tierra al sol entre las hojas deja de leerse como claros pelados. `root_shade` solo suma la sombra que pasa de esta, así una raíz sobre ese suelo no se sombrea dos veces. Después de cambiarlo, horneá otra vez el color del suelo.
+- **`grasskit_under_cover(xz, grass_here)`** en `grass_ground.gdshaderinc`: cuánto tapan el suelo del juego ahí las hojas dibujadas (1 debajo de ellas, 0 donde ya se desvanecieron al color lejano). El suelo del juego apaga con eso lo que las hojas esconderían, como el brillo de la tierra contra un sol bajo y el relieve de su normal map.
+- **Tests:** 68. El chequeo del horneado del color del suelo pasa en Forward+, Compatibility y Mobile.
+
+Una hoja con textura y `ground_tint` mayor que 0 se ve un poco distinta en la raíz: ahora lleva el color del suelo en vez de la textura teñida por él. Para dejarla más cerca de antes, bajá `ground_tint`. Una hoja sin textura (la propia del kit) se ve como antes, y también con `ground_reach` 1 y `under_shade` 0.
+
 ## 0.4.0
 
 - **La copa de un árbol como un solo volumen** (pedido de Agsy), para árboles cuya copa son tarjetas de hojas. Antes cada tarjeta se iluminaba por su cuenta y la copa se veía moteada, como hojas sueltas. Ahora toda la copa tiene un lado iluminado y un lado en sombra, como un árbol pintado:

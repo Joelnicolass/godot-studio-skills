@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_wind_particles.gd" id="1_script"]
+[ext_resource type="Shader" path="res://addons/grass_kit/wind/wind_drift.gdshader" id="2_drift"]
+[ext_resource type="Material" path="res://wind/rain_material.tres" id="3_rain"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rain"]
+resource_local_to_scene = true
+resource_name = "rain"
+shader = ExtResource("2_drift")
+shader_parameter/wind_push = 1.6
+shader_parameter/rise_m_s = -9.0
+shader_parameter/wander_m_s = 0.05
+shader_parameter/tumble_turns_s = 0.0
+shader_parameter/stretch_s = 0.045
+shader_parameter/size_m = Vector2(0.012, 0.018)
+shader_parameter/aspect = 1.0
+shader_parameter/color = Color(1, 1, 1, 0.38)
+shader_parameter/color_variation = 0.2
+shader_parameter/calm_alpha = 0.85
+shader_parameter/fade = 0.04
+
+[sub_resource type="QuadMesh" id="QuadMesh_rain"]
+material = ExtResource("3_rain")
+
+[node name="RainParticles" type="Node3D"]
+script = ExtResource("1_script")
+box_center_m = Vector3(0, 6, -10)
+box_half_m = Vector3(16, 6, 18)
+
+[node name="Rain" type="GPUParticles3D" parent="."]
+cast_shadow = 0
+amount = 12000
+lifetime = 1.5
+preprocess = 1.5
+local_coords = false
+visibility_aabb = AABB(-30, -10, -45, 60, 30, 70)
+process_material = SubResource("ShaderMaterial_rain")
+draw_pass_1 = SubResource("QuadMesh_rain")

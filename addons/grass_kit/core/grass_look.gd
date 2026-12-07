@@ -56,11 +56,18 @@ extends Resource
 	set(value):
 		color_variation = value
 		emit_changed()
-## How much the ground's colour under a blade shows at its base (the ground's color texture, or
-## `ground_color`), so the grass does not look pasted on.
+## How much of the ground's colour under a blade its root wears, over the blade's own colour and
+## texture (the ground's color texture, or `ground_color`), so the grass rises out of the ground
+## instead of looking pasted on. 1 = the root is the ground's colour.
 @export_range(0.0, 1.0, 0.01) var ground_tint := 0.35:
 	set(value):
 		ground_tint = value
+		emit_changed()
+## How far up a blade the ground's colour reaches, as a part of its height: it gives way to the
+## blade's own colour by here. 1 = all along the blade; 0.3 = a short fade at the root.
+@export_range(0.05, 1.0, 0.01) var ground_reach := 1.0:
+	set(value):
+		ground_reach = value
 		emit_changed()
 ## The ground's colour where the ground has no color texture.
 @export var ground_color := Color(0.26, 0.3, 0.13):
@@ -138,6 +145,13 @@ extends Resource
 	set(value):
 		under_relief = value
 		emit_changed()
+## How dark the drawn blades' shade leaves the ground under them (grass_ground.gdshaderinc), as
+## the bottom of a lawn is: sunlit soil between the blades stops reading as bare patches, and the
+## blades' roots wear the ground's colour unshaded twice (`root_shade` only adds what is past this).
+@export_range(0.0, 1.0, 0.01) var under_shade := 0.0:
+	set(value):
+		under_shade = value
+		emit_changed()
 
 @export_group("Meshes")
 ## The kinds of blade and their shares. Empty = the kit's blade only.
@@ -159,7 +173,7 @@ func average_color() -> Color:
 	var base := base_color.srgb_to_linear()
 	var tip := tip_color.srgb_to_linear()
 	var ground := ground_color.srgb_to_linear()
-	var middle := base.lerp(tip, 0.5).lerp(ground, ground_tint * 0.5)
+	var middle := base.lerp(tip, 0.5).lerp(ground, ground_tint * ground_reach * 0.5)
 	return middle * (1.0 - root_shade * 0.5)
 
 
@@ -184,12 +198,12 @@ func build_key() -> String:
 
 
 ## What the game's ground reads under the drawn grass (grass_ground.gdshaderinc's
-## `grasskit_under`): `under_grass`, `under_relief`, and the brightness of `ground_color` (linear)
-## that counts as neither light nor dark.
+## `grasskit_under`): `under_grass`, `under_relief`, the brightness of `ground_color` (linear)
+## that counts as neither light nor dark, and `under_shade`.
 func ground_under() -> Vector4:
 	var plain := ground_color.srgb_to_linear()
 	var light := plain.r * 0.2126 + plain.g * 0.7152 + plain.b * 0.0722
-	return Vector4(under_grass, under_relief, light, 0.0)
+	return Vector4(under_grass, under_relief, light, under_shade)
 
 
 ## Writes this look into `material` (the field's shader for one kind of blade).
@@ -204,11 +218,13 @@ func apply_to(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"tip_color", tip_color)
 	material.set_shader_parameter(&"color_variation", color_variation)
 	material.set_shader_parameter(&"ground_tint", ground_tint)
+	material.set_shader_parameter(&"ground_reach", ground_reach)
 	material.set_shader_parameter(&"ground_color", ground_color)
 	material.set_shader_parameter(&"fade_to_ground", fade_to_ground)
 	material.set_shader_parameter(&"roughness_value", roughness)
 	material.set_shader_parameter(&"translucency", translucency)
 	material.set_shader_parameter(&"root_shade", root_shade)
+	material.set_shader_parameter(&"under_shade", under_shade)
 	material.set_shader_parameter(&"roundness", roundness)
 	material.set_shader_parameter(&"view_thicken", view_thicken)
 	material.set_shader_parameter(&"wind_response", wind_response)
