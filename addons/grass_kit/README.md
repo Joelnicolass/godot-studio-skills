@@ -198,18 +198,22 @@ Dónde crece el pasto y qué tan alto está el suelo, sobre `area`.
 
 Un `.tres` para duplicar y editar en el inspector; un juego tiene varios (una pradera, un desierto, nieve, flores) y los cambia en el juego. `looks/` trae cuatro para empezar: meadow, autumn, lush y steppe.
 
-- **Forma:** `height_range` (de 0,25 a 0,8 m por defecto, justo para un RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Las hojas de una mata son más altas cerca de su centro, se inclinan hacia afuera y comparten su tono.
+- **Forma:** `height_range` (de 0,25 a 0,8 m por defecto, justo para un RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Las hojas de una mata son más altas cerca de su centro, se inclinan hacia afuera y comparten su tono. Cuatro más bajo **Advanced**, todos en 0 (apagados) por defecto, evitan que las hojas se vean solas y rígidas; todos juntos hacen que el pasto se vea desprolijo, así que subilos de a uno:
+  - `clump_pull`: las hojas se juntan hacia el centro de su mata y crecen parecidas en altura, así se leen como matas;
+  - `lean_variation`: cuánto cambia la inclinación en reposo de una hoja a otra;
+  - `droop`: la punta de una hoja larga cae por su propio peso;
+  - `twist`: el lado plano de una hoja gira, al azar, lejos de hacia donde se inclina, así las hojas reciben la luz en ángulos distintos.
 - **Color:**
   - `base_color` y `tip_color`, con `color_variation`;
   - `ground_tint` (cuánto del color del suelo lleva la raíz, sobre el color y la textura de la hoja: 1 = la raíz es del color del suelo), `ground_reach` (hasta dónde sube por la hoja antes de dejarle paso al color de la hoja: 1 = toda la hoja, 0,3 = un degradé corto en la raíz) y `ground_color` (donde el suelo no tiene mapa de color);
   - `fade_to_ground` y `far_grass` (donde el pasto lejano y el suelo del juego se encuentran, más abajo);
   - `roughness`.
-- **Luz:** `translucency` (luz a través de las hojas desde atrás, más en la punta fina), `root_shade`, `roundness` (la normal de una hoja gira hacia afuera en sus bordes), `view_thicken` (las hojas vistas de canto se ensanchan, así un campo nunca se ve ralo de costado).
-- **Viento:** `wind_response`, `flutter` (el temblor propio de cada hoja a través del viento), `gust_lighten` (las ráfagas aclaran las puntas y su brillo, así las olas se leen de lejos).
+- **Luz:** `translucency` (luz a través de las hojas desde atrás, más en la punta fina), `root_shade` (qué tan oscuro es el fondo del pasto donde crece tupido: las hojas se sombrean entre sí como lo haría la oclusión ambiental, según qué tan alto está cada punto contra la altura del pasto ahí, así una hoja corta bajo pasto alto queda oscura), `roundness` (la normal de una hoja gira hacia afuera en sus bordes), `view_thicken` (las hojas vistas de canto se ensanchan, así un campo nunca se ve ralo de costado).
+- **Viento:** `wind_response`, `wind_variation` (bajo **Advanced**, 0 por defecto: cuánto cambia de una hoja a otra, así una ráfaga no peina el pasto para un solo lado), `flutter` (el temblor propio de cada hoja a través del viento), `gust_lighten` (las ráfagas aclaran las puntas y su brillo, así las olas se leen de lejos).
 - **El suelo bajo el pasto:**
   - `under_grass` (0,6): cuánto toma el suelo del juego el color del pasto bajo las hojas dibujadas, así lo que se ve entre ellas se lee como más pasto y no como suelo pelado y manchado;
   - `under_relief` (0,35): cuánto de sus propias luces y sombras conserva ahí;
-  - `under_shade` (0): qué tan oscuro deja la sombra de las hojas al suelo de abajo, como el fondo de un césped. La tierra al sol entre las hojas deja de leerse como claros pelados, y `root_shade` solo suma la sombra que pasa de esta, así las raíces llevan el color del suelo sin sombrearlo dos veces.
+  - `under_shade` (0): qué tan oscuro deja la sombra de las hojas al suelo de abajo, como el fondo de un césped. La tierra al sol entre las hojas deja de leerse como claros pelados, y `root_shade` solo suma la sombra que pasa de esta, así una raíz sobre ese suelo no se sombrea dos veces. Las dos se aclaran donde el pasto crece ralo.
 - **Mallas:** los tipos de hoja (más abajo).
 
 Cada valor es un uniform del shader: otro look, o un valor cambiado, no reconstruye nada. Solo otras mallas, u otros pesos, vuelven a armar las mallas del campo.

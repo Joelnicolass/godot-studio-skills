@@ -12,7 +12,6 @@
 [ext_resource type="Resource" path="res://grass/kinds/bermuda_blade_a.tres" id="10_bermuda_blade_a"]
 [ext_resource type="Resource" path="res://grass/kinds/bermuda_blade_b.tres" id="11_bermuda_blade_b"]
 [ext_resource type="Resource" path="res://grass/kinds/bermuda_seedling.tres" id="12_bermuda_seedling"]
-[ext_resource type="Resource" path="res://grass/kinds/green_cards.tres" id="13_green_cards"]
 [ext_resource type="Resource" path="res://grass/kinds/tall_tuft_a.tres" id="14_tall_tuft_a"]
 [ext_resource type="Resource" path="res://grass/kinds/tall_tuft_b.tres" id="15_tall_tuft_b"]
 [ext_resource type="Resource" path="res://grass/kinds/tall_tuft_c.tres" id="16_tall_tuft_c"]
@@ -21,7 +20,7 @@
 [resource]
 script = ExtResource("1_look")
 resource_name = "meadow_photo"
-height_range = Vector2(0.3, 0.85)
+height_range = Vector2(0.7, 1.5)
 width = 0.035
 tip_width = 0.25
 lean = 0.3
@@ -36,14 +35,14 @@ ground_color = Color(0.47, 0.44, 0.24, 1)
 fade_to_ground = 0.45
 roughness = 0.65
 translucency = Color(0.34, 0.46, 0.1, 1)
-root_shade = 0.5
+root_shade = 0.7
 roundness = 0.6
 view_thicken = 0.35
-wind_response = 0.45
+wind_response = 1.4
 flutter = 0.3
-gust_lighten = 0.6
+gust_lighten = 0.75
 far_grass = 0.7
-under_grass = 0.85
-under_relief = 0.35
-under_shade = 0.45
-meshes = Array[ExtResource("2_kind")]([ExtResource("3_photo_blade_a"), ExtResource("4_photo_blade_b"), ExtResource("5_photo_blade_yellow"), ExtResource("6_photo_blade_spotted"), ExtResource("7_photo_blade_dry"), ExtResource("8_blade_clump_a"), ExtResource("9_blade_clump_b"), ExtResource("10_bermuda_blade_a"), ExtResource("11_bermuda_blade_b"), ExtResource("12_bermuda_seedling"), ExtResource("13_green_cards"), ExtResource("14_tall_tuft_a"), ExtResource("15_tall_tuft_b"), ExtResource("16_tall_tuft_c"), ExtResource("17_dry_tuft")])
+under_grass = 0.3
+under_relief = 1.0
+under_shade = 0.5
+meshes = Array[ExtResource("2_kind")]([ExtResource("3_photo_blade_a"), ExtResource("4_photo_blade_b"), ExtResource("5_photo_blade_yellow"), ExtResource("6_photo_blade_spotted"), ExtResource("7_photo_blade_dry"), ExtResource("8_blade_clump_a"), ExtResource("9_blade_clump_b"), ExtResource("10_bermuda_blade_a"), ExtResource("11_bermuda_blade_b"), ExtResource("12_bermuda_seedling"), ExtResource("14_tall_tuft_a"), ExtResource("15_tall_tuft_b"), ExtResource("16_tall_tuft_c"), ExtResource("17_dry_tuft")])

@@ -6,7 +6,8 @@
 [resource]
 script = ExtResource("1_kind")
 resource_name = "photo_blade_yellow"
-weight = 10.0
+weight = 4.0
+map_name = &"dry"
 size = 1.05
 albedo_texture = ExtResource("3_albedo")
 palette = 0.3

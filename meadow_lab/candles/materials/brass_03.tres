@@ -1,0 +1,18 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://candles/textures/brass_03_albedo.webp" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://candles/textures/brass_03_normal.webp" id="2_normal"]
+[ext_resource type="Texture2D" path="res://candles/textures/brass_03_orm.webp" id="3_orm"]
+[ext_resource type="Texture2D" path="res://candles/textures/brass_03_glow.webp" id="4_glow"]
+
+[resource]
+resource_name = "brass_03"
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("3_orm")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+emission_enabled = true
+emission = Color(1, 0.6, 0.32, 1)
+emission_energy_multiplier = 0.0
+emission_texture = ExtResource("4_glow")
+texture_filter = 5

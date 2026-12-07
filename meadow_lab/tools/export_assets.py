@@ -14,7 +14,7 @@
 # | grass_bermuda | grass_bermuda_01_1k.blend (Poly Haven)              | grass/meshes/bermuda_*.obj, textures          |
 # | grass_medium  | grass_medium_01_1k.blend (Poly Haven)               | grass/meshes/medium_*.obj, textures           |
 # | grass_blades  | "grass variations.fbx" (unzipped, with its texture) | grass/meshes/blades_3/4.obj                   |
-# | grass_cards   | Grass_green.fbx                                     | grass/meshes/green_cards.obj, textures        |
+# | candles       | brass_candleholders_1k.blend (Poly Haven)           | candles/candleholder_01/02/03.glb, textures   |
 #
 # Every model is moved so its foot is at the origin (GrassSway bends from there, and a GrassMesh
 # grows from y 0). Textures are 1024 px WebP at quality 90; Godot compresses them for the GPU.
@@ -77,6 +77,19 @@ def orm(rough: str, out: str, metal: str = "") -> None:
 	px = np.ones_like(r)
 	px[..., 1] = r[..., 0]
 	px[..., 2] = _load(metal)[..., 0] if metal else 0.0
+	_save(px, out)
+
+
+def glow(diff: str, metal: str, out: str) -> None:
+	"""What of an atlas is grey and not metal (the candles painted into a brass atlas), its albedo;
+	the rest, brown tarnish too, black: an emission texture that lights the wax and leaves the brass."""
+	px = _load(diff)
+	keep = np.clip((0.3 - _load(metal)[..., 0]) / 0.2, 0.0, 1.0)
+	high = px[..., :3].max(axis=-1)
+	grey = (high - px[..., :3].min(axis=-1)) / np.maximum(high, 1e-3)
+	keep *= np.clip((0.4 - grey) / 0.1, 0.0, 1.0)
+	px[..., :3] *= keep[..., None]
+	px[..., 3] = 1.0
 	_save(px, out)
 
 
@@ -233,8 +246,9 @@ def glb(objs: list, out: str) -> None:
 		export_attributes=False,
 		export_vertex_color="NONE",
 	)
-	tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
-	dims = [tuple(round(v, 2) for v in o.dimensions) for o in objs]
+	meshes = [o for o in objs if o.type == "MESH"]
+	tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in meshes)
+	dims = [tuple(round(v, 2) for v in o.dimensions) for o in meshes]
 	print("GLB", out, os.path.getsize(path), "tris", tris, "dims", dims)
 
 
@@ -308,6 +322,65 @@ elif JOB == "fir_tree":
 		normal("fir_tree_01_trunk_%s_nor_gl_1k.png" % v, tex + "/fir_trunk_%s_normal.webp" % v)
 		orm("fir_tree_01_trunk_%s_rough_1k.png" % v, tex + "/fir_trunk_%s_orm.webp" % v)
 
+elif JOB == "candles":
+	# Three brass candleholders. Their flames (crossed cards with a still picture) are taken off:
+	# the lab draws its own (candles/candle_flame.gdshader). Each wick gets an empty, Flame_<n>, at
+	# the flame's foot, scaled by the flame's height. The big candelabra keeps about a third of its
+	# triangles.
+	import bmesh
+
+	for n, keep in (("01", 1.0), ("02", 1.0), ("03", 0.3)):
+		ob = get("brass_candleholder_" + n)
+		standing(ob)
+		slots = [s.material.name if s.material else "" for s in ob.material_slots]
+		flame_slot = slots.index("brass_candleholders_flame")
+		bm = bmesh.new()
+		bm.from_mesh(ob.data)
+		bm.faces.ensure_lookup_table()
+		cards = [f for f in bm.faces if f.material_index == flame_slot]
+		# The cards of one flame cross at its wick: group them by where they stand.
+		flames = []
+		for f in cards:
+			co = np.array([v.co[:] for v in f.verts])
+			foot = np.array([(co[:, 0].min() + co[:, 0].max()) * 0.5, (co[:, 1].min() + co[:, 1].max()) * 0.5, co[:, 2].min()])
+			top = co[:, 2].max()
+			for flame in flames:
+				if np.linalg.norm(flame[0][:2] - foot[:2]) < 0.01:
+					flame[1] = max(flame[1], top)
+					break
+			else:
+				flames.append([foot, top])
+		bmesh.ops.delete(bm, geom=cards, context="FACES")
+		bm.to_mesh(ob.data)
+		bm.free()
+		ob.data.materials.pop(index=flame_slot)
+		if keep < 1.0:
+			mod = ob.modifiers.new("lighter", "DECIMATE")
+			mod.ratio = keep
+		ob.name = "candleholder_" + n
+		marks = []
+		for i, (foot, top) in enumerate(sorted(flames, key=lambda f: (f[0][0], f[0][1]))):
+			mark = bpy.data.objects.new("Flame_%d" % i, None)
+			bpy.context.collection.objects.link(mark)
+			mark.location = foot.tolist()
+			height = float(top - foot[2])
+			mark.scale = (height, height, height)
+			mark.parent = ob
+			marks.append(mark)
+			print("FLAME", ob.name, i, [round(float(v), 4) for v in foot], "height", round(height, 4))
+		glb([ob] + marks, "candles/candleholder_%s.glb" % n)
+	tex = os.path.join(LAB, "candles/textures")
+	for n in ("01", "02", "03"):
+		albedo("brass_candleholders_%s_diff_1k.png" % n, tex + "/brass_%s_albedo.webp" % n)
+		normal("brass_candleholders_%s_nor_gl_1k.png" % n, tex + "/brass_%s_normal.webp" % n)
+		orm("brass_candleholders_%s_rough_1k.png" % n, tex + "/brass_%s_orm.webp" % n, metal="brass_candleholders_%s_metal_1k.png" % n)
+		if n != "02":
+			# 01's and 03's candles are painted into the brass atlas (02's have the wax material).
+			glow("brass_candleholders_%s_diff_1k.png" % n, "brass_candleholders_%s_metal_1k.png" % n, tex + "/brass_%s_glow.webp" % n)
+	albedo("brass_candleholders_candles_diff_1k.png", tex + "/wax_albedo.webp")
+	normal("brass_candleholders_candles_nor_gl_1k.png", tex + "/wax_normal.webp")
+	orm("brass_candleholders_candles_rough_1k.png", tex + "/wax_orm.webp")
+
 elif JOB == "fir_sapling":
 	# Near: Poly Haven's LOD1 with lighter branches. Far: its LOD2, lighter still, half the cards.
 	for v in "abc":
@@ -354,14 +427,6 @@ elif JOB == "grass_blades":
 			obj(ob, "grass/meshes/blades_%s.obj" % ob.name[-1])
 	# The zip holds the texture next to the .fbx.
 	albedo(os.path.join(SRC, "Blades of Grass.png"), os.path.join(LAB, "grass/textures/blades_albedo.webp"))
-
-elif JOB == "grass_cards":
-	for ob in import_fbx():
-		standing(ob)
-		obj(ob, "grass/meshes/green_cards.obj")
-	tex = os.path.join(os.path.dirname(SRC), "textures")
-	albedo(os.path.join(tex, "Grass_green.png"), os.path.join(LAB, "grass/textures/green_albedo.webp"))
-	normal(os.path.join(tex, "Normal_grass.png"), os.path.join(LAB, "grass/textures/green_normal.webp"))
 
 else:
 	raise SystemExit("unknown job " + JOB)

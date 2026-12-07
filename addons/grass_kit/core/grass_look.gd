@@ -41,6 +41,32 @@ extends Resource
 	set(value):
 		clump_size = value
 		emit_changed()
+@export_subgroup("Advanced")
+## How much the blades gather into their clump: pulled towards its heart and alike in height, so no
+## blade stands alone (0 = scattered evenly). Off by default, like the three below: all together make
+## the grass look unkempt.
+@export_range(0.0, 1.0, 0.01) var clump_pull := 0.0:
+	set(value):
+		clump_pull = value
+		emit_changed()
+## How much the rest lean changes from blade to blade (0 = every blade leans by `lean`; 1 = from
+## upright to twice as much).
+@export_range(0.0, 1.0, 0.01) var lean_variation := 0.0:
+	set(value):
+		lean_variation = value
+		emit_changed()
+## How far a long blade's tip falls under its own weight (0 = none). Blades longer than 0.8 m fall
+## the most.
+@export_range(0.0, 1.0, 0.01) var droop := 0.0:
+	set(value):
+		droop = value
+		emit_changed()
+## How much a blade's flat side turns away from the way it leans, at random (1 = up to 90°), so
+## blades catch the light at different angles.
+@export_range(0.0, 1.0, 0.01) var twist := 0.0:
+	set(value):
+		twist = value
+		emit_changed()
 
 @export_group("Colour")
 @export var base_color := Color(0.13, 0.33, 0.07):
@@ -90,7 +116,10 @@ extends Resource
 	set(value):
 		translucency = value
 		emit_changed()
-## How dark the base of a blade is against its tip (shade from the blades around it).
+## How dark the bottom of the grass is, where it grows thick: the blades shade each other as
+## ambient occlusion would, darkest at the ground and none at the top of the grass. A blade is
+## shaded by how high it stands against the grass's height there (so a short blade under tall grass
+## stays dark), and less where the grass grows thin.
 @export_range(0.0, 1.0, 0.01) var root_shade := 0.45:
 	set(value):
 		root_shade = value
@@ -121,6 +150,13 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var gust_lighten := 0.4:
 	set(value):
 		gust_lighten = value
+		emit_changed()
+@export_subgroup("Advanced")
+## How much `wind_response` changes from blade to blade (0 = all bend alike; 1 = from not at all to
+## twice as much), so a gust does not comb the grass one way. Off by default.
+@export_range(0.0, 1.0, 0.01) var wind_variation := 0.0:
+	set(value):
+		wind_variation = value
 		emit_changed()
 
 @export_group("Distance")
@@ -214,6 +250,10 @@ func apply_to(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"lean", lean)
 	material.set_shader_parameter(&"align_to_normal", align_to_normal)
 	material.set_shader_parameter(&"clump_size", clump_size)
+	material.set_shader_parameter(&"clump_pull", clump_pull)
+	material.set_shader_parameter(&"lean_variation", lean_variation)
+	material.set_shader_parameter(&"droop", droop)
+	material.set_shader_parameter(&"twist", twist)
 	material.set_shader_parameter(&"base_color", base_color)
 	material.set_shader_parameter(&"tip_color", tip_color)
 	material.set_shader_parameter(&"color_variation", color_variation)
@@ -228,6 +268,7 @@ func apply_to(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"roundness", roundness)
 	material.set_shader_parameter(&"view_thicken", view_thicken)
 	material.set_shader_parameter(&"wind_response", wind_response)
+	material.set_shader_parameter(&"wind_variation", wind_variation)
 	material.set_shader_parameter(&"flutter", flutter)
 	material.set_shader_parameter(&"gust_lighten", gust_lighten)
 	material.set_shader_parameter(&"far_grass", far_grass)

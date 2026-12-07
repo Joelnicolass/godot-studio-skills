@@ -17,6 +17,8 @@ const SEED := 20261206
 const GROUND_PATH := "res://grass/meadow_grass_ground.res"
 # The forest floor round a young fir, per metre of its size: in a meadow the grass grows up to it.
 const YOUNG_FLOOR := 0.5
+# Firs on the rim, all round the valley.
+const RIM_FIRS := 200
 
 var rng := RandomNumberGenerator.new()
 var scene_root: Node3D
@@ -35,6 +37,48 @@ func _own(node: Node, parent: Node, unique := false) -> Node:
 	if unique:
 		node.unique_name_in_owner = true
 	return node
+
+
+# The candles round the clock (its face looks to +z), in the clearing (_paint_grass_maps): two big
+# candelabra at its sides, three of three candles round it and single candles in an arc in front.
+# The five candelabra's lights cast shadows (of the clock and the candleholders only: about 4 ms
+# at night), the single candles' do not. Model, x, z, turn (°), shadows.
+const CANDLES := [
+	["03", -1.05, -0.1, 90.0, true],
+	["03", 1.05, -0.1, 90.0, true],
+	["02", -1.55, 0.7, 35.0, true],
+	["02", 1.55, 0.7, -35.0, true],
+	["02", 0.0, -1.4, 0.0, true],
+	["01", -1.35, 1.25, 0.0, false],
+	["01", -0.8, 1.6, 0.0, false],
+	["01", -0.25, 1.8, 0.0, false],
+	["01", 0.3, 1.75, 0.0, false],
+	["01", 0.85, 1.55, 0.0, false],
+	["01", 1.3, 1.2, 0.0, false],
+	["01", -0.7, -1.2, 0.0, false],
+	["01", 0.75, -1.15, 0.0, false],
+]
+
+
+func _place_candles(parent: Node) -> void:
+	var candles := Node3D.new()
+	candles.name = "Candles"
+	_own(candles, parent)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	for i in CANDLES.size():
+		var entry: Array = CANDLES[i]
+		var x: float = entry[1]
+		var z: float = entry[2]
+		var holder := CandleHolder.new()
+		holder.name = "CandleHolder%d" % (i + 1)
+		var turn := deg_to_rad(entry[3] + rng.randf_range(-8.0, 8.0))
+		holder.transform = Transform3D(Basis(Vector3.UP, turn), Vector3(x, _height(x, z), z))
+		holder.shadows = entry[4]
+		_own(holder, candles)
+		var model: Node3D = (load("res://candles/candleholder_%s.glb" % entry[0]) as PackedScene).instantiate()
+		model.name = "Model"
+		_own(model, holder)
 
 
 func _height(x: float, z: float) -> float:
@@ -69,29 +113,41 @@ func _build() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	# No SSAO: it costs 4 to 5 ms here, and the grass shades its own roots.
+	# No SSAO: it costs about 6 ms here even at its lowest (it draws the grass once more for its
+	# normals), and the grass shades its own roots.
 	env.ssao_enabled = false
+	# A lens's halo round what is brighter than white (the flames, the sun): tight, as a camera
+	# shows it, with no wide veil and no bloom over the whole picture.
 	env.glow_enabled = true
-	env.glow_intensity = 0.5
-	env.glow_bloom = 0.04
-	env.glow_hdr_threshold = 1.2
+	env.glow_intensity = 0.3
+	env.glow_bloom = 0.0
+	env.glow_hdr_threshold = 1.5
+	for level in 7:
+		env.set_glow_level(level, [0.5, 0.6, 0.4, 0.0, 0.0, 0.0, 0.0][level])
+	# The haze: its colour is the sky's in each direction (aerial perspective 1), so the far ground
+	# melts into the horizon at every hour and weather. Thicker in the low ground (height fog).
 	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_density = 0.3
-	env.fog_aerial_perspective = 0.7
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_density = 0.002
+	env.fog_aerial_perspective = 1.0
 	env.fog_sky_affect = 0.0
-	env.fog_depth_begin = 60.0
-	env.fog_depth_end = 3000.0
+	env.fog_sun_scatter = 0.1
+	env.fog_height = 1.0
+	env.fog_height_density = 0.02
+	# Most of the haze near the camera is the volumetric fog, lit by the sun more than by the sky:
+	# the trees' shadows show in it and it glows round the sun (anisotropy), the shafts a camera
+	# sees in a wood. The plain fog above carries the distance past its 64 m.
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.009
-	env.volumetric_fog_anisotropy = 0.78
-	env.volumetric_fog_length = 96.0
+	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_albedo = Color(0.85, 0.85, 0.85)
+	env.volumetric_fog_anisotropy = 0.7
+	env.volumetric_fog_length = 64.0
 	env.volumetric_fog_gi_inject = 0.5
-	env.volumetric_fog_ambient_inject = 0.12
+	env.volumetric_fog_ambient_inject = 0.2
 	env.volumetric_fog_sky_affect = 0.0
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.05
-	env.adjustment_saturation = 1.1
+	env.adjustment_saturation = 1.0
 	var world := WorldEnvironment.new()
 	world.name = "WorldEnvironment"
 	world.environment = env
@@ -110,7 +166,7 @@ func _build() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_split_1 = 0.22
 	sun.directional_shadow_blend_splits = true
-	sun.light_volumetric_fog_energy = 2.2
+	sun.light_volumetric_fog_energy = 1.0
 	_own(sun, scene_root)
 
 	var flash := DirectionalLight3D.new()
@@ -134,7 +190,7 @@ func _build() -> void:
 	practical.dof_blur_near_enabled = true
 	practical.dof_blur_near_distance = 5.5
 	practical.dof_blur_near_transition = 2.4
-	practical.dof_blur_amount = 0.045
+	practical.dof_blur_amount = 0.025
 	camera.attributes = practical
 
 	_own(camera, scene_root, true)
@@ -157,7 +213,12 @@ func _build() -> void:
 	composer.camera = camera
 	composer.world_environment = world
 	composer.wind = Vector2(0.9, -0.44) * 14.0
-	composer.time_scale = 4.0
+	# A time-lapse with the day: the clouds drift 6 times as fast and change shape about once in
+	# two hours of the day (20 s). At the day's own pace (360 times) they would only flicker.
+	composer.time_scale = 6.0
+	# The sun moves 1.5° a second: the reflections and the sky's light follow it four times a second
+	# (no cost measured against once a second).
+	composer.reflections_every = 0.25
 	composer.cloud_evolution = 2.0
 	_own(composer, scene_root)
 
@@ -169,8 +230,9 @@ func _build() -> void:
 	day.world_environment = world
 	day.hour = 17.1
 	day.north = 80.0
-	day.running = false
-	day.day_length = 900.0
+	# An hour every 10 s, from the start (Y stops it).
+	day.running = true
+	day.day_length = 240.0
 	_own(day, scene_root, true)
 
 	var weather = Node.new()
@@ -236,6 +298,9 @@ func _build() -> void:
 	clear.soft = 0.35
 	_own(clear, clock)
 
+	# --- The candles round the clock ---
+	_place_candles(scene_root)
+
 	# --- The woods ---
 	var woods := Node3D.new()
 	woods.name = "Woods"
@@ -256,6 +321,8 @@ func _build() -> void:
 	post.set_script(load("res://addons/post_kit/nodes/post_stack.gd"))
 	post.preset = load("res://post/meadow_preset.tres")
 	post.look = load("res://post/meadow_look.tres")
+	# The shafts follow the sun a little past the edge of the picture.
+	post.rays_offscreen_margin = 0.7
 	post.camera = camera
 	post.sun = sun
 	_own(post, scene_root)
@@ -476,6 +543,22 @@ func _plant_woods(woods: Node3D) -> void:
 		_plant(young[rng.randi() % 3], at, size, YOUNG_FLOOR * size)
 		near_young += 1
 	print("near firs ", near, " near young firs ", near_young)
+	# The rim all round: a wood on the slopes that close the valley, so the horizon is a treeline in
+	# the haze, not a bare hill. They are past 88 m from the clock (no shadow) and drawn with the far
+	# model from most views. Planted last, so every other tree keeps its place.
+	var rim := 0
+	tries = 0
+	while rim < RIM_FIRS and tries < 40000:
+		tries += 1
+		var angle := rng.randf_range(-PI, PI)
+		var at := Vector2(sin(angle), cos(angle)) * rng.randf_range(98.0, 126.0)
+		if _near(placed, at, 5.5):
+			continue
+		placed.append(at)
+		var size := rng.randf_range(2.2, 3.4)
+		_plant(firs[rng.randi() % 2], at, size, 2.0 * size)
+		rim += 1
+	print("rim firs ", rim)
 	_make_tree_nodes(woods)
 	_bake_forest_mask()
 
@@ -524,6 +607,8 @@ func _paint_grass_maps(grass_ground: GrassGround) -> void:
 		for x in size:
 			var at := area.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * texel
 			var d := 0.86 + 0.14 * (n_density.get_noise_2dv(at) * 0.5 + 0.5)
+			# A clearing round the clock, where the candles stand on the bare ground.
+			d *= smoothstep(1.9, 3.0, at.length())
 			density.set_pixel(x, y, Color(d, d, d))
 			var h := 0.5 * (0.72 + 0.8 * (n_height.get_noise_2dv(at) * 0.5 + 0.5))
 			h = lerpf(0.4, h, smoothstep(1.5, 5.0, at.length()))

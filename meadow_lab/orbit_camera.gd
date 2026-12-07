@@ -12,7 +12,7 @@ extends Camera3D
 @export var ground: MeadowGround
 ## The least height over the ground (m).
 @export var clearance_m := 0.35
-@export_range(1.0, 80.0, 0.1, "suffix:m") var distance_m := 7.5
+@export_range(1.0, 80.0, 0.1, "suffix:m") var distance_m := 10.0
 @export_range(-180.0, 180.0, 0.1, "suffix:°") var yaw_deg := 0.0
 @export_range(-80.0, 80.0, 0.1, "suffix:°") var pitch_deg := 5.0
 @export var distance_range := Vector2(2.5, 40.0)
@@ -25,8 +25,8 @@ extends Camera3D
 @export var follow := 4.0
 @export_group("Focus")
 ## Sharp from this far in front of the target to this far behind it (m).
-@export var sharp_before_m := 1.5
-@export var sharp_after_m := 4.0
+@export var sharp_before_m := 2.0
+@export var sharp_after_m := 8.0
 ## Over how many metres the blur grows, near and far, per metre of distance to the target.
 @export var near_blur_per_m := 0.5
 @export var far_blur_per_m := 9.0
