@@ -1,0 +1,186 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/sky_kit/examples/showcase/showcase.gd" id="1_showcase"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_composer.gd" id="2_composer"]
+[ext_resource type="Resource" path="res://addons/sky_kit/recipes/volumetric_day.tres" id="3_recipe"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_day_cycle.gd" id="4_cycle"]
+[ext_resource type="Resource" path="res://addons/sky_kit/palettes/earth.tres" id="5_palette"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_weather.gd" id="6_weather"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_shadows.gd" id="7_shadows"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_puffs_3d.gd" id="8_puffs"]
+[ext_resource type="Resource" path="res://addons/sky_kit/puffs/cumulus.tres" id="9_profile"]
+[ext_resource type="Script" path="res://addons/sky_kit/examples/showcase/fly_camera.gd" id="10_camera"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_pass.gd" id="11_pass"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_buffer.gd" id="12_buffer"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_density = 0.4
+fog_aerial_perspective = 0.8
+fog_sky_affect = 0.0
+fog_depth_begin = 400.0
+fog_depth_end = 30000.0
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.38, 0.42, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Material_ground")
+size = Vector2(80000, 80000)
+
+[sub_resource type="StandardMaterial3D" id="Material_stone"]
+albedo_color = Color(0.72, 0.7, 0.66, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_pillar"]
+material = SubResource("Material_stone")
+size = Vector3(3, 18, 3)
+
+[sub_resource type="BoxMesh" id="Mesh_mesa"]
+material = SubResource("Material_stone")
+size = Vector3(160, 60, 220)
+
+[sub_resource type="SphereMesh" id="Mesh_ball"]
+material = SubResource("Material_stone")
+radius = 4.0
+height = 8.0
+
+[sub_resource type="Theme" id="Theme_panel"]
+default_font_size = 13
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.06, 0.08, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Showcase" type="Node3D" node_paths=PackedStringArray("composer", "cycle", "weather", "shadows", "cloud_pass", "buffer", "puffs", "view", "rows", "panel")]
+script = ExtResource("1_showcase")
+composer = NodePath("SkyComposer")
+cycle = NodePath("SkyDayCycle")
+weather = NodePath("SkyWeather")
+shadows = NodePath("SkyCloudShadows")
+cloud_pass = NodePath("SkyCloudPass")
+buffer = NodePath("SkyCloudBuffer")
+puffs = NodePath("SkyCloudPuffs3D")
+view = NodePath("Camera3D")
+rows = NodePath("Hud/Panel/Scroll/Rows")
+panel = NodePath("Hud/Panel")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 20, 0)
+shadow_enabled = true
+directional_shadow_max_distance = 400.0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, -0.866025, 0, 0.866025, 0.5, 0, 20, 0)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 0.0
+visible = false
+
+[node name="Flash" type="DirectionalLight3D" parent="."]
+light_color = Color(0.78, 0.84, 1, 1)
+sky_mode = 1
+visible = false
+
+[node name="SkyComposer" type="Node" parent="."]
+script = ExtResource("2_composer")
+recipe = ExtResource("3_recipe")
+
+[node name="SkyDayCycle" type="Node" parent="." node_paths=PackedStringArray("moon")]
+script = ExtResource("4_cycle")
+palette = ExtResource("5_palette")
+moon = NodePath("../Moon")
+hour = 15.5
+running = false
+day_length = 240.0
+
+[node name="SkyWeather" type="Node" parent="." node_paths=PackedStringArray("flash_light")]
+script = ExtResource("6_weather")
+flash_light = NodePath("../Flash")
+
+[node name="SkyCloudShadows" type="Node" parent="."]
+script = ExtResource("7_shadows")
+
+[node name="SkyCloudPass" type="Node" parent="."]
+script = ExtResource("11_pass")
+
+[node name="SkyCloudBuffer" type="Node" parent="."]
+script = ExtResource("12_buffer")
+
+[node name="SkyCloudPuffs3D" type="Node3D" parent="."]
+visible = false
+script = ExtResource("8_puffs")
+profile = ExtResource("9_profile")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_ground")
+
+[node name="Mesa" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -420, 30, -900)
+mesh = SubResource("Mesh_mesa")
+
+[node name="Mesa2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1.6, 0, 0, 0, 1, 380, 48, -1400)
+mesh = SubResource("Mesh_mesa")
+
+[node name="Pillar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 9, -60)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Pillar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 9, -110)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Pillar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 9, -170)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Pillar4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 9, -240)
+mesh = SubResource("Mesh_pillar")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, -30)
+mesh = SubResource("Mesh_ball")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.990216, -0.139543, 0, 0.139543, 0.990216, 0, 6, 30)
+fov = 70.0
+far = 20000.0
+script = ExtResource("10_camera")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Hud"]
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 400.0
+offset_bottom = -10.0
+grow_vertical = 2
+theme = SubResource("Theme_panel")
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Scroll" type="ScrollContainer" parent="Hud/Panel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Hud/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2

@@ -14,6 +14,7 @@ plat_kit	PlatKit	emblem			addons/plat_kit/icons/plat_kit.svg	plat_kit
 post_kit	PostKit	emblem			addons/post_kit/icons/post_kit.svg	post_kit	
 prop_kit	PropKit	emblem			addons/prop_kit/icons/prop_kit.svg	prop_kit	
 rts_kit	RtsKit	emblem			addons/rts_kit/icons/rts_kit.svg	rts_kit	
+sky_kit	SkyKit	emblem			addons/sky_kit/icons/sky_kit.svg	sky_kit	
 spill_kit	SpillKit	emblem			addons/spill_kit/icons/spill_kit.svg	spill_kit	
 stat_kit	StatKit	emblem			addons/stat_kit/icons/stat_kit.svg	stat_kit	
 turn_kit	TurnKit	emblem			addons/turn_kit/icons/turn_kit.svg	turn_kit	
@@ -163,6 +164,32 @@ rts_kit	RtsSelection	node	Node	addons/rts_kit/selection/rts_selection.gd	addons/
 rts_kit	RtsTargetProbe	node	Node	addons/rts_kit/ui/cue/rts_target_probe.gd	addons/rts_kit/icons/rts_target_probe.svg	magnifier	
 rts_kit	RtsUnit	node	Node	addons/rts_kit/core/rts_unit.gd	addons/rts_kit/icons/rts_unit.svg	unit	
 rts_kit	RtsWedgeFormation	resource	RtsFormation	addons/rts_kit/orders/formations/rts_wedge_formation.gd	addons/rts_kit/icons/rts_wedge_formation.svg	formation_wedge	
+sky_kit	SkyAtmosphere	resource	SkyLayer	addons/sky_kit/layers/sky_atmosphere.gd	addons/sky_kit/icons/sky_atmosphere.svg	air_globe	
+sky_kit	SkyAurora	resource	SkyLayer	addons/sky_kit/layers/sky_aurora.gd	addons/sky_kit/icons/sky_aurora.svg	aurora	
+sky_kit	SkyCloudBuffer	node	Node	addons/sky_kit/nodes/sky_cloud_buffer.gd	addons/sky_kit/icons/sky_cloud_buffer.svg	cloud_buffer	
+sky_kit	SkyCloudPass	node	Node	addons/sky_kit/nodes/sky_cloud_pass.gd	addons/sky_kit/icons/sky_cloud_pass.svg	cloud_peak	
+sky_kit	SkyCloudPuffs3D	node	Node3D	addons/sky_kit/nodes/sky_cloud_puffs_3d.gd	addons/sky_kit/icons/sky_cloud_puffs_3d.svg	puffs	
+sky_kit	SkyCloudShadows	node	Node	addons/sky_kit/nodes/sky_cloud_shadows.gd	addons/sky_kit/icons/sky_cloud_shadows.svg	cloud_shadow	
+sky_kit	SkyClouds	resource	SkyLayer	addons/sky_kit/layers/sky_clouds.gd	addons/sky_kit/icons/sky_clouds.svg	cloud_deck	
+sky_kit	SkyComposer	node	Node	addons/sky_kit/nodes/sky_composer.gd	addons/sky_kit/icons/sky_composer.svg	layer_stack	
+sky_kit	SkyDayCycle	node	Node	addons/sky_kit/nodes/sky_day_cycle.gd	addons/sky_kit/icons/sky_day_cycle.svg	sun_moon	
+sky_kit	SkyGradient	resource	SkyLayer	addons/sky_kit/layers/sky_gradient.gd	addons/sky_kit/icons/sky_gradient.svg	gradient	
+sky_kit	SkyHaze	resource	SkyLayer	addons/sky_kit/layers/sky_haze.gd	addons/sky_kit/icons/sky_haze.svg	haze	
+sky_kit	SkyHills	resource	SkyLayer	addons/sky_kit/layers/sky_hills.gd	addons/sky_kit/icons/sky_hills.svg	mountains	
+sky_kit	SkyLayer	resource	Resource	addons/sky_kit/core/sky_layer.gd	addons/sky_kit/icons/sky_layer.svg	layer_sheet	
+sky_kit	SkyLightning	resource	SkyLayer	addons/sky_kit/layers/sky_lightning.gd	addons/sky_kit/icons/sky_lightning.svg	bolt	
+sky_kit	SkyMoon	resource	SkyLayer	addons/sky_kit/layers/sky_moon.gd	addons/sky_kit/icons/sky_moon.svg	crescent	
+sky_kit	SkyPalette	resource	Resource	addons/sky_kit/core/sky_palette.gd	addons/sky_kit/icons/sky_palette.svg	swatches	
+sky_kit	SkyPanorama	resource	SkyLayer	addons/sky_kit/layers/sky_panorama.gd	addons/sky_kit/icons/sky_panorama.svg	picture	
+sky_kit	SkyPlanet	resource	SkyLayer	addons/sky_kit/layers/sky_planet.gd	addons/sky_kit/icons/sky_planet.svg	ringed_planet	
+sky_kit	SkyPuffProfile	resource	Resource	addons/sky_kit/core/sky_puff_profile.gd	addons/sky_kit/icons/sky_puff_profile.svg	puffs_small	knob
+sky_kit	SkyRays	resource	SkyLayer	addons/sky_kit/layers/sky_rays.gd	addons/sky_kit/icons/sky_rays.svg	sunbeams	
+sky_kit	SkyRecipe	resource	Resource	addons/sky_kit/core/sky_recipe.gd	addons/sky_kit/icons/sky_recipe.svg	layer_list	
+sky_kit	SkySpace	resource	SkyLayer	addons/sky_kit/layers/sky_space.gd	addons/sky_kit/icons/sky_space.svg	galaxy	
+sky_kit	SkyStars	resource	SkyLayer	addons/sky_kit/layers/sky_stars.gd	addons/sky_kit/icons/sky_stars.svg	stars	
+sky_kit	SkySun	resource	SkyLayer	addons/sky_kit/layers/sky_sun.gd	addons/sky_kit/icons/sky_sun.svg	sun	
+sky_kit	SkyVolumetric	resource	SkyLayer	addons/sky_kit/layers/sky_volumetric.gd	addons/sky_kit/icons/sky_volumetric.svg	cloud_volume	
+sky_kit	SkyWeather	node	Node	addons/sky_kit/nodes/sky_weather.gd	addons/sky_kit/icons/sky_weather.svg	rain_cloud	
 spill_kit	SpillPool3D	node	Node3D	addons/spill_kit/nodes/spill_pool_3d.gd	addons/spill_kit/icons/spill_pool_3d.svg	puddle	
 spill_kit	SpillSource3D	node	Node3D	addons/spill_kit/nodes/spill_source_3d.gd	addons/spill_kit/icons/spill_source_3d.svg	drops	
 spill_kit	SpillType	resource	Resource	addons/spill_kit/core/spill_type.gd	addons/spill_kit/icons/spill_type.svg	flask	

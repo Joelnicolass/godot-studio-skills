@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://b0pi14qc3wcdh"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_o1rva"]
+[ext_resource type="Script" uid="uid://bcchguyiofr2d" path="res://addons/sky_kit/layers/sky_gradient.gd" id="2_grxwo"]
+[ext_resource type="Script" uid="uid://b5io01uvs37c7" path="res://addons/sky_kit/layers/sky_stars.gd" id="3_cnrqe"]
+[ext_resource type="Script" uid="uid://dtd3rpan5ll1l" path="res://addons/sky_kit/layers/sky_moon.gd" id="4_rey4c"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="5_hd23e"]
+[ext_resource type="Script" uid="uid://be1wqarv0rbs8" path="res://addons/sky_kit/layers/sky_clouds.gd" id="6_k8s5q"]
+[ext_resource type="Script" uid="uid://cthwmuvmg0x7" path="res://addons/sky_kit/layers/sky_hills.gd" id="7_qvm1q"]
+[ext_resource type="Script" uid="uid://cnj53qsq2mc5b" path="res://addons/sky_kit/layers/sky_haze.gd" id="8_qyvqh"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="9_cv5wo"]
+
+[sub_resource type="Resource" id="Resource_cwcyn"]
+script = ExtResource("2_grxwo")
+colors_from = 1
+middle = Color(0.86, 0.52, 0.62, 1)
+middle_amount = 0.5
+horizon_size = 0.8
+
+[sub_resource type="Resource" id="Resource_6clna"]
+script = ExtResource("3_cnrqe")
+amount = 0.25
+
+[sub_resource type="Resource" id="Resource_glbhs"]
+script = ExtResource("4_rey4c")
+
+[sub_resource type="Resource" id="Resource_d6h3r"]
+script = ExtResource("5_hd23e")
+size = 5.0
+energy = 3.0
+edge = 0.25
+
+[sub_resource type="Resource" id="Resource_e5604"]
+script = ExtResource("6_k8s5q")
+style = 2
+size = 2400.0
+cover = 0.5
+softness = 0.7
+detail = 0.3
+stretch = 2.0
+shade_color = Color(0.6, 0.55, 0.7, 1)
+sky_tint = 0.5
+bands = 4
+
+[sub_resource type="Resource" id="Resource_d48gy"]
+script = ExtResource("7_qvm1q")
+color = Color(0.36, 0.25, 0.32, 1)
+height = 6.0
+shape = 2
+
+[sub_resource type="Resource" id="Resource_xq2dd"]
+script = ExtResource("8_qyvqh")
+height = 6.0
+density = 0.45
+
+[resource]
+script = ExtResource("9_cv5wo")
+layers = Array[ExtResource("1_o1rva")]([SubResource("Resource_cwcyn"), SubResource("Resource_6clna"), SubResource("Resource_glbhs"), SubResource("Resource_d6h3r"), SubResource("Resource_e5604"), SubResource("Resource_d48gy"), SubResource("Resource_xq2dd")])

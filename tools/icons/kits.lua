@@ -23,6 +23,7 @@ local kits = {
 	{ id = "post_kit", name = "PostKit", color = "#6ff2c1" }, -- mint
 	{ id = "prop_kit", name = "PropKit", color = "#2faf7c" }, -- emerald
 	{ id = "rts_kit", name = "RtsKit", color = "#f58a33" }, -- orange
+	{ id = "sky_kit", name = "SkyKit", color = "#29a9e0" }, -- cerulean
 	{ id = "spill_kit", name = "SpillKit", color = "#e5484d" }, -- red
 	{ id = "stat_kit", name = "StatKit", color = "#7cd6ff" }, -- sky
 	{ id = "turn_kit", name = "TurnKit", color = "#c08a5c" }, -- copper
@@ -203,6 +204,34 @@ local icons = {
 	RtsTargetProbe = { "magnifier" },
 	RtsUnit = { "unit" },
 	RtsWedgeFormation = { "formation_wedge" },
+
+	-- sky_kit
+	SkyAtmosphere = { "air_globe" },
+	SkyAurora = { "aurora" },
+	SkyCloudBuffer = { "cloud_buffer" },
+	SkyCloudPass = { "cloud_peak" },
+	SkyCloudPuffs3D = { "puffs" },
+	SkyCloudShadows = { "cloud_shadow" },
+	SkyClouds = { "cloud_deck" },
+	SkyComposer = { "layer_stack" },
+	SkyDayCycle = { "sun_moon" },
+	SkyGradient = { "gradient" },
+	SkyHaze = { "haze" },
+	SkyHills = { "mountains" },
+	SkyLayer = { "layer_sheet" },
+	SkyLightning = { "bolt" },
+	SkyMoon = { "crescent" },
+	SkyPalette = { "swatches" },
+	SkyPanorama = { "picture" },
+	SkyPlanet = { "ringed_planet" },
+	SkyPuffProfile = { "puffs_small", badge = "knob", dx = -1, dy = -1 },
+	SkyRays = { "sunbeams" },
+	SkyRecipe = { "layer_list" },
+	SkySpace = { "galaxy" },
+	SkyStars = { "stars" },
+	SkySun = { "sun" },
+	SkyVolumetric = { "cloud_volume" },
+	SkyWeather = { "rain_cloud" },
 
 	-- spill_kit
 	SpillPool3D = { "puddle" },
