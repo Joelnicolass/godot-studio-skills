@@ -1,5 +1,28 @@
 # Changelog de GrassKit
 
+## 0.4.0
+
+- **La copa de un árbol como un solo volumen** (pedido de Agsy), para árboles cuya copa son tarjetas de hojas. Antes cada tarjeta se iluminaba por su cuenta y la copa se veía moteada, como hojas sueltas. Ahora toda la copa tiene un lado iluminado y un lado en sombra, como un árbol pintado:
+  - la normal de cada tarjeta gira hacia la de una bola que llena la copa (`crown_soften`: 0 cada tarjeta por su cuenta, 1 toda la copa como una bola, el valor por defecto);
+  - las hojas de adentro son más oscuras y frías que las del borde (`crown_inner`, `crown_outer`).
+  - Los valores por defecto son los que se aprobaron en el runner de Agsy.
+  - Sirve para cualquier árbol o arbusto de tarjetas: un modelo propio, uno de un pack o uno armado en código.
+  - **En el editor:** seleccioná el árbol y apretá **Fit crown** arriba del inspector. Puede ser su malla (un MeshInstance3D o un MultiMeshInstance3D), la instancia del árbol (un `.glb` o una escena), un nodo que agrupa árboles o varios de estos seleccionados juntos. Mide la caja de las hojas de cada material de copa, en ese nodo y debajo de él, y la escribe en el material (`crown_center`, `crown_size`). Es un paso del historial y se guarda con el material (también si el material está guardado adentro del `.tres` de una malla). Mientras el árbol (o un nodo de arriba) está seleccionado, la vista 3D dibuja la bola de la copa con tres anillos, también en las hojas de adentro de una instancia y en cada árbol de un MultiMesh (los primeros 64).
+  - Un árbol partido en varios objetos hace una sola copa por material. Una copa plana recibe la profundidad de su lado más fino.
+  - **Fit crown** no toca, y dice por qué:
+    - un material cuyas hojas necesitan copas distintas: dos modelos, o las hojas de un modelo en objetos con orígenes distintos (dale a cada uno su propio material, o juntá las hojas en un objeto);
+    - un material que vive adentro de otro archivo: un `.glb` importado (dale a las hojas un material propio con **Use External**) u otra escena.
+  - **Desde código** (una arboleda armada en código, un script de importación): `GrassCrown.fit_node(node)`, `GrassCrown.fit(material, mesh)`, `GrassCrown.shared_materials(node)`, `GrassCrown.as_crown(box)`.
+  - Está en `sway_leaves.gdshader`. Un shader propio del juego incluye `wind/grass_crown.gdshaderinc` (`grasskit_crown_ball()` y `grasskit_crown_spot()` en `vertex()`, cada uno en un varying; `grasskit_crown_normal()` y `grasskit_crown_tint()` en `fragment()`) y puede sumar su propia luz, como la sombra de las nubes.
+  - La bola y la profundidad salen de donde reposa cada hoja, antes del viento: la luz no parpadea con el vaivén. `vertex()` pasa cantidades que cambian en línea recta sobre la tarjeta, así se mezclan exactas en una tarjeta de cualquier tamaño.
+  - La normal se mezcla en `fragment()`: la cara de atrás de una tarjeta de dos lados recibe la misma luz que la de adelante, y una tarjeta de canto a la bola pasa de un lado al otro sin costura.
+  - Solo uniforms del material: corre en Compatibility y WebGL 2, los datos propios del MultiMesh quedan libres, y cada instancia (con cualquier escala, también en un MultiMesh) toma la copa de su modelo.
+- **Ejemplo `wind_3d`:** las copas de los árboles ahora son tarjetas de hojas (`leaves.png`), iluminadas como un volumen, y el sol viene de costado. La tecla C muestra la diferencia: tarjeta por tarjeta o una copa.
+- **`GrassSway`:** `bend_m` y `height_m` pueden pasar el tope de su slider (4 m y 40 m), para árboles muy altos.
+- **Tests:** 67. El chequeo del editor aprieta **Fit crown**, lo deshace, lo rehace y guarda, también en la raíz de un `.glb` importado con **Use External**, en una malla `.tres` con su material adentro y con dos árboles seleccionados. `checks/crown_check.gd` dibuja la copa en una ventana, en Forward+, Compatibility y Mobile.
+
+Nada que actualizar en tu proyecto. Un material de hojas sin `crown_size` se ve igual que antes. Para que una copa de tarjetas se vea como un volumen: un material de hojas por modelo de árbol, y **Fit crown**.
+
 ## 0.3.1
 
 - **Los props se ven igual en la web.** `sway_leaves`, `sway_solid` y las partículas de viento (`wind_drift`) ahora tiñen, recolorean, sombrean y suman musgo en lineal, como ya lo hacían las hojas del pasto y el suelo: en Compatibility (el renderer de la web), que toma los colores tal como vienen, las hojas salían más oscuras y la mezcla de su paleta, corrida. Forward+ y Mobile dibujan exactamente como antes. Las colinas del ejemplo hacen lo mismo, y la receta del suelo del README muestra cómo.

@@ -7,7 +7,10 @@ extends EditorPlugin
 ## field added to a scene sets itself up (a ground fitted to the colliders, the meadow look, medium
 ## quality, a wind) and, when the scene has colliders and has been saved, bakes its ground.
 ## Project > Tools: "GrassKit: Bake the open scene". The painted maps are saved inside the ground
-## when the scene is saved.
+## when the scene is saved. A tree whose leaves are drawn with a crown material (its mesh, its
+## instance, a node of trees) gets «Fit crown» on top of its inspector
+## (editor/grass_crown_inspector.gd), and its crown shows in the 3D view while it is selected
+## (editor/grass_crown_gizmo.gd).
 ##
 ## Enabling the plugin, and every time the editor starts with it, adds GrassKit's global shader
 ## uniforms to Project Settings > Shader Globals (the wind, and where the grass ends), only the
@@ -18,6 +21,8 @@ extends EditorPlugin
 const BAKE_MENU := "GrassKit: Bake the open scene"
 
 var _gizmos: EditorNode3DGizmoPlugin
+var _crown_gizmos: EditorNode3DGizmoPlugin
+var _crown_inspector: EditorInspectorPlugin
 var _tool: Node
 
 
@@ -38,6 +43,15 @@ func _enter_tree() -> void:
 	_gizmos = preload("editor/grass_gizmos.gd").new()
 	_gizmos.set(&"tool", _tool)
 	add_node_3d_gizmo_plugin(_gizmos)
+	_crown_gizmos = preload("editor/grass_crown_gizmo.gd").new()
+	add_node_3d_gizmo_plugin(_crown_gizmos)
+	# A crown fitted, typed in a material (a new step: history_changed), undone or redone
+	# (version_changed): its rings follow.
+	get_undo_redo().history_changed.connect(Callable(_crown_gizmos, &"refresh"))
+	get_undo_redo().version_changed.connect(Callable(_crown_gizmos, &"refresh"))
+	_crown_inspector = preload("editor/grass_crown_inspector.gd").new()
+	_crown_inspector.set(&"undo", get_undo_redo())
+	add_inspector_plugin(_crown_inspector)
 	add_tool_menu_item(BAKE_MENU, _bake_open_scene)
 	get_tree().node_added.connect(_on_node_added)
 
@@ -46,6 +60,10 @@ func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node_added)
 	remove_tool_menu_item(BAKE_MENU)
 	remove_node_3d_gizmo_plugin(_gizmos)
+	get_undo_redo().history_changed.disconnect(Callable(_crown_gizmos, &"refresh"))
+	get_undo_redo().version_changed.disconnect(Callable(_crown_gizmos, &"refresh"))
+	remove_node_3d_gizmo_plugin(_crown_gizmos)
+	remove_inspector_plugin(_crown_inspector)
 	var bars: Array[Control] = _tool.call(&"bars")
 	remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, bars[0])
 	remove_control_from_container(CONTAINER_SPATIAL_EDITOR_BOTTOM, bars[1])

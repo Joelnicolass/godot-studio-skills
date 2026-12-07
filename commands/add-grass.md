@@ -51,6 +51,7 @@ Seguí [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) y `addons/grass_kit
 - Decile a la persona cómo pintar: seleccionar el campo; arriba de la vista 3D, los pinceles Grass (dónde crece), Height, Colour y Kind (flores, por el `map_name` del tipo); Ctrl/Cmd borra, Shift suaviza, `[` `]` tamaño, `-` `=` fuerza; GrassKit ▸ Fill con Erase prendido, y después pintar dónde crece; guardar la escena.
 - En el juego: `ground_changed(position, radius)` cuando cambia el terreno; otro `GrassLook` para otra paleta; `wind.strength` / `wind.direction` desde el clima; `enabled` y `GrassQuality.preset()` desde las opciones; `ground.paint()` solo para lo que el juego cambia en el juego.
 - Claros por grupo, `GrassClear3D` a mano, `trample_group` (y `trample_recover`) para las unidades.
+- Árboles cuya copa son tarjetas de hojas que se ven moteadas: `sway_leaves.gdshader` (un material de hojas por modelo; en un `.glb`, como un material propio con **Use External** en sus opciones de importación), y decile a la persona que seleccione el árbol (su malla, su instancia o varios juntos) y apriete **Fit crown** arriba del inspector.
 
 ## 4. Listo cuando
 
