@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://kcqs6r4njypn"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_dulfv"]
+[ext_resource type="Script" uid="uid://bcchguyiofr2d" path="res://addons/sky_kit/layers/sky_gradient.gd" id="2_l2vvf"]
+[ext_resource type="Script" uid="uid://bb874c6j5egg7" path="res://addons/sky_kit/layers/sky_lightning.gd" id="3_377sk"]
+[ext_resource type="Script" uid="uid://be1wqarv0rbs8" path="res://addons/sky_kit/layers/sky_clouds.gd" id="4_8gn5k"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="5_yslc2"]
+
+[sub_resource type="Resource" id="Resource_eedbc"]
+script = ExtResource("2_l2vvf")
+top = Color(0.16, 0.19, 0.25, 1)
+horizon = Color(0.34, 0.37, 0.42, 1)
+ground = Color(0.2, 0.21, 0.22, 1)
+
+[sub_resource type="Resource" id="Resource_l5kel"]
+script = ExtResource("3_377sk")
+
+[sub_resource type="Resource" id="Resource_gw275"]
+script = ExtResource("4_8gn5k")
+height = 900.0
+thickness = 1400.0
+size = 2200.0
+softness = 0.7
+lit_color = Color(0.72, 0.75, 0.8, 1)
+shade_color = Color(0.22, 0.24, 0.28, 1)
+
+[resource]
+script = ExtResource("5_yslc2")
+layers = Array[ExtResource("1_dulfv")]([SubResource("Resource_eedbc"), SubResource("Resource_l5kel"), SubResource("Resource_gw275")])

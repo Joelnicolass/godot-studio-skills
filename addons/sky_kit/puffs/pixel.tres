@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SkyPuffProfile" format=3 uid="uid://dts5rjfthooe5"]
+
+[ext_resource type="Script" uid="uid://hyv3yhlloqgi" path="res://addons/sky_kit/core/sky_puff_profile.gd" id="1_qiqs0"]
+
+[resource]
+resource_name = "pixel"
+script = ExtResource("1_qiqs0")
+puffs = 8
+lumpiness = 0.15
+merge = 0.85
+detail = 1
+style = 2
+bands = 4
+rim = 0.4
+pixel_size = 4.0

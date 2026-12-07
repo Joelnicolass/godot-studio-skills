@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://bv41mpuort7ku"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_3yumi"]
+[ext_resource type="Script" uid="uid://dxftuytjk8gfo" path="res://addons/sky_kit/layers/sky_atmosphere.gd" id="2_jy2lw"]
+[ext_resource type="Script" uid="uid://b5io01uvs37c7" path="res://addons/sky_kit/layers/sky_stars.gd" id="3_i25j7"]
+[ext_resource type="Script" uid="uid://dtd3rpan5ll1l" path="res://addons/sky_kit/layers/sky_moon.gd" id="4_nm0ye"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="5_6ju21"]
+[ext_resource type="Script" uid="uid://be1wqarv0rbs8" path="res://addons/sky_kit/layers/sky_clouds.gd" id="6_mdcaf"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="7_0dmnh"]
+
+[sub_resource type="Resource" id="Resource_5soxr"]
+script = ExtResource("2_jy2lw")
+ozone = 2.0
+
+[sub_resource type="Resource" id="Resource_g3si4"]
+script = ExtResource("3_i25j7")
+
+[sub_resource type="Resource" id="Resource_yprd1"]
+script = ExtResource("4_nm0ye")
+
+[sub_resource type="Resource" id="Resource_v80sk"]
+script = ExtResource("5_6ju21")
+
+[sub_resource type="Resource" id="Resource_qfe7f"]
+script = ExtResource("6_mdcaf")
+
+[resource]
+script = ExtResource("7_0dmnh")
+layers = Array[ExtResource("1_3yumi")]([SubResource("Resource_5soxr"), SubResource("Resource_g3si4"), SubResource("Resource_yprd1"), SubResource("Resource_v80sk"), SubResource("Resource_qfe7f")])

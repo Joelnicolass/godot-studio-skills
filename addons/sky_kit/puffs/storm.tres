@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkyPuffProfile" format=3 uid="uid://di8mn3rs2hbje"]
+
+[ext_resource type="Script" uid="uid://hyv3yhlloqgi" path="res://addons/sky_kit/core/sky_puff_profile.gd" id="1_v7jqa"]
+
+[resource]
+resource_name = "storm"
+script = ExtResource("1_v7jqa")
+puffs = 24
+width = 420.0
+height = 380.0
+puff_size = 110.0
+edge_size = 0.5
+lumpiness = 0.45
+color = Color(0.82, 0.84, 0.88, 1)
+shade = Color(0.45, 0.48, 0.56, 1)
+base_light = 0.45
+rim = 0.4
+storm_darkness = 0.8

@@ -34,6 +34,7 @@ SKILL_NAMES=(
   godot-warmup-kit
   godot-jiggle-kit
   godot-post-kit
+  godot-sky-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -70,6 +71,7 @@ COMMAND_FILES=(
   add-warmup.md
   add-jiggle.md
   add-post.md
+  add-sky.md
   create-material.md
   research-feature.md
   manage-changes.md

@@ -18,6 +18,7 @@ const OTHER_KITS: Array[String] = [
 	"warmup_kit",
 	"jiggle_kit",
 	"post_kit",
+	"sky_kit",
 	"command_kit",
 	"turn_kit",
 	"grid_kit",
@@ -73,7 +74,17 @@ const OTHER_KITS: Array[String] = [
 	"PostStack",
 	"PostPreset",
 	"PostKick",
-	"PostWaves"
+	"PostWaves",
+	"SkyComposer",
+	"SkyDayCycle",
+	"SkyRecipe",
+	"SkyLayer",
+	"SkyPalette",
+	"SkyWeather",
+	"SkyCloud",
+	"SkyClouds",
+	"SkyPuff",
+	"SkyForecast"
 ]
 
 

@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="SkyPuffProfile" format=3 uid="uid://6tr2fnwi8um0"]
+
+[ext_resource type="Script" uid="uid://hyv3yhlloqgi" path="res://addons/sky_kit/core/sky_puff_profile.gd" id="1_tjmpf"]
+
+[resource]
+resource_name = "cumulus"
+script = ExtResource("1_tjmpf")
