@@ -1,5 +1,12 @@
 # Cambios de SkyKit
 
+## 0.2.1
+
+- `SkyComposer` avisa cuando una escena del juego usa tal cual una de las recetas del kit, y `SkyDayCycle` cuando usa una de las paletas del kit: un cambio en el inspector cambiaría el archivo del kit, en todos los juegos (el editor lo guarda). También avisa por una copia hecha única sin sus partes (sus capas o sus curvas siguen siendo las del kit): el arreglo es **Make Unique (Recursive)** en el inspector. Las escenas del propio kit (los ejemplos) las usan tal cual, sin aviso, y una capa puede usar las texturas del kit. `SkyCloudPuffs3D` avisa lo mismo por uno de los perfiles de bolas del kit (`puffs/`).
+- Los avisos se actualizan cuando se guarda una escena (fuera de la carpeta del kit, con **Save Scene As**) o se abre otra, no solo cuando se selecciona un nodo.
+- Una receta hecha única con **Make Unique (Recursive)** dibuja los cambios de sus capas: el editor pone las copias de las capas en el array de la receta en su lugar, y el composer no las oía (una capa cambiada en el inspector no cambiaba el cielo hasta volver a abrir la escena). `SkyRecipe` ahora oye las capas puestas en `layers` en su lugar cuando un composer se lo pide, cosa que hace en el editor, y se lo dice a cada composer que la dibuja. Una capa sacada del array en su lugar no queda viva.
+- README, skill y `/add-sky`: cómo copiar una receta o una paleta en el juego (Make Unique (Recursive); Duplicate del dock FileSystem; `ResourceSaver.save(load(path).duplicate(true), game_path)` desde un script, nunca una copia del texto del archivo con su uid), y una escena que arranca de `minimal.tscn` copia las dos.
+
 ## 0.2.0
 
 - `SkyDayCycle` sigue a un `SkyWeather` que se le da (`weather`, vacío por defecto: no cambia nada). Pasada una cobertura de 0.5 su sol y su luna se apagan hasta `overcast_light` (0.15) con cobertura 1 y se vuelven hacia `overcast_color` (la luna solo con el `moon_color` de la paleta: sin él conserva su propio color), así un día cubierto tiene una luz tenue y gris y sombras débiles; una tormenta espesa la niebla del Environment (su densidad y su densidad en altura) hasta `storm_fog` veces (1 por defecto; la niebla de profundidad llega a 1 como mucho, la niebla volumétrica queda igual). `overcast()` y `fog_density()` dicen cuánto ahora; `SkyForecast.overcast(cover)` es la misma rampa para cualquier cobertura.

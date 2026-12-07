@@ -20,6 +20,8 @@ extends Node
 
 ## The recipe a composer with none draws (a copy of its own).
 const DEFAULT_RECIPE := preload("res://addons/sky_kit/recipes/clear_day.tres")
+# Warns about one of the kit's own files used as it is in a game's scene.
+const KIT_FILES := preload("res://addons/sky_kit/core/sky_kit_files.gd")
 ## The group every SkyComposer in the tree is in (a SkyCloudPass or a SkyCloudBuffer finds its decks
 ## through it).
 const GROUP := &"sky_kit_composers"
@@ -195,6 +197,10 @@ func _process(delta: float) -> void:
 		return
 	if not Engine.is_editor_hint() or animate_in_editor:
 		time += delta * time_scale
+	# Make Unique (Recursive) puts the copies of the layers in the recipe's array in place, unheard:
+	# the recipe emits changed if it finds any.
+	if Engine.is_editor_hint():
+		drawn_recipe()._sky_hear_layers()
 	if _dirty:
 		_apply()
 	_attach()
@@ -357,6 +363,9 @@ func _get_configuration_warnings() -> PackedStringArray:
 			if node != self:
 				out.append("Another SkyComposer (%s) writes the same sky globals: keep one." % node.name)
 				break
+	var kit_file := KIT_FILES.warning(self, recipe, "recipe")
+	if not kit_file.is_empty():
+		out.append(kit_file)
 	return out
 
 

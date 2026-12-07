@@ -5,8 +5,10 @@ extends EditorPlugin
 ## icons, the shader globals in Project Settings, the example opened as a person would (no warnings, the sky drawn
 ## through the RenderingServer, the Environment resource untouched), the inspector (the fields and the Bake button),
 ## the hour scrubbed in the inspector turning the sun and undone with the shortcut, the hour standing still in the
-## editor, preview_in_editor, Bake, a scene saved meanwhile carrying none of the sky's runtime state, and a new composer
-## and day cycle each getting their own copy of the default recipe and palette. It does nothing at all unless the
+## editor, preview_in_editor, Bake, a scene saved meanwhile carrying none of the sky's runtime state, the kit's
+## recipe and palette warned about once that scene is out of the kit and no more after Make Unique (Recursive) from
+## the inspector's menu, and a new composer and day cycle each getting their own copy of the default recipe and
+## palette. It does nothing at all unless the
 ## editor was started with `--skykit-editor-check`:
 ##   godot --editor --path skykit_lab -- --skykit-editor-check
 ## It prints one PASS or FAIL line per check, then SKYKIT EDITOR CHECK PASS (n) or FAIL: k of n, and exits with 0 or
@@ -18,6 +20,8 @@ const EXAMPLE := "res://addons/sky_kit/examples/minimal/minimal.tscn"
 const RECIPE := "res://addons/sky_kit/recipes/clear_day.tres"
 const PALETTE := "res://addons/sky_kit/palettes/earth.tres"
 const ICONS := "res://addons/sky_kit/icons/"
+const KIT_FILES := preload("res://addons/sky_kit/core/sky_kit_files.gd")
+const MAKE_UNIQUE := "Make Unique (Recursive)"
 const CLASSES := {
 	&"SkyComposer": ["Node", "sky_composer.svg"],
 	&"SkyDayCycle": ["Node", "sky_day_cycle.svg"],
@@ -250,13 +254,60 @@ func _check_example() -> void:
 		"g: and none of the sky's runtime state (no ShaderMaterial, no Sky)",
 		not saved.contains("ShaderMaterial") and not saved.contains('type="Sky"')
 	)
+	# Saved out of the kit, the scene is a game's: the kit's recipe and palette there are warned about.
+	_check(
+		"g: saved out of the kit, the composer warns about the kit's recipe (%s)" % root.scene_file_path,
+		"\n".join(composer._get_configuration_warnings()).contains("clear_day.tres")
+	)
+	_check(
+		"g: and the day cycle about the kit's palette",
+		"\n".join(cycle._get_configuration_warnings()).contains("earth.tres")
+	)
 	await _editor_undo()
 	await _frames(3)
 	_check(
 		"d: undo with the shortcut: the hour and the sun are back",
 		is_equal_approx(cycle.hour, hour_before) and sun.global_basis.z.angle_to(cycle.clock.sun_direction()) < 1e-3
 	)
+	await _check_made_unique(composer, cycle)
 	await _check_new_nodes(root)
+
+
+# The fix the warning gives, done as a person does it: Make Unique (Recursive) from the inspector's menu for the
+# recipe and the palette. The warning goes, the copy has its own parts, and its layers still reach the sky.
+func _check_made_unique(composer: SkyComposer, cycle: SkyDayCycle) -> void:
+	await _select(composer)
+	_check("i: the recipe's menu has Make Unique (Recursive)", await _pick_in_menu(&"recipe", MAKE_UNIQUE))
+	await _frames(5)
+	var recipe := composer.recipe
+	_check(
+		"i: the composer's recipe is a copy with layers of its own",
+		recipe != SkyComposer.DEFAULT_RECIPE and KIT_FILES.file_in(recipe).is_empty() and not recipe.layers.is_empty()
+	)
+	_check(
+		"i: no warning about the kit's recipe: %s" % composer._get_configuration_warnings(),
+		not "\n".join(composer._get_configuration_warnings()).contains("clear_day.tres")
+	)
+	var code := composer.material().shader.code
+	var last := recipe.layers[recipe.layers.size() - 1]
+	last.enabled = false
+	await _frames(5)
+	_check("i: a layer of the copy still reaches the sky", composer.material().shader.code != code)
+	last.enabled = true
+	await _select(cycle)
+	_check("i: the palette's menu has Make Unique (Recursive)", await _pick_in_menu(&"palette", MAKE_UNIQUE))
+	await _frames(5)
+	_check(
+		"i: the day cycle's palette is a copy, and no warning: %s" % cycle._get_configuration_warnings(),
+		(
+			cycle.palette != SkyDayCycle.DEFAULT_PALETTE
+			and KIT_FILES.file_in(cycle.palette).is_empty()
+			and not "\n".join(cycle._get_configuration_warnings()).contains("earth.tres")
+		)
+	)
+	await _editor_undo()
+	await _editor_undo()
+	await _frames(3)
 
 
 # A composer and a day cycle made in the editor (no owner yet) get their own copy of the defaults, so editing them
@@ -318,6 +369,52 @@ func _button(text: String) -> Button:
 
 
 # Sets a value the way the inspector's own field does: the inspector makes the undoable step.
+# Picks `item` (its English text) in the menu of the resource the inspector shows for `name`, as a person does: the
+# picker's menu button, then the item, in the editor's language.
+func _pick_in_menu(name: StringName, item: String) -> bool:
+	var property := _property(name)
+	if property == null:
+		return false
+	var pickers := _every_child(property).filter(func(n: Node) -> bool: return n is EditorResourcePicker)
+	if pickers.is_empty():
+		return false
+	var picker := pickers[0] as EditorResourcePicker
+	var buttons := _every_child(picker).filter(func(n: Node) -> bool: return n is Button)
+	if buttons.is_empty():
+		return false
+	(buttons[buttons.size() - 1] as Button).pressed.emit()
+	await _frames(3)
+	var menus := _every_child(picker).filter(func(n: Node) -> bool: return n is PopupMenu)
+	if menus.is_empty():
+		return false
+	var menu := menus[0] as PopupMenu
+	var texts := [item, TranslationServer.get_or_add_domain(&"godot.editor").translate(item)]
+	var seen: Array[String] = []
+	for index in menu.item_count:
+		seen.append(menu.get_item_text(index))
+		if menu.get_item_text(index) in texts:
+			menu.hide()
+			menu.id_pressed.emit(menu.get_item_id(index))
+			await _frames(3)
+			# Make Unique (Recursive) asks first, with its parts listed: OK.
+			for dialog in _every_child(picker).filter(func(n: Node) -> bool: return n is ConfirmationDialog):
+				if (dialog as ConfirmationDialog).visible:
+					(dialog as ConfirmationDialog).get_ok_button().pressed.emit()
+			return true
+	menu.hide()
+	print("  the menu has: %s" % [seen])
+	return false
+
+
+# Every child of `node`, the editor's internal ones too, all the way down.
+func _every_child(node: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for child in node.get_children(true):
+		out.append(child)
+		out.append_array(_every_child(child))
+	return out
+
+
 func _set_in_inspector(node: Node, name: StringName, value: Variant) -> void:
 	var property := _property(name)
 	if property == null:
