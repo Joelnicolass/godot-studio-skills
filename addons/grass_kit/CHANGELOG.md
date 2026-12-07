@@ -1,5 +1,28 @@
 # GrassKit changelog
 
+## 0.4.0
+
+- **A tree's crown as one volume** (asked for by Agsy), for trees whose crown is cards of leaves. Each card used to be lit on its own and the crown looked mottled, like loose leaves. Now the whole crown has one lit side and one shaded side, like a painted tree:
+  - each card's normal turns toward that of a ball filling the crown (`crown_soften`: 0 each card on its own, 1 the whole crown as one ball, the default);
+  - the leaves inside are darker and cooler than the ones at the rim (`crown_inner`, `crown_outer`).
+  - The defaults are the ones approved in Agsy's runner.
+  - It works for any tree or bush made of cards: your own model, one from a pack, or one built in code.
+  - **In the editor:** select the tree and press **Fit crown** on top of the inspector. It can be its mesh (a MeshInstance3D or a MultiMeshInstance3D), the tree's instance (a `.glb` or a scene), a node that groups trees or several of these selected together. It measures the box of the leaves of each crown material, on that node and below it, and writes it to the material (`crown_center`, `crown_size`). It is one step of the history and is saved with the material (also when the material is saved inside a mesh's `.tres`). While the tree (or a node above it) is selected, the 3D view draws the crown's ball as three rings, on the leaves inside an instance too and on each tree of a MultiMesh (the first 64).
+  - A tree split into several objects makes one crown per material. A flat crown gets the depth of its thinnest side.
+  - **Fit crown** leaves alone, and says why:
+    - a material whose leaves need different crowns: two models, or one model's leaves in objects with different origins (give each its own material, or join the leaves into one object);
+    - a material that lives inside another file: an imported `.glb` (give the leaves a material of their own with **Use External**) or another scene.
+  - **From code** (a grove built in code, an import script): `GrassCrown.fit_node(node)`, `GrassCrown.fit(material, mesh)`, `GrassCrown.shared_materials(node)`, `GrassCrown.as_crown(box)`.
+  - It is in `sway_leaves.gdshader`. A game's own shader includes `wind/grass_crown.gdshaderinc` (`grasskit_crown_ball()` and `grasskit_crown_spot()` in `vertex()`, each in a varying; `grasskit_crown_normal()` and `grasskit_crown_tint()` in `fragment()`) and can add its own light, such as cloud shadows.
+  - The ball and the depth come from where each leaf rests, before the wind: the light does not flicker with the sway. `vertex()` hands over quantities that change in a straight line across the card, so they blend exactly across a card of any size.
+  - The normal is mixed in `fragment()`: the back of a card drawn on both sides gets the same light as its front, and a card edge-on to the ball turns from one side to the other with no seam.
+  - Material uniforms only: it runs on Compatibility and WebGL 2, the MultiMesh custom data stays free, and every instance (at any scale, a MultiMesh's too) takes its model's crown.
+- **`wind_3d` example:** the trees' crowns are now cards of leaves (`leaves.png`), lit as one volume, and the sun comes from the side. The C key shows the difference: card by card or one crown.
+- **`GrassSway`:** `bend_m` and `height_m` can go past the end of their slider (4 m and 40 m), for very tall trees.
+- **Tests:** 67. The editor check presses **Fit crown**, undoes it, redoes it and saves, also on the root of a `.glb` imported with **Use External**, on a mesh `.tres` with its material inside and with two trees selected. `checks/crown_check.gd` draws the crown in a window, in Forward+, Compatibility and Mobile.
+
+Nothing to update in your project. A leaf material with no `crown_size` looks as before. For a crown of cards to look like one volume: one leaf material per tree model, and **Fit crown**.
+
 ## 0.3.1
 
 - **The props look the same on the web.** `sway_leaves`, `sway_solid` and the wind particles (`wind_drift`) now tint, recolor, shade and add moss in linear, as the blades and the ground already did: in Compatibility (the web's renderer), which takes colours as they are, the leaves came out darker and their palette mix off. Forward+ and Mobile draw exactly as before. The example's hills do the same, and the README's ground recipe shows how.

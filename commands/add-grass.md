@@ -51,6 +51,7 @@ Follow [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) and `addons/grass_k
 - Tell the person how to paint: select the field; on top of the 3D view, the brushes Grass (where it grows), Height, Colour and Kind (flowers, by the kind's `map_name`); Ctrl/Cmd erases, Shift smooths, `[` `]` size, `-` `=` strength; GrassKit ▸ Fill with Erase on, then paint where it grows; save the scene.
 - In play: `ground_changed(position, radius)` when the terrain changes; another `GrassLook` for another palette; `wind.strength` / `wind.direction` from the weather; `enabled` and `GrassQuality.preset()` from the options; `ground.paint()` only for what the game changes in play.
 - Clearings by group, `GrassClear3D` by hand, `trample_group` (and `trample_recover`) for units.
+- Trees whose crown is cards of leaves that look mottled: `sway_leaves.gdshader` (one leaf material per model; in a `.glb`, as a material of its own with **Use External** in its import settings), and tell the person to select the tree (its mesh, its instance, or several together) and press **Fit crown** on top of the inspector.
 
 ## 4. Done when
 
