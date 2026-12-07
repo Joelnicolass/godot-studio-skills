@@ -580,6 +580,7 @@ func _new_cell() -> Node3D:
 			GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _quality.cast_shadows
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		)
+		kind.gi_mode = _quality.gi_mode
 		cell.add_child(kind)
 	add_child(cell, false, Node.INTERNAL_MODE_BACK)
 	return cell

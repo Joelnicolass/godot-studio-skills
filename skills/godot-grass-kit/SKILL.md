@@ -42,7 +42,7 @@ Enable plugin **GrassKit**. Bounded request: `/add-grass`. Composition: [godot-c
 - **A change in play is a call, not a rebuild.** Ground: `field.ground_changed(position, radius)`. Look, palette: assign or edit the `GrassLook`. Quality: assign another `GrassQuality`. Off: `enabled = false`.
 - **Clearings and trampling are groups.** `clearings` ({group, radius, soft}), `GrassClear3D` nodes (their `changed` signal for the game's flora), `trample_group` (each body's own width with `grass_trample_radius`), `trample_recover` for grass that stands up again. The kit never names a game class.
 - **No kit depends on another.** GrassKit has no network: grass is drawn by each peer from the same ground. Nothing is drawn headless or on a dedicated server.
-- **The cost is the instanced blades.** Read `field.stats` (blades and draws, in view and by kind) and the quality's cost line (Low / Medium / High buttons in the inspector); lower `density` or `radius` before anything else. A kind adds a draw per cell where it grows; painted-out cells draw nothing. No `instance uniform` (WebGL).
+- **The cost is the instanced blades.** Read `field.stats` (blades and draws, in view and by kind) and the quality's cost line (Low / Medium / High buttons in the inspector); lower `density` or `radius` before anything else. A kind adds a draw per cell where it grows; painted-out cells draw nothing. No `instance uniform` (WebGL). With SDFGI or a VoxelGI the blades stay out of the GI (`quality.gi_mode` Disabled, the default) and still receive its light; with a LightmapGI, Dynamic lights them from its probes.
 
 ## Tree
 

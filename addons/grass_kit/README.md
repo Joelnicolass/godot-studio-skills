@@ -402,6 +402,7 @@ The plugin adds the missing ones to Project Settings each time the editor starts
 | `min_blade_pixels` | Far blades widen rather than shrink under this many pixels (no shimmer) |
 | `near_fade` | Blades this close to the lens shrink to the ground, so none fills the screen |
 | `cast_shadows` | Blades cast shadows |
+| `gi_mode` | How global illumination (SDFGI, VoxelGI, LightmapGI) takes the blades, as a `GeometryInstance3D`'s. Disabled (the default) keeps the cells out of it, and with SDFGI or a VoxelGI they still receive its light; Static lets SDFGI or a VoxelGI bake take cells that come and go with the camera; with a LightmapGI, Dynamic lights them from its probes |
 
 In the inspector, the **Low**, **Medium** and **High** buttons set a preset (one undoable step), and the **cost** line under them says what a ring instances while you tune. From code: `preset(LOW | MEDIUM | HIGH)`, `apply_preset()`, `blades_in_ring()`, `describe()`.
 
@@ -453,7 +454,7 @@ What keeps it down:
 
 **What to tune:**
 - the cost scales with `density` and `radius`, so a preset is the first knob;
-- `cast_shadows` stays off;
+- `cast_shadows` stays off, and `gi_mode` Disabled;
 - a kind of blade adds a draw per cell where it grows.
 
 With a depth prepass (Forward+) every blade's vertex shader runs twice; a game with much grass can measure with `rendering/driver/depth_prepass/enable` off.
@@ -467,7 +468,7 @@ With a depth prepass (Forward+) every blade's vertex shader runs twice; a game w
 - **Start in the editor.** Add the field, let it set itself up, press **Bake ground**, paint and save. Baking at start (like the minimal example) suits a ground the game generates; for a hand-made level, a ground baked in its file starts faster.
 - **The game's ground with `grass_ground.gdshaderinc`.** It is the most visible thing: without it, where the drawn grass ends (`radius` from the camera) shows an edge against the ground's own colour.
 - **The ground's area covers the floor.** No grass grows outside the area; **Fit area to the colliders** fits it to the scene's colliders.
-- **The cost is the quality.** `density` and `radius` are the first knobs; read the **cost** line in the inspector while you change them, and `field.stats` in the game. `cast_shadows` stays off.
+- **The cost is the quality.** `density` and `radius` are the first knobs; read the **cost** line in the inspector while you change them, and `field.stats` in the game. `cast_shadows` stays off; `gi_mode` stays Disabled, and the wind particles' emitters are Disabled too.
 - **A look is a `.tres`.** Changing the look in the game is uniforms only; adding a kind of blade to a look adds one draw per cell where it grows.
 - **Tell it what the game changes.** A crater or a new building: `field.ground_changed(position, radius)` (only those cells). Burning or cutting grass: `ground.paint(...)` with a `GrassBrush`.
 - **Render layers.** What is not ground (units, camps) goes on a layer outside `ground.color_layers`, so **Bake ground colour** sees only the ground.

@@ -1,5 +1,10 @@
 # GrassKit changelog
 
+## 0.6.0
+
+- **The grass out of global illumination** (asked for in the meadow lab, with SDFGI). `GrassQuality.gi_mode` (a `GeometryInstance3D.GIMode`, next to `cast_shadows`) sets how SDFGI, VoxelGI and LightmapGI take the blades; every cell takes it, those made later too, and a change rebuilds the cells. **Disabled by default:** until 0.5.0 the cells were Static, the engine's default, so SDFGI or a VoxelGI bake could take cells that come and go with the camera. With SDFGI or a VoxelGI the blades still receive its light; with a LightmapGI, Dynamic lights them from its probes. Static gives the old behaviour back. `apply_preset()` and the preset buttons leave it as it is.
+- The wind particles (`wind/wind_particles.tscn`): each emitter's `gi_mode` is Disabled.
+
 ## 0.5.0
 
 - **Blades rise out of the ground** (asked for in the meadow lab). A blade's root wears the ground's colour and fades into its own colour going up, so the grass grows out of the ground instead of standing on it:
