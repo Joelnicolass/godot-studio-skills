@@ -58,11 +58,13 @@ uniform vec3 base_color : source_color = vec3(0.13, 0.33, 0.07);
 uniform vec3 tip_color : source_color = vec3(0.45, 0.62, 0.18);
 uniform float color_variation = 0.2;
 uniform float ground_tint = 0.35;
+uniform float ground_reach = 1.0;
 uniform vec3 ground_color : source_color = vec3(0.26, 0.3, 0.13);
 uniform float fade_to_ground = 0.6;
 uniform float roughness_value = 0.6;
 uniform vec3 translucency : source_color = vec3(0.35, 0.45, 0.1);
 uniform float root_shade = 0.45;
+uniform float under_shade = 0.0;
 uniform float roundness = 0.6;
 uniform float view_thicken = 0.6;
 uniform float wind_response = 1.0;
@@ -95,6 +97,8 @@ uniform vec4 stamps[48];
 uniform int stamp_count = 0;
 
 varying vec3 v_color;
+// The ground's colour at the root, as the ground shows it, lit as the root is.
+varying vec3 v_ground;
 varying float v_t;
 varying float v_gust;
 
@@ -156,6 +160,7 @@ void vertex() {
 	bool outside = uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0;
 	vec3 world = root;
 	v_color = vec3(0.0);
+	v_ground = vec3(0.0);
 	v_t = 0.0;
 	v_gust = 0.0;
 	if (!(rank >= keep || outside)) {
@@ -297,9 +302,10 @@ void vertex() {
 				vec3 bn = BINORMAL;
 				BINORMAL = turn_up_to(vec3(bn.x * ca - bn.z * sa, bn.y, bn.x * sa + bn.z * ca), axis);
 			}
-			// Colour: the palette base to tip with the clump's shade, the ground at the base, the
-			// root in shade, gusts lighting the tips; far away, towards where the ground's colour
-			// and the grass's meet.
+			// Colour: the palette base to tip with the clump's shade, the root in shade, gusts
+			// lighting the tips; far away, towards where the ground's colour and the grass's meet.
+			// The ground's colour under the root goes apart: fragment() lays it over the blade's
+			// own colour and texture at the root (ground_tint), giving way up to ground_reach.
 			// The ground's colour map covers the look's ground colour by its alpha.
 			vec3 ground_rgb = ground_color;
 			if (has_ground_colors) {
@@ -307,14 +313,19 @@ void vertex() {
 				ground_rgb = mix(ground_color, painted.rgb, painted.a);
 			}
 			float variation = 1.0 + (shade - 0.5) * 2.0 * color_variation;
-			vec3 color = mix(base_color, tip_color, t) * variation;
-			color = mix(color, ground_rgb, ground_tint * (1.0 - t));
-			color *= mix(1.0 - root_shade, 1.0, t);
-			color *= 1.0 + gust * gust_lighten * t * grasskit_wind.z;
-			color = mix(vec3(1.0), color, palette) * tint;
+			float light = mix(1.0 - root_shade, 1.0, t);
+			light *= 1.0 + gust * gust_lighten * t * grasskit_wind.z;
+			vec3 color = mix(vec3(1.0), mix(base_color, tip_color, t) * variation * light, palette) * tint;
 			// Mixed in linear as the game's ground does (grass_ground.gdshaderinc), so they meet.
 			vec3 meet = grasskit_from_linear(mix(grasskit_to_linear(ground_rgb), grass_average, far_grass));
-			v_color = mix(color, meet, smoothstep(fade_to_ground * radius, radius, d));
+			float to_meet = smoothstep(fade_to_ground * radius, radius, d);
+			v_color = mix(color, meet, to_meet);
+			// The ground under the blades already lies in their shade (under_shade): its colour at
+			// the root takes only the root's shade past that one.
+			float past = min((1.0 - root_shade) / max(1.0 - under_shade, 0.01), 1.0);
+			float ground_light = mix(past, 1.0, t);
+			ground_light *= 1.0 + gust * gust_lighten * t * grasskit_wind.z;
+			v_ground = mix(ground_rgb * ground_light, meet, to_meet);
 			v_t = t;
 			v_gust = gust * grasskit_wind.z;
 		}
@@ -324,7 +335,7 @@ void vertex() {
 
 void fragment() {
 	vec4 albedo = has_albedo ? texture(albedo_map, UV) : vec4(1.0);
-	ALBEDO = albedo.rgb * v_color;
+	vec3 own = albedo.rgb * v_color;
 #ifdef ALPHA_CUT
 	ALPHA = albedo.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
@@ -336,10 +347,14 @@ void fragment() {
 	float metal = 0.0;
 	if (has_orm) {
 		vec3 orm = texture(orm_map, UV).rgb;
-		ALBEDO *= mix(1.0, orm.r, 0.8);
+		own *= mix(1.0, orm.r, 0.8);
 		rough = orm.g;
 		metal = orm.b;
 	}
+	// The root wears the ground's colour over its own (not through its texture), and it gives
+	// way to the blade's colour up to ground_reach, so the blade rises out of the ground.
+	float foot = ground_tint * (1.0 - clamp(v_t / max(ground_reach, 0.01), 0.0, 1.0));
+	ALBEDO = mix(own, v_ground, foot);
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	// A gust raises the shine on the tips it passes.

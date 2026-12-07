@@ -8,7 +8,7 @@
 script = ExtResource("1_kind")
 resource_name = "blade_clump_b"
 mesh = ExtResource("2_mesh")
-weight = 1.0
+weight = 0.5
 size = 0.85
 albedo_texture = ExtResource("3_albedo")
 alpha_scissor = 0.5

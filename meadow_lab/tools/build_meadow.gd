@@ -9,10 +9,14 @@ extends SceneTree
 # SEED) and the forest floor's mask (ground/forest_mask.png); it fits the firs' crowns too.
 #   godot --headless --path meadow_lab -s res://tools/build_meadow.gd
 # A changed mask is read on the next import: when the woods change, import and run it again.
+# Then bake the colour the blades' roots take, with a window (tools/bake_ground_color.gd).
 # The scene it writes is the lab's; edit the scene in the editor, or the numbers here and build
 # again (the editor's changes are lost then).
 
 const SEED := 20261206
+const GROUND_PATH := "res://grass/meadow_grass_ground.res"
+# The forest floor round a young fir, per metre of its size: in a meadow the grass grows up to it.
+const YOUNG_FLOOR := 0.5
 
 var rng := RandomNumberGenerator.new()
 var scene_root: Node3D
@@ -119,7 +123,7 @@ func _build() -> void:
 	var camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.set_script(load("res://orbit_camera.gd"))
-	camera.fov = 42.0
+	camera.fov = 36.0
 	camera.near = 0.05
 	camera.far = 6000.0
 	camera.transform = Transform3D(Basis.IDENTITY, Vector3(2.4, 1.6, 6.6))
@@ -137,6 +141,9 @@ func _build() -> void:
 	var wind_particles: Node3D = (load("res://wind/meadow_wind_particles.tscn") as PackedScene).instantiate()
 	wind_particles.name = "WindParticles"
 	_own(wind_particles, camera, true)
+	var near_blades: Node3D = (load("res://wind/near_blades.tscn") as PackedScene).instantiate()
+	near_blades.name = "NearBlades"
+	_own(near_blades, camera, true)
 	var rain = (load("res://wind/rain_particles.tscn") as PackedScene).instantiate()
 	rain.name = "RainParticles"
 	rain.amount_ratio = 0.0
@@ -197,12 +204,21 @@ func _build() -> void:
 	var grass_ground := GrassGround.new()
 	grass_ground.area = Rect2(-100.0, -100.0, 200.0, 200.0)
 	grass_ground.texel_size = 2.0
+	grass_ground.paint_texel_size = 0.5
+	# «Bake ground colour» sees the ground's own layer only (MeadowGround.layers).
+	grass_ground.color_layers = 2
 	grass_ground.set_heights(grass_ground.area, _height)
 	_paint_grass_maps(grass_ground)
-	ResourceSaver.save(grass_ground, "res://grass/meadow_grass_ground.res")
+	# The colour the blades' roots take is baked from the ground (tools/bake_ground_color.gd, with a
+	# window): keep the last bake.
+	if ResourceLoader.exists(GROUND_PATH):
+		var baked := ResourceLoader.load(GROUND_PATH, "", ResourceLoader.CACHE_MODE_IGNORE) as GrassGround
+		if baked != null and baked.area == grass_ground.area:
+			grass_ground.color_texture = baked.color_texture
+	ResourceSaver.save(grass_ground, GROUND_PATH)
 	var field := GrassField3D.new()
 	field.name = "GrassField3D"
-	field.ground = load("res://grass/meadow_grass_ground.res")
+	field.ground = load(GROUND_PATH)
 	field.look = load("res://grass/meadow_look.tres")
 	field.quality = load("res://grass/meadow_quality.tres")
 	field.wind = load("res://grass/meadow_wind.tres")
@@ -226,7 +242,7 @@ func _build() -> void:
 	_own(woods, scene_root)
 	_plant_woods(woods)
 	_thin_under_trees(grass_ground)
-	ResourceSaver.save(grass_ground, "res://grass/meadow_grass_ground.res")
+	ResourceSaver.save(grass_ground, GROUND_PATH)
 	# The material reads the forest mask the woods just baked (imported on a second run).
 	if ResourceLoader.exists("res://ground/forest_mask.png"):
 		ground_node.material = load("res://ground/ground_material.tres")
@@ -430,7 +446,7 @@ func _plant_woods(woods: Node3D) -> void:
 			continue
 		placed.append(at)
 		var size := rng.randf_range(0.8, 2.3)
-		_plant(young[rng.randi() % 3], at, size, 1.3 * size)
+		_plant(young[rng.randi() % 3], at, size, YOUNG_FLOOR * size)
 		small += 1
 	print("firs ", big, " young firs ", small, " groves ", groves.size())
 	# Near the clock: firs on every side but the cameras' (+z), none straight behind the clock, so
@@ -457,7 +473,7 @@ func _plant_woods(woods: Node3D) -> void:
 			continue
 		placed.append(at)
 		var size := rng.randf_range(0.7, 1.8)
-		_plant(young[rng.randi() % 3], at, size, 1.3 * size)
+		_plant(young[rng.randi() % 3], at, size, YOUNG_FLOOR * size)
 		near_young += 1
 	print("near firs ", near, " near young firs ", near_young)
 	_make_tree_nodes(woods)
@@ -498,12 +514,10 @@ func _paint_grass_maps(grass_ground: GrassGround) -> void:
 	var texel := area.size.x / size
 	var density := Image.create(size, size, false, Image.FORMAT_L8)
 	var height := Image.create(size, size, false, Image.FORMAT_L8)
-	var colour := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	var tall := Image.create(size, size, false, Image.FORMAT_L8)
 	var dry := Image.create(size, size, false, Image.FORMAT_L8)
 	var n_density := _noise(11, 9.0)
 	var n_height := _noise(12, 22.0)
-	var n_colour := _noise(13, 30.0)
 	var n_tall := _noise(14, 18.0)
 	var n_dry := _noise(15, 26.0)
 	for y in size:
@@ -514,18 +528,12 @@ func _paint_grass_maps(grass_ground: GrassGround) -> void:
 			var h := 0.5 * (0.72 + 0.8 * (n_height.get_noise_2dv(at) * 0.5 + 0.5))
 			h = lerpf(0.4, h, smoothstep(1.5, 5.0, at.length()))
 			height.set_pixel(x, y, Color(h, h, h))
-			var c := n_colour.get_noise_2dv(at)
-			if c > 0.0:
-				colour.set_pixel(x, y, Color(0.44, 0.43, 0.16, smoothstep(0.05, 0.6, c) * 0.5))
-			else:
-				colour.set_pixel(x, y, Color(0.1, 0.21, 0.05, smoothstep(0.05, 0.6, -c) * 0.45))
 			var t := smoothstep(0.22, 0.5, n_tall.get_noise_2dv(at))
 			tall.set_pixel(x, y, Color(t, t, t))
 			var k := smoothstep(0.3, 0.6, n_dry.get_noise_2dv(at))
 			dry.set_pixel(x, y, Color(k, k, k))
 	grass_ground.density_texture = ImageTexture.create_from_image(density)
 	grass_ground.size_texture = ImageTexture.create_from_image(height)
-	grass_ground.color_texture = ImageTexture.create_from_image(colour)
 	var kinds: Dictionary[StringName, Texture2D] = {
 		&"tall": ImageTexture.create_from_image(tall), &"dry": ImageTexture.create_from_image(dry)
 	}

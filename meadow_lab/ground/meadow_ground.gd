@@ -49,6 +49,13 @@ extends StaticBody3D
 		material = value
 		if _mesh_instance != null:
 			_mesh_instance.material_override = material
+## The mesh's render layers. Layer 2 is the ground's alone: GrassKit's «Bake ground colour» sees
+## only it (the grass ground's `color_layers`), so no tree or clock goes under the grass.
+@export_flags_3d_render var layers := 3:
+	set(value):
+		layers = value
+		if _mesh_instance != null:
+			_mesh_instance.layers = layers
 
 var _noise := FastNoiseLite.new()
 var _mesh_instance: MeshInstance3D
@@ -144,6 +151,7 @@ func _build_mesh(heights: PackedFloat32Array, side: int, step: float) -> void:
 		add_child(_mesh_instance, false, INTERNAL_MODE_FRONT)
 	_mesh_instance.mesh = mesh
 	_mesh_instance.material_override = material
+	_mesh_instance.layers = layers
 
 
 func _build_shape(heights: PackedFloat32Array, side: int, step: float) -> void:

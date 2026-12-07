@@ -3,9 +3,30 @@
 [ext_resource type="Script" path="res://clock/clock_hands.gd" id="1_hands"]
 [ext_resource type="PackedScene" uid="uid://b53ecgg3xde8p" path="res://clock/grandfather_clock.glb" id="2_model"]
 
+[sub_resource type="Gradient" id="Gradient_contact"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0, 0, 0, 0.9, 0, 0, 0, 0.55, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_contact"]
+gradient = SubResource("Gradient_contact")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
 [node name="GrandfatherClock" type="Node3D" node_paths=PackedStringArray("hour_hand", "minute_hand")]
 script = ExtResource("1_hands")
 hour_hand = NodePath("Model/vintage_grandfather_clock_01_HourHand")
 minute_hand = NodePath("Model/vintage_grandfather_clock_01_MinuteHand")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="ContactShadow" type="Decal" parent="."]
+editor_description = "The clock's shadow of contact on the ground. It only reaches render layer 2 (the meadow's ground), so the clock and the grass keep their own colour."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+size = Vector3(1.5, 1, 1.2)
+texture_albedo = SubResource("GradientTexture2D_contact")
+upper_fade = 0.8
+lower_fade = 0.2
+cull_mask = 2

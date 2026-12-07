@@ -1,5 +1,17 @@
 # GrassKit changelog
 
+## 0.5.0
+
+- **Blades rise out of the ground** (asked for in the meadow lab). A blade's root wears the ground's colour and fades into its own colour going up, so the grass grows out of the ground instead of standing on it:
+  - `ground_tint` now lays the ground's colour **over** the blade's own colour and texture. Before, a blade with a texture multiplied it by the ground's colour, and its root never looked like the ground. At 1 the root is the ground's colour.
+  - `ground_reach` (new, 1 by default): how far up the blade the ground's colour reaches before it gives way to the blade's. 1 fades along the whole blade, as before; 0.3 is a short fade at the root.
+  - With **Bake ground colour** the root takes the colour the ground shows right there.
+- **The ground under the grass in its shade.** `under_shade` (new, 0 by default): how dark the blades' shade leaves the game's ground under them (`grasskit_ground_color()`), as the bottom of a lawn is. Sunlit soil between the blades stops reading as bare patches. `root_shade` only adds the shade past this one, so a root on that ground is not shaded twice. Bake the ground's colour again after changing it.
+- **`grasskit_under_cover(xz, grass_here)`** in `grass_ground.gdshaderinc`: how much the drawn blades cover the game's ground there (1 under them, 0 where they have faded to the far colour). The game's ground damps with it what the blades would hide, such as the soil's shine against a low sun and its normal map's relief.
+- **Tests:** 68. The ground-colour bake check passes in Forward+, Compatibility and Mobile.
+
+A blade with a texture and `ground_tint` above 0 looks a little different at its root: it now wears the ground's colour instead of the texture tinted by it. To keep it closer to before, lower `ground_tint`. A blade without a texture (the kit's own) looks as before, and so do `ground_reach` 1 and `under_shade` 0.
+
 ## 0.4.0
 
 - **A tree's crown as one volume** (asked for by Agsy), for trees whose crown is cards of leaves. Each card used to be lit on its own and the crown looked mottled, like loose leaves. Now the whole crown has one lit side and one shaded side, like a painted tree:

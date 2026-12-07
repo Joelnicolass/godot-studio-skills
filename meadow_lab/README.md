@@ -1,24 +1,24 @@
 # meadow_lab
 
 - **What it is:** a photoreal scene with no game. A grandfather clock stands in a meadow ringed by a fir wood, late in the afternoon, with the sun low behind the trees and rain falling. It puts the kits together, plus what Godot brings:
-  - **GrassKit:** the grass, with photo blades and scanned tufts, painted maps for density, height, colour, dry and tall patches, and a wind marked in waves. The same wind moves the firs, the pollen and the leaves, and **Fit crown** lights each crown as one volume.
+  - **GrassKit:** the grass, with photo blades and scanned tufts, painted maps for density, height, dry and tall patches, and a wind marked in waves. Each blade rises out of the ground: its root wears the ground's baked colour and fades into its own going up, and the ground between the blades lies in their shade. The same wind moves the firs, the pollen, the leaves and blades blown past the lens, and **Fit crown** lights each crown as one volume.
   - **SkyKit:** volumetric clouds, the day, rain and lightning, and the clouds' shadows on the ground.
   - **PostKit:** god rays, glare and a lens.
-  - **Godot:** FSR 2, volumetric fog and the camera's depth of field.
+  - **Godot:** FSR 2, volumetric fog and the camera's depth of field, which starts a few metres past the clock and grows slowly.
 
   The models and textures are scans from Poly Haven.
-- **What it is not:** a kit, a test or an example to copy whole. No kit changes for it. The kits never name each other: the lab joins them.
+- **What it is not:** a kit, a test or an example to copy whole. It asked GrassKit 0.5.0 for one thing: blades that rise out of the ground (`ground_reach`, `under_shade`, `grasskit_under_cover`). The kits never name each other: the lab joins them.
   - It needs SkyKit (v0.62.0).
   - Forward+ only, on a desktop. It is not checked on the web or on a phone.
 - **Who talks to whom:** only `meadow.gd`, and only to react to keys.
   - The clock's hands follow `SkyDayCycle.hour`.
   - The rain key moves the weather (`SkyWeather.change_to`), the wind step and the rain together.
   - The firs read GrassKit's wind through their materials (`GrassSway`), and the `SkyComposer` gets the same direction for its clouds.
-  - The rain and the wind particles ride the camera.
+  - The rain, the wind particles and the blown blades ride the camera; the wind key also sets how many blades blow.
   - The `PostStack` reads the sun that `SkyDayCycle` turns.
-- **Play:** open the project and press F5. The camera looks at the clock from the front.
+- **Play:** open the project and press F5. The camera looks at the clock from the front, a few metres away.
   - Drag with either mouse button to turn; the wheel brings it closer.
-  - 1 to 4: views (front, close, from the side, from above the meadow).
+  - 1 to 4: views (front, close, from the side, from above and farther back).
   - Space: calm, breeze, gale. R: rain on and off. F: a lightning strike.
   - T: the next hour. Y: the day runs or stops.
   - C: the firs' crowns on and off (with them off, each card is lit on its own). H: hides the help.
@@ -26,14 +26,17 @@
 - **Look at it:** `godot --always-on-top --path meadow_lab --script res://probe/shot.gd -- <out_dir>`. It plays the scene with the camera stopped and saves one frame per view (`meadow_<hour>_<view>.png`). It prints `MEADOW SHOT <file>` with the frames per second and the triangles drawn, then `MEADOW SHOTS DONE`.
   - Options after `<out_dir>`: `--views=13` picks views, `--hour=<h>` sets the hour, `--dry` stops the rain, `--freeze` holds the wind at one moment.
   - Keep the window on top: on a Mac, a window that others cover is not drawn, and the numbers and the pictures come out wrong.
-- **What it costs:** an Apple M4 with a 1600 × 900 window, FSR 2 at 0.67 as the only anti-aliasing (no TAA, no MSAA), raining. 36 to 40 fps in views 1 to 3, about 30 in view 4, about 2.2 million triangles.
+- **What it costs:** an Apple M4 with a 1600 × 900 window, FSR 2 at 0.67 as the only anti-aliasing (no TAA, no MSAA), raining. View 1: 40 fps, view 2: 42, view 3: 37, view 4: 30. Two to three million triangles.
+  - **FSR 2 on a Mac:** Godot 4.7 brings `rendering/scaling_3d/mode.macos = 0` (bilinear), which wins over `mode`, so `project.godot` sets `mode.macos=2` too. Without it the lab runs bilinear: about 3 ms faster and blurrier, with no anti-aliasing. The probe prints the upscaler it ran with.
   - **The woods:** about 360 firs. `MeadowTrees` draws each model with MultiMeshes, one per 32 m square, so each square culls and takes its level of detail on its own. Beyond 60 m from the camera a square draws the model's `_far.glb`, with a trunk of a few hundred triangles and half the cards. Squares past 88 m from the clock cast no shadow.
-  - **The sun:** two shadow splits.
-  - **The grass:** the kit's own blade wearing a photo is cheap, and the bulk of the meadow is made of it. Scanned tufts are a mesh per blade at every distance, so they are kept to low weights.
+  - **The sun:** two shadow splits in a 2048 atlas (4096 cost about 5 ms more), soft shadows from the sun's size (`light_angular_distance`, about 2 ms).
+  - **The grass:** 40 blades a square metre to 14 m, thinning to 50 m. The kit's own blade wearing a photo is cheap, and the bulk of the meadow is made of it. Scanned tufts are a mesh per blade at every distance (about 2 ms here), so they are kept to low weights.
+  - **The ground:** each of its two texture sets is read only where it shows.
   - **No trunk clearings:** grass is thinned at the foot of each fir in the painted density map instead. Forty-eight clearings cost about 12 ms here.
   - **No SSAO:** it cost 4 to 5 ms, and the grass shades its own roots.
 - **Build it again:**
   - **Scene:** `godot --headless --path meadow_lab -s res://tools/build_meadow.gd` writes `meadow.tscn` from code: the light and the sky, the camera, the ground, the grass and its painted maps, the clock, the woods from a seed, and the forest floor's mask. It also fits the firs' crowns. The editor's changes to the scene are lost when you run it. When the woods change, import and run it again, because the ground reads the new mask after an import.
+  - **The roots' colour:** `godot --always-on-top --path meadow_lab -s res://tools/bake_ground_color.gd` bakes it from the ground (GrassKit's **Bake ground colour**, which the editor's GrassKit menu also has). Run it after the scene, and after changing the ground, the woods or the look's `under_grass` or `under_shade`. The scene's builder keeps the last bake. The ground is on render layer 2 (`ground`), the only one the bake sees.
   - **Models and textures:** `tools/export_assets.py` (Blender 5.2, headless) turns the sources into `.glb`, `.obj` and WebP files. Its header has a table of jobs. It also makes the lighter near and far firs.
   - **Photo blades:** `tools/cut_blades.py` cuts them out of `Blades of Grass.png`.
 - **Assets:**

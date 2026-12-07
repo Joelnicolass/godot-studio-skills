@@ -169,6 +169,8 @@ Every stroke, fill, import, bake, area change and handle drag is one step of the
 | Aim at the grass with the mouse | `field.ground.ray_hit(camera.project_ray_origin(at), camera.project_ray_normal(at))` |
 | Move trees, particles or the ground with the same wind | `#include "res://addons/grass_kit/field/grass_wind.gdshaderinc"` |
 | Make the ground meet the grass, and show soil on a painted path | `#include "res://addons/grass_kit/field/grass_ground.gdshaderinc"` |
+| Make blades rise out of the ground: the root wears its colour and fades into the blade's | **Bake ground colour**, then `look.ground_tint = 1.0`, `look.ground_reach = 0.35` |
+| Darken the ground between the blades, as the bottom of a lawn | `look.under_shade = 0.45` (next to `root_shade`), and bake the ground's colour again |
 | See what it costs | `print(field.stats)`, `field.quality.describe()` |
 
 ## The ground (`GrassGround`)
@@ -199,14 +201,15 @@ A `.tres` to duplicate and edit in the inspector; a game keeps several (a meadow
 - **Shape:** `height_range` (0.25 to 0.8 m by default, right for an RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Blades in a clump are taller near its heart, lean out of it and share its shade.
 - **Colour:**
   - `base_color` and `tip_color`, with `color_variation`;
-  - `ground_tint` (how much of the ground's colour shows at the base) and `ground_color` (where the ground has no colour map);
+  - `ground_tint` (how much of the ground's colour the root wears, over the blade's own colour and texture: 1 = the root is the ground's colour), `ground_reach` (how far up the blade it reaches before giving way to the blade's colour: 1 = all along it, 0.3 = a short fade at the root) and `ground_color` (where the ground has no colour map);
   - `fade_to_ground` and `far_grass` (where the far grass and the game's ground meet, below);
   - `roughness`.
 - **Light:** `translucency` (light through the blades from behind, more at the thin tip), `root_shade`, `roundness` (a blade's normal turns out at its edges), `view_thicken` (blades seen edge-on widen, so a field never looks thin from the side).
 - **Wind:** `wind_response`, `flutter` (each blade's own shiver across the wind), `gust_lighten` (gusts lighten the tips and their shine, so waves read from far away).
 - **Ground under the grass:**
   - `under_grass` (0.6): how much the game's ground takes the grass's colour under the drawn blades, so what shows between them reads as more grass, not bare mottled ground;
-  - `under_relief` (0.35): how much of the ground's own light and dark it keeps there.
+  - `under_relief` (0.35): how much of the ground's own light and dark it keeps there;
+  - `under_shade` (0): how dark the blades' shade leaves the ground under them, as the bottom of a lawn is. Sunlit soil between the blades stops reading as bare patches, and `root_shade` only adds the shade past this one, so the roots wear the ground's colour unshaded twice.
 - **Meshes:** the kinds of blade (below).
 
 Every value is a shader uniform: another look, or a changed value, rebuilds nothing. Only other meshes, or other weights, build the field's meshes again.
@@ -367,12 +370,13 @@ ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 ```
 
 - `grasskit_ground_color(rgb, xz, grass_here)`:
-  - under the drawn blades, the ground takes the grass's colour by the look's `under_grass` and keeps `under_relief` of its own light and dark;
+  - under the drawn blades, the ground takes the grass's colour by the look's `under_grass`, keeps `under_relief` of its own light and dark, and lies in their shade (`under_shade`);
   - from where the blades fade, it goes to the colour the far grass fades to, so the edge of the drawn grass never shows.
 - `grasskit_painted_grass(xz)`: where the ground's density map grows grass (1 where nothing is painted, 0 outside the area). A path painted with the Grass brush can show the game's own soil.
 - `grasskit_ground_bands(xz, amount)`: pale bands where the gusts cross the ground.
+- `grasskit_under_cover(xz, grass_here)`: how much the drawn blades cover the ground there (1 under them, 0 where they have faded to the far colour). Damp with it what the blades would hide: the soil's shine against a low sun and its normal map's relief (`SPECULAR = 0.3 * (1.0 - cover * 0.9)`, `ROUGHNESS = mix(roughness, 1.0, cover)`, `NORMAL_MAP_DEPTH *= 1.0 - cover * 0.6`).
 
-The example's hills use all three.
+The example's hills use the first three.
 
 The values are global shader uniforms:
 - `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`;

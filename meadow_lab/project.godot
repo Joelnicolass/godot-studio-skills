@@ -39,16 +39,17 @@ enabled=PackedStringArray("res://addons/grass_kit/plugin.cfg", "res://addons/sky
 
 3d_physics/layer_1="ground"
 3d_render/layer_1="world"
-3d_render/layer_2="props"
+3d_render/layer_2="ground"
 
 [rendering]
 
 anti_aliasing/quality/use_taa=false
 scaling_3d/mode=2
+scaling_3d/mode.macos=2
 scaling_3d/scale=0.67
 scaling_3d/fsr_sharpness=0.25
 textures/default_filters/anisotropic_filtering_level=4
-lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 environment/volumetric_fog/volume_size=64
 environment/volumetric_fog/volume_depth=64

@@ -12,7 +12,7 @@ extends Camera3D
 @export var ground: MeadowGround
 ## The least height over the ground (m).
 @export var clearance_m := 0.35
-@export_range(1.0, 80.0, 0.1, "suffix:m") var distance_m := 4.2
+@export_range(1.0, 80.0, 0.1, "suffix:m") var distance_m := 7.5
 @export_range(-180.0, 180.0, 0.1, "suffix:°") var yaw_deg := 0.0
 @export_range(-80.0, 80.0, 0.1, "suffix:°") var pitch_deg := 5.0
 @export var distance_range := Vector2(2.5, 40.0)

@@ -1,10 +1,10 @@
 extends Node3D
 
 ## The meadow: a grandfather clock in a field of grass under a fir wood, with a volumetric sky, its
-## day and weather (SkyKit), the grass, the trees' wind, pollen, leaves and rain (GrassKit) and god
-## rays, glare and a lens (PostKit). The kits do not know each other; this script is the only place
-## that joins them: the clock reads the day's hour, and the rain key moves the weather, the wind and
-## the rain together. Every node is set up in the inspector; this only reacts to keys.
+## day and weather (SkyKit), the grass, the trees' wind, pollen, blown blades and rain (GrassKit)
+## and god rays, glare and a lens (PostKit). The kits do not know each other; this script is the
+## only place that joins them: the clock reads the day's hour, and the rain key moves the weather,
+## the wind and the rain together. Every node is set up in the inspector; this only reacts to keys.
 ##
 ## Space: calm, breeze, gale. R: rain on and off. F: a lightning strike. T: the next hour; Y: the
 ## day runs or stops. C: the firs' crowns on and off. 1 to 4: views. H: hide this help.
@@ -27,8 +27,8 @@ extends Node3D
 @export var hours := PackedFloat32Array([8.5, 12.5, 16.5, 18.4])
 ## The views of keys 1 to 4: yaw (°), pitch (°), distance (m), field of view (°).
 @export var views: Array[Vector4] = [
-	Vector4(0.0, 5.0, 4.2, 42.0),
-	Vector4(0.0, 1.0, 2.6, 35.0),
+	Vector4(0.0, 5.0, 7.5, 36.0),
+	Vector4(0.0, 3.0, 3.4, 35.0),
 	Vector4(-28.0, 8.0, 9.0, 50.0),
 	Vector4(0.0, 20.0, 22.0, 50.0),
 ]
@@ -46,6 +46,7 @@ var _rain_tween: Tween
 @onready var _camera: OrbitCamera = %Camera
 @onready var _rain: GrassWindParticles = %RainParticles
 @onready var _wind_particles: GrassWindParticles = %WindParticles
+@onready var _near_blades: GrassWindParticles = %NearBlades
 @onready var _help: Label = %Help
 @onready var _base_strength := _field.wind.strength
 @onready var _base_speed := _field.wind.speed
@@ -95,6 +96,7 @@ func _set_wind(step: int) -> void:
 	_field.wind.strength = _base_strength * wind_steps[step]
 	_field.wind.speed = _base_speed * wind_steps[step]
 	_wind_particles.amount_ratio = clampf(wind_steps[step], 0.25, 1.0)
+	_near_blades.amount_ratio = clampf(wind_steps[step], 0.15, 1.0)
 
 
 ## Brings the rain in (or out) over `seconds` (-1: rain_in_s), with its weather and wind.

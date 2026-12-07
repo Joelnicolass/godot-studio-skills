@@ -66,17 +66,22 @@ void fragment() {
 	float small = texture(patch_noise, xz / (patch_size_m * 0.17) + vec2(0.37, 0.71)).r;
 	float pick = smoothstep(0.38, 0.62, small);
 
-	vec3 soil;
-	vec3 soil_n;
-	vec3 soil_orm_v;
-	read_twice(soil_albedo, soil_normal, soil_orm, xz, soil_tile_m, pick, soil, soil_n, soil_orm_v);
-	vec3 floor_c;
-	vec3 floor_n;
-	vec3 floor_orm;
-	read_twice(forest_albedo, forest_normal, forest_orm, xz, forest_tile_m, 1.0 - pick, floor_c, floor_n, floor_orm);
-
 	float forest = texture(forest_mask, (xz - forest_area.xy) / forest_area.zw).r;
 	forest = smoothstep(0.15, 0.85, forest + (small - 0.5) * 0.5);
+
+	// Each set is read only where it shows: most of the meadow has no forest floor.
+	vec3 soil = vec3(0.0);
+	vec3 soil_n = vec3(0.0, 0.0, 1.0);
+	vec3 soil_orm_v = vec3(1.0);
+	if (forest < 1.0) {
+		read_twice(soil_albedo, soil_normal, soil_orm, xz, soil_tile_m, pick, soil, soil_n, soil_orm_v);
+	}
+	vec3 floor_c = vec3(0.0);
+	vec3 floor_n = vec3(0.0, 0.0, 1.0);
+	vec3 floor_orm = vec3(1.0);
+	if (forest > 0.0) {
+		read_twice(forest_albedo, forest_normal, forest_orm, xz, forest_tile_m, 1.0 - pick, floor_c, floor_n, floor_orm);
+	}
 
 	vec3 ground = mix(soil * soil_tint.rgb, floor_c * forest_tint.rgb, forest);
 	ground *= 1.0 + (big - 0.5) * 2.0 * patch_amount;
@@ -84,10 +89,12 @@ void fragment() {
 	vec3 colour = grasskit_ground_color(ground, xz, grass);
 	ALBEDO = colour * (1.0 + grasskit_ground_bands(xz, gust_bands));
 
+	// Under the drawn blades the soil does not shine against the low sun, and its relief is hidden.
+	float cover = grasskit_under_cover(xz, grass);
 	vec3 orm = mix(soil_orm_v, floor_orm, forest);
 	AO = orm.r;
-	ROUGHNESS = orm.g;
-	SPECULAR = 0.3;
+	ROUGHNESS = mix(orm.g, 1.0, cover);
+	SPECULAR = 0.3 * (1.0 - cover * 0.9);
 	NORMAL_MAP = normalize(mix(soil_n, floor_n, forest)) * 0.5 + 0.5;
-	NORMAL_MAP_DEPTH = normal_strength;
+	NORMAL_MAP_DEPTH = normal_strength * (1.0 - cover * 0.6);
 }

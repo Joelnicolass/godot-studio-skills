@@ -10,7 +10,7 @@
 script = ExtResource("1_kind")
 resource_name = "tall_tuft_a"
 mesh = ExtResource("2_mesh")
-weight = 2.0
+weight = 1
 size = 1.35
 map_name = &"tall"
 albedo_texture = ExtResource("3_albedo")

@@ -10,7 +10,7 @@
 script = ExtResource("1_kind")
 resource_name = "bermuda_seedling"
 mesh = ExtResource("2_mesh")
-weight = 1.5
+weight = 0.75
 size = 0.5
 albedo_texture = ExtResource("3_albedo")
 normal_texture = ExtResource("4_normal")

@@ -41,11 +41,17 @@ func _initialize() -> void:
 		day.hour = hour
 	day.running = false
 	camera.drift_deg_s = 0.0
+	# The window stays on top: a mouse or a key over it must not move the camera or the weather.
+	camera.set_process_unhandled_input(false)
+	meadow.set_process_unhandled_key_input(false)
 	if dry:
 		meadow.call(&"_set_rain", false, 0.0)
 	if freeze:
 		field.wind.time_override = FREEZE_AT_S
-	print("MEADOW SHOT renderer: %s" % RenderingServer.get_current_rendering_method())
+	var upscalers := ["bilinear", "FSR 1", "FSR 2", "MetalFX spatial", "MetalFX temporal"]
+	var method := RenderingServer.get_current_rendering_method()
+	var upscaler: String = upscalers[root.scaling_3d_mode]
+	print("MEADOW SHOT renderer: %s, %s at %.2f" % [method, upscaler, root.scaling_3d_scale])
 	for view in views:
 		var index := int(view) - 1
 		var settings: Vector4 = (meadow.get(&"views") as Array)[index]
