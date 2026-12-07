@@ -470,18 +470,20 @@ func _write_globals(delta: float) -> void:
 	var sun_dir := NO_SUN
 	var sun_energy := 0.0
 	var sun_color := Vector4(1.0, 0.9, 0.75, 0.0)
+	var sun_tint := Color.WHITE
 	if light != null:
 		sun_dir = light.global_basis.z.normalized()
-		sun_energy = light.light_energy if light.is_visible_in_tree() else 0.0
-		sun_color = SkyGlobals.linear(light.light_color, deg_to_rad(light.light_angular_distance))
+		sun_tint = _sky_color(light)
+		sun_energy = _sky_energy(light)
+		sun_color = SkyGlobals.linear(sun_tint, deg_to_rad(light.light_angular_distance))
 	var moon_dir := -sun_dir
 	var moon_energy := 0.0
 	var moon_color := Vector4(0.55, 0.65, 1.0, 0.0)
 	var moon_lamp := moon_light()
 	if moon_lamp != null:
 		moon_dir = moon_lamp.global_basis.z.normalized()
-		moon_energy = moon_lamp.light_energy if moon_lamp.is_visible_in_tree() else 0.0
-		moon_color = SkyGlobals.linear(moon_lamp.light_color, deg_to_rad(moon_lamp.light_angular_distance))
+		moon_energy = _sky_energy(moon_lamp)
+		moon_color = SkyGlobals.linear(_sky_color(moon_lamp), deg_to_rad(moon_lamp.light_angular_distance))
 	var moved := SkyGlobals.write(&"skykit_sun", Vector4(sun_dir.x, sun_dir.y, sun_dir.z, sun_energy), _written)
 	moved = SkyGlobals.write(&"skykit_sun_color", sun_color, _written) or moved
 	moved = (
@@ -490,7 +492,7 @@ func _write_globals(delta: float) -> void:
 	moved = SkyGlobals.write(&"skykit_moon_color", moon_color, _written) or moved
 	_moved = _moved or moved
 	var moon_light := Color(moon_color.x, moon_color.y, moon_color.z) * moon_energy
-	_write_air(light, sun_dir, sun_energy, moon_dir, moon_light)
+	_write_air(light, sun_tint, sun_dir, sun_energy, moon_dir, moon_light)
 	_since_refresh += delta
 	if _since_shader < AFTER_SHADER_S[-1]:
 		var before := _since_shader
@@ -512,7 +514,9 @@ func _write_globals(delta: float) -> void:
 
 # The air the clouds see (skykit_air, skykit_air_light, skykit_sun_space): the first background's
 # light (SkyLayer._sky_light) when the sun or the moon moved, the Environment's fog every frame.
-func _write_air(light: DirectionalLight3D, sun_dir: Vector3, sun_energy: float, moon_dir: Vector3, moon: Color) -> void:
+func _write_air(
+	light: DirectionalLight3D, sun_tint: Color, sun_dir: Vector3, sun_energy: float, moon_dir: Vector3, moon: Color
+) -> void:
 	var moved := (
 		_air_dirty
 		or sun_dir.angle_to(_air_sun) > AIR_RADIANS
@@ -545,17 +549,38 @@ func _write_air(light: DirectionalLight3D, sun_dir: Vector3, sun_energy: float, 
 	var above: Color = _air["above"]
 	SkyGlobals.write(&"skykit_air", Vector4(horizon.r, horizon.g, horizon.b, fog), _written)
 	SkyGlobals.write(&"skykit_air_light", Vector4(above.r, above.g, above.b, 0.0), _written)
-	var space := _sun_in_space(light, sun_dir, sun_energy)
+	var space := _sun_in_space(light, sun_tint, sun_dir, sun_energy)
 	SkyGlobals.write(&"skykit_sun_space", Vector4(space.x, space.y, space.z, float(_air["adapt"])), _written)
+
+
+# A light's colour and energy as the sky takes them: a SkyDayCycle's lights as they are before its
+# weather dims them (the clouds above the cover are in full sun), any other light as it is.
+func _sky_color(light: DirectionalLight3D) -> Color:
+	var cycle := _cycle_turning(light)
+	return cycle.clear_color(light) if cycle != null else light.light_color
+
+
+func _sky_energy(light: DirectionalLight3D) -> float:
+	var cycle := _cycle_turning(light)
+	if cycle != null:
+		return cycle.clear_energy(light)
+	return light.light_energy if light.is_visible_in_tree() else 0.0
+
+
+func _cycle_turning(light: DirectionalLight3D) -> SkyDayCycle:
+	_look_around()
+	if is_instance_valid(_found_cycle) and _found_cycle.is_inside_tree() and _found_cycle.turns(light):
+		return _found_cycle
+	return null
 
 
 # The sun's light before the air: what reaches the ground (the light's colour and energy) with the
 # air's share given back. Low, the air's share is too uncertain: the last one is kept.
-func _sun_in_space(light: DirectionalLight3D, sun_dir: Vector3, sun_energy: float) -> Vector3:
+func _sun_in_space(light: DirectionalLight3D, tint: Color, sun_dir: Vector3, sun_energy: float) -> Vector3:
 	if light == null:
 		return Vector3.ZERO
 	if sun_dir.y > SUN_SPACE_HEIGHT:
-		var lit := light.light_color.srgb_to_linear() * sun_energy
+		var lit := tint.srgb_to_linear() * sun_energy
 		if _space_dir == Vector3.ZERO or sun_dir.angle_to(_space_dir) > AIR_RADIANS:
 			_space_dir = sun_dir
 			_space_air = SkyAir.through(sun_dir)

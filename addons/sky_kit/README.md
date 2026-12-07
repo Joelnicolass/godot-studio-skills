@@ -22,7 +22,7 @@ Todo corre en Compatibility (WebGL 2), Forward+ y Mobile, también las nubes vol
 | Nubes | Nada (una textura panorámica que no se mueve) | Mantos de nubes 2D en cuatro estilos (realista, toon, pintado, pixel), nubes volumétricas (de cúmulos a cumulonimbos con yunque), nubes de malla, todas desde una sola forma de nubes, llevadas por un solo viento, que se forman y se deshacen mientras avanzan |
 | Sombras de las nubes | Nada | Sombras que caen bajo sus nubes y se mueven con ellas, en todos los materiales, en todos los renderers |
 | Volar a través de las nubes | Niebla volumétrica (solo Forward+, no son nubes) | `SkyCloudPass`: las nubes volumétricas del cielo dibujadas delante del mundo |
-| Clima | Nada | Cobertura y tormenta que cambian con el tiempo, rayos en el cielo con una luz de destello y la demora del trueno, iguales en todas las máquinas |
+| Clima | Nada | Cobertura y tormenta que cambian con el tiempo, un cielo cubierto que apaga el sol y lo vuelve gris, una tormenta que espesa la niebla, rayos en el cielo con una luz de destello y la demora del trueno, iguales en todas las máquinas |
 | Rayos de sol en el cielo | Niebla volumétrica (solo Forward+) | `SkyRays`: haces de luz de sol por los huecos de las nubes, en el cielo, en todos los renderers |
 | `ProceduralSkyMaterial`, `PhysicalSkyMaterial` | Un degradado, o un cielo físico, con un disco de sol | Lo mismo, más la luna con fases, estrellas, auroras, planetas, nebulosas, colinas en el horizonte y bruma, en un shader que podés apilar y hornear |
 | Un shader de cielo propio | Un shader por Environment, escrito a mano; cualquier `TIME` o cambio de uniform vuelve a renderizar los reflejos | Una pila de capas en el inspector, cada una un `.gdshaderinc` que podés leer; el tiempo, el sol y el viento le llegan como uniforms globales, así el cielo se mueve en cada frame y los reflejos lo siguen al ritmo que elijas |
@@ -176,9 +176,12 @@ Los reflejos se dibujan a `reflections_size` (64) y, por defecto, repartidos en 
 | Luz: `sun_energy` (1), `moon_energy` (0.15), `light_step` (0°: las luces se mueven de a pasos de esta cantidad de grados, para sombras que no se deslizan) | |
 | Lugar: `latitude` (35°), `season` (0: un equinoccio, ±23.44 los solsticios), `north` | |
 | Luna: `moon_start` (0.5: llena el día 0), `month_days` (29.53) | |
+| Clima: `weather: SkyWeather` (vacío: el clima no cambia nada acá), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | La cobertura del clima pasada 0.5 baja las luces hasta `overcast_light` en 1 y las lleva hacia `overcast_color`; una tormenta espesa la niebla hasta `storm_fog` veces. El cielo conserva el sol despejado (las nubes por encima de la cobertura están a pleno sol) |
 | `clock: SkyClock`, `day: int` | El núcleo, y los días enteros desde el comienzo |
 | `sync(seconds, start_hour = 12)` | Pone el reloj a partir de los segundos desde un comienzo compartido |
 | `is_day()`, `drawn_palette()`, `sun_light()`, `environment()` | |
+| `overcast()`, `fog_density()` | Cuánto tapa la luz el clima (0 a 1), y la densidad de niebla que recibe el Environment ahora |
+| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Si una luz es su sol o su luna, y esa luz antes del clima (con lo que un `SkyComposer` ilumina el cielo) |
 | Señales | `sunrise`, `sunset`, `new_day(day)` (no en el editor) |
 | Editor | Avisos: sin sol, la luna es el sol, una paleta que ajusta el Environment y no hay ninguno, otro ciclo del día |
 
@@ -313,6 +316,7 @@ Cualquier shader puede hacer `#include "res://addons/sky_kit/shaders/sky_globals
 | Sombras de las nubes en el suelo | Un `SkyCloudShadows`, con una capa de nubes que proyecte sombras |
 | Que caigan solo en tu shader de terreno | `on_everything = false` y `skykit_cloud_light_at()` en su `light()` |
 | Una tormenta que se acerca | `SkyWeather.change_to(0.95, 1.0, 20.0)` y una receta con `SkyLightning` |
+| Un día gris, cubierto, de luz suave | `SkyDayCycle.weather` = el `SkyWeather`, con su cobertura arriba de 0.5; `storm_fog` entre 2 y 4 para una niebla más espesa en una tormenta |
 | Un cielo que se despeja, o que se nubla | `SkyWeather.change_to(0.1, 0.0, 60.0)` o `change_to(0.9, 0.0, 60.0)`: todos los mantos lo siguen |
 | Un manto que el clima no toca (un cirro alto) | `cover_from = OWN` en esa capa |
 | Nubes más vivas o más tranquilas | `SkyComposer.cloud_evolution` (2: una nube cambia en un minuto; 0: nunca) y `wind` |
@@ -338,6 +342,7 @@ Cualquier shader puede hacer `#include "res://addons/sky_kit/shaders/sky_globals
 - **La luz del destello** tiene que tener su Sky Mode en Light Only, o el cielo la toma por el sol.
 - **Precalentá el cielo** detrás de una pantalla de carga en la web: el primer frame lo compila.
 - **Las nubes volumétricas y el tonemapper.** Sus cimas brillantes y sus bases grises necesitan lugar: usá ACES o AgX (Linear recorta las cimas en blanco), y una niebla exponencial fina (densidad de unos 0.00003) para que las nubes lejanas y el suelo lejano se mezclen en el mismo aire.
+- **Un día cubierto.** Dale el `SkyWeather` al `SkyDayCycle`: pasada una cobertura de 0.5 el sol se apaga y se vuelve gris, así las sombras se suavizan, y las nubes del cielo conservan su luz. `SkyCloudShadows` oscurece la luz que queda: con el cielo cerrado bajá su `darkness`, o el suelo queda el doble de oscuro.
 - **El color de la niebla.** Con un cielo de los colores del día, `fog_follows_horizon` mezcla el suelo lejano con el horizonte; con `SkyAtmosphere`, en cambio, dale a la niebla del Environment algo de perspectiva aérea.
 
 ## Fuentes
