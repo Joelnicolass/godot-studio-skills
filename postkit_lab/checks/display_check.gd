@@ -53,10 +53,9 @@ func _ready() -> void:
 	var post := example.get_node("%PostStack") as PostStack
 	(example.get_node("%Camera") as Camera3D).position = Vector3(0.0, 1.7, 52.0)
 	var env := (example.get_node("Environment") as WorldEnvironment).environment
-	var look := post.material()
-	look.set_shader_parameter(&"speed_blur_length", 0.0)
-	look.set_shader_parameter(&"speed_blur_inner", 0.0)
-	look.set_shader_parameter(&"speed_blur_outer", 0.0001)
+	post.set_look_value(&"speed_blur_length", 0.0)
+	post.set_look_value(&"speed_blur_inner", 0.0)
+	post.set_look_value(&"speed_blur_outer", 0.0001)
 	print("DISPLAY renderer: %s" % RenderingServer.get_current_rendering_method())
 	for i in CASES.size():
 		var setup := CASES[i]

@@ -12,7 +12,7 @@ extends SceneTree
 
 const SCENE := "res://addons/post_kit/examples/minimal/minimal.tscn"
 const BOOM := preload("res://addons/post_kit/kicks/boom.tres")
-const NAMES: Array[String] = ["dof", "speed_blur", "glare", "shockwaves", "god_rays", "ao", "lens"]
+const NAMES: Array[String] = ["dof", "speed_blur", "glare", "shockwaves", "god_rays", "ao", "lens", "contact_shadows"]
 ## Pixels an effect must change, at least (every second pixel is read).
 const MIN_CHANGED := 40
 const STEP := 2

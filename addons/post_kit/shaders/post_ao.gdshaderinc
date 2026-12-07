@@ -1,8 +1,10 @@
 // Cheap depth-only ambient occlusion: contact darkening where things meet (a crate on the floor, a
 // post in the ground). A few taps in a disk of a fixed size in meters around the point, rebuilt from
 // depth with a normal from screen derivatives; a per-pixel rotation hides the banding. After the
-// "Alchemy" AO estimator (McGuire et al. 2011), cut down to what WebGL 2 can afford. In Forward+,
-// Godot's own SSAO (Environment) looks better for the same job.
+// "Alchemy" AO estimator (McGuire et al. 2011), cut down to what WebGL 2 can afford. Drawn by the
+// shade pass (post_shade.gdshader), it darkens the light other than the sun's (post_sun.gdshaderinc),
+// as Godot's SSAO does with its light_affect at 0; Godot's SSAO looks better but needs Forward+ and
+// its normal pass, which draws every opaque thing again.
 
 const int POSTKIT_AO_TAPS = 6;
 
@@ -16,6 +18,9 @@ uniform float ao_intensity : hint_range(0.0, 4.0, 0.05) = 1.0;
 uniform float ao_bias : hint_range(0.0, 0.05, 0.0005) = 0.005;
 // Beyond this distance the occlusion fades out, in meters.
 uniform float ao_max_distance_m : hint_range(1.0, 200.0, 0.5) = 45.0;
+// How much it darkens the sun's light too (0: only the rest of the light, as Godot's SSAO does by
+// default; 1: all of it).
+uniform float ao_light_affect : hint_range(0.0, 1.0, 0.01) = 0.0;
 group_uniforms;
 
 // 0..1: how much light is lost at the point p with normal n (0 = fully open). The normal comes from

@@ -61,9 +61,11 @@ func drop(stack: PostStack) -> void:
 	holder.free()
 
 
-## The value a switch of the pass has now.
+## The value a switch has now in the pass that draws its effect.
 func switch_of(stack: PostStack, effect: PostStack.Effect) -> bool:
-	return stack.material().get_shader_parameter(PostStack.SWITCHES[effect])
+	var shade := effect == PostStack.Effect.AO or effect == PostStack.Effect.CONTACT_SHADOWS
+	var drawn := stack.shade_material() if shade else stack.material()
+	return drawn.get_shader_parameter(PostStack.SWITCHES[effect])
 
 
 func frames(count: int) -> void:

@@ -1,7 +1,7 @@
 extends "res://addons/post_kit/tests/post_test.gd"
 
 ## The minimal example runs as a person would use it: its stack has its camera and its sun and no warning, the
-## camera runs down the road and feeds the speed blur, keys 1-7 and Q / W / E change the effects, Space booms, and a
+## camera runs down the road and feeds the speed blur, keys 1-8 and Q / W / E change the effects, Space booms, and a
 ## click on the ground fires a blast there (a click on the sky fires none).
 
 const EXAMPLE := "res://addons/post_kit/examples/minimal/minimal.tscn"
