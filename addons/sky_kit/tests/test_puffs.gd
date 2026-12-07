@@ -232,3 +232,18 @@ func test_node_look_and_cleanup() -> void:
 	puffs.free()
 	holder.get_parent().remove_child(holder)
 	holder.free()
+
+
+func test_a_kit_profile_in_a_game_scene() -> void:
+	var holder := Node3D.new()
+	tree.root.add_child(holder)
+	var puffs := SkyCloudPuffs3D.new()
+	holder.add_child(puffs)
+	puffs.profile = load("res://addons/sky_kit/puffs/storm.tres") as SkyPuffProfile
+	check(warns(puffs, "The profile is the kit's storm.tres"), "a game's scene with the kit's profile is warned")
+	puffs.profile = puffs.profile.duplicate(true)
+	check(not warns(puffs, "The profile"), "a copy is not")
+	puffs.profile = SkyPuffProfile.cumulus()
+	check(not warns(puffs, "The profile"), "nor one made in code")
+	tree.root.remove_child(holder)
+	holder.free()

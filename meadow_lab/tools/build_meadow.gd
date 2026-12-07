@@ -217,7 +217,11 @@ func _build() -> void:
 	var composer = Node.new()
 	composer.name = "SkyComposer"
 	composer.set_script(load("res://addons/sky_kit/nodes/sky_composer.gd"))
-	composer.recipe = load("res://addons/sky_kit/recipes/volumetric_day.tres")
+	# The lab's copy of the kit's volumetric_day: the kit's own recipe is shared by every project.
+	var sky_recipe = load("res://sky/meadow_sky.tres")
+	if sky_recipe == null:
+		push_error("build_meadow: res://sky/meadow_sky.tres is missing; the sky would be the kit's clear_day")
+	composer.recipe = sky_recipe
 	composer.sun = sun
 	composer.camera = camera
 	composer.world_environment = world
@@ -234,7 +238,7 @@ func _build() -> void:
 	var day = Node.new()
 	day.name = "SkyDayCycle"
 	day.set_script(load("res://addons/sky_kit/nodes/sky_day_cycle.gd"))
-	day.palette = load("res://addons/sky_kit/palettes/earth.tres")
+	# No palette: its own copy of the kit's earth.
 	day.sun = sun
 	day.world_environment = world
 	day.hour = 17.1

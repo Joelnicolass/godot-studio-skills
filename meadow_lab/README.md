@@ -2,7 +2,7 @@
 
 - **What it is:** a photoreal scene with no game. A grandfather clock stands in a meadow ringed by a fir wood, with candles lit round it, low mist over the grass and rain falling. The day runs from late afternoon, an hour every 10 seconds, so the sun sets behind the trees and the candles take over. It puts the kits together, plus what Godot brings:
   - **GrassKit:** the grass, with photo blades and scanned tufts, painted maps for density, height, dry and tall patches, and a wind marked in waves. Each blade rises out of the ground: its root wears the ground's baked colour and fades into its own going up, and the ground between the blades lies in their shade. The same wind moves the firs, the pollen, the leaves and blades blown past the lens, and the candles' flames and sparks. **Fit crown** lights each fir's crown as one volume.
-  - **SkyKit:** volumetric clouds, the day, rain and lightning, and the clouds' shadows on the ground.
+  - **SkyKit:** volumetric clouds, the day, rain and lightning, and the clouds' shadows on the ground. The sky is the lab's copy of the kit's `volumetric_day` (`sky/meadow_sky.tres`); the day cycle has no palette, so it uses its own copy of `earth`.
   - **PostKit:** god rays, glare and a strong vignette.
   - **MistKit:** low mist among the grass, in banks that a wind of its own carries and that change shape as they go. It goes round the clock and each candleholder (a `MistStirrer3D` at each foot, with an effect of the lab's own in `mist/`), and the candles light it at night.
   - **Godot:** FSR 2, volumetric fog and the camera's depth of field, which starts a few metres past the clock and grows slowly. The fog near the camera is volumetric and lit by the sun, so the trees' shadows show in it as shafts.

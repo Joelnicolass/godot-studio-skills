@@ -500,8 +500,9 @@ install_addon() {
     sky_kit)
       copy_one_addon "$project" "sky_kit"
       echo
-      echo "Enable the SkyKit plugin (no autoload). Add a SkyComposer with a recipe from addons/sky_kit/recipes/ (it draws the WorldEnvironment's sky) and a SkyDayCycle"
-      echo "with a palette for the day; scrub its hour in the inspector to see sunrise, noon and night. Start from addons/sky_kit/examples/minimal."
+      echo "Enable the SkyKit plugin (no autoload). Add a SkyComposer with a recipe from addons/sky_kit/recipes/, made unique (Make Unique (Recursive) in the"
+      echo "inspector: the kit's file is shared), to draw the WorldEnvironment's sky, and a SkyDayCycle (its own copy of the earth palette); scrub its hour in the"
+      echo "inspector to see sunrise, noon and night. Start from addons/sky_kit/examples/minimal."
       ;;
     mist_kit)
       copy_one_addon "$project" "mist_kit"

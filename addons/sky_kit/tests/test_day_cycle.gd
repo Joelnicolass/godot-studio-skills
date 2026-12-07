@@ -478,3 +478,30 @@ func test_the_storm_fog() -> void:
 	cycle.world_environment = null
 	empty.free()
 	drop_cycle(cycle)
+
+
+func test_a_kit_palette_in_a_game_scene() -> void:
+	var kit_palette := load("res://addons/sky_kit/palettes/earth.tres") as SkyPalette
+	var cycle := cycle_in_tree(kit_palette)
+	var warned := cycle._get_configuration_warnings()
+	check(
+		warned.size() == 1 and warned[0].contains("earth.tres") and warned[0].contains("leave palette empty"),
+		"a game's scene with the kit's palette is warned: %s" % [warned]
+	)
+	cycle.palette = kit_palette.duplicate(false)
+	warned = cycle._get_configuration_warnings()
+	check(
+		warned.size() == 1 and warned[0].contains("earth.tres"),
+		"made unique without its curves, they are the kit's: %s" % [warned]
+	)
+	cycle.palette = load("res://addons/sky_kit/palettes/toon.tres") as SkyPalette
+	warned = cycle._get_configuration_warnings()
+	check(
+		warned.size() == 1 and warned[0].contains("toon.tres") and not warned[0].contains("leave palette empty"),
+		"another palette of the kit's: no word of leaving it empty (that is earth): %s" % [warned]
+	)
+	cycle.palette = kit_palette.duplicate(true)
+	check(cycle._get_configuration_warnings().is_empty(), "a whole copy is not warned")
+	cycle.palette = null
+	check(cycle._get_configuration_warnings().is_empty(), "nor its own copy of earth")
+	drop_cycle(cycle)

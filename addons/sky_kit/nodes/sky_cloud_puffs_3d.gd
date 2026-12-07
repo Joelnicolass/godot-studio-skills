@@ -27,6 +27,8 @@ enum Cover {
 ## Over this many puffs the field is heavy for a phone or the web.
 const MANY_PUFFS := 20000
 const SHADER := preload("res://addons/sky_kit/shaders/sky_cloud_puff.gdshader")
+# Warns about one of the kit's own files used as it is in a game's scene.
+const KIT_FILES := preload("res://addons/sky_kit/core/sky_kit_files.gd")
 
 # Hands out the seeds of fields left at rng_seed 0 (two fresh generators made in the same
 # microsecond would share one).
@@ -252,8 +254,11 @@ func _get_configuration_warnings() -> PackedStringArray:
 		var root := get_tree().edited_scene_root if Engine.is_editor_hint() else get_tree().current_scene
 		if root != null and root.find_children("*", "Camera3D", true, false).is_empty():
 			out.append("No Camera3D in the scene to follow: the clouds stay around this node.")
-	if not global_basis.is_equal_approx(Basis()):
+	if is_inside_tree() and not global_basis.is_equal_approx(Basis()):
 		out.append("Turning or scaling this node changes nothing: the clouds stay level.")
+	var kit_file := KIT_FILES.warning(self, profile, "profile")
+	if not kit_file.is_empty():
+		out.append(kit_file)
 	return out
 
 

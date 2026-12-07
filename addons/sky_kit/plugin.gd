@@ -5,7 +5,8 @@ extends EditorPlugin
 ## show in Create Node and in the FileSystem without the plugin. A new SkyComposer added to a scene
 ## gets its own copy of recipes/clear_day.tres to edit, a new SkyDayCycle its own copy of
 ## palettes/earth.tres, a new SkyCloudPuffs3D its own cumulus profile. Selecting one of its nodes
-## checks its warnings again (its sun, its environment or its deck may have changed).
+## checks its warnings again (its sun, its environment or its deck may have changed), and so does
+## saving a scene or opening another (one of the kit's files is warned about only out of the kit).
 ##
 ## Enabling the plugin, and every time the editor starts with it, adds SkyKit's global shader
 ## uniforms to Project Settings > Shader Globals (the time, the sun, the moon, the day's palette),
@@ -29,15 +30,37 @@ func _enter_tree() -> void:
 		ProjectSettings.save()
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	get_tree().node_added.connect(_on_node_added)
+	scene_saved.connect(_on_scene_saved)
+	scene_changed.connect(_on_scene_changed)
 
 
 func _exit_tree() -> void:
 	EditorInterface.get_selection().selection_changed.disconnect(_on_selection_changed)
 	get_tree().node_added.disconnect(_on_node_added)
+	scene_saved.disconnect(_on_scene_saved)
+	scene_changed.disconnect(_on_scene_changed)
 
 
 func _on_selection_changed() -> void:
 	for node in EditorInterface.get_selection().get_selected_nodes():
+		if _is_kit_node(node):
+			node.update_configuration_warnings()
+
+
+# Saved under a new path (an example saved into the game): the scene's kit nodes check again.
+func _on_scene_saved(_path: String) -> void:
+	_check_scene()
+
+
+func _on_scene_changed(_root: Node) -> void:
+	_check_scene()
+
+
+func _check_scene() -> void:
+	var root := EditorInterface.get_edited_scene_root()
+	if root == null:
+		return
+	for node: Node in [root] + root.find_children("*", "", true, false):
 		if _is_kit_node(node):
 			node.update_configuration_warnings()
 
