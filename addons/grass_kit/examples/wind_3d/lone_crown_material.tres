@@ -1,12 +1,16 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
 
 [ext_resource type="Shader" path="res://addons/grass_kit/wind/sway_leaves.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://addons/grass_kit/examples/wind_3d/leaves.png" id="2_leaves"]
 
 [resource]
 resource_name = "lone_crown_material"
 shader = ExtResource("1_shader")
-shader_parameter/tint = Color(0.5, 0.62, 0.25, 1)
+shader_parameter/albedo_texture = ExtResource("2_leaves")
+shader_parameter/tint = Color(1, 0.9, 0.55, 1)
 shader_parameter/branch_sway = 0.2
 shader_parameter/branch_reach_m = 1.2
 shader_parameter/flutter = 0.12
 shader_parameter/gust_lighten = 0.3
+shader_parameter/crown_center = Vector3(0.069658, 2.815390, -0.114372)
+shader_parameter/crown_size = Vector3(3.319415, 3.016296, 3.186538)

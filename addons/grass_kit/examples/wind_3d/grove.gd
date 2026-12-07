@@ -4,10 +4,18 @@ extends Node3D
 ## GrassKit's wind on props: a grove of trees and bushes drawn in MultiMeshes (one per part), each
 ## instance carrying its kind's GrassSway, so a tree's trunk and crown, two materials, bend as one;
 ## and a lone tree drawn on its own, whose materials are listed in the trees' GrassSway (`materials`),
-## so the same numbers move it. It builds them in the editor too, and again when a GrassSway changes
-## or with Rebuild, so the sway shows without running the game. The meshes are made here with their
-## foot at the origin: the sway bends a model from its foot. Its children are all generated (none
-## is saved with the scene).
+## so the same numbers move it. The trees' crowns are cards of leaves, lit as one volume: built
+## here, so their crown is fitted here too (GrassCrown.fit on each crown material; a tree in a scene
+## gets it from «Fit crown» in the inspector). It builds them in the editor too, and again when a
+## GrassSway changes or with Rebuild, so the sway shows without running the game. The meshes are made
+## here with their foot at the origin: the sway bends a model from its foot. Its children are all
+## generated (none is saved with the scene).
+
+## The trees' crown: cards of leaves around this centre, filling a ball of this size (m).
+const CROWN_CENTER := Vector3(0.0, 2.75, 0.0)
+const CROWN_SIZE := Vector3(2.4, 2.0, 2.4)
+const CROWN_CARDS := 110
+const CARD_M := 0.85
 
 ## How the trees move: their trunk and crown share it (the lone tree's materials are in its list).
 @export var tree_sway: GrassSway:
@@ -25,6 +33,12 @@ extends Node3D
 ## The lone tree's materials: tree_sway writes its numbers to them (they are in its `materials`).
 @export var lone_trunk_material: ShaderMaterial
 @export var lone_crown_material: ShaderMaterial
+## Each crown of cards lit as one volume (its material's crown fitted to the cards); off, each card
+## catches the light on its own.
+@export var crowns := true:
+	set(value):
+		crowns = value
+		_fit_crowns()
 @export_range(0, 400, 1) var trees := 24
 @export_range(0, 800, 1) var bushes := 60
 ## Half size of the square they stand in (m).
@@ -33,6 +47,8 @@ extends Node3D
 @export var layout_seed := 7
 ## Builds the grove again (after changing a count, a material or the seed).
 @export_tool_button("Rebuild", "Reload") var rebuild_button := rebuild
+
+var _crown_mesh: Mesh
 
 
 func _ready() -> void:
@@ -49,7 +65,9 @@ func _build() -> void:
 		remove_child(child)
 		child.queue_free()
 	var trunk := _foot_at_origin(_cylinder(0.12, 0.2, 2.2), 1.1)
-	var crown := _foot_at_origin(_sphere(1.1, 2.0), 2.6)
+	var crown := card_crown(CROWN_CARDS, CROWN_CENTER, CROWN_SIZE, CARD_M, layout_seed)
+	_crown_mesh = crown
+	_fit_crowns()
 	var bush := _foot_at_origin(_sphere(0.6, 0.8), 0.4)
 	var layout := RandomNumberGenerator.new()
 	layout.seed = layout_seed
@@ -67,6 +85,17 @@ func _build() -> void:
 		model.material_override = part[1]
 		lone.add_child(model)
 	add_child(lone)
+
+
+## Each crown material gets the crown of the cards (or none, with `crowns` off).
+func _fit_crowns() -> void:
+	for material in [crown_material, lone_crown_material]:
+		if material == null or _crown_mesh == null:
+			continue
+		if crowns:
+			GrassCrown.fit(material, _crown_mesh)
+		else:
+			GrassCrown.write(material, AABB())
 
 
 func _draw(mesh: Mesh, material: Material, spots: Array[Transform3D], sway: GrassSway) -> void:
@@ -107,6 +136,51 @@ func _watch(old: GrassSway, new: GrassSway) -> void:
 func _on_sway_changed() -> void:
 	if is_inside_tree():
 		_build()
+
+
+## A crown of `cards` cards of leaves (`card_m` wide), spread through a ball of `size` around
+## `center`, more of them toward its rim, each turned its own way: like the crown of a tree from a
+## pack, which lights card by card until its material gets a crown.
+static func card_crown(cards: int, center: Vector3, size: Vector3, card_m: float, pattern: int) -> ArrayMesh:
+	var spread := RandomNumberGenerator.new()
+	spread.seed = pattern
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for _card in cards:
+		var toward := Vector3(spread.randfn(), spread.randfn(), spread.randfn()).normalized()
+		var at := center + toward * lerpf(0.3, 1.0, sqrt(spread.randf())) * size * 0.5
+		var facing := Vector3(spread.randfn(), spread.randfn(), spread.randfn()).normalized()
+		var up := Vector3.UP if absf(facing.y) < 0.95 else Vector3.RIGHT
+		var right := up.cross(facing).normalized()
+		var top := facing.cross(right)
+		var turn := spread.randf() * TAU
+		var half := card_m * 0.5 * spread.randf_range(0.8, 1.2)
+		var x := (right * cos(turn) + top * sin(turn)) * half
+		var y := (top * cos(turn) - right * sin(turn)) * half
+		var first := vertices.size()
+		# Seen from the side its normal points to, clockwise (Godot's front face): top left, top
+		# right, bottom right, bottom left.
+		for corner: Array in [
+			[-1.0, 1.0, Vector2(0, 0)],
+			[1.0, 1.0, Vector2(1, 0)],
+			[1.0, -1.0, Vector2(1, 1)],
+			[-1.0, -1.0, Vector2(0, 1)]
+		]:
+			vertices.append(at + x * float(corner[0]) + y * float(corner[1]))
+			normals.append(facing)
+			uvs.append(corner[2])
+		indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 static func _cylinder(top_m: float, bottom_m: float, height_m: float) -> CylinderMesh:

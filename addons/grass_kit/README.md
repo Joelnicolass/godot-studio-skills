@@ -6,6 +6,7 @@ Pasto para mundos 3D, dibujado en la GPU alrededor de la cámara:
 - **Distancia:** las celdas cercanas tienen más hojas, las lejanas menos y más anchas, y nada salta.
 - **El suelo:** sale de los colliders del juego: alturas exactas, la pendiente y la normal por la que crecen las hojas.
 - **El viento:** un viento compartido las mueve, y el suelo, los árboles o las partículas del juego pueden leer el mismo viento.
+- **Copas de un solo volumen:** un árbol cuya copa son tarjetas de hojas se ilumina como una sola bola, con un lado de luz y uno de sombra, en vez de tarjeta por tarjeta.
 - **Las hojas:** la hoja propia del kit, o cualquier malla con texturas PBR, mezcladas por peso.
 
 No tiene red, reglas de juego ni autoload, y GrassKit no depende de ningún otro kit.
@@ -277,7 +278,80 @@ for i in spots.size():
 
 **Partículas de viento.** Poné `wind/wind_particles.tscn` debajo de la cámara: polen, hojitas y estelas que nacen en una caja alrededor de ella, en el espacio del mundo (la cámara las atraviesa), van a la deriva con el empuje del viento y se ven más en una ráfaga. La caja gira con el rumbo de la cámara, nunca con su inclinación, así una cámara que mira hacia abajo no la pierde; las estelas miran a la cámara. Su raíz, un `GrassWindParticles`, fija para los tres emisores `box_center_m`, `box_half_m` (x derecha, y arriba, z atrás: -z es adelante) y `amount_ratio`, que un ajuste de calidad puede escalar; cada copia tiene los suyos. El material `wind_drift.gdshader` de cada emisor guarda su aspecto: velocidades, tamaño, color (tal cual se elige) y fundido; las tarjetas usan `soft_dot.png`.
 
-Ejemplo: `examples/wind_3d/wind_3d.tscn` (un bosquecito en MultiMesh con un GrassSway por tipo, un árbol suelto cuyos materiales están en el GrassSway de los árboles, las partículas debajo de la cámara; Espacio: brisa o tormenta).
+Ejemplo: `examples/wind_3d/wind_3d.tscn`: un bosquecito en MultiMesh con un GrassSway por tipo, un árbol suelto cuyos materiales están en el GrassSway de los árboles, copas de tarjetas de hojas iluminadas como un volumen y las partículas debajo de la cámara. Espacio: brisa o tormenta. C: las copas como un volumen o tarjeta por tarjeta.
+
+### La copa como un volumen (`GrassCrown`)
+
+La copa de muchos árboles son tarjetas de hojas: cuadrados con una textura de hojas recortada por su alfa, cada uno girado a su manera. Cada tarjeta se ilumina según su propia normal, así que la copa se ve moteada, como hojas sueltas. Con una copa, `sway_leaves.gdshader` ilumina toda la copa como una sola bola:
+- **La normal:** la de cada tarjeta gira hacia la de una bola que llena la copa. Así la copa tiene un lado de luz y otro de sombra, como un árbol pintado.
+- **La profundidad:** las hojas de adentro son más oscuras y frías que las del borde.
+
+Sirve para cualquier árbol o arbusto de tarjetas: un modelo propio, uno de un pack o uno armado en código. Las hojas se dibujan con `sway_leaves.gdshader` o con el shader propio del juego (abajo).
+
+**En el editor:**
+1. Un material de hojas por modelo de árbol: la copa es del modelo.
+2. Seleccioná el árbol y apretá **Fit crown** arriba del inspector. Puede ser:
+   - su malla (un MeshInstance3D, o el MultiMeshInstance3D que lo dibuja);
+   - la instancia del árbol (un `.glb` o una escena);
+   - un nodo que agrupa árboles;
+   - varios de estos, seleccionados juntos.
+
+   El botón mide la caja de las hojas de cada material de copa, en ese nodo y debajo de él (solo esas superficies, no el tronco), y la escribe en el material. Abajo del botón dice qué copa tiene cada material.
+3. Mientras el árbol (o un nodo de arriba) está seleccionado, la vista 3D dibuja la bola de la copa con tres anillos; en un MultiMeshInstance3D, en cada árbol (los primeros 64).
+
+Cada aprieto es un paso del historial (Ctrl+Z), y la copa se guarda con el material. Todas las instancias que dibuja ese material la toman, en cualquier lugar y con cualquier escala, también las de un MultiMesh. Una copa plana (todas las hojas en un plano) recibe la profundidad de su lado más fino, así sigue teniendo una bola (`as_crown`).
+
+- **Un árbol partido en varios objetos** (las hojas en dos mallas, en el mismo lugar del modelo): las hojas de un mismo material hacen una sola copa.
+- **Dos modelos con el mismo material de hojas** (algo común en un pack), **o las hojas de un modelo en objetos con orígenes distintos**: cada uno necesita otra copa, así que **Fit crown** no toca ese material y dice por qué. Dale a cada modelo su propio material de hojas, o juntá las hojas en un solo objeto.
+- **Un `.glb`:** las hojas traen el material del modelo, guardado adentro del archivo importado, donde lo que se le escribe no se guarda. Dales tu material de copa como un archivo propio en las opciones de importación: el material, **Use External**, con un `.tres` que use `sway_leaves.gdshader`. También sirve el override de superficie de la malla en una escena heredada. Si un material de copa vive adentro del `.glb` (lo puso un script de importación), **Fit crown** no lo toca y lo dice.
+- **Un material que vive adentro de otra escena** (el árbol es una escena instanciada y su material está guardado en ella): **Fit crown** no lo toca, porque guardar esta escena no lo guardaría. Abrí esa escena y ajustalo ahí.
+- **Un material guardado adentro de la malla** (un `.tres` de malla con su material adentro): **Fit crown** lo ajusta, y guardar la escena lo guarda en el archivo de la malla.
+
+| Uniform del material | |
+|---|---|
+| `crown_center`, `crown_size` | La caja de la copa en el espacio del modelo (m); la bola la llena, así una copa alta o ancha tiene una bola de su forma. **Fit crown** las escribe. Sin tamaño (0, el valor por defecto) no hay copa: el material se ve como antes |
+| `crown_soften` | 0: cada tarjeta con su propia normal; 1: toda la copa como una bola, el aspecto pintado (1; un poco menos deja ver la luz propia de cada tarjeta) |
+| `crown_inner` | Multiplica el color de las hojas de adentro: más oscuro y frío |
+| `crown_outer` | Multiplica el color de las hojas del borde: más claro y cálido |
+
+**Desde código** (una arboleda armada en código, como el ejemplo; un script de importación):
+
+| `GrassCrown` | |
+|---|---|
+| `fit_node(node) -> int` | Lo que hace **Fit crown**: cada material de copa del nodo y de los de abajo, ajustado a las hojas que dibuja. Deja afuera los que comparten dos modelos |
+| `fit(material, mesh, surface = -1) -> AABB` | Escribe en el material la caja de la malla (una superficie o toda) |
+| `measure(mesh, surface = -1) -> AABB`, `measure_node(node)` | La caja sin escribirla |
+| `shared_materials(node)` | Los materiales de copa cuyas hojas necesitan copas distintas (dos modelos, u hojas en objetos con orígenes distintos) |
+| `write(material, box)`, `box_of(material) -> AABB` | Escribir y leer la copa; una caja vacía la saca |
+| `as_crown(box) -> AABB` | La caja como copa: a una caja plana le da la profundidad de su lado más fino (lo que escriben `write` y `fit`) |
+| `is_crown(material)`, `materials_of(node)`, `crown_nodes(node, at_most = 0)` | Si un material dibuja una copa, los materiales de copa de un nodo con sus superficies, y los nodos con hojas de copa en un nodo y debajo de él (los primeros `at_most`; 0, todos) |
+
+**En el shader propio del juego**, por ejemplo para sumar la sombra de las nubes o otra luz:
+
+```glsl
+#include "res://addons/grass_kit/wind/grass_crown.gdshaderinc"
+varying vec3 crown_ball;
+varying vec3 crown_spot;
+
+void vertex() {
+	crown_ball = grasskit_crown_ball(VERTEX, MODEL_MATRIX);  // antes de que el viento mueva VERTEX
+	crown_spot = grasskit_crown_spot(VERTEX);
+	float gust = 0.0;
+	VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);
+}
+
+void fragment() {
+	...
+	ALBEDO = grasskit_from_linear(color * grasskit_crown_tint(crown_spot));
+	NORMAL = grasskit_crown_normal(NORMAL, crown_ball, VIEW_MATRIX);
+}
+```
+
+- **Antes del viento.** La bola y la profundidad salen de donde reposa cada hoja: una bola que se moviera con el vaivén haría parpadear la luz.
+- **Dos varyings.** `vertex()` pasa cantidades que cambian en línea recta sobre la tarjeta (dónde está la hoja en la bola y la normal de la bola sin normalizar), así se mezclan exactas en una tarjeta de cualquier tamaño; `fragment()` las mide y las normaliza. La normal pasa al mundo con la inversa transpuesta del modelo: sirve con cualquier escala, también la de una instancia de un MultiMesh.
+- **En `fragment()`.** La normal se mezcla ahí porque Godot ya dio vuelta la normal de la cara de atrás de cada tarjeta. La copa toma el lado de cada tarjeta que mira hacia afuera, así el frente y el dorso de un mismo lado reciben la misma luz; donde la tarjeta queda de canto a la bola ese lado se apaga de a poco, sin costura. Mezclada en `vertex()`, la mitad de las tarjetas (las que muestran el dorso) volverían a verse al revés.
+- **La luz envolvente sigue.** `sway_leaves` conserva `diffuse_lambert_wrap`; su `roughness` (0,9) dice cuánto envuelve la luz, así que bajarlo marca más el borde entre luz y sombra.
+- **Web.** Solo uniforms del material: corre en Compatibility y WebGL 2, y los datos propios del MultiMesh quedan libres para el juego.
 
 ## El suelo del juego (`grass_ground.gdshaderinc`)
 
@@ -454,9 +528,10 @@ El resultado es `GRASSKIT TESTS PASS (n)`. Los tests cubren:
   - el viento (compartido, suave, congelado, detenido por la pausa);
   - nada headless;
 - **los looks listos**, el `changed` de un claro;
+- **la copa**: qué materiales dibujan una copa (también el shader propio de un juego), la caja de una superficie o de toda la malla (toda la malla es la suma de sus superficies), escribir y sacar la copa, una copa plana con profundidad, una caja con un lado en cero como ninguna copa, `material_override`, el material de una superficie y el de la malla, un MultiMesh; un árbol de varios nodos ajustado desde su raíz, partido en dos objetos (una copa), dos del mismo modelo en otro lugar y otra escala (la misma copa) y dos modelos con un material (no se toca); dónde están las hojas (un nodo `top_level`, y el mismo nodo de vuelta en el lugar de su padre); la copa leída antes del viento; las tarjetas del ejemplo con el frente del lado de su normal;
 - **ningún instance uniform** en los shaders;
 - **un suelo pintado en el juego se libera** como cualquier recurso;
-- **los dos ejemplos, de punta a punta.**
+- **los tres ejemplos, de punta a punta** (`wind_3d` con sus copas y la tecla C).
 
 Un test que corta con un error de script, o que no llega a chequear nada, falla.
 
@@ -478,7 +553,11 @@ Las herramientas del editor tienen su propio chequeo en un editor real, usadas c
 - **las asas:**
   - el lado del área arrastrado hacia adentro y hacia afuera, el sendero pintado quedando donde estaba, la parte nueva horneada, deshecho;
   - el radio de un claro;
-- **el armado:** un campo nuevo se arma solo, se ajusta a las lomas y hornea; el botón Low de la calidad se deshace.
+- **el armado:** un campo nuevo se arma solo, se ajusta a las lomas y hornea; el botón Low de la calidad se deshace;
+- **la copa:** un árbol con un material de copa tiene **Fit crown** (una malla sin él, no); el botón ajusta la copa a las hojas, se deshace, se rehace y se guarda en el archivo del material; la copa se dibuja mientras el árbol está seleccionado.
+- **un `.glb`:** un modelo exportado con su material de hojas, importado con **Use External** hacia un material de copa e instanciado: **Fit crown** en la raíz de la instancia ajusta las hojas de adentro y dibuja sus anillos, en su color y por delante de las hojas (no en el gris que el editor les da a los nodos de una instancia). Al deshacer, el inspector dice que no hay copa y los anillos se van; se rehace y se guarda en el archivo del material. Un material de copa adentro del `.glb` y otro guardado adentro de una escena de árbol instanciada no se tocan, y el inspector dice por qué.
+- **un material adentro de una malla:** un `.tres` de malla con su material de copa adentro se ajusta y se guarda en el archivo de la malla.
+- **dos árboles seleccionados juntos** tienen un solo **Fit crown**.
 
 ```bash
 GRASSKIT_EDITOR_CHECK=1 godot --headless --editor --path grasskit_lab
@@ -494,6 +573,22 @@ godot --rendering-method gl_compatibility --path grasskit_lab --script res://che
 ```
 
 Chequea el tamaño de la imagen, tierra en el sendero pintado, el color bajo el pasto en la pradera, que no tenga hojas, y el mapa guardado en el suelo. Imprime `BAKE COLOR CHECK PASS`.
+
+La copa se chequea en una ventana, en cada renderer:
+
+```bash
+godot --path grasskit_lab --script res://checks/crown_check.gd
+godot --rendering-method gl_compatibility --path grasskit_lab --script res://checks/crown_check.gd
+godot --rendering-method mobile --path grasskit_lab --script res://checks/crown_check.gd
+```
+
+- Una tarjeta que muestra el frente y otra que muestra el dorso, en el mismo lugar de una copa, se iluminan igual.
+- Dos tarjetas en el borde de la copa, inclinadas al revés (una le muestra a la cámara un lado que mira hacia adentro de la copa, la otra uno que mira hacia afuera), con `crown_soften` 0,5 y la luz de costado: se iluminan igual. Sin copa, no.
+- Una hoja de adentro y una del borde se tiñen con `crown_inner` contra `crown_outer`, en lineal.
+- Una tarjeta que se mueve después de leer la copa (como mueve el viento una hoja) conserva la luz de donde reposa; leída después de moverse, cambia: lo que haría una copa que se meciera.
+- La copa de tarjetas del ejemplo, con una luz de costado: tarjeta por tarjeta, la mitad lejos del sol sale más clara (Godot gira cada tarjeta hacia la cámara); como un volumen, la mitad del sol es la clara y la luz salta menos entre tarjetas.
+
+Imprime `CROWN CHECK PASS`. Con `CROWN_SHOTS=<carpeta>` guarda el ejemplo tarjeta por tarjeta (`crown_before.png`) y como un volumen (`crown_after.png`).
 
 ## Lo que no está en el kit
 
