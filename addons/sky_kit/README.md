@@ -176,12 +176,12 @@ The reflections are drawn at `reflections_size` (64) and, by default, spread ove
 | Light: `sun_energy` (1), `moon_energy` (0.15), `light_step` (0°: the lights move by steps of this many degrees, for shadows that do not crawl) | |
 | Place: `latitude` (35°), `season` (0: an equinox, ±23.44 the solstices), `north` | |
 | Moon: `moon_start` (0.5: full on day 0), `month_days` (29.53) | |
-| Weather: `weather: SkyWeather` (empty: the weather changes nothing here), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | The weather's cover past 0.5 dims the lights down to `overcast_light` at 1 and turns them toward `overcast_color`; a storm thickens the fog up to `storm_fog` times. The sky keeps the clear sun (the clouds over the cover are in full sun) |
+| Weather: `weather: SkyWeather` (empty: the weather changes nothing here), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | The weather's cover past 0.5 dims the lights down to `overcast_light` at 1 and turns them toward `overcast_color` (the moon only with the palette's `moon_color`); a storm thickens the fog (density and height density; depth fog stops at 1, volumetric fog is left alone) up to `storm_fog` times. The sky keeps the clear sun (the clouds over the cover are in full sun). A light the cycle no longer turns, or the cycle out of the tree: the light gets its clear colour and energy back |
 | `clock: SkyClock`, `day: int` | The core, and the whole days since the start |
 | `sync(seconds, start_hour = 12)` | Sets the clock from the seconds since a shared start |
 | `is_day()`, `drawn_palette()`, `sun_light()`, `environment()` | |
-| `overcast()`, `fog_density()` | How far the weather shuts the light out (0 to 1), and the fog's density the Environment gets now |
-| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Whether a light is its sun or moon, and that light before the weather (what a `SkyComposer` lights the sky with) |
+| `overcast()`, `fog_density()` | How far the weather shuts the light out (0 to 1, `SkyForecast.overcast()` of the weather's cover), and the fog's density the Environment gets now |
+| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Whether a light is its sun or moon, and that light before the weather (what a `SkyComposer` lights the sky with while the weather dims it) |
 | Signals | `sunrise`, `sunset`, `new_day(day)` (not in the editor) |
 | Editor | Warnings: no sun, the moon is the sun, a palette that sets the Environment with none, another day cycle |
 
@@ -273,7 +273,7 @@ Shape: `puffs`, `width`, `height`, `puff_size`, `edge_size`, `lumpiness`, `flat_
 
 - `SkyClock`: `hour`, `day`, `day_length`, `latitude`, `season`, `north`, `moon_start`, `month_days`; `advance(seconds)`, `set_elapsed(seconds, start_hour)`, `days()`, `sun_direction()`, `moon_direction()`, `moon_phase()`, `moon_lit()`, `pole()`, `stars_turn()`, `is_day()`, `sunrise()`, `sunset()`, `palette_hour()`, `direction(hour_angle, declination)`.
 - `SkyAir` (statics): `through(toward, air, haze, ozone) -> Color` (what of a light reaches the ground, linear), `light(toward, …) -> {color, energy}`.
-- `SkyForecast`: `time`, `strike_seed`, `strikes_per_minute`, `lightning_from`, `near_m`, `far_m`, `flash_height_m`; `advance()`, `set_elapsed()`, `cover()`, `storm()`, `cover_at()`, `storm_at()`, `set_now()`, `change_to()`, `strike_in(index)`, `strikes_between(from, to)`, `strike()`, `flash_at()`, `flash()`, `brightness()`, `static thunder_delay(distance)`.
+- `SkyForecast`: `time`, `strike_seed`, `strikes_per_minute`, `lightning_from`, `near_m`, `far_m`, `flash_height_m`; `advance()`, `set_elapsed()`, `cover()`, `storm()`, `cover_at()`, `storm_at()`, `set_now()`, `change_to()`, `strike_in(index)`, `strikes_between(from, to)`, `strike()`, `flash_at()`, `flash()`, `brightness()`, `static thunder_delay(distance)`, `static overcast(cover)` (0 up to a cover of 0.5, 1 at 1).
 - `SkyPuffField`: `size`, `clouds`, `profile`, `puffs`, `customs`; `build(rng)`, `count()`, `static wrapped()`, `static grown()`, `static puff_mesh(detail)`.
 - `SkyGlobals`: `ALL` (every global, its type and default), `declare()`, `add_to_project()`, `write(name, value, written)`, `value(name)`, `linear(color, alpha = 1)`.
 
@@ -316,7 +316,7 @@ Any shader can `#include "res://addons/sky_kit/shaders/sky_globals.gdshaderinc"`
 | Clouds' shadows on the ground | A `SkyCloudShadows`, with a cloud layer that casts shadows |
 | Them only on your terrain shader | `on_everything = false` and `skykit_cloud_light_at()` in its `light()` |
 | A storm coming in | `SkyWeather.change_to(0.95, 1.0, 20.0)` and a recipe with `SkyLightning` |
-| A grey, overcast day with soft light | `SkyDayCycle.weather` = the `SkyWeather`, its cover over 0.5; `storm_fog` 2–4 for a thicker fog in a storm |
+| A grey, overcast day with a dim light | `SkyDayCycle.weather` = the `SkyWeather`, its cover over 0.5; `storm_fog` 2–4 for a thicker fog in a storm |
 | A sky that clears, or clouds over | `SkyWeather.change_to(0.1, 0.0, 60.0)` or `change_to(0.9, 0.0, 60.0)`: every deck follows |
 | A deck the weather leaves alone (a high cirrus) | `cover_from = OWN` on that layer |
 | Livelier or calmer clouds | `SkyComposer.cloud_evolution` (2: a cloud changes in a minute; 0: never) and `wind` |
@@ -343,7 +343,7 @@ Any shader can `#include "res://addons/sky_kit/shaders/sky_globals.gdshaderinc"`
 - **The flash light** must have its Sky Mode set to Light Only, or the sky takes it for the sun.
 - **Warm the sky** behind a loading screen on the web: the first frame compiles it.
 - **Volumetric clouds and the tonemapper.** Their bright tops and grey bases need room: use ACES or AgX (Linear clips the tops white), and a thin exponential fog (density about 0.00003) so the far clouds and the far ground melt into the same air.
-- **An overcast day.** Give the `SkyDayCycle` the `SkyWeather`: past a cover of 0.5 the sun dims and turns grey, so the shadows soften, and the sky's clouds keep their light. `SkyCloudShadows` darkens what light is left: under a closed sky lower its `darkness`, or the ground goes twice as dark.
+- **An overcast day.** Give the `SkyDayCycle` the `SkyWeather`: past a cover of 0.5 the sun dims and turns grey, so the shadows fade (they stay as sharp: for softer ones, the game raises the sun's `light_angular_distance` in Forward+), and the sky's clouds keep their light. `SkyCloudShadows` darkens what light is left: under a closed sky lower its `darkness`, or the ground goes twice as dark.
 - **The fog's colour.** With a sky of the day's colours, `fog_follows_horizon` melts the far ground into the horizon; with `SkyAtmosphere` give the Environment's fog some aerial perspective instead.
 
 ## Sources

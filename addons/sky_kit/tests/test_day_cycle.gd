@@ -218,6 +218,7 @@ func test_the_weather_dims_the_lights() -> void:
 	var color := sun.light_color
 	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
 	check(is_equal_approx(sky.w, energy), "the sky's sun is the light's: %s %s" % [sky.w, energy])
+	var sky_color: Vector4 = SkyGlobals.value(&"skykit_sun_color")
 	var weather := SkyWeather.new()
 	weather.running = false
 	cycle.get_parent().add_child(weather)
@@ -228,6 +229,12 @@ func test_the_weather_dims_the_lights() -> void:
 	weather.cover = 0.3
 	await frames(2)
 	check(is_equal_approx(sun.light_energy, energy), "a cover of 0.5 or less leaves the light: %s" % sun.light_energy)
+	weather.cover = 0.5
+	await frames(2)
+	check(
+		is_equal_approx(cycle.overcast(), 0.0) and is_equal_approx(sun.light_energy, energy),
+		"a cover of 0.5 too: %s" % sun.light_energy
+	)
 	weather.cover = 1.0
 	await frames(2)
 	check(
@@ -237,6 +244,8 @@ func test_the_weather_dims_the_lights() -> void:
 	check(sun.light_color.is_equal_approx(cycle.overcast_color), "and greys it: %s" % sun.light_color)
 	sky = SkyGlobals.value(&"skykit_sun")
 	check(is_equal_approx(sky.w, energy), "the sky keeps the clear sun: %s" % sky.w)
+	var color_now: Vector4 = SkyGlobals.value(&"skykit_sun_color")
+	check(color_now.is_equal_approx(sky_color), "and its colour: %s, clear %s" % [color_now, sky_color])
 	check(
 		cycle.clear_color(sun).is_equal_approx(color) and is_equal_approx(cycle.clear_energy(sun), energy),
 		"clear_color and clear_energy give it"
@@ -246,6 +255,10 @@ func test_the_weather_dims_the_lights() -> void:
 	check(
 		is_equal_approx(sun.light_energy, energy * lerpf(1.0, cycle.overcast_light, 0.5)),
 		"half way at 0.75: %s" % sun.light_energy
+	)
+	check(
+		sun.light_color.is_equal_approx(color.lerp(cycle.overcast_color, 0.5)),
+		"and half greyed: %s" % sun.light_color
 	)
 	var env := cycle.environment()
 	env.fog_enabled = true
@@ -259,4 +272,209 @@ func test_the_weather_dims_the_lights() -> void:
 	check(is_equal_approx(cycle.fog_density(), 0.01), "nor the fog")
 	check(is_equal_approx(env.fog_density, 0.01), "the Environment resource is not touched")
 	weather.free()
+	drop_cycle(cycle)
+
+
+## A SkyWeather that does not move by itself, at `cover`, given to `cycle`.
+func weather_of(cycle: SkyDayCycle, cover: float) -> SkyWeather:
+	var weather := SkyWeather.new()
+	weather.running = false
+	cycle.get_parent().add_child(weather)
+	weather.cover = cover
+	cycle.weather = weather
+	return weather
+
+
+func test_the_moon_under_cover() -> void:
+	var cycle := cycle_in_tree()
+	cycle.get_parent().add_child(SkyComposer.new())
+	cycle.hour = 0.0
+	weather_of(cycle, 1.0)
+	await frames(3)
+	var moon := cycle.moon
+	var clear := cycle.clear_energy(moon)
+	check(
+		clear > 0.01 and is_equal_approx(moon.light_energy, clear * cycle.overcast_light),
+		"a covered sky dims the moon too: %s of %s" % [moon.light_energy, clear]
+	)
+	check(moon.light_color.is_equal_approx(cycle.overcast_color), "and greys it: %s" % moon.light_color)
+	var sky: Vector4 = SkyGlobals.value(&"skykit_moon")
+	check(is_equal_approx(sky.w, clear), "the sky's moon keeps its clear light: %s" % sky.w)
+	drop_cycle(cycle)
+	# A palette with no moon colour: the moon keeps its own colour and only dims.
+	var palette := SkyDayCycle.DEFAULT_PALETTE.duplicate(true) as SkyPalette
+	palette.moon_color = null
+	cycle = cycle_in_tree(palette)
+	var own := Color(0.5, 0.6, 1.0)
+	cycle.moon.light_color = own
+	cycle.hour = 0.0
+	weather_of(cycle, 1.0)
+	await frames(3)
+	check(cycle.moon.light_color.is_equal_approx(own), "with no moon_color, its own colour: %s" % cycle.moon.light_color)
+	check(
+		is_equal_approx(cycle.moon.light_energy, cycle.clear_energy(cycle.moon) * cycle.overcast_light),
+		"dimmed: %s" % cycle.moon.light_energy
+	)
+	drop_cycle(cycle)
+
+
+func test_a_light_dimmed_to_nothing() -> void:
+	var cycle := cycle_in_tree()
+	cycle.get_parent().add_child(SkyComposer.new())
+	cycle.hour = 12.0
+	cycle.overcast_light = 0.0
+	weather_of(cycle, 1.0)
+	await frames(3)
+	var sun := cycle.sun_light()
+	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
+	check(not sun.visible, "a light dimmed to nothing is hidden")
+	check(
+		sky.w > 0.5 and is_equal_approx(sky.w, cycle.clear_energy(sun)), "the sky's sun is still there: %s" % sky.w
+	)
+	# A hidden parent is the game's: the sky's sun goes with it.
+	(cycle.get_parent() as Node3D).visible = false
+	await frames(2)
+	sky = SkyGlobals.value(&"skykit_sun")
+	check(sky.w == 0.0, "a light whose parent the game hid lights no sky: %s" % sky.w)
+	drop_cycle(cycle)
+
+
+func test_no_overcast_the_sky_follows_the_light() -> void:
+	# With no overcast the sky reads the light itself: the game may light it or hide it.
+	var cycle := cycle_in_tree()
+	cycle.get_parent().add_child(SkyComposer.new())
+	cycle.hour = 12.0
+	weather_of(cycle, 0.3)
+	await frames(3)
+	var sun := cycle.sun_light()
+	sun.light_energy = 3.0
+	await frames(2)
+	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
+	check(is_equal_approx(sky.w, 3.0), "the light the game set: %s" % sky.w)
+	sun.visible = false
+	await frames(2)
+	sky = SkyGlobals.value(&"skykit_sun")
+	check(sky.w == 0.0, "a light the game hid: %s" % sky.w)
+	drop_cycle(cycle)
+
+
+func test_the_lights_come_back() -> void:
+	var cycle := cycle_in_tree()
+	cycle.hour = 12.0
+	var weather := weather_of(cycle, 1.0)
+	await frames(3)
+	var sun := cycle.sun_light()
+	var energy := cycle.clear_energy(sun)
+	var color := cycle.clear_color(sun)
+	check(is_equal_approx(sun.light_energy, energy * cycle.overcast_light), "dimmed under cover")
+	cycle.weather = null
+	await frames(2)
+	check(
+		is_equal_approx(sun.light_energy, energy) and sun.light_color.is_equal_approx(color),
+		"no weather: the clear light again: %s %s" % [sun.light_energy, sun.light_color]
+	)
+	cycle.weather = weather
+	await frames(2)
+	# Another sun: the one it turned before gets its clear light back.
+	var other := DirectionalLight3D.new()
+	cycle.get_parent().add_child(other)
+	cycle.sun = other
+	await frames(2)
+	check(
+		is_equal_approx(sun.light_energy, energy) and sun.light_color.is_equal_approx(color),
+		"the sun it no longer turns is not dimmed: %s" % sun.light_energy
+	)
+	var other_energy := cycle.clear_energy(other)
+	var other_color := cycle.clear_color(other)
+	check(is_equal_approx(other.light_energy, other_energy * cycle.overcast_light), "the new one is")
+	# The cycle leaves the tree: the weather's dimming goes with it.
+	var holder := cycle.get_parent()
+	holder.remove_child(cycle)
+	check(
+		is_equal_approx(other.light_energy, other_energy) and other.light_color.is_equal_approx(other_color),
+		"out of the tree, its lights get their clear light back: %s" % other.light_energy
+	)
+	holder.add_child(cycle)
+	await frames(2)
+	check(is_equal_approx(other.light_energy, other_energy * cycle.overcast_light), "back in, dimmed again")
+	drop_cycle(cycle)
+
+
+func test_a_composer_first_reads_the_clear_sun() -> void:
+	# A scene saved while the sky was covered keeps the dimmed light: a composer that runs before the cycle still
+	# lights the sky with the clear sun on the first frame.
+	var holder := Node3D.new()
+	var world := WorldEnvironment.new()
+	world.environment = Environment.new()
+	holder.add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.light_energy = 0.01
+	sun.light_color = Color(0.8, 0.84, 0.9)
+	holder.add_child(sun)
+	var composer := SkyComposer.new()
+	holder.add_child(composer)
+	var weather := SkyWeather.new()
+	weather.running = false
+	holder.add_child(weather)
+	var cycle := SkyDayCycle.new()
+	cycle.running = false
+	cycle.hour = 12.0
+	cycle.weather = weather
+	holder.add_child(cycle)
+	tree.root.add_child(holder)
+	weather.cover = 1.0
+	# The composer's first frame, before the cycle has had one.
+	composer._process(0.016)
+	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
+	check(
+		sky.w > 0.5 and is_equal_approx(sky.w, cycle.clear_energy(sun)),
+		"the sky's sun is the clear one on the first frame: %s" % sky.w
+	)
+	check(is_equal_approx(sun.light_energy, sky.w * cycle.overcast_light), "and the light dimmed")
+	tree.root.remove_child(holder)
+	holder.free()
+
+
+func test_a_composer_with_a_sun_of_its_own() -> void:
+	var cycle := cycle_in_tree()
+	var lamp := DirectionalLight3D.new()
+	lamp.light_energy = 2.0
+	cycle.get_parent().add_child(lamp)
+	var composer := SkyComposer.new()
+	composer.sun = lamp
+	cycle.get_parent().add_child(composer)
+	cycle.hour = 12.0
+	weather_of(cycle, 1.0)
+	await frames(3)
+	check(not cycle.turns(lamp) and is_equal_approx(lamp.light_energy, 2.0), "a light the cycle does not turn is left")
+	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
+	check(is_equal_approx(sky.w, 2.0), "and the sky reads it as it is: %s" % sky.w)
+	drop_cycle(cycle)
+
+
+func test_the_storm_fog() -> void:
+	var cycle := cycle_in_tree()
+	var weather := weather_of(cycle, 0.5)
+	var env := cycle.environment()
+	env.fog_enabled = true
+	env.fog_density = 0.01
+	cycle.storm_fog = 3.0
+	check(is_equal_approx(cycle.fog_density(), 0.01), "no storm: the Environment's own")
+	weather.storm = 1.0
+	check(is_equal_approx(cycle.fog_density(), 0.03), "a full storm: storm_fog times: %s" % cycle.fog_density())
+	cycle.storm_fog = 1.0
+	check(is_equal_approx(cycle.fog_density(), 0.01), "storm_fog 1 leaves it")
+	cycle.storm_fog = 3.0
+	env.fog_mode = Environment.FOG_MODE_DEPTH
+	env.fog_density = 0.5
+	check(is_equal_approx(cycle.fog_density(), 1.0), "depth fog stops at 1: %s" % cycle.fog_density())
+	weather.storm = 0.0
+	check(is_equal_approx(cycle.fog_density(), 0.5), "back to its own after the storm")
+	await frames(2)
+	check(is_equal_approx(env.fog_density, 0.5), "the Environment resource is not touched")
+	var empty := WorldEnvironment.new()
+	cycle.world_environment = empty
+	check(cycle.fog_density() == 0.0, "no Environment: 0")
+	cycle.world_environment = null
+	empty.free()
 	drop_cycle(cycle)

@@ -2,7 +2,9 @@
 
 ## 0.2.0
 
-- `SkyDayCycle` follows a `SkyWeather` given to it (`weather`, empty by default: nothing changes). Past a cover of 0.5 its sun and moon dim down to `overcast_light` (0.15) at a cover of 1 and turn toward `overcast_color`, so an overcast day has soft light and no hard shadows; a storm thickens the Environment's fog up to `storm_fog` times (1 by default). `overcast()` and `fog_density()` tell how much now. The sky is still lit by the clear sun: `SkyComposer` reads the cycle's lights with `clear_color()` and `clear_energy()`, so the clouds over the cover keep their light and the reflections do not change.
+- `SkyDayCycle` follows a `SkyWeather` given to it (`weather`, empty by default: nothing changes). Past a cover of 0.5 its sun and moon dim down to `overcast_light` (0.15) at a cover of 1 and turn toward `overcast_color` (the moon only with the palette's `moon_color`: with none it keeps its own colour), so an overcast day has a dim, grey light and faint shadows; a storm thickens the Environment's fog (its density and its height density) up to `storm_fog` times (1 by default; depth fog stops at 1, volumetric fog is left alone). `overcast()` and `fog_density()` tell how much now; `SkyForecast.overcast(cover)` is the same ramp for any cover.
+- While the weather dims them, the sky is still lit by the clear sun and moon: `SkyComposer` reads the cycle's lights with `clear_color()` and `clear_energy()`, so the clouds over the cover keep their light and the reflections do not change. With no overcast it reads the lights themselves, as in 0.1.0 (a light the game hides or changes, the sky follows). A composer that runs before the cycle in a frame (the scene's first one included) gets the cycle's lights brought up to date first.
+- The weather's dimming goes with the cycle: a light it no longer turns (another `sun` or `moon`, the cycle out of the tree) gets its clear colour and energy back.
 - The showcase gives its weather to its day cycle, with a check box to turn it off and a storm that doubles the fog.
 - README: a tip on `use_debanding` for smooth skies that show steps.
 

@@ -220,3 +220,9 @@ func test_lightning_layer_code() -> void:
 	)
 	check(SkyLightning.new()._sky_kind() == SkyLayer.Kind.EFFECT, "an effect")
 	check(not SkyLightning.new()._sky_in_radiance(), "not in the reflections")
+
+
+func test_overcast() -> void:
+	check(SkyForecast.overcast(0.0) == 0.0 and SkyForecast.overcast(0.5) == 0.0, "a cover of 0.5 or less: none")
+	check(is_equal_approx(SkyForecast.overcast(0.75), 0.5), "half way at 0.75")
+	check(SkyForecast.overcast(1.0) == 1.0 and SkyForecast.overcast(2.0) == 1.0, "1 at a cover of 1")
