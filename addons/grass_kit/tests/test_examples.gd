@@ -101,6 +101,16 @@ func test_wind_3d_runs() -> void:
 		crown_material != null and near(float(crown_material.get_shader_parameter(&"sway_bend_m")), tree_sway.bend_m),
 		"the lone tree sways with the trees' GrassSway (written to its materials)"
 	)
+	var cards: Mesh = grove.get(&"_crown_mesh")
+	var crown_box := GrassCrown.box_of(crown_material)
+	check(
+		crown_box.size != Vector3.ZERO and crown_box.is_equal_approx(GrassCrown.measure(cards)),
+		"the crowns of cards are lit as one volume (fitted to the cards: %s)" % crown_box
+	)
+	_key(scene, KEY_C)
+	check(GrassCrown.box_of(crown_material).size == Vector3.ZERO, "C: card by card")
+	_key(scene, KEY_C)
+	check(GrassCrown.box_of(crown_material).is_equal_approx(crown_box), "C again: one volume")
 	grove.call(&"rebuild")
 	grove.call(&"rebuild")
 	await tree.process_frame
@@ -122,3 +132,32 @@ func test_wind_3d_runs() -> void:
 	scene.call(&"_unhandled_input", event)
 	check(near(field.wind.strength, 0.45), "Space again: a breeze")
 	GrassField3D.draw_anywhere = false
+
+
+## The example's crown cards wind like Godot's own QuadMesh: the side the normal points to is the
+## front, so a card's back gets its normal turned and the light lands on the side the camera sees.
+func test_the_crown_cards_face_their_normal() -> void:
+	var quad := QuadMesh.new().get_mesh_arrays()
+	var godot_side := _winding(quad, 0)
+	var grove := load("res://addons/grass_kit/examples/wind_3d/grove.gd") as GDScript
+	var cards: ArrayMesh = grove.call(&"card_crown", 20, Vector3(0, 3, 0), Vector3(2, 2, 2), 0.8, 3)
+	var arrays := cards.surface_get_arrays(0)
+	var same := true
+	for triangle in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3:
+		same = same and signf(_winding(arrays, triangle)) == signf(godot_side)
+	check(same, "every card triangle turns the way a QuadMesh's does")
+	check(
+		cards.get_surface_count() == 1 and (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() == 80,
+		"20 cards, 4 corners each"
+	)
+
+
+## Which way triangle `index` turns around its normal: (b - a) × (c - a) against the normal.
+func _winding(arrays: Array, index: int) -> float:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var a := vertices[indices[index * 3]]
+	var b := vertices[indices[index * 3 + 1]]
+	var c := vertices[indices[index * 3 + 2]]
+	return (b - a).cross(c - a).dot(normals[indices[index * 3]])

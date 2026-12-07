@@ -6,6 +6,7 @@ Grass for 3D worlds, drawn on the GPU around the camera:
 - **Distance:** near cells hold more blades, far ones fewer and wider, and nothing pops.
 - **The ground:** read from the game's colliders: exact heights, the slope, and the normal the blades grow along.
 - **The wind:** a shared wind moves them, and the game's ground, trees or particles can read the same wind.
+- **Crowns as one volume:** a tree whose crown is cards of leaves is lit as one ball, with a lit side and a shaded side, instead of card by card.
 - **The blades:** the kit's own blade, or any mesh with PBR textures, mixed by weight.
 
 There is no network, no game rule and no autoload, and GrassKit depends on no other kit.
@@ -277,7 +278,80 @@ for i in spots.size():
 
 **Wind particles.** Put `wind/wind_particles.tscn` under the camera: pollen, small leaves and streaks born in a box around it, in world space (the camera runs through them), drifting with the wind's push and showing more in a gust. The box turns with the camera's heading, never its pitch, so a camera looking down keeps it; streaks face the camera. Its root, a `GrassWindParticles`, sets for all three emitters `box_center_m`, `box_half_m` (x right, y up, z back: -z is ahead) and `amount_ratio`, which a quality setting can scale; each copy has its own. Each emitter's `wind_drift.gdshader` material keeps its look: speeds, size, colour (as picked) and fade; the cards use `soft_dot.png`.
 
-Example: `examples/wind_3d/wind_3d.tscn` (a grove in MultiMeshes with a GrassSway per kind, a lone tree whose materials are in the trees' GrassSway, the particles under the camera; Space: a breeze or a storm).
+Example: `examples/wind_3d/wind_3d.tscn`: a grove in MultiMeshes with a GrassSway per kind, a lone tree whose materials are in the trees' GrassSway, crowns of leaf cards lit as one volume, and the particles under the camera. Space: a breeze or a storm. C: the crowns as one volume, or card by card.
+
+### The crown as one volume (`GrassCrown`)
+
+Many trees' crowns are cards of leaves: squares with a leaf texture cut by its alpha, each one turned its own way. Each card is lit by its own normal, so the crown looks mottled, like loose leaves. With a crown, `sway_leaves.gdshader` lights the whole crown as one ball:
+- **The normal:** each card's turns toward that of a ball filling the crown. So the crown has one lit side and one shaded side, like a painted tree.
+- **The depth:** the leaves inside are darker and cooler than the ones at the rim.
+
+It works for any tree or bush made of cards: your own model, one from a pack, or one built in code. The leaves are drawn with `sway_leaves.gdshader` or with the game's own shader (below).
+
+**In the editor:**
+1. One leaf material per tree model: the crown is the model's.
+2. Select the tree and press **Fit crown** on top of the inspector. It can be:
+   - its mesh (a MeshInstance3D, or the MultiMeshInstance3D that draws it);
+   - the tree's instance (a `.glb` or a scene);
+   - a node that groups trees;
+   - several of these, selected together.
+
+   The button measures the box of the leaves of each crown material, on that node and below it (only those surfaces, not the trunk), and writes it to the material. Under the button it says which crown each material has.
+3. While the tree (or a node above it) is selected, the 3D view draws the crown's ball as three rings; on a MultiMeshInstance3D, on each tree (the first 64).
+
+Each press is one step of the history (Ctrl+Z), and the crown is saved with the material. Every instance that material draws takes it, in any place and at any scale, a MultiMesh's too. A flat crown (all its leaves in one plane) gets the depth of its thinnest side, so it still has a ball (`as_crown`).
+
+- **A tree split into several objects** (the leaves in two meshes, at the same place in the model): the leaves of one material make one crown.
+- **Two models with the same leaf material** (common in a pack), **or one model's leaves in objects with different origins**: each needs another crown, so **Fit crown** leaves that material alone and says why. Give each model its own leaf material, or join the leaves into one object.
+- **A `.glb`:** the leaves come with the model's material, kept inside the imported file, where whatever is written to it is not saved. Give them your crown material as a file of its own in the import settings: the material, **Use External**, with a `.tres` that uses `sway_leaves.gdshader`. A surface override on the mesh in an inherited scene works too. If a crown material lives inside the `.glb` (an import script put it there), **Fit crown** leaves it alone and says so.
+- **A material that lives inside another scene** (the tree is an instanced scene and its material is saved in it): **Fit crown** leaves it alone, because saving this scene would not save it. Open that scene and fit it there.
+- **A material saved inside the mesh** (a mesh `.tres` with its material inside): **Fit crown** fits it, and saving the scene keeps it in the mesh's file.
+
+| Material uniform | |
+|---|---|
+| `crown_center`, `crown_size` | The crown's box in the model's space (m); the ball fills it, so a tall crown or a wide one gets a ball of its shape. **Fit crown** writes them. With no size (0, the default) there is no crown: the material looks as before |
+| `crown_soften` | 0: each card with its own normal; 1: the whole crown as one ball, the painted look (1; a little less lets each card's own light show through) |
+| `crown_inner` | Multiplies the colour of the leaves inside: darker and cooler |
+| `crown_outer` | Multiplies the colour of the leaves at the rim: lighter and warmer |
+
+**From code** (a grove built in code, as in the example; an import script):
+
+| `GrassCrown` | |
+|---|---|
+| `fit_node(node) -> int` | What **Fit crown** does: each crown material of the node and of the ones below it, fitted to the leaves it draws. It leaves out the ones whose leaves need different crowns |
+| `fit(material, mesh, surface = -1) -> AABB` | Writes the mesh's box (one surface or all of it) to the material |
+| `measure(mesh, surface = -1) -> AABB`, `measure_node(node)` | The box, without writing it |
+| `shared_materials(node)` | The crown materials whose leaves need different crowns (two models, or leaves in objects with different origins) |
+| `write(material, box)`, `box_of(material) -> AABB` | Write and read the crown; an empty box takes it away |
+| `as_crown(box) -> AABB` | The box as a crown: a flat box gets the depth of its thinnest side (what `write` and `fit` store) |
+| `is_crown(material)`, `materials_of(node)`, `crown_nodes(node, at_most = 0)` | Whether a material draws a crown, a node's crown materials with their surfaces, and the nodes with crown leaves on a node and below it (the first `at_most`; 0, all) |
+
+**In the game's own shader**, for instance to add cloud shadows or other light:
+
+```glsl
+#include "res://addons/grass_kit/wind/grass_crown.gdshaderinc"
+varying vec3 crown_ball;
+varying vec3 crown_spot;
+
+void vertex() {
+	crown_ball = grasskit_crown_ball(VERTEX, MODEL_MATRIX);  // before the wind moves VERTEX
+	crown_spot = grasskit_crown_spot(VERTEX);
+	float gust = 0.0;
+	VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);
+}
+
+void fragment() {
+	...
+	ALBEDO = grasskit_from_linear(color * grasskit_crown_tint(crown_spot));
+	NORMAL = grasskit_crown_normal(NORMAL, crown_ball, VIEW_MATRIX);
+}
+```
+
+- **Before the wind.** The ball and the depth come from where each leaf rests: a ball that moved with the sway would make the light flicker.
+- **Two varyings.** `vertex()` hands over quantities that change in a straight line across the card (where the leaf is in the ball, and the ball's normal before it is made unit length), so they blend exactly across a card of any size; `fragment()` measures and normalises them. The normal goes to the world by the inverse transpose of the model: right at any scale, a MultiMesh instance's too.
+- **In `fragment()`.** The normal is mixed there because Godot has already turned the normal of each card's back. The crown takes the side of each card that faces out of it, so the front and the back on one side get the same light; where a card is edge-on to the ball, that side fades out gradually, with no seam. Mixed in `vertex()`, half the cards (the ones showing their back) would look inside out again.
+- **The wrapped light stays.** `sway_leaves` keeps `diffuse_lambert_wrap`; its `roughness` (0.9) says how far the light wraps, so lowering it marks the edge between light and shade more.
+- **Web.** Material uniforms only: it runs on Compatibility and WebGL 2, and the MultiMesh custom data stays free for the game.
 
 ## The game's ground (`grass_ground.gdshaderinc`)
 
@@ -454,9 +528,10 @@ The result is `GRASSKIT TESTS PASS (n)`. The tests cover:
   - the wind (shared, smooth, frozen, held by the pause);
   - nothing headless;
 - **the ready-made looks**, a clearing's `changed`;
+- **the crown**: which materials draw a crown (a game's own shader too), the box of one surface or of the whole mesh (the whole mesh is its surfaces together), writing and taking away the crown, a flat crown given a depth, a box with one side at zero as no crown, `material_override`, a surface's material and the mesh's, a MultiMesh; a tree of several nodes fitted from its root, split into two objects (one crown), two of the same model in another place and at another scale (the same crown) and two models with one material (left alone); where the leaves stand (a `top_level` node, and the same node back where its parent is); the crown read before the wind; the example's cards with their front on their normal's side;
 - **no instance uniform** in the shaders;
 - **a ground painted in the game is freed** like any resource;
-- **both examples, end to end.**
+- **the three examples, end to end** (`wind_3d` with its crowns and the C key).
 
 A test that stops on a script error, or never gets to check anything, fails.
 
@@ -478,7 +553,11 @@ The editor tools have their own check in a real editor, used the way a person us
 - **the handles:**
   - the area's side dragged in and out, the painted path staying where it was, the new part baked, undone;
   - a clearing's radius;
-- **set-up:** a new field sets itself up, fits the hills and bakes; the quality's Low button undoes.
+- **set-up:** a new field sets itself up, fits the hills and bakes; the quality's Low button undoes;
+- **the crown:** a tree with a crown material has **Fit crown** (a mesh without one does not); the button fits the crown to the leaves, undoes, redoes and is saved in the material's file; the crown is drawn while the tree is selected.
+- **a `.glb`:** a model exported with its leaf material, imported with **Use External** to a crown material and instanced: **Fit crown** on the instance's root fits the leaves inside and draws their rings, in their own colour and in front of the leaves (not in the grey the editor gives the nodes of an instance). Undone, the inspector says there is no crown and the rings go; it redoes and is saved in the material's file. A crown material inside the `.glb` and one saved inside an instanced tree scene are left alone, and the inspector says why.
+- **a material inside a mesh:** a mesh `.tres` with its crown material inside is fitted and saved in the mesh's file.
+- **two trees selected together** get one **Fit crown**.
 
 ```bash
 GRASSKIT_EDITOR_CHECK=1 godot --headless --editor --path grasskit_lab
@@ -494,6 +573,22 @@ godot --rendering-method gl_compatibility --path grasskit_lab --script res://che
 ```
 
 It checks the image's size, soil on the painted path, the colour under the grass on the meadow, no blades in it, and the map kept in the ground. It prints `BAKE COLOR CHECK PASS`.
+
+The crown is checked in a window, in each renderer:
+
+```bash
+godot --path grasskit_lab --script res://checks/crown_check.gd
+godot --rendering-method gl_compatibility --path grasskit_lab --script res://checks/crown_check.gd
+godot --rendering-method mobile --path grasskit_lab --script res://checks/crown_check.gd
+```
+
+- A card showing its front and one showing its back, at the same spot of a crown, are lit the same.
+- Two cards at the crown's rim, tilted the mirror way (one shows the camera a side that faces into the crown, the other one that faces out), with `crown_soften` 0.5 and the light from the side: lit the same. With no crown, not.
+- A leaf inside and one at the rim are tinted by `crown_inner` against `crown_outer`, in linear.
+- A card moved after the crown is read (as the wind moves a leaf) keeps the light of where it rests; read after the move, it changes: what a crown that swayed would do.
+- The example's crown of cards, in a light from one side: card by card, the half away from the sun comes out lighter (Godot turns each card toward the camera); as one volume, the sun's half is the light one and the light jumps less between cards.
+
+It prints `CROWN CHECK PASS`. With `CROWN_SHOTS=<folder>` it saves the example card by card (`crown_before.png`) and as one volume (`crown_after.png`).
 
 ## Not in the kit
 

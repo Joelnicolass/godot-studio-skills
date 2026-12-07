@@ -8,16 +8,26 @@ extends EditorPlugin
 ##   stroke undoes and redoes, the keys size the brush, saving the scene keeps the map;
 ## - the «Kind» brush names a kind and paints where it grows; the menu fills and clears a map;
 ## - the area's and a clearing's handles drag and undo, keeping what is painted where it is;
-## - a field added to the scene sets itself up and bakes; a quality preset button undoes.
+## - a field added to the scene sets itself up and bakes; a quality preset button undoes;
+## - a tree drawn with a crown material gets «Fit crown» on top of its inspector, which fits the
+##   crown to its leaves, undoes and redoes, and is kept in the material's file; the crown shows
+##   while the tree is selected;
+## - a model (.glb) whose leaf material has a file of its own (its import settings: Use External),
+##   instanced: «Fit crown» on its root fits the leaves inside, undoes (the inspector and the rings
+##   follow) and saving keeps it; a tree scene with its material built in is left alone, and the
+##   inspector says why; a material built into a mesh's .tres is fitted and kept in that file; two
+##   trees selected together get the button.
 ## Nothing unless the editor starts with GRASSKIT_EDITOR_CHECK=1:
 ##   GRASSKIT_EDITOR_CHECK=1 godot --headless --editor --path grasskit_lab
 ## (headless, the field is told to draw anyway). With a window, GRASSKIT_EDITOR_SHOTS=<folder>
-## saves what the 3D view shows while painting. Prints EDITOR CHECK PASS (exit 0) or
-## EDITOR CHECK FAIL: n.
+## saves what the 3D view shows while painting, and a tree's crown with its inspector. Prints
+## EDITOR CHECK PASS (exit 0) or EDITOR CHECK FAIL: n.
 
 const SOURCE := "res://addons/grass_kit/examples/grass_3d/grass_3d.tscn"
 const GROUND := "res://addons/grass_kit/examples/grass_3d/grass_3d_grass_ground.res"
 const FOLDER := "res://scratch/editor_check"
+const GROVE := "res://addons/grass_kit/examples/wind_3d/grove.gd"
+const LEAF_SHADER := "res://addons/grass_kit/wind/sway_leaves.gdshader"
 
 var _fails := 0
 ## This run's copy of the example: a folder of its own, so nothing a past run left open or cached
@@ -81,8 +91,6 @@ func _send(event: InputEvent) -> void:
 func _open_copy() -> Node:
 	# The first run has no scratch folder yet.
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
-	for old in DirAccess.get_directories_at(FOLDER):
-		_remove(FOLDER.path_join(old))
 	var folder := FOLDER.path_join("run_%d" % Time.get_ticks_usec())
 	_copy = folder.path_join("grass.tscn")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
@@ -363,9 +371,336 @@ func _run() -> void:
 	_check(field.quality.density == GrassQuality.preset(GrassQuality.Level.LOW).density, "the quality's Low button")
 	await _editor_undo()
 	_check(field.quality.density == density, "Ctrl+Z: the quality as it was")
+	await _crown(root)
+	await _crown_models(root)
 	GrassField3D.draw_anywhere = false
+	_remove_past_runs()
 	print("EDITOR CHECK PASS" if _fails == 0 else "EDITOR CHECK FAIL: %d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)
+
+
+# The folders of the runs before this one, removed once this run has saved for the last time: the
+# editor loads a past run's files when it starts (it updates the files that run saved), and a save
+# after their folder is gone would try to write them there.
+func _remove_past_runs() -> void:
+	for old in DirAccess.get_directories_at(FOLDER):
+		if FOLDER.path_join(old) != _copy.get_base_dir():
+			_remove(FOLDER.path_join(old))
+
+
+## A tree of leaf cards drawn with a crown material kept in its own file, added to the open scene.
+func _crown_tree(root: Node) -> MeshInstance3D:
+	var grove := load(GROVE) as GDScript
+	var cards: ArrayMesh = grove.call(&"card_crown", 80, Vector3(0, 3, 0), Vector3(2.4, 2.0, 2.4), 0.85, 5)
+	var path := _copy.get_base_dir().path_join("leaves.tres")
+	var fresh := ShaderMaterial.new()
+	fresh.shader = load(LEAF_SHADER) as Shader
+	fresh.set_shader_parameter(&"albedo_texture", load("res://addons/grass_kit/examples/wind_3d/leaves.png"))
+	ResourceSaver.save(fresh, path)
+	var tree := MeshInstance3D.new()
+	tree.name = "Tree"
+	tree.mesh = cards
+	tree.material_override = load(path) as ShaderMaterial
+	tree.position = Vector3(6, float(root.get_node("Hills").call(&"height_at", 6.0, 20.0)), 20)
+	root.add_child(tree)
+	tree.owner = root
+	return tree
+
+
+func _find_button(node: Node, text: String) -> Button:
+	if node is Button and (node as Button).text == text:
+		return node as Button
+	for child in node.get_children():
+		var found := _find_button(child, text)
+		if found != null:
+			return found
+	return null
+
+
+func _crown(root: Node) -> void:
+	var tree := _crown_tree(root)
+	var material := tree.material_override as ShaderMaterial
+	var bare := MeshInstance3D.new()
+	bare.mesh = BoxMesh.new()
+	root.add_child(bare)
+	bare.owner = root
+	EditorInterface.edit_node(bare)
+	await _frames(5)
+	_check(
+		_find_button(EditorInterface.get_inspector(), "Fit crown") == null,
+		"a mesh with no crown material: no «Fit crown»"
+	)
+	EditorInterface.edit_node(tree)
+	await _frames(5)
+	var button := _find_button(EditorInterface.get_inspector(), "Fit crown")
+	_check(button != null, "a tree drawn with a crown material: «Fit crown» on top of its inspector")
+	if button == null:
+		return
+	_check(GrassCrown.box_of(material).size == Vector3.ZERO, "before it, no crown")
+	button.pressed.emit()
+	await _frames(3)
+	var box := GrassCrown.box_of(material)
+	_check(
+		box.size != Vector3.ZERO and box.is_equal_approx(GrassCrown.measure(tree.mesh)),
+		"«Fit crown» fits the crown to the leaves (%s)" % box
+	)
+	await _editor_undo()
+	_check(GrassCrown.box_of(material).size == Vector3.ZERO, "Ctrl+Z: no crown")
+	await _editor_redo()
+	_check(GrassCrown.box_of(material).is_equal_approx(box), "Ctrl+Shift+Z: fitted again")
+	var gizmos: EditorNode3DGizmoPlugin = _grass_plugin().get(&"_crown_gizmos")
+	_check(
+		not (gizmos.call(&"lines_of", tree) as PackedVector3Array).is_empty(),
+		"the crown's rings are drawn while the tree is selected"
+	)
+	_save_edited_scene()
+	await _frames(3)
+	var on_disk := ResourceLoader.load(material.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as ShaderMaterial
+	_check(
+		on_disk != null and GrassCrown.box_of(on_disk).is_equal_approx(box),
+		(
+			"saving the scene keeps it in the material's file (%s)"
+			% (GrassCrown.box_of(on_disk) if on_disk != null else null)
+		)
+	)
+	EditorInterface.edit_node(bare)
+	await _frames(3)
+	_check((gizmos.call(&"lines_of", tree) as PackedVector3Array).is_empty(), "another node selected: no rings")
+
+
+## The model of a tree as an artist exports it (leaf cards with a standard material named Foliage),
+## written as a .glb whose import settings give the leaves a crown material file of their own
+## (Use External), and imported.
+func _oak_glb(folder: String) -> String:
+	var grove := load(GROVE) as GDScript
+	var cards: ArrayMesh = grove.call(&"card_crown", 60, Vector3(0, 3, 0), Vector3(2.0, 1.8, 2.0), 0.8, 9)
+	var standard := StandardMaterial3D.new()
+	standard.resource_name = "Foliage"
+	cards.surface_set_material(0, standard)
+	var model := Node3D.new()
+	model.name = "Oak"
+	var leaves := MeshInstance3D.new()
+	leaves.name = "Leaves"
+	leaves.mesh = cards
+	model.add_child(leaves)
+	leaves.owner = model
+	var glb := folder.path_join("oak.glb")
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	document.append_from_scene(model, state)
+	document.write_to_filesystem(state, glb)
+	model.free()
+	var external := folder.path_join("oak_leaves.tres")
+	var material := ShaderMaterial.new()
+	material.shader = load(LEAF_SHADER) as Shader
+	ResourceSaver.save(material, external)
+	var settings := FileAccess.open(glb + ".import", FileAccess.WRITE)
+	settings.store_string(
+		(
+			(
+				'[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n[deps]\n\nsource_file="%s"\n\n'
+				+ '[params]\n\n_subresources={\n"materials": {\n"Foliage": {\n"use_external/enabled": true,\n'
+				+ '"use_external/path": "%s"\n}\n}\n}\n'
+			)
+			% [glb, external]
+		)
+	)
+	settings.close()
+	return glb
+
+
+## A tree scene with its crown material built into it (not a file of its own).
+func _bush_scene(folder: String) -> String:
+	var grove := load(GROVE) as GDScript
+	var bush := Node3D.new()
+	bush.name = "Bush"
+	var leaves := MeshInstance3D.new()
+	leaves.name = "Leaves"
+	leaves.mesh = grove.call(&"card_crown", 30, Vector3(0, 0.8, 0), Vector3(1.4, 1.0, 1.4), 0.5, 4)
+	var built_in := ShaderMaterial.new()
+	built_in.shader = load(LEAF_SHADER) as Shader
+	built_in.resource_name = "Bush leaves"
+	leaves.material_override = built_in
+	bush.add_child(leaves)
+	leaves.owner = bush
+	var packed := PackedScene.new()
+	packed.pack(bush)
+	var path := folder.path_join("bush.tscn")
+	ResourceSaver.save(packed, path)
+	bush.free()
+	return path
+
+
+func _scan() -> void:
+	EditorInterface.get_resource_filesystem().scan()
+	await _frames(5)
+	for i in 600:
+		if not EditorInterface.get_resource_filesystem().is_scanning():
+			break
+		await _frames(1)
+	await _frames(10)
+
+
+func _instance(root: Node, path: String, at: Vector3) -> Node3D:
+	var node := (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	root.add_child(node)
+	node.owner = root
+	node.position = at
+	return node
+
+
+func _crown_label(button: Button) -> String:
+	return (button.get_parent().get_child(1) as Label).text
+
+
+func _crown_models(root: Node) -> void:
+	var folder := _copy.get_base_dir()
+	var glb := _oak_glb(folder)
+	var bush_path := _bush_scene(folder)
+	await _scan()
+	_check(load(glb) is PackedScene, "the .glb imported")
+	if not load(glb) is PackedScene:
+		return
+	var oak := _instance(root, glb, Vector3(-6, float(root.get_node("Hills").call(&"height_at", -6.0, 20.0)), 20))
+	var inner := oak.find_children("*", "MeshInstance3D", true, false)
+	_check(inner.size() == 1, "the model's leaves inside its instance")
+	var leaves := inner[0] as MeshInstance3D
+	var materials := GrassCrown.materials_of(leaves).keys()
+	_check(
+		materials.size() == 1 and (materials[0] as Resource).resource_path == folder.path_join("oak_leaves.tres"),
+		"its leaves drawn with their own material file (Use External)"
+	)
+	if materials.size() != 1:
+		return
+	var material := materials[0] as ShaderMaterial
+	EditorInterface.edit_node(oak)
+	await _frames(5)
+	var button := _find_button(EditorInterface.get_inspector(), "Fit crown")
+	_check(button != null, "the model's instance: «Fit crown» on its root")
+	if button == null:
+		return
+	button.pressed.emit()
+	await _frames(3)
+	var box := GrassCrown.box_of(material)
+	_check(
+		box.size != Vector3.ZERO and box.is_equal_approx(GrassCrown.measure(leaves.mesh)),
+		"it fits the leaves inside (%s)" % box
+	)
+	var gizmos: EditorNode3DGizmoPlugin = _grass_plugin().get(&"_crown_gizmos")
+	_check(
+		not (gizmos.call(&"lines_of", leaves) as PackedVector3Array).is_empty(),
+		"the rings of the leaves inside are drawn while the root is selected"
+	)
+	var rings := gizmos.get(&"_rings") as StandardMaterial3D
+	_check(
+		rings != null and rings.no_depth_test and rings.albedo_color == gizmos.get(&"COLOR"),
+		"in their own colour, on top: not the grey the editor gives what is inside an instance"
+	)
+	var history := EditorInterface.get_editor_undo_redo()
+	_check(
+		(
+			history.history_changed.is_connected(Callable(gizmos, &"refresh"))
+			and history.version_changed.is_connected(Callable(gizmos, &"refresh"))
+		),
+		"the rings are redrawn when a crown is fitted, undone or redone"
+	)
+	await _editor_undo()
+	_check(GrassCrown.box_of(material).size == Vector3.ZERO, "Ctrl+Z: no crown")
+	button = _find_button(EditorInterface.get_inspector(), "Fit crown")
+	_check(button != null and _crown_label(button).contains("no crown yet"), "and the inspector says so")
+	_check((gizmos.call(&"lines_of", leaves) as PackedVector3Array).is_empty(), "and no rings")
+	await _editor_redo()
+	_save_edited_scene()
+	await _frames(3)
+	var on_disk := ResourceLoader.load(material.resource_path, "", ResourceLoader.CACHE_MODE_IGNORE) as ShaderMaterial
+	_check(
+		on_disk != null and GrassCrown.box_of(on_disk).is_equal_approx(box),
+		(
+			"saving the scene keeps it in the leaves' material file (%s)"
+			% (GrassCrown.box_of(on_disk) if on_disk != null else null)
+		)
+	)
+	var inspector: EditorInspectorPlugin = _grass_plugin().get(&"_crown_inspector")
+	var embedded := ShaderMaterial.new()
+	embedded.resource_path = glb + "::ShaderMaterial_check"
+	_check(
+		str(inspector.call(&"not_kept", embedded, _copy)).contains("imported oak.glb"),
+		"a crown material inside the imported model: it says it would not be kept"
+	)
+	embedded.resource_path = ""
+	var bush := _instance(
+		root, bush_path, Vector3(-3, float(root.get_node("Hills").call(&"height_at", -3.0, 20.0)), 20)
+	)
+	var built_in := bush.get_node("Leaves").get(&"material_override") as ShaderMaterial
+	EditorInterface.edit_node(bush)
+	await _frames(5)
+	button = _find_button(EditorInterface.get_inspector(), "Fit crown")
+	_check(
+		button != null and _crown_label(button).contains("bush.tscn"),
+		"a tree scene with its material built in: the inspector says where it lives"
+	)
+	if button == null:
+		return
+	button.pressed.emit()
+	await _frames(3)
+	_check(GrassCrown.box_of(built_in).size == Vector3.ZERO, "and «Fit crown» leaves it alone")
+	_check(
+		_crown_label(button).contains("left alone: it lives inside bush.tscn"), "saying why (%s)" % _crown_label(button)
+	)
+	await _crown_in_a_mesh_file(root, folder)
+	# Two trees selected together: one button for both.
+	var selection := EditorInterface.get_selection()
+	selection.clear()
+	selection.add_node(oak)
+	selection.add_node(bush)
+	await _frames(10)
+	var edited := EditorInterface.get_inspector().get_edited_object()
+	_check(
+		(
+			edited != null
+			and edited.get_class() == "MultiNodeEdit"
+			and _find_button(EditorInterface.get_inspector(), "Fit crown") != null
+		),
+		"two trees selected together: «Fit crown» for both"
+	)
+
+
+## A tree whose leaf material is built into its mesh's own file (a .tres): «Fit crown» fits it, and
+## saving the scene keeps it in that file.
+func _crown_in_a_mesh_file(root: Node, folder: String) -> void:
+	var grove := load(GROVE) as GDScript
+	var cards: ArrayMesh = grove.call(&"card_crown", 40, Vector3(0, 2, 0), Vector3(1.6, 1.4, 1.6), 0.6, 3)
+	var built_in := ShaderMaterial.new()
+	built_in.shader = load(LEAF_SHADER) as Shader
+	cards.surface_set_material(0, built_in)
+	var path := folder.path_join("birch_cards.tres")
+	ResourceSaver.save(cards, path)
+	var birch := MeshInstance3D.new()
+	birch.name = "Birch"
+	birch.mesh = load(path) as Mesh
+	birch.position = Vector3(-9, float(root.get_node("Hills").call(&"height_at", -9.0, 20.0)), 20)
+	root.add_child(birch)
+	birch.owner = root
+	var material := birch.mesh.surface_get_material(0) as ShaderMaterial
+	_check(
+		material.resource_path.begins_with(path + "::"),
+		"a leaf material built into the mesh's file (%s)" % material.resource_path
+	)
+	EditorInterface.edit_node(birch)
+	await _frames(5)
+	var button := _find_button(EditorInterface.get_inspector(), "Fit crown")
+	_check(button != null and not _crown_label(button).contains("left alone"), "«Fit crown» does not leave it alone")
+	if button == null:
+		return
+	button.pressed.emit()
+	await _frames(3)
+	var box := GrassCrown.box_of(material)
+	_check(box.size != Vector3.ZERO, "it fits it (%s)" % box)
+	_save_edited_scene()
+	await _frames(3)
+	var on_disk := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as Mesh
+	var kept := GrassCrown.box_of(on_disk.surface_get_material(0)) if on_disk != null else AABB()
+	_check(kept.is_equal_approx(box), "saving the scene keeps it in the mesh's file (%s)" % kept)
 
 
 func _shots(folder: String) -> void:
@@ -393,6 +728,7 @@ func _shots(folder: String) -> void:
 	viewport.get_texture().get_image().save_png(folder.path_join("editor_paint.png"))
 	get_tree().root.get_texture().get_image().save_png(folder.path_join("editor_window.png"))
 	# Bake ground colour from the menu, and its undo.
+	print("SHOTS colour bake")
 	await tool.call(&"_bake_colour")
 	var baked := field.ground.color_texture
 	print("%s Bake ground colour makes the colour map" % ("PASS" if baked is GrassMap else "FAIL"))
@@ -405,4 +741,36 @@ func _shots(folder: String) -> void:
 	tool.call(&"_set_tool", 4)
 	await _frames(60)
 	viewport.get_texture().get_image().save_png(folder.path_join("editor_kind.png"))
+	print("SHOTS crown")
+	# A tree's crown: «Fit crown» pressed, the tree selected, its crown drawn.
+	var tree := _crown_tree(root)
+	EditorInterface.edit_node(tree)
+	await _frames(10)
+	var button := _find_button(EditorInterface.get_inspector(), "Fit crown")
+	if button != null:
+		button.pressed.emit()
+	camera.global_transform = Transform3D(
+		Basis.looking_at(Vector3(-0.3, -0.1, -1.0)), tree.position + Vector3(2.5, 3.5, 9)
+	)
+	await _frames(60)
+	viewport.get_texture().get_image().save_png(folder.path_join("editor_crown.png"))
+	get_tree().root.get_texture().get_image().save_png(folder.path_join("editor_crown_window.png"))
+	# A model (.glb) instanced: «Fit crown» on the instance's root, the leaves inside drawn with rings.
+	print("SHOTS glb")
+	var glb := _oak_glb(_copy.get_base_dir())
+	await _scan()
+	if load(glb) is PackedScene:
+		var oak := _instance(root, glb, tree.position + Vector3(-4, 0, 0))
+		EditorInterface.edit_node(oak)
+		await _frames(10)
+		button = _find_button(EditorInterface.get_inspector(), "Fit crown")
+		if button != null:
+			button.pressed.emit()
+		camera.global_transform = Transform3D(
+			Basis.looking_at(Vector3(0.2, -0.1, -1.0)), oak.position + Vector3(-1.5, 3.5, 9)
+		)
+		await _frames(60)
+		get_tree().root.get_texture().get_image().save_png(folder.path_join("editor_crown_glb_window.png"))
+	print("SHOTS done")
+	_remove_past_runs()
 	get_tree().quit(0)

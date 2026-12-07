@@ -16,13 +16,13 @@ extends Resource
 
 ## How far the top bends away from the wind in a full gust at the wind's strength 1 (0: still, like
 ## a rock); less in a breeze. The gusts of the grass roll through it.
-@export_range(0.0, 4.0, 0.01, "suffix:m") var bend_m := 0.0:
+@export_range(0.0, 4.0, 0.01, "or_greater", "suffix:m") var bend_m := 0.0:
 	set(value):
 		bend_m = value
 		_changed()
 ## The height above its foot where it moves fully; lower parts move less (by the square). It also
 ## caps the lean (a share of this height, the material's max_lean).
-@export_range(0.05, 40.0, 0.05, "suffix:m") var height_m := 1.0:
+@export_range(0.05, 40.0, 0.05, "or_greater", "suffix:m") var height_m := 1.0:
 	set(value):
 		height_m = value
 		_changed()

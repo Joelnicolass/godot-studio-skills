@@ -11,11 +11,15 @@
   - selecting the field, painting with the mouse (Ctrl erases), undo and redo, the keys, saving the scene;
   - the Kind brush, the menu's Fill and Clear;
   - the area's and a clearing's handles;
-  - a new field setting itself up, a quality preset button.
+  - a new field setting itself up, a quality preset button;
+  - **Fit crown** in the inspector of a tree with a crown material: fits, undoes, redoes, saves; the crown is drawn while it is selected;
+  - a `.glb` imported with **Use External** to a crown material and instanced: **Fit crown** on its root fits the leaves inside and draws their rings in their own colour, in front of the leaves; undone, the inspector says there is no crown and the rings go; it saves; a crown material saved inside an instanced scene is left alone, and the inspector says why;
+  - a mesh `.tres` with its crown material inside is fitted and saved in that file; two trees selected together get one **Fit crown**.
 
   It works on a copy of the example in `scratch/editor_check/` (the addon's files stay as they are). The lab's own plugin `addons/grasskit_editor_check` does it; it does nothing without that variable.
   - `GRASSKIT_EDITOR_SHOTS=<folder> godot --editor --path grasskit_lab` (with a window) saves what the 3D view shows, and the whole editor while a brush is up.
 - **Ground-colour bake** (it renders, so it needs a window): `godot --path grasskit_lab --script res://checks/bake_color_check.gd` (and with `--rendering-method gl_compatibility`) prints `BAKE COLOR CHECK PASS`; `BAKE_COLOR_PNG=<file>` saves the image.
 - **Colour in every renderer** (it renders, so it needs a window): `godot --path grasskit_lab --script res://checks/sway_color_check.gd` (and with `--rendering-method gl_compatibility` or `mobile`) prints `SWAY COLOR CHECK PASS`. It sets `sway_leaves` (recoloured) and `sway_solid` (with moss) beside a StandardMaterial3D of the colour they should give, in the same light, and the two must read the same; it also draws the wind particles so their shader compiles. `SWAY_COLOR_PNG=<file>` saves the frame. With the shaders of 0.3.0 it fails in Compatibility.
+- **The crown** (it renders, so it needs a window): `godot --path grasskit_lab --script res://checks/crown_check.gd` (and with `--rendering-method gl_compatibility` or `mobile`) prints `CROWN CHECK PASS`. A card showing its front and one showing its back are lit the same, and so are two cards tilted the mirror way at the crown's rim; a leaf inside and one at the rim are tinted by `crown_inner` against `crown_outer`; a card moved after the crown is read keeps the light of where it rests; the example's crown of cards has the sun's side light and looks less mottled. `CROWN_PNG=<folder>` saves the frames and `CROWN_SHOTS=<folder>` the example before and after (`crown_before.png`, `crown_after.png`).
 - **Shader globals**: `project.godot` declares GrassKit's (as the plugin does), so the example's ground shader compiles from the start.
 - **Play**: open the project. F5 runs `grass_3d`; `godot --rendering-method gl_compatibility --path grasskit_lab` runs it in Compatibility.
