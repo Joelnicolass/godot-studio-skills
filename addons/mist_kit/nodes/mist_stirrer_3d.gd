@@ -12,7 +12,7 @@ extends Node3D
 ## Standing still in the field's wind it stirs too: the mist flows around it and leaves a wake.
 
 ## The group every MistStirrer3D in the tree is in.
-const GROUP := &"mist_kit_stirrers"
+const GROUP := MistField3D.STIRRERS
 
 ## What it does to the mist as it moves through it, and when it plays. A walking body by default
 ## (and when empty); make your own (a MistPush .tres) for a sword, a vehicle, a spell.
