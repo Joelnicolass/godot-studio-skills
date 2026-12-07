@@ -6,9 +6,9 @@ extends Node3D
 ## The nodes are set up in the inspector; this script only builds the panel and writes what it
 ## changes. The panel's rows: the recipe; each layer of it (on or off, and each volumetric deck's
 ## quality); the day; the clouds' wind and how fast they change shape; the weather (its cover at 0.5
-## leaves each recipe's clouds as they are); the nodes beside the sky (cloud shadows, the pass that
-## draws the clouds in front of the world, the buffer that marches them a little each frame, the mesh
-## clouds).
+## leaves each recipe's clouds as they are, more dims the sun, a storm thickens the fog); the nodes
+## beside the sky (cloud shadows, the pass that draws the clouds in front of the world, the buffer
+## that marches them a little each frame, the mesh clouds).
 ## The volumetric recipes are volumetric in every renderer; in Compatibility "march them here" off
 ## draws 2D clouds instead (on_compatibility FALLBACK). A change to a recipe stays while
 ## the game runs and is not saved.
@@ -127,6 +127,11 @@ func _build() -> void:
 	rows.add_child(_labelled("Cover", _cover, "0.5: as set"))
 	_storm = _slider(0.0, 1.0, weather.storm, func(value: float) -> void: weather.storm = value)
 	rows.add_child(_labelled("Storm", _storm))
+	_check(
+		"A covered sky dims the sun",
+		cycle.weather != null,
+		func(on: bool) -> void: cycle.weather = weather if on else null
+	)
 	var strike := Button.new()
 	strike.text = "Lightning strike"
 	strike.pressed.connect(func() -> void: weather.strike())

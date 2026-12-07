@@ -22,7 +22,7 @@ Everything runs in Compatibility (WebGL 2), Forward+ and Mobile, the volumetric 
 | Clouds | None (a panorama texture that does not move) | 2D cloud decks in four styles (realistic, toon, painted, pixel), volumetric clouds (cumulus to cumulonimbus with an anvil), mesh clouds, all from one cloud shape, carried by one wind, forming and melting as they go |
 | Cloud shadows | None | Shadows that fall under their clouds and drift with them, on every material, in every renderer |
 | Flying through clouds | Volumetric fog (Forward+ only, not clouds) | `SkyCloudPass`: the sky's volumetric clouds drawn in front of the world |
-| Weather | None | Cover and storm that change over time, lightning bolts in the sky with a flash light and the thunder's delay, the same on every machine |
+| Weather | None | Cover and storm that change over time, an overcast sky that dims and greys the sun, a storm that thickens the fog, lightning bolts in the sky with a flash light and the thunder's delay, the same on every machine |
 | Rays in the sky | Volumetric fog (Forward+ only) | `SkyRays`: shafts of sunlight through the gaps of the clouds, in the sky, in every renderer |
 | `ProceduralSkyMaterial`, `PhysicalSkyMaterial` | One gradient, or one physical sky, with a sun disc | The same, plus the moon with phases, stars, aurora, planets, nebulae, horizon hills and haze, in one shader you can stack and bake |
 | A sky shader of your own | One shader per Environment, written by hand; any `TIME` or uniform change re-renders the reflections | A stack of layers in the inspector, each a `.gdshaderinc` you can read; time, sun and wind reach it as global uniforms, so the sky moves every frame and the reflections follow at a pace you set |
@@ -176,9 +176,12 @@ The reflections are drawn at `reflections_size` (64) and, by default, spread ove
 | Light: `sun_energy` (1), `moon_energy` (0.15), `light_step` (0°: the lights move by steps of this many degrees, for shadows that do not crawl) | |
 | Place: `latitude` (35°), `season` (0: an equinox, ±23.44 the solstices), `north` | |
 | Moon: `moon_start` (0.5: full on day 0), `month_days` (29.53) | |
+| Weather: `weather: SkyWeather` (empty: the weather changes nothing here), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | The weather's cover past 0.5 dims the lights down to `overcast_light` at 1 and turns them toward `overcast_color`; a storm thickens the fog up to `storm_fog` times. The sky keeps the clear sun (the clouds over the cover are in full sun) |
 | `clock: SkyClock`, `day: int` | The core, and the whole days since the start |
 | `sync(seconds, start_hour = 12)` | Sets the clock from the seconds since a shared start |
 | `is_day()`, `drawn_palette()`, `sun_light()`, `environment()` | |
+| `overcast()`, `fog_density()` | How far the weather shuts the light out (0 to 1), and the fog's density the Environment gets now |
+| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Whether a light is its sun or moon, and that light before the weather (what a `SkyComposer` lights the sky with) |
 | Signals | `sunrise`, `sunset`, `new_day(day)` (not in the editor) |
 | Editor | Warnings: no sun, the moon is the sun, a palette that sets the Environment with none, another day cycle |
 
@@ -313,6 +316,7 @@ Any shader can `#include "res://addons/sky_kit/shaders/sky_globals.gdshaderinc"`
 | Clouds' shadows on the ground | A `SkyCloudShadows`, with a cloud layer that casts shadows |
 | Them only on your terrain shader | `on_everything = false` and `skykit_cloud_light_at()` in its `light()` |
 | A storm coming in | `SkyWeather.change_to(0.95, 1.0, 20.0)` and a recipe with `SkyLightning` |
+| A grey, overcast day with soft light | `SkyDayCycle.weather` = the `SkyWeather`, its cover over 0.5; `storm_fog` 2–4 for a thicker fog in a storm |
 | A sky that clears, or clouds over | `SkyWeather.change_to(0.1, 0.0, 60.0)` or `change_to(0.9, 0.0, 60.0)`: every deck follows |
 | A deck the weather leaves alone (a high cirrus) | `cover_from = OWN` on that layer |
 | Livelier or calmer clouds | `SkyComposer.cloud_evolution` (2: a cloud changes in a minute; 0: never) and `wind` |
@@ -338,6 +342,7 @@ Any shader can `#include "res://addons/sky_kit/shaders/sky_globals.gdshaderinc"`
 - **The flash light** must have its Sky Mode set to Light Only, or the sky takes it for the sun.
 - **Warm the sky** behind a loading screen on the web: the first frame compiles it.
 - **Volumetric clouds and the tonemapper.** Their bright tops and grey bases need room: use ACES or AgX (Linear clips the tops white), and a thin exponential fog (density about 0.00003) so the far clouds and the far ground melt into the same air.
+- **An overcast day.** Give the `SkyDayCycle` the `SkyWeather`: past a cover of 0.5 the sun dims and turns grey, so the shadows soften, and the sky's clouds keep their light. `SkyCloudShadows` darkens what light is left: under a closed sky lower its `darkness`, or the ground goes twice as dark.
 - **The fog's colour.** With a sky of the day's colours, `fog_follows_horizon` melts the far ground into the horizon; with `SkyAtmosphere` give the Environment's fog some aerial perspective instead.
 
 ## Sources

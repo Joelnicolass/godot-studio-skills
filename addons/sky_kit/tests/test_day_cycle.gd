@@ -205,3 +205,58 @@ func test_a_composer_first_in_the_tree() -> void:
 	check(sun.global_basis.z.angle_to(cycle.clock.sun_direction()) < 1e-4, "and turned")
 	tree.root.remove_child(holder)
 	holder.free()
+
+
+func test_the_weather_dims_the_lights() -> void:
+	var cycle := cycle_in_tree()
+	var composer := SkyComposer.new()
+	cycle.get_parent().add_child(composer)
+	cycle.hour = 12.0
+	await frames(3)
+	var sun := cycle.sun_light()
+	var energy := sun.light_energy
+	var color := sun.light_color
+	var sky: Vector4 = SkyGlobals.value(&"skykit_sun")
+	check(is_equal_approx(sky.w, energy), "the sky's sun is the light's: %s %s" % [sky.w, energy])
+	var weather := SkyWeather.new()
+	weather.running = false
+	cycle.get_parent().add_child(weather)
+	weather.cover = 1.0
+	await frames(2)
+	check(is_equal_approx(sun.light_energy, energy), "a weather nobody gave the cycle changes nothing")
+	cycle.weather = weather
+	weather.cover = 0.3
+	await frames(2)
+	check(is_equal_approx(sun.light_energy, energy), "a cover of 0.5 or less leaves the light: %s" % sun.light_energy)
+	weather.cover = 1.0
+	await frames(2)
+	check(
+		is_equal_approx(sun.light_energy, energy * cycle.overcast_light),
+		"a covered sky leaves overcast_light of it: %s of %s" % [sun.light_energy, energy]
+	)
+	check(sun.light_color.is_equal_approx(cycle.overcast_color), "and greys it: %s" % sun.light_color)
+	sky = SkyGlobals.value(&"skykit_sun")
+	check(is_equal_approx(sky.w, energy), "the sky keeps the clear sun: %s" % sky.w)
+	check(
+		cycle.clear_color(sun).is_equal_approx(color) and is_equal_approx(cycle.clear_energy(sun), energy),
+		"clear_color and clear_energy give it"
+	)
+	weather.cover = 0.75
+	await frames(2)
+	check(
+		is_equal_approx(sun.light_energy, energy * lerpf(1.0, cycle.overcast_light, 0.5)),
+		"half way at 0.75: %s" % sun.light_energy
+	)
+	var env := cycle.environment()
+	env.fog_enabled = true
+	env.fog_density = 0.01
+	cycle.storm_fog = 4.0
+	weather.storm = 0.5
+	check(is_equal_approx(cycle.fog_density(), 0.025), "a storm thickens the fog: %s" % cycle.fog_density())
+	cycle.get_parent().remove_child(weather)
+	await frames(2)
+	check(is_equal_approx(sun.light_energy, energy), "a weather out of the tree changes nothing: %s" % sun.light_energy)
+	check(is_equal_approx(cycle.fog_density(), 0.01), "nor the fog")
+	check(is_equal_approx(env.fog_density, 0.01), "the Environment resource is not touched")
+	weather.free()
+	drop_cycle(cycle)
