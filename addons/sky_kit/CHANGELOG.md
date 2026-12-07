@@ -4,6 +4,7 @@
 
 - `SkyDayCycle` follows a `SkyWeather` given to it (`weather`, empty by default: nothing changes). Past a cover of 0.5 its sun and moon dim down to `overcast_light` (0.15) at a cover of 1 and turn toward `overcast_color`, so an overcast day has soft light and no hard shadows; a storm thickens the Environment's fog up to `storm_fog` times (1 by default). `overcast()` and `fog_density()` tell how much now. The sky is still lit by the clear sun: `SkyComposer` reads the cycle's lights with `clear_color()` and `clear_energy()`, so the clouds over the cover keep their light and the reflections do not change.
 - The showcase gives its weather to its day cycle, with a check box to turn it off and a storm that doubles the fog.
+- README: a tip on `use_debanding` for smooth skies that show steps.
 
 ## 0.1.0
 

@@ -1,0 +1,20 @@
+# MistKit changes
+
+## 0.1.0
+
+First version:
+
+- `MistField3D` (Node3D): low mist over the ground that reacts. A simulation on the GPU (two `SubViewport`s that take turns, a texture of `resolution` texels) holds how much mist lies at each spot, how far it is lifted and its velocity; it carries them with their velocity and the wind, fills furrows back in (`refill_seconds`), settles lifted mist (`settle_seconds`) and calms pushes (`calm_seconds`). Steps at `sim_hz` (a frame a little early still steps), none off screen; up to 16 effects a step, the newest, each weighed by the share of the step its frame stood for.
+  - The draw: a box around the window, each pixel marching its ray through the carpet (`steps`) up to the scene's depth; a carpet thick at the bottom that thins to its top, wisps from a noise the wind carries, the window round (an ellipse in its box) with its edge frayed inward over `edge_fade`. A ray stops marching once the mist is opaque; with TAA or FSR 2 the march's dither changes every frame. Perspective and orthographic cameras. Godot lights it like any material (the sun and its shadows, the ambient light, the scene's fog), at the middle of the mist the ray crossed and facing the slope of its top; in Compatibility the box's lower faces are raised onto the mist, where that renderer looks the sun's shadow up. `receive_shadows` off: no shadow falls on it (a second shader, `mist_draw_unshadowed.gdshader`, that looks none up; the code is in `mist_draw.gdshaderinc`).
+  - The ground: rays onto the colliders of `ground_mask`, the lowest hit under each cell, so a post or a rock pokes out of the mist (or `ground_from = FLAT`). **Read ground**.
+  - A window that follows (`follow`: the camera, the player) in whole cells, the mist staying where it is in the world; the ground it moves onto is read a few hundred cells a frame (a jump of the whole window reads it at once), the cells with no ground taking the nearest found height.
+  - Banks: `coverage`, `shape_texture` (the kit's noise by default), `bank_size`, `evolve` (they change shape as the wind carries them), `breakup`.
+  - A mask (`mask`, a `MistMap`; `mask_outside` off its area).
+  - `stir()` (one frame), `play()` (for an effect's seconds), `read_ground()`, `sim_texture()`, `is_drawing()`, `patch` (the core). **Try** plays an effect in the editor.
+  - Warnings: scaled, tilted, no collider under the window, a mask with no image. Nothing drawn or stepped headless or on a dedicated server.
+- `MistStirrer3D` (Node3D): applies its effect while it moves through the mist (its velocity measured each physics frame, any body; with `stir_in_wind`, standing still in the wind too, so the mist flows around it), and once with `play()` / **Play**.
+- `MistPush` (Resource): one effect: `clear`, `thicken`, `lift`, `drag`, `outward`, `swirl`, and while it moves `heap` and `wake`; `seconds` when played. Its heaps and eddies follow how it moves through the mist (its motion less the wind). Presets `walk`, `sweep`, `gust`, `whirl`, `plume`.
+- `MistMap` (Resource): where the mist can lie, a grey image over an area; `MistMap.new(area, metres, level)`, `grey_of(image)`, `paint()`, `fill()`, `value_at()`.
+- `MistPatch` (RefCounted): the window, its ground and the effects waiting, as plain data.
+- Editor: the «MistKit» menu (a new mask over the window or the ground's colliders, fill, clear, import an image, show the mask, shortcuts) and the **Mask** brush (Ctrl or the **Erase** box erases, `[` `]` size, `-` `=` strength, a pen's pressure), each stroke one step of the history, the masks changed saved next to the scene with it; the window, the mask's area and a stirrer's reach in the 3D view.
+- Examples `minimal` (a carpet around a post, a walker that circles and hops, a gust and a whirl) and `roaming` (banks over a 160 m field, the window following the walker, a road kept clear by the mask); `mistkit_lab` with the tests, an editor check, a screenshot probe (any camera height, orthographic, TAA) and a cost probe.

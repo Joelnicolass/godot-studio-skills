@@ -27,6 +27,7 @@ const OTHER_KITS: Array[String] = [
 	"warmup_kit",
 	"jiggle_kit",
 	"post_kit",
+	"mist_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
@@ -78,6 +79,7 @@ const OTHER_KITS: Array[String] = [
 	"PostPreset",
 	"PostKick",
 	"PostWaves",
+	"Mist"
 ]
 
 

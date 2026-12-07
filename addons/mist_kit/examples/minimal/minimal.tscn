@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/mist_kit/examples/minimal/minimal.gd" id="1_431a3"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="2_mxbeb"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_field_3d.gd" id="3_7s0kx"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_d5bf7"]
+sky_top_color = Color(0.36, 0.5, 0.7, 1)
+sky_horizon_color = Color(0.78, 0.76, 0.74, 1)
+ground_bottom_color = Color(0.25, 0.27, 0.25, 1)
+ground_horizon_color = Color(0.6, 0.6, 0.58, 1)
+
+[sub_resource type="Sky" id="Sky_uyb0n"]
+sky_material = SubResource("ProceduralSkyMaterial_d5bf7")
+
+[sub_resource type="Environment" id="Environment_a2oh8"]
+background_mode = 2
+sky = SubResource("Sky_uyb0n")
+ambient_light_source = 3
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.74, 0.76, 1)
+fog_density = 0.008
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ndfdv"]
+albedo_color = Color(0.27, 0.33, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_l1ctq"]
+size = Vector2(80, 80)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3st6f"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u3ouv"]
+albedo_color = Color(0.3, 0.32, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_mjkss"]
+size = Vector3(7, 1, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5a4wt"]
+size = Vector3(7, 1, 5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_irsay"]
+albedo_color = Color(0.2, 0.18, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4g4ja"]
+top_radius = 0.22
+bottom_radius = 0.28
+height = 4.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_sq4ch"]
+height = 4.0
+radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_58odq"]
+albedo_color = Color(0.85, 0.35, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_1rrvn"]
+radius = 0.35
+height = 1.7
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_i0k62"]
+radius = 0.35
+height = 1.7
+
+[node name="Minimal" type="Node3D" unique_id=1555176988]
+script = ExtResource("1_431a3")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=409592884]
+environment = SubResource("Environment_a2oh8")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=959481472]
+transform = Transform3D(-0.9396926, -0.10569006, 0.32528055, 0, 0.95105654, 0.309017, -0.3420202, 0.29038098, -0.89370084, 0, 10, 0)
+light_color = Color(1, 0.86, 0.7, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1832700173]
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground" unique_id=1070272626]
+material_override = SubResource("StandardMaterial3D_ndfdv")
+mesh = SubResource("PlaneMesh_l1ctq")
+
+[node name="Shape" type="CollisionShape3D" parent="Ground" unique_id=375665756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_3st6f")
+
+[node name="Mound" type="StaticBody3D" parent="." unique_id=488929810]
+transform = Transform3D(1, 0, 0, 0, 0.9848077, 0.17364818, 0, -0.17364818, 0.9848077, -6, -0.1, -6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Mound" unique_id=1976135302]
+material_override = SubResource("StandardMaterial3D_u3ouv")
+mesh = SubResource("BoxMesh_mjkss")
+
+[node name="Shape" type="CollisionShape3D" parent="Mound" unique_id=1010727244]
+shape = SubResource("BoxShape3D_5a4wt")
+
+[node name="Post" type="StaticBody3D" parent="." unique_id=1616838889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Post" unique_id=1142203704]
+material_override = SubResource("StandardMaterial3D_irsay")
+mesh = SubResource("CylinderMesh_4g4ja")
+
+[node name="Shape" type="CollisionShape3D" parent="Post" unique_id=2036742761]
+shape = SubResource("CylinderShape3D_sq4ch")
+
+[node name="Walker" type="CharacterBody3D" parent="." unique_id=911245278]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.85, 0)
+collision_layer = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="Walker" unique_id=2125249203]
+material_override = SubResource("StandardMaterial3D_58odq")
+mesh = SubResource("CapsuleMesh_1rrvn")
+
+[node name="Shape" type="CollisionShape3D" parent="Walker" unique_id=1002244274]
+shape = SubResource("CapsuleShape3D_i0k62")
+
+[node name="MistStirrer3D" type="Node3D" parent="Walker" unique_id=546795728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0)
+script = ExtResource("2_mxbeb")
+
+[node name="MistField3D" type="Node3D" parent="." unique_id=566835117]
+unique_name_in_owner = true
+script = ExtResource("3_7s0kx")
+wind = Vector2(0.6, 0.25)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=156740448]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.9381913, 0.34612647, 0, -0.34612647, 0.9381913, 0, 4.2, 11)
+fov = 60.0
+
+[node name="Help" type="Label" parent="." unique_id=791387354]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 16.0
+offset_bottom = 12.0
+text = "Space: hop    Click: a gust    E: a whirl    W: turn the wind around"
