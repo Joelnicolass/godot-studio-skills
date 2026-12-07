@@ -17,6 +17,7 @@ local kits = {
 	{ id = "grass_kit", name = "GrassKit", color = "#8fd03f" }, -- lime
 	{ id = "grid_kit", name = "GridKit", color = "#2fc4cc" }, -- cyan
 	{ id = "jiggle_kit", name = "JiggleKit", color = "#e3e84f" }, -- lemon
+	{ id = "mist_kit", name = "MistKit", color = "#c9d6e3" }, -- pearl
 	{ id = "mp_kit", name = "MpKit", color = "#3d8ef5" }, -- blue
 	{ id = "perception_kit", name = "PerceptionKit", color = "#a45ff0" }, -- violet
 	{ id = "plat_kit", name = "PlatKit", color = "#efe4c8" }, -- cream
@@ -91,6 +92,11 @@ local icons = {
 	JiggleProfile = { "spring" },
 	JiggleSphere3D = { "ball" },
 
+	-- mist_kit
+	MistField3D = { "mist_low" },
+	MistMap = { "mist_map" },
+	MistPush = { "mist_push" },
+	MistStirrer3D = { "mist_swirl" },
 	-- mp_kit
 	MpActor = { "pawn" },
 	MpBootMenu = { "menu_window" },

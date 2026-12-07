@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GrassMesh" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="1_kind"]
+[ext_resource type="ArrayMesh" path="res://grass/meshes/bermuda_single_a.obj" id="2_mesh"]
+[ext_resource type="Texture2D" path="res://grass/textures/bermuda_albedo.webp" id="3_albedo"]
+[ext_resource type="Texture2D" path="res://grass/textures/bermuda_normal.webp" id="4_normal"]
+[ext_resource type="Texture2D" path="res://grass/textures/bermuda_orm.webp" id="5_orm"]
+
+[resource]
+script = ExtResource("1_kind")
+resource_name = "bermuda_blade_a"
+mesh = ExtResource("2_mesh")
+weight = 6.0
+size = 0.9
+albedo_texture = ExtResource("3_albedo")
+normal_texture = ExtResource("4_normal")
+orm_texture = ExtResource("5_orm")
+alpha_scissor = 0.5
+palette = 0.15

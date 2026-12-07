@@ -17,6 +17,12 @@ extends Node
 ## hidden while it gives no light, so it costs nothing), and the Environment values its palette has,
 ## set on the RenderingServer side (the resource is not touched: they come back when this node
 ## leaves the tree).
+##
+## Give it a [member weather] and the sky's cover dims its lights and greys them, and a storm
+## thickens the fog. The sky itself is lit by the lights as they were before the weather (a
+## SkyComposer reads them with [method clear_color] and [method clear_energy]), so the clouds above
+## keep their light. The weather's dimming goes with this node: a light it no longer turns (another
+## sun, the node out of the tree) gets its clear colour and energy back.
 
 ## The sun came over the horizon.
 signal sunrise
@@ -140,6 +146,30 @@ const DARK := 0.0005
 		clock.month_days = value
 		_dirty = true
 
+@export_group("Weather")
+## The SkyWeather whose cover dims the lights and whose storm thickens the fog. Empty (or out of the
+## tree): the weather changes nothing here.
+@export var weather: SkyWeather:
+	set(value):
+		weather = value
+		_dirty = true
+## The share of the lights' energy left under a covered sky (the weather's cover at 1). A cover of
+## 0.5 or less leaves them as the palette says; between, it goes from one to the other.
+@export_range(0.0, 1.0, 0.01) var overcast_light := 0.15:
+	set(value):
+		overcast_light = value
+		_dirty = true
+## The colour the lights turn toward as the cover closes, as far as they dim. The moon only with
+## the palette's moon_color: with none, it keeps its own colour and only dims.
+@export var overcast_color := Color(0.8, 0.84, 0.9):
+	set(value):
+		overcast_color = value
+		_dirty = true
+## The fog in a full storm, times the Environment's own density and height density (it grows with
+## the storm; depth fog stops at 1, its strongest). Volumetric fog is left alone. 1: the storm leaves
+## the fog alone.
+@export_range(1.0, 10.0, 0.01, "or_greater") var storm_fog := 1.0
+
 ## The clock (the core): the hour, the days, and where the sun, the moon and the stars are.
 var clock: SkyClock:
 	get:
@@ -166,6 +196,10 @@ var _looked := -1000
 var _own_palette: SkyPalette
 var _was_day := false
 var _counted := false
+# Each light's colour and energy before the weather: {light: [Color, float]}.
+var _clear := {}
+var _overcast_was := 0.0
+var _caught_frame := -1
 
 
 func _enter_tree() -> void:
@@ -186,6 +220,8 @@ func _exit_tree() -> void:
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 	_give_back()
+	_let_go(_clear)
+	_clear.clear()
 
 
 func _process(delta: float) -> void:
@@ -195,6 +231,7 @@ func _process(delta: float) -> void:
 		_dirty = true
 		if clock.day != before:
 			new_day.emit(clock.day)
+	_follow_weather()
 	if _dirty:
 		_apply()
 	_write_environment()
@@ -210,6 +247,50 @@ func sync(seconds: float, start_hour := 12.0) -> void:
 ## True while the sun is over the horizon.
 func is_day() -> bool:
 	return clock.is_day()
+
+
+## How far the weather's cover shuts the light out: 0 with no [member weather] (or one out of the
+## tree) or a cover of 0.5 or less, 1 at a cover of 1.
+func overcast() -> float:
+	if weather == null or not weather.is_inside_tree():
+		return 0.0
+	return SkyForecast.overcast(weather.cover)
+
+
+## The fog's density the Environment gets now: its own, times up to [member storm_fog] in a storm
+## (with depth fog, 1 at most). 0 with no Environment.
+func fog_density() -> float:
+	var env := environment()
+	if env == null:
+		return 0.0
+	var thicker := _storm_thickens()
+	if thicker == 1.0:
+		return env.fog_density
+	var density := env.fog_density * thicker
+	return minf(density, maxf(env.fog_density, 1.0)) if env.fog_mode == Environment.FOG_MODE_DEPTH else density
+
+
+## True for the sun and the moon lights this node turns. Asked before this node's turn in a frame (a
+## SkyComposer earlier in the tree), it brings its lights up to date first.
+func turns(light: Node) -> bool:
+	_catch_up()
+	return light != null and _clear.has(light)
+
+
+## A light's colour before the weather greys it: what the sky is lit by. A light it does not turn:
+## its own colour (null: black).
+func clear_color(light: DirectionalLight3D) -> Color:
+	if light == null:
+		return Color.BLACK
+	return (_clear[light][0] as Color) if turns(light) else light.light_color
+
+
+## A light's energy before the weather dims it (0 under the horizon). A light it does not turn: its
+## own energy (null: 0).
+func clear_energy(light: DirectionalLight3D) -> float:
+	if light == null:
+		return 0.0
+	return (_clear[light][1] as float) if turns(light) else light.light_energy
 
 
 ## The palette used: [member palette], or a copy of palettes/earth.tres of its own.
@@ -304,6 +385,9 @@ func _apply() -> void:
 	var light := sun_light()
 	# No sun light yet, or a light that comes later in the scene: try again next frame.
 	_dirty = light == null or (moon != null and not moon.is_inside_tree())
+	var before := _clear
+	_clear = {}
+	var shut := overcast()
 	if light != null:
 		var color: Color
 		var strength: float
@@ -314,9 +398,7 @@ func _apply() -> void:
 		color = SkyPalette.color_at(p.sun_color, at, color)
 		strength = SkyPalette.value_at(p.sun_energy, at, strength) * _over_horizon(toward_sun)
 		_turn(light, _stepped(toward_sun, clock.hour, clock.season))
-		light.light_color = color
-		light.light_energy = sun_energy * strength
-		light.visible = light.light_energy > DARK
+		_light(light, color, sun_energy * strength, shut)
 	if moon != null and moon.is_inside_tree():
 		var toward_moon := clock.moon_direction()
 		var phase := clock.moon_phase()
@@ -327,9 +409,11 @@ func _apply() -> void:
 		)
 		_turn(moon, _stepped(toward_moon, clock.hour - phase * 24.0, clock.season * cos(phase * TAU)))
 		if p.moon_color != null:
-			moon.light_color = SkyPalette.color_at(p.moon_color, at)
-		moon.light_energy = moon_energy * strength
-		moon.visible = moon.light_energy > DARK
+			_light(moon, SkyPalette.color_at(p.moon_color, at), moon_energy * strength, shut)
+		else:
+			_light(moon, moon.light_color, moon_energy * strength, shut, false)
+	# A light it turned before (another sun now, a moon out of the tree) is the weather's no more.
+	_let_go(before, _clear)
 	SkyGlobals.write(&"skykit_day", Vector4(at, clock.moon_phase(), 0.0, 0.0), _written)
 	var pole := clock.pole()
 	SkyGlobals.write(&"skykit_pole", Vector4(pole.x, pole.y, pole.z, clock.stars_turn()), _written)
@@ -377,16 +461,18 @@ func _write_environment() -> void:
 	var fog := p.fog_color
 	if fog == null and p.fog_follows_horizon:
 		fog = p.sky_horizon
-	if fog != null:
+	var thicker := _storm_thickens()
+	# Written while it was thicker: the storm may have passed, the resource's own density comes back.
+	if fog != null or thicker != 1.0 or _env_wrote.has(&"fog"):
 		RenderingServer.environment_set_fog(
 			rid,
 			env.fog_enabled,
-			SkyPalette.color_at(fog, at),
+			SkyPalette.color_at(fog, at, env.fog_light_color),
 			env.fog_light_energy,
 			env.fog_sun_scatter,
-			env.fog_density,
+			fog_density(),
 			env.fog_height,
-			env.fog_height_density,
+			env.fog_height_density * thicker,
 			env.fog_aerial_perspective,
 			env.fog_sky_affect,
 			env.fog_mode as RenderingServer.EnvironmentFogMode
@@ -403,6 +489,46 @@ func _write_environment() -> void:
 		_env_wrote[&"tonemap"] = true
 
 
+# How many times thicker a storm makes the fog now: 1 with no weather.
+func _storm_thickens() -> float:
+	if storm_fog == 1.0 or weather == null or not weather.is_inside_tree():
+		return 1.0
+	return lerpf(1.0, storm_fog, weather.storm)
+
+
+# A cover that crossed into or out of the overcast, or changed in it: the lights change.
+func _follow_weather() -> void:
+	var shut := overcast()
+	if shut != _overcast_was:
+		_overcast_was = shut
+		_dirty = true
+
+
+# Brings the lights up to date now, for a node that reads them before this one's _process this
+# frame (a SkyComposer earlier in the tree, or on the scene's first frame): once a frame at most.
+func _catch_up() -> void:
+	if not is_inside_tree():
+		return
+	_follow_weather()
+	var frame := Engine.get_process_frames()
+	if _dirty and frame != _caught_frame:
+		_caught_frame = frame
+		_apply()
+
+
+# Gives each light of `lights` (light: [Color, float]) that `kept` does not have its colour and
+# energy before the weather: this node no longer turns it, so its weather leaves it.
+func _let_go(lights: Dictionary, kept: Dictionary = {}) -> void:
+	for light: Variant in lights:
+		if kept.has(light) or not is_instance_valid(light):
+			continue
+		var lamp := light as DirectionalLight3D
+		var clear: Array = lights[light]
+		lamp.light_color = clear[0]
+		lamp.light_energy = clear[1]
+		lamp.visible = (clear[1] as float) > DARK
+
+
 # Gives the Environment its own values back: setting one of a group sends the whole group again.
 func _give_back() -> void:
 	if is_instance_valid(_env):
@@ -414,6 +540,16 @@ func _give_back() -> void:
 			_env.tonemap_exposure = _env.tonemap_exposure
 	_env_wrote.clear()
 	_env = null
+
+
+# Lights `light` with `color` and `energy`, dimmed and greyed as far as the weather shuts it out
+# (`tint` false: the colour is the light's own and stays as it is). The sky reads them undimmed.
+func _light(light: DirectionalLight3D, color: Color, energy: float, shut: float, tint := true) -> void:
+	_clear[light] = [color, energy]
+	if tint:
+		light.light_color = color.lerp(overcast_color, shut)
+	light.light_energy = energy * lerpf(1.0, overcast_light, shut)
+	light.visible = light.light_energy > DARK
 
 
 # A light's direction, stepped by light_step degrees of its hour angle.

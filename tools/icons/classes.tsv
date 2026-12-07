@@ -39,6 +39,10 @@ grid_kit	GridView3D	node	Node3D	Node3D	addons/grid_kit/nodes/grid_view_3d.gd
 jiggle_kit	Jiggle3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd
 jiggle_kit	JiggleProfile	resource	Resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd
 jiggle_kit	JiggleSphere3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd
+mist_kit	MistField3D	node	Node3D	Node3D	addons/mist_kit/nodes/mist_field_3d.gd
+mist_kit	MistMap	resource	Resource	Resource	addons/mist_kit/core/mist_map.gd
+mist_kit	MistPush	resource	Resource	Resource	addons/mist_kit/core/mist_push.gd
+mist_kit	MistStirrer3D	node	Node3D	Node3D	addons/mist_kit/nodes/mist_stirrer_3d.gd
 mp_kit	MpActor	node	Node	Node	addons/mp_kit/nodes/mp_actor.gd
 mp_kit	MpBootMenu	node	Control	Control	addons/mp_kit/mp_boot_menu.gd
 mp_kit	MpCustomPipe	node	Node	Node	addons/mp_kit/mp_custom_pipe.gd

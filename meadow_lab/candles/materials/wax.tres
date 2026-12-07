@@ -1,0 +1,24 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://candles/textures/wax_albedo.webp" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://candles/textures/wax_normal.webp" id="2_normal"]
+[ext_resource type="Texture2D" path="res://candles/textures/wax_orm.webp" id="3_orm"]
+
+[resource]
+resource_name = "wax"
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("3_orm")
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+subsurf_scatter_enabled = true
+subsurf_scatter_strength = 0.6
+subsurf_scatter_skin_mode = false
+subsurf_scatter_transmittance_enabled = true
+subsurf_scatter_transmittance_color = Color(1, 0.72, 0.45, 1)
+subsurf_scatter_transmittance_depth = 0.2
+subsurf_scatter_transmittance_boost = 0.9
+emission_enabled = true
+emission = Color(1, 0.6, 0.32, 1)
+emission_energy_multiplier = 0.0
+emission_texture = ExtResource("1_albedo")
+texture_filter = 5

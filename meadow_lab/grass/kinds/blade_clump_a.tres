@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GrassMesh" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="1_kind"]
+[ext_resource type="ArrayMesh" path="res://grass/meshes/blades_3.obj" id="2_mesh"]
+[ext_resource type="Texture2D" path="res://grass/textures/blades_albedo.webp" id="3_albedo"]
+
+[resource]
+script = ExtResource("1_kind")
+resource_name = "blade_clump_a"
+mesh = ExtResource("2_mesh")
+weight = 0.75
+size = 1.0
+albedo_texture = ExtResource("3_albedo")
+alpha_scissor = 0.5
+palette = 0.25

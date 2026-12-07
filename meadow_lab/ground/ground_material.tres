@@ -1,0 +1,41 @@
+[gd_resource type="ShaderMaterial" load_steps=11 format=3]
+
+[ext_resource type="Shader" path="res://ground/ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://ground/textures/meadow_soil_albedo.webp" id="2_soil_albedo"]
+[ext_resource type="Texture2D" path="res://ground/textures/meadow_soil_normal.webp" id="3_soil_normal"]
+[ext_resource type="Texture2D" path="res://ground/textures/meadow_soil_orm.webp" id="4_soil_orm"]
+[ext_resource type="Texture2D" path="res://ground/textures/forest_floor_albedo.webp" id="5_forest_albedo"]
+[ext_resource type="Texture2D" path="res://ground/textures/forest_floor_normal.webp" id="6_forest_normal"]
+[ext_resource type="Texture2D" path="res://ground/textures/forest_floor_orm.webp" id="7_forest_orm"]
+[ext_resource type="Texture2D" path="res://ground/forest_mask.png" id="8_forest_mask"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_patches"]
+frequency = 0.02
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_patches"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("FastNoiseLite_patches")
+
+[resource]
+resource_name = "meadow_ground"
+shader = ExtResource("1_shader")
+shader_parameter/soil_albedo = ExtResource("2_soil_albedo")
+shader_parameter/soil_normal = ExtResource("3_soil_normal")
+shader_parameter/soil_orm = ExtResource("4_soil_orm")
+shader_parameter/soil_tile_m = 2.6
+shader_parameter/soil_tint = Color(0.8, 0.85, 0.7, 1)
+shader_parameter/forest_albedo = ExtResource("5_forest_albedo")
+shader_parameter/forest_normal = ExtResource("6_forest_normal")
+shader_parameter/forest_orm = ExtResource("7_forest_orm")
+shader_parameter/forest_tile_m = 3.2
+shader_parameter/forest_tint = Color(0.85, 0.85, 0.85, 1)
+shader_parameter/forest_mask = ExtResource("8_forest_mask")
+shader_parameter/forest_area = Vector4(-130, -130, 260, 260)
+shader_parameter/patch_noise = SubResource("NoiseTexture2D_patches")
+shader_parameter/patch_size_m = 45.0
+shader_parameter/patch_amount = 0.25
+shader_parameter/normal_strength = 1.0
+shader_parameter/gust_bands = 0.04

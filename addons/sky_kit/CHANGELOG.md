@@ -1,5 +1,13 @@
 # Cambios de SkyKit
 
+## 0.2.0
+
+- `SkyDayCycle` sigue a un `SkyWeather` que se le da (`weather`, vacío por defecto: no cambia nada). Pasada una cobertura de 0.5 su sol y su luna se apagan hasta `overcast_light` (0.15) con cobertura 1 y se vuelven hacia `overcast_color` (la luna solo con el `moon_color` de la paleta: sin él conserva su propio color), así un día cubierto tiene una luz tenue y gris y sombras débiles; una tormenta espesa la niebla del Environment (su densidad y su densidad en altura) hasta `storm_fog` veces (1 por defecto; la niebla de profundidad llega a 1 como mucho, la niebla volumétrica queda igual). `overcast()` y `fog_density()` dicen cuánto ahora; `SkyForecast.overcast(cover)` es la misma rampa para cualquier cobertura.
+- Mientras el clima las apaga, el cielo sigue iluminado por el sol y la luna despejados: `SkyComposer` lee las luces del ciclo con `clear_color()` y `clear_energy()`, así las nubes por encima de la cobertura conservan su luz y los reflejos no cambian. Sin cielo cubierto lee las luces mismas, como en 0.1.0 (una luz que el juego esconde o cambia, el cielo la sigue). Un composer que corre antes que el ciclo en un frame (también el primero de la escena) recibe las luces del ciclo ya al día.
+- Lo que apaga el clima se va con el ciclo: una luz que ya no gira (otro `sun` u otra `moon`, el ciclo fuera del árbol) recupera su color y su energía despejados.
+- El showcase le da su clima a su ciclo del día, con una casilla para apagarlo y una tormenta que duplica la niebla.
+- README: un consejo sobre `use_debanding` para cielos suaves que muestran escalones.
+
 ## 0.1.0
 
 Primera versión:

@@ -100,13 +100,15 @@ visible = false
 script = ExtResource("2_composer")
 recipe = ExtResource("3_recipe")
 
-[node name="SkyDayCycle" type="Node" parent="." node_paths=PackedStringArray("moon")]
+[node name="SkyDayCycle" type="Node" parent="." node_paths=PackedStringArray("moon", "weather")]
 script = ExtResource("4_cycle")
 palette = ExtResource("5_palette")
 moon = NodePath("../Moon")
 hour = 15.5
 running = false
 day_length = 240.0
+weather = NodePath("../SkyWeather")
+storm_fog = 2.0
 
 [node name="SkyWeather" type="Node" parent="." node_paths=PackedStringArray("flash_light")]
 script = ExtResource("6_weather")

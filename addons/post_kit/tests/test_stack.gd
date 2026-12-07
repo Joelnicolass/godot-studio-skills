@@ -3,9 +3,11 @@ extends "res://addons/post_kit/tests/post_test.gd"
 ## PostStack as a game uses it: the preset turns effects on in the pass (also a switch changed in the preset),
 ## set_effect() changes this stack and not the preset's file, the look's file is never written, the pass hides when
 ## nothing would draw, the sun and the heading land where the camera sees them, fire() takes a world point, a freed
-## sun or camera stops nothing, the pass goes to the camera's world, and Compatibility gets the Environment's
-## tonemapper and every renderer the light its screen keeps, as Godot sets them up. Headless: no pass is drawn and
-## _process is called by hand.
+## sun or camera stops nothing, the passes go to the camera's world, the shade pass (ambient occlusion, contact
+## shadows) draws a copy of its own, lit with a sun where the renderer can (keeping every value), with a stencil test
+## built once a value, and Compatibility gets the Environment's tonemapper and every renderer the light its screen
+## keeps, as Godot sets them up. The sun's way and light: test_sun.gd. Headless: no pass is drawn and _process is
+## called by hand.
 
 
 func test_the_preset_turns_effects_on() -> void:
@@ -42,7 +44,12 @@ func test_the_look_file_is_never_written() -> void:
 	stack.speed_amount = 0.7
 	stack.fire_on_screen(Vector2(10.0, 10.0))
 	stack._process(0.016)
-	stack.material().set_shader_parameter(&"glare_strength", 1.7)
+	stack.set_look_value(&"glare_strength", 1.7)
+	stack.set_look_value(&"contact_length_m", 0.9)
+	check(is_equal_approx(stack.material().get_shader_parameter(&"glare_strength"), 1.7), "a value in the main pass")
+	check(is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_length_m"), 0.9), "and in the shade pass")
+	stack.set_look_value(&"dof_on", true)
+	check(stack.material().get_shader_parameter(&"dof_on") == false, "the stack's own values are not a look's")
 	var changed: Array[String] = []
 	for name: StringName in before:
 		if LOOK.get_shader_parameter(name) != before[name]:
@@ -70,10 +77,10 @@ func test_headless_draws_nothing() -> void:
 
 func test_the_pass_hides_when_nothing_draws() -> void:
 	var stack := stack_in_tree()
-	check(stack._draws(), "the first frame always draws (the shader compiles before a kick needs it)")
 	for effect: int in PostStack.Effect.values():
 		stack.set_effect(effect, false)
-	check(not stack._draws(), "every effect off: nothing to draw")
+	check(stack._draws(true) and stack._shade_draws(true), "the first frame both draw (their shaders compile early)")
+	check(not stack._draws() and not stack._shade_draws(), "every effect off: nothing to draw")
 	stack.set_effect(PostStack.Effect.SPEED_BLUR, true)
 	check(not stack._draws(), "the speed blur with no speed draws nothing")
 	stack.speed_amount = 0.5
@@ -89,10 +96,14 @@ func test_the_pass_hides_when_nothing_draws() -> void:
 	stack.set_effect(PostStack.Effect.GOD_RAYS, true)
 	stack.sun = null
 	check(not stack._draws(), "god rays with no sun draw nothing")
+	stack.set_effect(PostStack.Effect.CONTACT_SHADOWS, true)
+	check(not stack._shade_draws(), "nor contact shadows")
+	stack.set_effect(PostStack.Effect.AO, true)
+	check(stack._shade_draws() and not stack._draws(), "ambient occlusion draws the shade pass alone, with no sun")
 	stack.set_effect(PostStack.Effect.LENS, true)
 	check(stack._draws(), "the lens always draws")
 	stack.preview_in_editor = false
-	check(stack._draws(), "preview_in_editor only matters in the editor")
+	check(stack._draws() and stack._shade_draws(), "preview_in_editor only matters in the editor")
 	drop(stack)
 
 
@@ -282,11 +293,139 @@ func test_warnings() -> void:
 	check(stack._get_configuration_warnings().size() == 1, "god rays on and no sun: one warning")
 	stack.preset = LOW
 	check(stack._get_configuration_warnings().is_empty(), "a preset without god rays needs no sun")
+	var main_only := Shader.new()
+	var code := "shader_type spatial;\n"
+	for name in PostStack.FED:
+		if not PostStack.SHADE_FED.has(name):
+			code += "uniform float %s;\n" % name
+	main_only.code = code
+	check(PostStack._has_feed(main_only), "a look made from 0.1.0's shader (no shade uniforms) is the kit's")
+	var short := Shader.new()
+	short.code = code.replace("uniform float rings;\n", "")
+	check(not PostStack._has_feed(short), "one without a main pass uniform is not")
 	var wrong := ShaderMaterial.new()
 	wrong.shader = Shader.new()
 	wrong.shader.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(1.0); }\n"
 	stack.look = wrong
 	check(stack._get_configuration_warnings().size() == 1, "a look without the pass's uniforms: a warning")
+	stack.look = null
+	var sun := DirectionalLight3D.new()
+	stack.get_parent().add_child(sun)
+	stack.sun = sun
+	stack.preset = MEDIUM
+	stack._compatibility = false
+	check(stack._get_configuration_warnings().is_empty(), "contact shadows with a sun: no warning")
+	sun.light_cull_mask = 2
+	var warnings := stack._get_configuration_warnings()
+	check(warnings.size() == 1 and warnings[0].contains("light_cull_mask"), "a sun that skips the pass: %s" % [warnings])
+	stack.layers = 3
+	check(stack._get_configuration_warnings().is_empty(), "the pass on a layer it lights: none")
+	stack.layers = 1
+	stack._compatibility = true
+	check(stack._get_configuration_warnings().is_empty(), "Compatibility does not need the sun to light it")
+	stack._compatibility = false
+	stack._vertex_lit = true
+	check(stack._get_configuration_warnings().is_empty(), "nor forced vertex shading")
+	stack._vertex_lit = false
+	stack.preset = LOW
+	check(stack._get_configuration_warnings().is_empty(), "nor a preset with no shade")
+	stack.sun = null
+	stack.set_effect(PostStack.Effect.AO, true)
+	check(stack._get_configuration_warnings().is_empty(), "ambient occlusion needs no sun")
+	drop(stack)
+
+
+func test_the_shade_pass() -> void:
+	var tuned := LOOK.duplicate() as ShaderMaterial
+	tuned.set_shader_parameter(&"contact_strength", 0.33)
+	var stack := stack_in_tree(func(s: PostStack) -> void:
+		s._compatibility = false
+		s._vertex_lit = false
+		s.look = tuned
+		s.preset = HIGH
+	)
+	var shade := stack.shade_material()
+	check(shade != stack.material() and shade != LOOK, "the shade pass draws a copy of its own")
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "lit by the sun, with a sun")
+	check(stack.material().shader == PostStack.PASS_SHADER, "the main pass keeps the look's shader")
+	check(LOOK.shader == PostStack.PASS_SHADER, "and so does the look's file")
+	var main_shade := switch_of(stack, PostStack.Effect.AO) and switch_of(stack, PostStack.Effect.CONTACT_SHADOWS)
+	check(main_shade, "the shade's switches are on in the shade pass")
+	check(stack.material().get_shader_parameter(&"ao_on") == false, "and off in the main pass")
+	check(stack.material().get_shader_parameter(&"contact_on") == false, "both of them")
+	check(shade.get_shader_parameter(&"dof_on") == false, "the main pass's switches are off in the shade pass")
+	check(shade.render_priority == Material.RENDER_PRIORITY_MAX, "drawn among the last transparent things")
+	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "with the look's values")
+	stack.set_effect(PostStack.Effect.CONTACT_SHADOWS, false)
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "ambient occlusion alone keeps it lit")
+	stack.set_effect(PostStack.Effect.AO, false)
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "no shade keeps it lit (the first frame warmed it)")
+	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "with the values it had")
+	stack.set_effect(PostStack.Effect.CONTACT_SHADOWS, true)
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "on again: lit")
+	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "still the same values")
+	stack._sync_look()
+	check(stack.shade_material() == shade, "the editor's sync does not take the shade pass for a new look")
+	var sun := stack.sun
+	stack.sun = null
+	check(shade.shader == PostStack.SHADE_SHADER, "no sun: unlit")
+	stack.sun = sun
+	sun.visible = false
+	stack._process(0.016)
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "a hidden sun keeps it (a sunset swaps no shader)")
+	stack.preset = LOW
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "a preset without the shade keeps it too")
+	stack.preset = MEDIUM
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "medium's contact shadows: lit")
+	stack._compatibility = true
+	stack._pick_shade_shader()
+	check(shade.shader == PostStack.SHADE_SHADER, "Compatibility keeps it unlit")
+	stack._compatibility = false
+	stack._vertex_lit = true
+	stack._pick_shade_shader()
+	check(shade.shader == PostStack.SHADE_SHADER, "and so does forced vertex shading (no light() runs)")
+	stack._vertex_lit = false
+	stack._pick_shade_shader()
+
+	stack.shade_skip_stencil = 7
+	var stenciled := shade.shader
+	check(stenciled != PostStack.SHADE_LIT_SHADER, "a stencil value: a shader of its own")
+	check(stenciled.code.contains("\nstencil_mode read, compare_not_equal, 7;\n"), "that skips that value")
+	check(not stenciled.code.contains(PostStack.STENCIL_MARK), "in place of the mark")
+	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "the values stay")
+	stack.shade_skip_stencil = 300
+	check(stack.shade_skip_stencil == 255, "255 at most")
+	stack.shade_skip_stencil = 7
+	check(shade.shader == stenciled, "built once a value")
+	var other := stack_in_tree(func(s: PostStack) -> void:
+		s._compatibility = false
+		s._vertex_lit = false
+		s.shade_skip_stencil = 7
+	)
+	check(other.shade_material().shader == stenciled, "and shared by every stack")
+	drop(other)
+	var low := stack_in_tree(func(s: PostStack) -> void:
+		s._compatibility = false
+		s._vertex_lit = false
+		s.preset = LOW
+	)
+	check(low.shade_material().shader == PostStack.SHADE_LIT_SHADER, "a stack that starts with no shade warms the lit one")
+	drop(low)
+	stack.sun = null
+	check(shade.shader.code.contains("compare_not_equal, 7;") and shade.shader != stenciled, "unlit too")
+	stack.sun = sun
+	stack.shade_skip_stencil = 0
+	check(shade.shader == PostStack.SHADE_LIT_SHADER, "0: no stencil test")
+
+	var copy := Shader.new()
+	copy.code = PostStack.PASS_SHADER.code
+	var own := LOOK.duplicate() as ShaderMaterial
+	own.shader = copy
+	own.set_shader_parameter(&"contact_strength", 0.21)
+	stack.look = own
+	check(stack.material().shader == copy, "a copy of the main pass keeps its own shader")
+	check(stack.shade_material().shader == PostStack.SHADE_LIT_SHADER, "the shade pass is still the kit's")
+	check(is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_strength"), 0.21), "with its values")
 	drop(stack)
 
 

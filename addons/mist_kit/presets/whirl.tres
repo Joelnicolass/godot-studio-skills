@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MistPush" format=3]
+
+[ext_resource type="Script" path="res://addons/mist_kit/core/mist_push.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+radius = 2.0
+clear = 1.5
+outward = 0.6
+swirl = 4.0
+seconds = 0.8

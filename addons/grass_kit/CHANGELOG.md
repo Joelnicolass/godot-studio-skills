@@ -1,5 +1,27 @@
 # Changelog de GrassKit
 
+## 0.5.0
+
+- **Las hojas salen del suelo** (pedido en el lab de la pradera). La raíz de una hoja lleva el color del suelo y se funde en su propio color hacia arriba, así el pasto crece desde el suelo en vez de estar parado encima:
+  - `ground_tint` ahora pone el color del suelo **sobre** el color y la textura de la hoja. Antes una hoja con textura la multiplicaba por el color del suelo, y su raíz nunca se veía como el suelo. Con 1 la raíz es del color del suelo.
+  - `ground_reach` (nuevo, 1 por defecto): hasta dónde sube el color del suelo por la hoja antes de dejarle paso al de la hoja. 1 se desvanece a lo largo de toda la hoja, como antes; 0,3 es un degradé corto en la raíz.
+  - Con **Bake ground colour** la raíz toma el color que muestra el suelo justo ahí.
+- **El suelo bajo el pasto en su sombra.** `under_shade` (nuevo, 0 por defecto): qué tan oscuro deja la sombra de las hojas al suelo del juego de abajo (`grasskit_ground_color()`), como el fondo de un césped. La tierra al sol entre las hojas deja de leerse como claros pelados. `root_shade` solo suma la sombra que pasa de esta, así una raíz sobre ese suelo no se sombrea dos veces. Después de cambiarlo, horneá otra vez el color del suelo.
+- **El pasto sombrea su propio fondo, como lo hace la oclusión ambiental** (pedido en el lab de la pradera). `root_shade` oscurecía cada hoja desde su raíz hasta su punta. Ahora un punto de una hoja se sombrea según qué tan alto está contra la altura del pasto ahí (la altura del look y el mapa de tamaño): más oscuro junto al suelo, nada arriba del pasto, y menos donde el pasto crece ralo. Una hoja corta bajo pasto alto queda en su sombra, y una hoja sola en pasto ralo queda iluminada. El `under_shade` del suelo también se aclara donde el pasto crece ralo, así sigue encontrándose con las raíces.
+- **Arreglo: `root_shade`, `gust_lighten` y `color_variation` llegan a todas las hojas.** Se mezclaban con la paleta del look, así un tipo con textura y un `palette` bajo recibía solo esa parte: una hoja de foto con palette 0,3 tenía el 30 % de la sombra de su raíz.
+- **Hojas que no se ven solas ni rígidas.** Valores nuevos del look bajo **Advanced** en el inspector (Shape y Wind), todos en 0 por defecto (el pasto se ve como antes); todos juntos hacen que el pasto se vea desprolijo:
+  - `clump_pull`: las hojas se juntan hacia el centro de su mata y crecen parecidas en altura, así se leen como matas;
+  - `lean_variation`: la inclinación en reposo cambia de una hoja a otra;
+  - `droop`: la punta de una hoja larga cae por su propio peso;
+  - `twist`: el lado plano de una hoja gira, al azar, lejos de hacia donde se inclina;
+  - `wind_variation`: cada hoja toma un poco más o un poco menos el viento, así una ráfaga no peina el pasto para un solo lado.
+- **`grasskit_under_cover(xz, grass_here)`** en `grass_ground.gdshaderinc`: cuánto tapan el suelo del juego ahí las hojas dibujadas (1 debajo de ellas, 0 donde ya se desvanecieron al color lejano). El suelo del juego apaga con eso lo que las hojas esconderían, como el brillo de la tierra contra un sol bajo y el relieve de su normal map.
+- **Tests:** 68. El chequeo del horneado del color del suelo pasa en Forward+, Compatibility y Mobile.
+
+Lo que se ve distinto en tu pasto:
+- Una hoja con textura y `ground_tint` mayor que 0, en la raíz: ahora lleva el color del suelo en vez de la textura teñida por él. Para dejarla más cerca de antes, bajá `ground_tint`. Con `ground_reach` 1 y `under_shade` 0 se ve como antes.
+- La sombra del pasto: ahora sigue la altura sobre el suelo, no el largo de cada hoja, y un tipo con textura y un `palette` menor que 1 ahora recibe entero `root_shade`, `gust_lighten` y `color_variation`. Si ese pasto queda más oscuro o más moteado de lo que querés, bajá esos tres.
+
 ## 0.4.0
 
 - **La copa de un árbol como un solo volumen** (pedido de Agsy), para árboles cuya copa son tarjetas de hojas. Antes cada tarjeta se iluminaba por su cuenta y la copa se veía moteada, como hojas sueltas. Ahora toda la copa tiene un lado iluminado y un lado en sombra, como un árbol pintado:

@@ -46,6 +46,7 @@ SKILL_NAMES=(
   godot-jiggle-kit
   godot-post-kit
   godot-sky-kit
+  godot-mist-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -80,10 +81,10 @@ Instalador del kit Godot studio (skills + commands + subagentes + addons).
   ./install.sh --all                Cursor y Claude Code
   ./install.sh --project            ./.cursor/ del cwd (./.claude/ con --claude; los dos con --all)
   ./install.sh --dest DIR           Skills en DIR (commands y agents al lado)
-  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|all]
+  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|all]
                                     Copia el addon al proyecto Godot (default: mp_kit)
                                     agent_kit se instala desde godot-studio-playtest
-  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|all]
+  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|all]
                                     Solo el addon
   ./install.sh --agent-addon GODOT_ROOT
                                     Alias de --addon GODOT_ROOT agent_kit
@@ -502,6 +503,12 @@ install_addon() {
       echo "Habilitá el plugin SkyKit (sin autoload). Agregá un SkyComposer con una receta de addons/sky_kit/recipes/ (dibuja el cielo del WorldEnvironment) y un SkyDayCycle"
       echo "con una paleta para el día; mové su hour en el inspector para ver el amanecer, el mediodía y la noche. Arrancá desde addons/sky_kit/examples/minimal."
       ;;
+    mist_kit)
+      copy_one_addon "$project" "mist_kit"
+      echo
+      echo "Habilitá el plugin MistKit (sin autoload). Agregá un MistField3D sobre el suelo (follow = la cámara o el jugador sobre un mundo grande) y un MistStirrer3D"
+      echo "a los pies de cada cuerpo que camina a través de la bruma; reproducí con play() efectos de addons/mist_kit/presets/ y pintá con el pincel Mask dónde puede estar. Arrancá desde addons/mist_kit/examples/minimal."
+      ;;
     all)
       install_addon "$project" "mp_kit"
       echo
@@ -548,9 +555,11 @@ install_addon() {
       install_addon "$project" "post_kit"
       echo
       install_addon "$project" "sky_kit"
+      echo
+      install_addon "$project" "mist_kit"
       ;;
     *)
-      echo "Addon desconocido: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | all)" >&2
+      echo "Addon desconocido: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | mist_kit | all)" >&2
       exit 1
       ;;
   esac
@@ -617,6 +626,7 @@ if [[ "$MODE" == "list" ]]; then
   echo "  - addons/jiggle_kit (./install.sh --addon /path/to/godot-project jiggle_kit)"
   echo "  - addons/post_kit   (./install.sh --addon /path/to/godot-project post_kit)"
   echo "  - addons/sky_kit    (./install.sh --addon /path/to/godot-project sky_kit)"
+  echo "  - addons/mist_kit   (./install.sh --addon /path/to/godot-project mist_kit)"
   echo
   echo "AgentKit / playtester (repo aparte, este instalador lo trae):"
   echo "  https://github.com/Joelnicolass/godot-studio-playtest"
@@ -674,6 +684,7 @@ install_harness() {
     echo "  temblor:      godot-jiggle-kit"
     echo "  postproceso:  godot-post-kit"
     echo "  cielo:        godot-sky-kit"
+    echo "  bruma:        godot-mist-kit"
     echo "  materiales:   godot-material-maker"
     echo "  investigar:   godot-feature-research"
   fi
@@ -683,7 +694,7 @@ install_harness() {
     echo
     install_commands "$CMD_DEST"
     echo
-    echo "Listo (commands). En ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /create-material, /research-feature, /create-prd, …"
+    echo "Listo (commands). En ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /add-mist, /create-material, /research-feature, /create-prd, …"
   fi
 
   if [[ "$DO_AGENTS" -eq 1 ]]; then

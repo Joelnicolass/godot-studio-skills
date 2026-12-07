@@ -12,3 +12,4 @@ shockwaves = true
 god_rays = false
 ao = false
 lens = true
+contact_shadows = false

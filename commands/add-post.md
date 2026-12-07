@@ -1,5 +1,5 @@
 ---
-description: "Postproceso que también corre en la web (addon PostKit): un PostStack dibuja profundidad de campo, desenfoque de velocidad, encandilamiento, ondas de choque, rayos de sol, oclusión ambiental y una viñeta en una pasada, con presets low, medium y high; fire() para las explosiones."
+description: "Postproceso que también corre en la web (addon PostKit): un PostStack dibuja profundidad de campo, desenfoque de velocidad, encandilamiento, ondas de choque, rayos de sol, oclusión ambiental, sombras de contacto y una viñeta en dos pasadas a pantalla completa, con presets low, medium y high; fire() para las explosiones."
 ---
 
 Agregá **postproceso** al **proyecto Godot del juego** con el addon PostKit:
@@ -26,10 +26,10 @@ Habilitá **PostKit**. Si está cargada `godot-studio-workflow`: orquestador →
 Si falta, preguntá en un solo lote:
 
 1. Qué renderer y qué destinos: ¿la web o un teléfono (Compatibility), una computadora (Forward+, Mobile)? ¿Un menú de opciones con niveles de calidad?
-2. Qué efectos: profundidad de campo (y un aire de tilt-shift), desenfoque de velocidad, encandilamiento en las luces, ondas de choque en explosiones y golpes, rayos de sol, oclusión ambiental, viñeta. Una referencia (una captura, un juego) ayuda.
+2. Qué efectos: profundidad de campo (y un aire de tilt-shift), desenfoque de velocidad, encandilamiento en las luces, ondas de choque en explosiones y golpes, rayos de sol, oclusión ambiental, sombras de contacto (cosas que parecen flotar, pasto o piedritas sin sombra), viñeta. Una referencia (una captura, un juego) ayuda.
 3. Qué se mueve rápido (un auto, un corredor) y de dónde sale su velocidad.
 4. Qué explota o golpea, y qué tan grande: un golpe, una explosión, una explosión grande.
-5. El sol: ¿una `DirectionalLight3D`? ¿Un ciclo de día?
+5. El sol: ¿una `DirectionalLight3D`? ¿Un ciclo de día? ¿Lámparas con sombra?
 6. Otras cámaras del mismo mundo (un minimapa, un espejo) que no deberían recibir los efectos.
 
 ## 2. Plan
@@ -51,12 +51,13 @@ Arrancá desde `addons/post_kit/examples/minimal/minimal.tscn`.
 
 Seguí [godot-post-kit](../skills/godot-post-kit/SKILL.md) y `addons/post_kit/README.md`.
 
-- Un `PostStack` por nivel: `camera`, `sun`, un preset (high en una computadora, medium o low en un teléfono o en la web). En Forward+, el SSAO y la profundidad de campo propios de Godot en vez de los de PostKit.
-- Un look: el de por defecto, o una copia para el nivel, ajustada en el inspector mientras la vista 3D la muestra.
+- Un `PostStack` por nivel: `camera`, `sun`, un preset (high en una computadora, medium o low en un teléfono o en la web). En Forward+, el SSAO y la profundidad de campo propios de Godot se ven mejor que los de PostKit (la oclusión ambiental de PostKit cuesta menos); las sombras de contacto de PostKit quedan (Godot no tiene). La `light_cull_mask` del sol incluye las `layers` del stack; las lámparas con sombra las dejan afuera.
+- Lo que se sombrea solo (pasto con su propio sombreado) escribe un valor de stencil, y `shade_skip_stencil` es ese valor.
+- Un look: el de por defecto, o una copia para el nivel, ajustada en el inspector mientras la vista 3D la muestra. En el juego (un ciclo de día, un menú de opciones), `set_look_value()`.
 - La rapidez del jugador → `speed_amount` (0 a 1) y su velocidad → `speed_heading`.
 - Cada explosión o golpe → `fire(punto, strength, kick)` (los golpes del kit o un `PostKick` propio del juego); un golpe en el HUD → `fire_on_screen`; un corte o un menú → `clear()`.
 - Una cámara de minimapa deja las `layers` del stack fuera de su cull mask.
-- Decile a la persona cómo revisarlo: seleccionar el PostStack y apretar **Fire a kick**; después jugar: correr, hacer explotar algo, mirar al sol.
+- Decile a la persona cómo revisarlo: seleccionar el PostStack y apretar **Fire a kick**; después jugar: correr, hacer explotar algo, mirar al sol, mirar dónde las cosas tocan el piso.
 
 ## 4. Listo cuando
 

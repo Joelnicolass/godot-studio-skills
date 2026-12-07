@@ -1,0 +1,37 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://trees/fir_leaves.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://trees/textures/fir_twig_albedo.webp" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://trees/textures/fir_twig_normal.webp" id="3_normal"]
+[ext_resource type="Texture2D" path="res://trees/textures/fir_twig_orm.webp" id="4_orm"]
+
+[resource]
+resource_name = "fir_tree_c_twigs"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/branch_sway = 0.18
+shader_parameter/branch_hz = 0.45
+shader_parameter/branch_reach_m = 8.0
+shader_parameter/flutter = 0.06
+shader_parameter/flutter_hz = 2.2
+shader_parameter/flutter_wavelength_m = 3.0
+shader_parameter/crown_center = Vector3(0.41335344, 10.772797, -0.020702362)
+shader_parameter/crown_size = Vector3(6.349904, 7.559022, 6.005418)
+shader_parameter/crown_soften = 0.55
+shader_parameter/crown_inner = Color(0.62, 0.7, 0.76, 1)
+shader_parameter/crown_outer = Color(1, 1, 0.95, 1)
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/orm_texture = ExtResource("4_orm")
+shader_parameter/alpha_cut = 0.45
+shader_parameter/specular = 0.35
+shader_parameter/shade_variation = 0.14
+shader_parameter/gust_lighten = 0.3
+shader_parameter/backlight_color = Color(0.55, 0.62, 0.25, 1)
+shader_parameter/backlight = 0.55
+shader_parameter/sway_bend_m = 4.0
+shader_parameter/sway_height_m = 40.0
+shader_parameter/sway_wobble_m = 0.9
+shader_parameter/sway_wobble_hz = 0.22
+shader_parameter/keep_far_needles = 0.4
+shader_parameter/tone_variation = 0.12

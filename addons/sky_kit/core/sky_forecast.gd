@@ -66,6 +66,12 @@ func storm() -> float:
 	return storm_at(time)
 
 
+## How far a cloud cover shuts the sun's light out: 0 up to a cover of 0.5 (every deck as it is
+## set), 1 at a cover of 1.
+static func overcast(cover_now: float) -> float:
+	return clampf((cover_now - 0.5) * 2.0, 0.0, 1.0)
+
+
 ## The cloud cover at `at` seconds.
 func cover_at(at: float) -> float:
 	if at < _change_start and not _before.is_empty():

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PostPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/post_kit/core/post_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+resource_name = "meadow"
+dof = false
+speed_blur = false
+glare = true
+shockwaves = false
+god_rays = true
+ao = false
+lens = true
