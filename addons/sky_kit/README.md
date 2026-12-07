@@ -176,12 +176,12 @@ Los reflejos se dibujan a `reflections_size` (64) y, por defecto, repartidos en 
 | Luz: `sun_energy` (1), `moon_energy` (0.15), `light_step` (0°: las luces se mueven de a pasos de esta cantidad de grados, para sombras que no se deslizan) | |
 | Lugar: `latitude` (35°), `season` (0: un equinoccio, ±23.44 los solsticios), `north` | |
 | Luna: `moon_start` (0.5: llena el día 0), `month_days` (29.53) | |
-| Clima: `weather: SkyWeather` (vacío: el clima no cambia nada acá), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | La cobertura del clima pasada 0.5 baja las luces hasta `overcast_light` en 1 y las lleva hacia `overcast_color`; una tormenta espesa la niebla hasta `storm_fog` veces. El cielo conserva el sol despejado (las nubes por encima de la cobertura están a pleno sol) |
+| Clima: `weather: SkyWeather` (vacío: el clima no cambia nada acá), `overcast_light` (0.15), `overcast_color`, `storm_fog` (1) | La cobertura del clima pasada 0.5 baja las luces hasta `overcast_light` en 1 y las lleva hacia `overcast_color` (la luna solo con el `moon_color` de la paleta); una tormenta espesa la niebla (densidad y densidad en altura; la de profundidad llega a 1 como mucho, la volumétrica queda igual) hasta `storm_fog` veces. El cielo conserva el sol despejado (las nubes por encima de la cobertura están a pleno sol). Una luz que el ciclo ya no gira, o el ciclo fuera del árbol: la luz recupera su color y su energía despejados |
 | `clock: SkyClock`, `day: int` | El núcleo, y los días enteros desde el comienzo |
 | `sync(seconds, start_hour = 12)` | Pone el reloj a partir de los segundos desde un comienzo compartido |
 | `is_day()`, `drawn_palette()`, `sun_light()`, `environment()` | |
-| `overcast()`, `fog_density()` | Cuánto tapa la luz el clima (0 a 1), y la densidad de niebla que recibe el Environment ahora |
-| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Si una luz es su sol o su luna, y esa luz antes del clima (con lo que un `SkyComposer` ilumina el cielo) |
+| `overcast()`, `fog_density()` | Cuánto tapa la luz el clima (0 a 1, `SkyForecast.overcast()` de la cobertura del clima), y la densidad de niebla que recibe el Environment ahora |
+| `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Si una luz es su sol o su luna, y esa luz antes del clima (con lo que un `SkyComposer` ilumina el cielo mientras el clima la apaga) |
 | Señales | `sunrise`, `sunset`, `new_day(day)` (no en el editor) |
 | Editor | Avisos: sin sol, la luna es el sol, una paleta que ajusta el Environment y no hay ninguno, otro ciclo del día |
 
@@ -273,7 +273,7 @@ Forma: `puffs`, `width`, `height`, `puff_size`, `edge_size`, `lumpiness`, `flat_
 
 - `SkyClock`: `hour`, `day`, `day_length`, `latitude`, `season`, `north`, `moon_start`, `month_days`; `advance(seconds)`, `set_elapsed(seconds, start_hour)`, `days()`, `sun_direction()`, `moon_direction()`, `moon_phase()`, `moon_lit()`, `pole()`, `stars_turn()`, `is_day()`, `sunrise()`, `sunset()`, `palette_hour()`, `direction(hour_angle, declination)`.
 - `SkyAir` (estáticas): `through(toward, air, haze, ozone) -> Color` (cuánto de una luz llega al suelo, lineal), `light(toward, …) -> {color, energy}`.
-- `SkyForecast`: `time`, `strike_seed`, `strikes_per_minute`, `lightning_from`, `near_m`, `far_m`, `flash_height_m`; `advance()`, `set_elapsed()`, `cover()`, `storm()`, `cover_at()`, `storm_at()`, `set_now()`, `change_to()`, `strike_in(index)`, `strikes_between(from, to)`, `strike()`, `flash_at()`, `flash()`, `brightness()`, `static thunder_delay(distance)`.
+- `SkyForecast`: `time`, `strike_seed`, `strikes_per_minute`, `lightning_from`, `near_m`, `far_m`, `flash_height_m`; `advance()`, `set_elapsed()`, `cover()`, `storm()`, `cover_at()`, `storm_at()`, `set_now()`, `change_to()`, `strike_in(index)`, `strikes_between(from, to)`, `strike()`, `flash_at()`, `flash()`, `brightness()`, `static thunder_delay(distance)`, `static overcast(cover)` (0 hasta una cobertura de 0.5, 1 en 1).
 - `SkyPuffField`: `size`, `clouds`, `profile`, `puffs`, `customs`; `build(rng)`, `count()`, `static wrapped()`, `static grown()`, `static puff_mesh(detail)`.
 - `SkyGlobals`: `ALL` (cada global, su tipo y su valor por defecto), `declare()`, `add_to_project()`, `write(name, value, written)`, `value(name)`, `linear(color, alpha = 1)`.
 
@@ -316,7 +316,7 @@ Cualquier shader puede hacer `#include "res://addons/sky_kit/shaders/sky_globals
 | Sombras de las nubes en el suelo | Un `SkyCloudShadows`, con una capa de nubes que proyecte sombras |
 | Que caigan solo en tu shader de terreno | `on_everything = false` y `skykit_cloud_light_at()` en su `light()` |
 | Una tormenta que se acerca | `SkyWeather.change_to(0.95, 1.0, 20.0)` y una receta con `SkyLightning` |
-| Un día gris, cubierto, de luz suave | `SkyDayCycle.weather` = el `SkyWeather`, con su cobertura arriba de 0.5; `storm_fog` entre 2 y 4 para una niebla más espesa en una tormenta |
+| Un día gris, cubierto, de luz tenue | `SkyDayCycle.weather` = el `SkyWeather`, con su cobertura arriba de 0.5; `storm_fog` entre 2 y 4 para una niebla más espesa en una tormenta |
 | Un cielo que se despeja, o que se nubla | `SkyWeather.change_to(0.1, 0.0, 60.0)` o `change_to(0.9, 0.0, 60.0)`: todos los mantos lo siguen |
 | Un manto que el clima no toca (un cirro alto) | `cover_from = OWN` en esa capa |
 | Nubes más vivas o más tranquilas | `SkyComposer.cloud_evolution` (2: una nube cambia en un minuto; 0: nunca) y `wind` |
@@ -343,7 +343,7 @@ Cualquier shader puede hacer `#include "res://addons/sky_kit/shaders/sky_globals
 - **La luz del destello** tiene que tener su Sky Mode en Light Only, o el cielo la toma por el sol.
 - **Precalentá el cielo** detrás de una pantalla de carga en la web: el primer frame lo compila.
 - **Las nubes volumétricas y el tonemapper.** Sus cimas brillantes y sus bases grises necesitan lugar: usá ACES o AgX (Linear recorta las cimas en blanco), y una niebla exponencial fina (densidad de unos 0.00003) para que las nubes lejanas y el suelo lejano se mezclen en el mismo aire.
-- **Un día cubierto.** Dale el `SkyWeather` al `SkyDayCycle`: pasada una cobertura de 0.5 el sol se apaga y se vuelve gris, así las sombras se suavizan, y las nubes del cielo conservan su luz. `SkyCloudShadows` oscurece la luz que queda: con el cielo cerrado bajá su `darkness`, o el suelo queda el doble de oscuro.
+- **Un día cubierto.** Dale el `SkyWeather` al `SkyDayCycle`: pasada una cobertura de 0.5 el sol se apaga y se vuelve gris, así las sombras se debilitan (siguen igual de nítidas: para unas más suaves, el juego sube el `light_angular_distance` del sol en Forward+), y las nubes del cielo conservan su luz. `SkyCloudShadows` oscurece la luz que queda: con el cielo cerrado bajá su `darkness`, o el suelo queda el doble de oscuro.
 - **El color de la niebla.** Con un cielo de los colores del día, `fog_follows_horizon` mezcla el suelo lejano con el horizonte; con `SkyAtmosphere`, en cambio, dale a la niebla del Environment algo de perspectiva aérea.
 
 ## Fuentes

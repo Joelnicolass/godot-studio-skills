@@ -553,23 +553,30 @@ func _write_air(
 	SkyGlobals.write(&"skykit_sun_space", Vector4(space.x, space.y, space.z, float(_air["adapt"])), _written)
 
 
-# A light's colour and energy as the sky takes them: a SkyDayCycle's lights as they are before its
-# weather dims them (the clouds above the cover are in full sun), any other light as it is.
+# A light's colour and energy as the sky takes them: a SkyDayCycle's lights, while its weather dims
+# them, as they are before it (the clouds above the cover are in full sun); any other light, and
+# those with no overcast, as they are (the game may hide them or change them).
 func _sky_color(light: DirectionalLight3D) -> Color:
-	var cycle := _cycle_turning(light)
+	var cycle := _cycle_dimming(light)
 	return cycle.clear_color(light) if cycle != null else light.light_color
 
 
 func _sky_energy(light: DirectionalLight3D) -> float:
-	var cycle := _cycle_turning(light)
-	if cycle != null:
-		return cycle.clear_energy(light)
-	return light.light_energy if light.is_visible_in_tree() else 0.0
+	var cycle := _cycle_dimming(light)
+	if cycle == null:
+		return light.light_energy if light.is_visible_in_tree() else 0.0
+	# The cycle hides a light it dims to nothing; a hidden parent is the game's.
+	var parent := light.get_parent() as Node3D
+	return cycle.clear_energy(light) if parent == null or parent.is_visible_in_tree() else 0.0
 
 
-func _cycle_turning(light: DirectionalLight3D) -> SkyDayCycle:
+# The SkyDayCycle that turns `light` and whose weather dims it now, or null.
+func _cycle_dimming(light: DirectionalLight3D) -> SkyDayCycle:
 	_look_around()
-	if is_instance_valid(_found_cycle) and _found_cycle.is_inside_tree() and _found_cycle.turns(light):
+	if not is_instance_valid(_found_cycle) or not _found_cycle.is_inside_tree():
+		return null
+	# turns() first: it brings the cycle's lights up to date when it has not had its turn yet.
+	if _found_cycle.turns(light) and _found_cycle.overcast() > 0.0:
 		return _found_cycle
 	return null
 

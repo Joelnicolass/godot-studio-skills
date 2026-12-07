@@ -9,7 +9,8 @@ extends SceneTree
 ## From the ground the camera looks toward the sun's side; --fly puts it over the deck (5.2 km up), looking down past
 ## a row of mountains. --pass adds a SkyCloudPass (--pass-steps: its steps / light_steps), --taa turns on the
 ## viewport's TAA and the pass's vary_each_frame, --fallback draws 2D clouds in Compatibility instead
-## (on_compatibility FALLBACK), --novol leaves them out (the cost without them). Times are the median frame of 90 without vsync (the GPU's
+## (on_compatibility FALLBACK), --novol leaves them out (the cost without them). Times are the median
+## frame of 90 without vsync (the GPU's
 ## own timer reads 0 on macOS). Prints VOL SHOT <file> ..., then VOL SHOTS PASS. The looks are the recipes
 ## volumetric_day, volumetric_sunset and cumulonimbus (addons/sky_kit/recipes/).
 ## To try numbers: --set=prop=value;prop=#rrggbb (on the SkyVolumetric), --tonemap=agx|aces|filmic, --white=,
