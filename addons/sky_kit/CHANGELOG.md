@@ -4,6 +4,7 @@
 
 - `SkyDayCycle` sigue a un `SkyWeather` que se le da (`weather`, vacío por defecto: no cambia nada). Pasada una cobertura de 0.5 su sol y su luna se apagan hasta `overcast_light` (0.15) con cobertura 1 y se vuelven hacia `overcast_color`, así un día cubierto tiene luz suave y sin sombras duras; una tormenta espesa la niebla del Environment hasta `storm_fog` veces (1 por defecto). `overcast()` y `fog_density()` dicen cuánto ahora. El cielo sigue iluminado por el sol despejado: `SkyComposer` lee las luces del ciclo con `clear_color()` y `clear_energy()`, así las nubes por encima de la cobertura conservan su luz y los reflejos no cambian.
 - El showcase le da su clima a su ciclo del día, con una casilla para apagarlo y una tormenta que duplica la niebla.
+- README: un consejo sobre `use_debanding` para cielos suaves que muestran escalones.
 
 ## 0.1.0
 
