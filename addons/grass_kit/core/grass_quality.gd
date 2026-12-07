@@ -62,9 +62,18 @@ const _PRESET_VALUES := [&"density", &"radius", &"near_radius", &"segments"]
 	set(value):
 		segments = 1 << int(log(float(maxi(value, 1))) / log(2.0) + 0.001)
 		emit_changed()
+## Blades cast shadows.
 @export var cast_shadows := false:
 	set(value):
 		cast_shadows = value
+		emit_changed()
+## How global illumination (SDFGI, VoxelGI, LightmapGI) takes the blades, as a GeometryInstance3D's.
+## Disabled keeps the cells out of it: they come and go with the camera, and Static lets SDFGI or a
+## VoxelGI bake take them. With SDFGI or a VoxelGI, Disabled blades still receive its light; with a
+## LightmapGI, Dynamic lights them from its probes.
+@export var gi_mode: GeometryInstance3D.GIMode = GeometryInstance3D.GI_MODE_DISABLED:
+	set(value):
+		gi_mode = value
 		emit_changed()
 
 @export_group("Presets")

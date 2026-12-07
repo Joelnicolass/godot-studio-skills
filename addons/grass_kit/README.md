@@ -402,6 +402,7 @@ El plugin agrega los que falten a Project Settings cada vez que arranca el edito
 | `min_blade_pixels` | Las hojas lejanas se ensanchan en vez de achicarse por debajo de estos píxeles (sin parpadeo) |
 | `near_fade` | Las hojas así de cerca del lente se achican hasta el suelo, así ninguna llena la pantalla |
 | `cast_shadows` | Las hojas proyectan sombra |
+| `gi_mode` | Cómo toma las hojas la iluminación global (SDFGI, VoxelGI, LightmapGI), como el de un `GeometryInstance3D`. Disabled (por defecto) deja las celdas afuera, y con SDFGI o un VoxelGI igual reciben su luz; Static deja que SDFGI o el horneado de un VoxelGI tome celdas que aparecen y desaparecen con la cámara; con un LightmapGI, Dynamic las ilumina con sus sondas |
 
 En el inspector, los botones **Low**, **Medium** y **High** ponen un preset (un paso que se deshace), y la línea **cost** debajo dice cuánto instancia un anillo mientras ajustás. Desde código: `preset(LOW | MEDIUM | HIGH)`, `apply_preset()`, `blades_in_ring()`, `describe()`.
 
@@ -453,7 +454,7 @@ Lo que lo mantiene bajo:
 
 **Qué ajustar:**
 - el costo escala con `density` y `radius`, así que un preset es la primera perilla;
-- `cast_shadows` queda apagado;
+- `cast_shadows` queda apagado, y `gi_mode` en Disabled;
 - un tipo de hoja suma una draw por celda donde crece.
 
 Con un depth prepass (Forward+) el shader de vértices de cada hoja corre dos veces; un juego con mucho pasto puede medir con `rendering/driver/depth_prepass/enable` apagado.
@@ -467,7 +468,7 @@ Con un depth prepass (Forward+) el shader de vértices de cada hoja corre dos ve
 - **Empezá por el editor.** Agregá el campo, dejá que se arme solo, apretá **Bake ground**, pintá y guardá. Hornear al arrancar (como el ejemplo mínimo) sirve para un suelo que el juego genera; para un nivel hecho a mano, el suelo horneado en su archivo arranca más rápido.
 - **El suelo del juego con `grass_ground.gdshaderinc`.** Es lo que más se nota: sin eso, donde termina el pasto dibujado (a `radius` de la cámara) se ve un borde contra el color propio del suelo.
 - **El área del suelo cubre el piso.** Afuera del área no crece pasto; **Fit area to the colliders** la ajusta a los colliders de la escena.
-- **El costo es la calidad.** `density` y `radius` son las primeras perillas; leé la línea **cost** del inspector mientras las cambiás, y `field.stats` en el juego. `cast_shadows` queda apagado.
+- **El costo es la calidad.** `density` y `radius` son las primeras perillas; leé la línea **cost** del inspector mientras las cambiás, y `field.stats` en el juego. `cast_shadows` queda apagado; `gi_mode` queda en Disabled, y los emisores de las partículas de viento también están en Disabled.
 - **Un look es un `.tres`.** Cambiar de look en el juego son solo uniforms; agregar un tipo de hoja a un look suma una draw por celda donde crece.
 - **Lo que el juego cambia, avisalo.** Un cráter o un edificio nuevo: `field.ground_changed(position, radius)` (solo esas celdas). Quemar o cortar pasto: `ground.paint(...)` con un `GrassBrush`.
 - **Capas de render.** Lo que no es suelo (unidades, campamentos) va en otra capa que `ground.color_layers`, así **Bake ground colour** ve solo el suelo.

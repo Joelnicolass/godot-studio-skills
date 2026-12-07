@@ -373,3 +373,29 @@ func test_draws_by_kind() -> void:
 	check(stats.blades_by_kind.size() == 2 and stats.blades_by_kind[0] + stats.blades_by_kind[1] == stats.blades_in_view, "blades in view by kind (%s)" % stats.blades_by_kind)
 	check(stats.blades_by_kind[0] > stats.blades_by_kind[1] * 5, "by their weights")
 	_after()
+
+
+func test_cells_take_the_global_illumination_mode() -> void:
+	var field := _field()
+	await _frames()
+	var modes := {}
+	for cell in _cells(field):
+		for kind in cell.get_children():
+			modes[(kind as GeometryInstance3D).gi_mode] = true
+	check(
+		modes.keys() == [GeometryInstance3D.GI_MODE_DISABLED], "every cell out of global illumination: %s" % [modes.keys()]
+	)
+	field.quality.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	await _frames()
+	_aim(Vector3(500, 0, 0))
+	await _frames()
+	modes.clear()
+	var cells := _cells(field)
+	for cell in cells:
+		for kind in cell.get_children():
+			modes[(kind as GeometryInstance3D).gi_mode] = true
+	check(
+		not cells.is_empty() and modes.keys() == [GeometryInstance3D.GI_MODE_STATIC],
+		"a change reaches every cell, those made later too: %s" % [modes.keys()]
+	)
+	_after()

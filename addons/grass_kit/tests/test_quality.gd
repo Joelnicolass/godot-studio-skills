@@ -41,3 +41,14 @@ func test_presets_and_the_ring() -> void:
 	medium.changed.connect(func() -> void: changed[0] += 1)
 	medium.radius = 50.0
 	check(changed[0] == 1, "a change is announced")
+
+
+func test_global_illumination_mode() -> void:
+	var quality := GrassQuality.new()
+	check(quality.gi_mode == GeometryInstance3D.GI_MODE_DISABLED, "the blades stay out of global illumination by default")
+	var changed := [0]
+	quality.changed.connect(func() -> void: changed[0] += 1)
+	quality.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	check(changed[0] == 1, "a change is announced")
+	quality.apply_preset(GrassQuality.Level.HIGH)
+	check(quality.gi_mode == GeometryInstance3D.GI_MODE_STATIC, "a preset keeps it")
