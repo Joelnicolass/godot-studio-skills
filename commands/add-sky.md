@@ -43,14 +43,14 @@ Mostrá el árbol de archivos antes de tocar el juego (`[+]` nuevo, `[~]` cambia
 [~] world/weather.gd                               # tormentas → %SkyWeather.change_to(); struck → trueno
 ```
 
-Arrancá desde `addons/sky_kit/examples/minimal/minimal.tscn`.
+Arrancá desde `addons/sky_kit/examples/minimal/minimal.tscn` (guardada en el juego, su receta y su paleta siguen siendo las del kit: hacé únicas las dos, como dicen los avisos).
 
 ## 3. Implementar
 
 Seguí [godot-sky-kit](../skills/godot-sky-kit/SKILL.md) y `addons/sky_kit/README.md`.
 
-- Un `SkyComposer` con la copia del juego de la receta más parecida, ajustada en el inspector mientras la vista 3D la muestra; su `wind` lleva las nubes y su `cloud_evolution` les cambia la forma (0 en los dos solo si el cielo tiene que parecer pintado).
-- Un `SkyDayCycle` con sus luces del sol y la luna y una paleta (`palettes/earth.tres`, `toon.tres`, o la copia del juego); el reloj del juego pone `hour` con `running` apagado, o `running` con `day_length`; `sync()` en multijugador; `latitude` y `season` para el lugar del mundo.
+- Un `SkyComposer` con la copia del juego de la receta más parecida (nunca el archivo del kit: **Make Unique (Recursive)** en el inspector, o un archivo del juego con **Duplicate...** del dock FileSystem), ajustada en el inspector mientras la vista 3D la muestra; su `wind` lleva las nubes y su `cloud_evolution` les cambia la forma (0 en los dos solo si el cielo tiene que parecer pintado).
+- Un `SkyDayCycle` con sus luces del sol y la luna y una paleta (vacía: su propia copia de `palettes/earth.tres`; o la copia del juego de `toon.tres` u otra); el reloj del juego pone `hour` con `running` apagado, o `running` con `day_length`; `sync()` en multijugador; `latitude` y `season` para el lugar del mundo.
 - Un `SkyWeather` si el clima cambia: los eventos del juego llaman a `change_to()` (la cobertura en 0.5 deja cada manto como lo dejó la receta, 0 despeja el cielo, 1 lo cubre); `struck` hace sonar el trueno después de `thunder_in`; una `flash_light` con Sky Mode Light Only. Dáselo al `SkyDayCycle` (`weather`) para que un cielo cubierto apague el sol y una tormenta espese la niebla (`storm_fog`).
 - Un `SkyCloudShadows` para las sombras de las nubes; `SkyCloudPuffs3D` para nubes de malla; `SkyCloudPass` para volar a través de nubes volumétricas (todos los renderers); un `SkyCloudBuffer` con nubes volumétricas, para no tener grano y marchar menos rayos.
 - En la web: nubes volumétricas con un `SkyCloudBuffer`. En un teléfono débil: nubes 2D (`on_compatibility = FALLBACK` para un manto volumétrico), menos pasos de atmósfera, nubes de malla con `detail = 1`.

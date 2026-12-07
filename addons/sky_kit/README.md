@@ -34,12 +34,12 @@ Todo corre en Compatibility (WebGL 2), Forward+ y Mobile, también las nubes vol
 ./install.sh --addon /path/to/godot-project sky_kit
 ```
 
-Habilitá el plugin **SkyKit**. Agrega los uniforms globales de shader del kit a Project Settings > Shader Globals (cada vez que arranca el editor, solo los que faltan), le da a un composer o a un ciclo de día nuevo su propia copia de la receta o de la paleta por defecto y a un nodo de nubes de malla nuevo un perfil de cúmulo, y actualiza sus avisos cuando los seleccionás. Las clases andan sin él.
+Habilitá el plugin **SkyKit**. Agrega los uniforms globales de shader del kit a Project Settings > Shader Globals (cada vez que arranca el editor, solo los que faltan), le da a un composer o a un ciclo de día nuevo su propia copia de la receta o de la paleta por defecto y a un nodo de nubes de malla nuevo un perfil de cúmulo, y actualiza sus avisos cuando los seleccionás, guardás la escena o abrís otra. Las clases andan sin él.
 
 ## En 3 pasos
 
-1. Agregá un `WorldEnvironment` (su Environment no necesita cielo: lo pone el composer), una `DirectionalLight3D` para el sol y un `SkyComposer`. Arrastrá una receta de `addons/sky_kit/recipes/` a su `recipe`, o armá una: en la receta, agregá capas a `layers` (primero el fondo). La vista 3D muestra el cielo mientras lo cambiás.
-2. Agregá un `SkyDayCycle` con una paleta (`palettes/earth.tres`). Arrastrá su `hour` en el inspector para ver el día; `running` lo hace avanzar solo en el juego, un día entero en `day_length` segundos. Dale una segunda `DirectionalLight3D` como `moon` para la luz de luna.
+1. Agregá un `WorldEnvironment` (su Environment no necesita cielo: lo pone el composer), una `DirectionalLight3D` para el sol y un `SkyComposer`. Arrastrá una receta de `addons/sky_kit/recipes/` a su `recipe` y, en su menú, **Make Unique (Recursive)**: la copia propia de la escena, para cambiarla (el archivo del kit lo comparten todos los juegos). O armá una: en la receta, agregá capas a `layers` (primero el fondo). La vista 3D muestra el cielo mientras lo cambiás.
+2. Agregá un `SkyDayCycle`: recibe su propia copia de `palettes/earth.tres` (para otra paleta, arrastrá una de `palettes/` y hacela única de la misma forma). Arrastrá su `hour` en el inspector para ver el día; `running` lo hace avanzar solo en el juego, un día entero en `day_length` segundos. Dale una segunda `DirectionalLight3D` como `moon` para la luz de luna.
 3. Para las sombras de las nubes, agregá un `SkyCloudShadows`; para el clima, un `SkyWeather` (`change_to()` trae una tormenta); para nubes de malla, un `SkyCloudPuffs3D`; para volar a través de nubes volumétricas, un `SkyCloudPass`; para que las nubes volumétricas se vean suaves y cuesten menos, un `SkyCloudBuffer`.
 
 ```
@@ -47,8 +47,8 @@ Level (Node3D)
 ├── WorldEnvironment
 ├── Sun (DirectionalLight3D)
 ├── Moon (DirectionalLight3D)       # oculta de día, la maneja el ciclo de día
-├── SkyComposer                     # recipe = recipes/cumulus.tres
-├── SkyDayCycle                     # palette = palettes/earth.tres; moon = Moon; hour = 9
+├── SkyComposer                     # recipe = una copia de recipes/cumulus.tres (Make Unique (Recursive))
+├── SkyDayCycle                     # palette = su propia copia de earth; moon = Moon; hour = 9
 ├── SkyWeather                      # rng_seed = 7 (igual en todas las máquinas)
 └── SkyCloudShadows
 ```
@@ -70,7 +70,7 @@ func _on_struck(toward: Vector3, distance: float, thunder_in: float) -> void:
 
 ## Ejemplos
 
-- **`examples/minimal/minimal.tscn`** (la escena principal del lab, F5): un campo con columnas bajo `clear_day`, con el día corriendo en dos minutos. Tiene solo los nodos de los pasos 1 y 2.
+- **`examples/minimal/minimal.tscn`** (la escena principal del lab, F5): un campo con columnas bajo `clear_day`, con el día corriendo en dos minutos. Tiene solo los nodos de los pasos 1 y 2. Una escena que arranca de ella y se guarda en el juego sigue usando la receta y la paleta del kit: hacé únicas las dos, como dicen los avisos.
 - **`examples/showcase/showcase.tscn`** (F6): todas las recetas y todas las piezas en una escena, cada una prendida y apagada desde un panel (F1 lo oculta). Elegí la receta; prendé y apagá cada una de sus capas y elegí la calidad de cada manto volumétrico (en Compatibility, con "march them here" apagado dibuja nubes 2D en su lugar); poné a andar el día o arrastrá su hora; ajustá el viento (velocidad y dirección), qué tan rápido cambian de forma las nubes y el ritmo del cielo (para verlas cambiar); arrastrá la cobertura del clima (0.5: la receta como está) y la tormenta, y tirá un rayo; prendé y apagá las sombras de las nubes, el `SkyCloudPass`, el `SkyCloudBuffer` y las nubes de malla. Volá con el botón derecho del mouse y WASD (E y Q suben y bajan, Shift más rápido, la rueda cambia la velocidad); Ground, In the clouds y Over them llevan la cámara ahí. `showcase.gd` solo arma el panel y escribe lo que cambia: cada nodo está armado en el inspector. El lab corre en Compatibility; para verlo en Forward+: `godot --path skykit_lab --rendering-method forward_plus res://addons/sky_kit/examples/showcase/showcase.tscn`.
 
 ## Las recetas
@@ -92,7 +92,7 @@ func _on_struck(toward: Vector3, distance: float, thunder_in: float) -> void:
 | `space` | Siempre de noche: una franja de galaxia, nebulosas, un planeta con anillos | Degradado (negro), espacio, estrellas, planeta, sol |
 | `aurora_night` | Una noche despejada con una aurora sobre picos oscuros | Atmósfera, estrellas, aurora, luna, sol, colinas |
 
-Los cielos que toman los colores de la paleta del día (`toon`, `painted`, `pixel`) necesitan un `SkyDayCycle`; los demás siguen solo a la luz del sol. Para cambiar una receta en un solo nivel, duplicala y cambiá la copia.
+Los cielos que toman los colores de la paleta del día (`toon`, `painted`, `pixel`) necesitan un `SkyDayCycle`; los demás siguen solo a la luz del sol. Para cambiar una receta en un solo nivel, duplicala y cambiá la copia: en el inspector, el menú de la receta, **Make Unique (Recursive)** (también sus capas), o un archivo del juego para compartirla entre escenas: en el dock FileSystem, **Duplicate...** de la receta (un archivo nuevo, con su propio uid). Desde un script: `ResourceSaver.save(load(kit_recipe).duplicate(true), game_path)`; una copia del texto del archivo conserva el `uid="…"` del kit en su primera línea: sacalo. La receta del kit la comparten todos los juegos, y una escena del juego que la usa tal cual muestra un aviso; lo mismo una paleta del kit en un `SkyDayCycle`.
 
 ## Cómo funciona
 
@@ -164,7 +164,7 @@ Los reflejos se dibujan a `reflections_size` (64) y, por defecto, repartidos en 
 | `refresh_reflections()` | Vuelve a renderizar los reflejos en el próximo frame (después de un cambio que el composer no ve) |
 | `sun_light()`, `moon_light()`, `static find_sun(root, skip)` | Las luces que sigue |
 | `static decks_in(root) -> Array` | Los mantos `SkyVolumetric` del primer composer debajo de `root` (lo que dibujan `SkyCloudPass` y `SkyCloudBuffer` cuando su `clouds` está vacío) |
-| Editor | Avisos: sin WorldEnvironment, una receta que no dibuja nada, un fondo encima de otras capas, una capa que este renderer no puede dibujar y que no tiene respaldo, sin sol, otro composer |
+| Editor | Avisos: sin WorldEnvironment, una receta que no dibuja nada, un fondo encima de otras capas, una capa que este renderer no puede dibujar y que no tiene respaldo, sin sol, otro composer, una de las recetas del kit (o sus capas) en una escena del juego |
 
 ### `SkyDayCycle` (Node)
 
@@ -183,7 +183,7 @@ Los reflejos se dibujan a `reflections_size` (64) y, por defecto, repartidos en 
 | `overcast()`, `fog_density()` | Cuánto tapa la luz el clima (0 a 1, `SkyForecast.overcast()` de la cobertura del clima), y la densidad de niebla que recibe el Environment ahora |
 | `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Si una luz es su sol o su luna, y esa luz antes del clima (con lo que un `SkyComposer` ilumina el cielo mientras el clima la apaga) |
 | Señales | `sunrise`, `sunset`, `new_day(day)` (no en el editor) |
-| Editor | Avisos: sin sol, la luna es el sol, una paleta que ajusta el Environment y no hay ninguno, otro ciclo del día |
+| Editor | Avisos: sin sol, la luna es el sol, una paleta que ajusta el Environment y no hay ninguno, otro ciclo del día, una de las paletas del kit (o sus curvas) en una escena del juego |
 
 ### `SkyWeather` (Node)
 
@@ -213,7 +213,7 @@ Los reflejos se dibujan a `reflections_size` (64) y, por defecto, repartidos en 
 | Fundido: `fade_near` (40 m), `fade_edge` (0.2) | |
 | `rng_seed` (1; 0: una propia), `rng` (el del juego: un número cuando se lo asigna y en cada `regenerate()`) | La misma semilla hace crecer las mismas nubes, por más veces que vuelvan a crecer |
 | `field: SkyPuffField`, `regenerate()`, `drawn_profile()`, `material()`, `middle()` | El núcleo; botón **Regenerate** |
-| Editor | Avisos: rotado o escalado (se ignora), sigue un manto que ninguna capa arma (usa sus propios números), sigue una cámara y la escena no tiene ninguna, más de 20 000 bolas |
+| Editor | Avisos: rotado o escalado (se ignora), sigue un manto que ninguna capa arma (usa sus propios números), sigue una cámara y la escena no tiene ninguna, más de 20 000 bolas, uno de los perfiles del kit (`puffs/`) en una escena del juego |
 
 ### `SkyCloudPass` (Node)
 
@@ -235,7 +235,7 @@ En un giro, las nubes que entran se ven más suaves durante unos frames, y volar
 
 ### `SkyRecipe` (Resource)
 
-`layers: Array[SkyLayer]` (de atrás hacia adelante; los mantos de nubes consecutivos con una altura, `_sky_slab()`, se dibujan en el orden en que los encuentra cada rayo, sea cual sea su orden acá; asigná un array nuevo o usá `add_layer(layer, at = -1)` y `remove_layer(layer)`: un array cambiado en el lugar no se detecta); `drawn(renderer)` (las capas habilitadas, con sus respaldos), `layer(type)`, `prefixes(renderer)`, `shader_code(renderer)`, `values(renderer)`, `static subpass_of(item, renderer)`, `static top_down(decks)` (los índices de los mantos, del más alto al más bajo).
+`layers: Array[SkyLayer]` (de atrás hacia adelante; los mantos de nubes consecutivos con una altura, `_sky_slab()`, se dibujan en el orden en que los encuentra cada rayo, sea cual sea su orden acá; asigná un array nuevo o usá `add_layer(layer, at = -1)` y `remove_layer(layer)`: un array cambiado en el lugar no se detecta en el juego; en el editor lo detecta un `SkyComposer`, por **Make Unique (Recursive)**); `drawn(renderer)` (las capas habilitadas, con sus respaldos), `layer(type)`, `prefixes(renderer)`, `shader_code(renderer)`, `values(renderer)`, `static subpass_of(item, renderer)`, `static top_down(decks)` (los índices de los mantos, del más alto al más bajo).
 
 ### Capas
 

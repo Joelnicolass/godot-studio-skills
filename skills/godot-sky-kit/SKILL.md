@@ -36,7 +36,7 @@ Habilitá el plugin **SkyKit** (agrega los uniforms globales de shader del kit a
 
 ## Reglas
 
-- **Arrancá desde una receta.** `recipes/` tiene clear_day, cumulus, cirrus_and_cumulus, overcast, sunbeams, storm, volumetric_day, volumetric_sunset, cumulonimbus, toon, painted, pixel, space y aurora_night. Elegí la más parecida en el showcase (`examples/showcase/showcase.tscn`, F6; su panel elige la receta), duplicala en el juego (`sky/forest_sky.tres`) y cambiá la copia en el inspector mientras la vista 3D la muestra. Nunca edites la receta del kit.
+- **Arrancá desde una receta.** `recipes/` tiene clear_day, cumulus, cirrus_and_cumulus, overcast, sunbeams, storm, volumetric_day, volumetric_sunset, cumulonimbus, toon, painted, pixel, space y aurora_night. Elegí la más parecida en el showcase (`examples/showcase/showcase.tscn`, F6; su panel elige la receta), duplicala en el juego (`sky/forest_sky.tres`: **Duplicate...** en el dock FileSystem, o desde un script `ResourceSaver.save(load(kit_recipe).duplicate(true), game_path)`; el texto de un archivo copiado conserva el `uid="…"` del kit: sacalo) o hacela propia de la escena (**Make Unique (Recursive)** en el inspector) y cambiá la copia en el inspector mientras la vista 3D la muestra. Nunca edites la receta ni la paleta del kit: el editor guarda el cambio en el archivo del kit, y el composer y el ciclo del día avisan si se usa una tal cual.
 - **Un composer por cielo, un ciclo del día por mundo.** El composer dibuja el cielo del `WorldEnvironment`; el ciclo del día es el dueño de las `DirectionalLight3D` del sol y la luna (su rotación, color, energía, visibilidad) y escribe la luz ambiente, la niebla y la exposición del Environment. Nada más en el juego gira el sol ni escribe eso.
 - **El reloj del juego es del juego.** La `hour` del ciclo del día es una vista de él: un juego con su propio reloj (turnos, un calendario) pone `hour` desde él con `running` apagado; un juego multijugador llama a `sync(seconds_since_start)` en cada máquina. Lo que pasa de noche (spawns, tiendas que cierran) escucha `sunrise` / `sunset` o lee `is_day()`.
 - **Preguntá primero el renderer y los destinos.** Las nubes volumétricas (`SkyVolumetric`) se dibujan en todos los renderers, la web incluida (Compatibility las marcha a resolución completa con `compatibility_steps`; con un `SkyCloudBuffer`, un dieciseisavo en cada frame). Para un teléfono débil: `on_compatibility = FALLBACK` (nubes 2D con los mismos números) o nubes 2D, un `SkyAtmosphere.steps` más bajo, nubes de malla con `detail = 1`.
@@ -61,13 +61,13 @@ Level (Node3D)
 ├── Moon (DirectionalLight3D)        # su dueño es el ciclo del día
 ├── Flash (DirectionalLight3D)       # Sky Mode: Light Only; la flash_light del clima
 ├── SkyComposer                      # recipe = sky/forest_sky.tres
-├── SkyDayCycle                      # palette = palettes/earth.tres (o la del juego); moon = Moon
+├── SkyDayCycle                      # palette vacía (su propia copia de earth) o la del juego; moon = Moon
 ├── SkyWeather                       # rng_seed o el rng de la partida
 ├── SkyCloudShadows
 └── Weather (Node, weather.gd)       # del juego: tormentas → %SkyWeather.change_to(); struck → trueno
 ```
 
-Arrancá desde `addons/sky_kit/examples/minimal/minimal.tscn`; cada receta y cada pieza, prendidas y apagadas desde un panel, están en `examples/showcase/showcase.tscn`.
+Arrancá desde `addons/sky_kit/examples/minimal/minimal.tscn` (guardada en el juego, su receta y su paleta siguen siendo las del kit: hacé únicas las dos, como dicen los avisos); cada receta y cada pieza, prendidas y apagadas desde un panel, están en `examples/showcase/showcase.tscn`.
 
 ## Qué va dónde
 

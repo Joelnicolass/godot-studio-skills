@@ -15,17 +15,17 @@ const COMMON := "res://addons/sky_kit/shaders/sky_common.gdshaderinc"
 
 ## The layers, back to front: a background first (a gradient, an atmosphere, a panorama), then
 ## bodies, clouds and the horizon. From code assign a new array, or call [method add_layer] and
-## [method remove_layer]: an append to this one is not heard.
+## [method remove_layer]: an append to this one is not heard in the game. (The editor's Make Unique
+## (Recursive) puts its copies in this array in place: a SkyComposer hears them in the editor.)
 @export var layers: Array[SkyLayer] = []:
 	set(value):
-		for layer in layers:
-			if layer != null and layer.changed.is_connected(emit_changed):
-				layer.changed.disconnect(emit_changed)
 		layers = value
-		for layer in layers:
-			if layer != null and not layer.changed.is_connected(emit_changed):
-				layer.changed.connect(emit_changed)
+		_hear()
 		emit_changed()
+
+# The ids of the layers whose changes this recipe passes on, in order: the array as it was last
+# heard. Ids, so a layer taken out of the array in place is not kept alive.
+var _heard: Array[int] = []
 
 
 ## Adds a layer at `at` in the stack (negative: in front of the others, last) and draws it.
@@ -61,6 +61,42 @@ func drawn(renderer := "") -> Array[SkyLayer]:
 		if fallback != null and fallback.enabled and fallback._sky_runs_on(renderer):
 			out.append(fallback)
 	return out
+
+
+## For SkyComposer: passes on the changes of the layers put into [member layers] in place, and no
+## longer those of the ones taken out. If the array changed since it was last heard, the sky changed
+## unheard: emits [signal Resource.changed] (every composer that draws it hears it) and is true.
+func _sky_hear_layers() -> bool:
+	if not _hear():
+		return false
+	emit_changed()
+	return true
+
+
+# Connects the layers in the array and lets go of the ones no longer in it; true if it changed.
+func _hear() -> bool:
+	if _heard.size() == layers.size():
+		var same := true
+		for i in layers.size():
+			if _id(layers[i]) != _heard[i]:
+				same = false
+				break
+		if same:
+			return false
+	for id in _heard:
+		var gone := instance_from_id(id) as SkyLayer
+		if gone != null and not layers.has(gone) and gone.changed.is_connected(emit_changed):
+			gone.changed.disconnect(emit_changed)
+	_heard.clear()
+	for layer in layers:
+		if layer != null and not layer.changed.is_connected(emit_changed):
+			layer.changed.connect(emit_changed)
+		_heard.append(_id(layer))
+	return true
+
+
+static func _id(layer: SkyLayer) -> int:
+	return 0 if layer == null else layer.get_instance_id()
 
 
 ## The first layer of a class (`SkySun`), or null: to change a look from the game.

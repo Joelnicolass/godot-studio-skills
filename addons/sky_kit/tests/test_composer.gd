@@ -224,3 +224,51 @@ func test_bake() -> void:
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path.get_basename() + ".tres")
 	drop(composer)
+
+
+# Warnings about the kit's own files, from the composer's warnings.
+func _kit_warnings(composer: SkyComposer) -> Array[String]:
+	var out: Array[String] = []
+	for warning in composer._get_configuration_warnings():
+		if warning.contains("the kit's"):
+			out.append(warning)
+	return out
+
+
+func test_a_kit_recipe_in_a_game_scene() -> void:
+	var kit_recipe := load("res://addons/sky_kit/recipes/volumetric_day.tres") as SkyRecipe
+	var composer := composer_in_tree(kit_recipe)
+	var warned := _kit_warnings(composer)
+	check(
+		warned.size() == 1 and warned[0].contains("volumetric_day.tres") and warned[0].contains("Recursive"),
+		"a game's scene with the kit's recipe is warned: %s" % [warned]
+	)
+	composer.recipe = kit_recipe.duplicate(false)
+	warned = _kit_warnings(composer)
+	check(warned.size() == 1, "made unique without its layers, they are still the kit's: %s" % [warned])
+	composer.recipe = kit_recipe.duplicate(true)
+	check(_kit_warnings(composer).is_empty(), "a whole copy is not: %s" % [_kit_warnings(composer)])
+	var panorama := SkyPanorama.new()
+	panorama.panorama = load("res://addons/sky_kit/textures/cloud_cover.png") as Texture2D
+	composer.recipe = recipe_of([panorama] as Array[SkyLayer])
+	check(
+		panorama.panorama != null and _kit_warnings(composer).is_empty(),
+		"a layer may use the kit's texture as it is: %s" % [_kit_warnings(composer)]
+	)
+	composer.recipe = null
+	check(_kit_warnings(composer).is_empty(), "nor is the composer's own copy of clear_day")
+	# The kit's own scenes (its examples) use its recipes as they are; a game's scene does not.
+	composer.recipe = kit_recipe
+	var holder := composer.get_parent()
+	composer.owner = holder
+	holder.scene_file_path = "res://levels/sky.tscn"
+	check(_kit_warnings(composer).size() == 1, "in a game's scene (or a scene of it instanced) it is warned")
+	holder.scene_file_path = "res://addons/sky_kit/examples/minimal/minimal.tscn"
+	check(_kit_warnings(composer).is_empty(), "the kit's own scene (or one of it instanced) is not")
+	composer.owner = null
+	holder.scene_file_path = ""
+	composer.scene_file_path = "res://addons/sky_kit/examples/sky_only.tscn"
+	check(_kit_warnings(composer).is_empty(), "nor a composer that is a scene of the kit's itself")
+	composer.scene_file_path = "res://levels/sky_only.tscn"
+	check(_kit_warnings(composer).size() == 1, "a composer that is a game's scene itself is")
+	drop(composer)
