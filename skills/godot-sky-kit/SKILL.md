@@ -35,7 +35,7 @@ Enable the **SkyKit** plugin (it adds the kit's global shader uniforms to Projec
 
 ## Rules
 
-- **Start from a recipe.** `recipes/` has clear_day, cumulus, cirrus_and_cumulus, overcast, sunbeams, storm, volumetric_day, volumetric_sunset, cumulonimbus, toon, painted, pixel, space and aurora_night. Pick the closest one in the showcase (`examples/showcase/showcase.tscn`, F6; its panel picks the recipe), duplicate it into the game (`sky/forest_sky.tres`) and change the copy in the inspector while the 3D view shows it. Never edit the kit's recipe.
+- **Start from a recipe.** `recipes/` has clear_day, cumulus, cirrus_and_cumulus, overcast, sunbeams, storm, volumetric_day, volumetric_sunset, cumulonimbus, toon, painted, pixel, space and aurora_night. Pick the closest one in the showcase (`examples/showcase/showcase.tscn`, F6; its panel picks the recipe), duplicate it into the game (`sky/forest_sky.tres`: the FileSystem dock's **Duplicate...**, or from a script `ResourceSaver.save(load(kit_recipe).duplicate(true), game_path)`; a copied file's text keeps the kit's `uid="…"`: take it out) or make it the scene's own (**Make Unique (Recursive)** in the inspector) and change the copy in the inspector while the 3D view shows it. Never edit the kit's recipe or palette: the editor saves the change into the kit's file, and the composer and the day cycle warn about one used as it is.
 - **One composer per sky, one day cycle per world.** The composer draws the `WorldEnvironment`'s sky; the day cycle owns the sun and moon `DirectionalLight3D`s (their rotation, colour, energy, visibility) and writes the Environment's ambient light, fog and exposure. Nothing else in the game rotates the sun or writes those.
 - **The game's clock is the game's.** The day cycle's `hour` is a view of it: a game with its own clock (turns, a calendar) sets `hour` from it with `running` off; a multiplayer game calls `sync(seconds_since_start)` on every machine. What happens at night (spawns, shops closing) listens to `sunrise` / `sunset` or reads `is_day()`.
 - **Ask the renderer and the targets first.** Volumetric clouds (`SkyVolumetric`) draw in every renderer, the web included (Compatibility marches them at full resolution with `compatibility_steps`; with a `SkyCloudBuffer`, a sixteenth of them each frame). For a weak phone: `on_compatibility = FALLBACK` (2D clouds with the same numbers) or 2D clouds, a lower `SkyAtmosphere.steps`, mesh clouds with `detail = 1`.
@@ -60,13 +60,13 @@ Level (Node3D)
 ├── Moon (DirectionalLight3D)        # owned by the day cycle
 ├── Flash (DirectionalLight3D)       # Sky Mode: Light Only; the weather's flash_light
 ├── SkyComposer                      # recipe = sky/forest_sky.tres
-├── SkyDayCycle                      # palette = palettes/earth.tres (or the game's); moon = Moon
+├── SkyDayCycle                      # palette empty (its own copy of earth) or the game's; moon = Moon
 ├── SkyWeather                       # rng_seed or the match's rng
 ├── SkyCloudShadows
 └── Weather (Node, weather.gd)       # the game's: storms → %SkyWeather.change_to(); struck → thunder
 ```
 
-Start from `addons/sky_kit/examples/minimal/minimal.tscn`; every recipe and every piece, each turned on and off from a panel, is in `examples/showcase/showcase.tscn`.
+Start from `addons/sky_kit/examples/minimal/minimal.tscn` (saved into the game, its recipe and palette are still the kit's: make both unique, as the warnings say); every recipe and every piece, each turned on and off from a panel, is in `examples/showcase/showcase.tscn`.
 
 ## What goes where
 

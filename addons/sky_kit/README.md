@@ -34,12 +34,12 @@ Everything runs in Compatibility (WebGL 2), Forward+ and Mobile, the volumetric 
 ./install.sh --addon /path/to/godot-project sky_kit
 ```
 
-Enable the **SkyKit** plugin. It adds the kit's global shader uniforms to Project Settings > Shader Globals (each time the editor starts, only the missing ones), gives a new composer or day cycle its own copy of the default recipe or palette and a new mesh clouds node a cumulus profile, and refreshes their warnings when you select them. The classes work without it.
+Enable the **SkyKit** plugin. It adds the kit's global shader uniforms to Project Settings > Shader Globals (each time the editor starts, only the missing ones), gives a new composer or day cycle its own copy of the default recipe or palette and a new mesh clouds node a cumulus profile, and refreshes their warnings when you select them, save the scene or open another. The classes work without it.
 
 ## In 3 steps
 
-1. Add a `WorldEnvironment` (its Environment needs no sky: the composer sets it), a `DirectionalLight3D` for the sun and a `SkyComposer`. Drag a recipe from `addons/sky_kit/recipes/` to its `recipe`, or build one: in the recipe, add layers to `layers` (background first). The 3D view shows the sky as you change it.
-2. Add a `SkyDayCycle` with a palette (`palettes/earth.tres`). Scrub its `hour` in the inspector to see the day; `running` makes it go by itself in the game, a whole day in `day_length` seconds. Give it a second `DirectionalLight3D` as `moon` for moonlight.
+1. Add a `WorldEnvironment` (its Environment needs no sky: the composer sets it), a `DirectionalLight3D` for the sun and a `SkyComposer`. Drag a recipe from `addons/sky_kit/recipes/` to its `recipe` and, in its menu, **Make Unique (Recursive)**: the scene's own copy, to change (the kit's file is shared by every game). Or build one: in the recipe, add layers to `layers` (background first). The 3D view shows the sky as you change it.
+2. Add a `SkyDayCycle`: it gets its own copy of `palettes/earth.tres` (for another palette, drag one from `palettes/` and make it unique the same way). Scrub its `hour` in the inspector to see the day; `running` makes it go by itself in the game, a whole day in `day_length` seconds. Give it a second `DirectionalLight3D` as `moon` for moonlight.
 3. For clouds' shadows add a `SkyCloudShadows`; for weather a `SkyWeather` (`change_to()` brings a storm in); for mesh clouds a `SkyCloudPuffs3D`; to fly through volumetric clouds a `SkyCloudPass`; to make volumetric clouds smooth and cheaper a `SkyCloudBuffer`.
 
 ```
@@ -47,8 +47,8 @@ Level (Node3D)
 ├── WorldEnvironment
 ├── Sun (DirectionalLight3D)
 ├── Moon (DirectionalLight3D)       # hidden by day, the day cycle owns it
-├── SkyComposer                     # recipe = recipes/cumulus.tres
-├── SkyDayCycle                     # palette = palettes/earth.tres; moon = Moon; hour = 9
+├── SkyComposer                     # recipe = a copy of recipes/cumulus.tres (Make Unique (Recursive))
+├── SkyDayCycle                     # palette = its own copy of earth; moon = Moon; hour = 9
 ├── SkyWeather                      # rng_seed = 7 (the same on every machine)
 └── SkyCloudShadows
 ```
@@ -70,7 +70,7 @@ func _on_struck(toward: Vector3, distance: float, thunder_in: float) -> void:
 
 ## Examples
 
-- **`examples/minimal/minimal.tscn`** (the lab's main scene, F5): a field with pillars under `clear_day`, the day running in two minutes. It has only the nodes of steps 1 and 2.
+- **`examples/minimal/minimal.tscn`** (the lab's main scene, F5): a field with pillars under `clear_day`, the day running in two minutes. It has only the nodes of steps 1 and 2. A scene started from it and saved into the game still uses the kit's recipe and palette: make both unique, as the warnings say.
 - **`examples/showcase/showcase.tscn`** (F6): every recipe and every piece on one scene, each turned on and off from a panel (F1 hides it). Pick the recipe; turn each of its layers on and off and set each volumetric deck's quality (in Compatibility, "march them here" off draws 2D clouds instead); run the day or drag its hour; set the wind (speed and heading), how fast the clouds change shape and the sky's pace (to watch them change); drag the weather's cover (0.5: the recipe as it is) and storm and throw a strike; turn on and off the clouds' shadows, the `SkyCloudPass`, the `SkyCloudBuffer` and the mesh clouds. Fly with the right mouse button and WASD (E and Q up and down, Shift faster, the wheel changes the speed); Ground, In the clouds and Over them take the camera there. `showcase.gd` only builds the panel and writes what it changes: every node is set up in the inspector. The lab runs Compatibility; to see it in Forward+: `godot --path skykit_lab --rendering-method forward_plus res://addons/sky_kit/examples/showcase/showcase.tscn`.
 
 ## The recipes
@@ -92,7 +92,7 @@ func _on_struck(toward: Vector3, distance: float, thunder_in: float) -> void:
 | `space` | Always night: a galaxy band, nebulae, a ringed planet | Gradient (black), space, stars, planet, sun |
 | `aurora_night` | A clear night with an aurora over dark peaks | Atmosphere, stars, aurora, moon, sun, hills |
 
-The skies that take the day palette's colours (`toon`, `painted`, `pixel`) need a `SkyDayCycle`; the others follow the sun light alone. To change a recipe for one level, duplicate it and change the copy.
+The skies that take the day palette's colours (`toon`, `painted`, `pixel`) need a `SkyDayCycle`; the others follow the sun light alone. To change a recipe for one level, duplicate it and change the copy: in the inspector, the recipe's menu, **Make Unique (Recursive)** (its layers too), or a file of the game's to share between scenes: in the FileSystem dock, the recipe's **Duplicate...** (a new file, with a uid of its own). From a script: `ResourceSaver.save(load(kit_recipe).duplicate(true), game_path)`; a copy of the file's text keeps the kit's `uid="…"` in its first line: take it out. The kit's recipe itself is shared by every game, and a game's scene that uses it as it is shows a warning; so does a kit palette on a `SkyDayCycle`.
 
 ## How it works
 
@@ -164,7 +164,7 @@ The reflections are drawn at `reflections_size` (64) and, by default, spread ove
 | `refresh_reflections()` | Re-renders the reflections on the next frame (after a change the composer does not see) |
 | `sun_light()`, `moon_light()`, `static find_sun(root, skip)` | The lights it follows |
 | `static decks_in(root) -> Array` | The `SkyVolumetric` decks of the first composer under `root` (what `SkyCloudPass` and `SkyCloudBuffer` draw when their `clouds` is empty) |
-| Editor | Warnings: no WorldEnvironment, a recipe that draws nothing, a background over other layers, a layer this renderer cannot draw and that has no fallback, no sun, another composer |
+| Editor | Warnings: no WorldEnvironment, a recipe that draws nothing, a background over other layers, a layer this renderer cannot draw and that has no fallback, no sun, another composer, one of the kit's recipes (or its layers) in a game's scene |
 
 ### `SkyDayCycle` (Node)
 
@@ -183,7 +183,7 @@ The reflections are drawn at `reflections_size` (64) and, by default, spread ove
 | `overcast()`, `fog_density()` | How far the weather shuts the light out (0 to 1, `SkyForecast.overcast()` of the weather's cover), and the fog's density the Environment gets now |
 | `turns(light)`, `clear_color(light)`, `clear_energy(light)` | Whether a light is its sun or moon, and that light before the weather (what a `SkyComposer` lights the sky with while the weather dims it) |
 | Signals | `sunrise`, `sunset`, `new_day(day)` (not in the editor) |
-| Editor | Warnings: no sun, the moon is the sun, a palette that sets the Environment with none, another day cycle |
+| Editor | Warnings: no sun, the moon is the sun, a palette that sets the Environment with none, another day cycle, one of the kit's palettes (or its curves) in a game's scene |
 
 ### `SkyWeather` (Node)
 
@@ -213,7 +213,7 @@ The reflections are drawn at `reflections_size` (64) and, by default, spread ove
 | Fade: `fade_near` (40 m), `fade_edge` (0.2) | |
 | `rng_seed` (1; 0: one of its own), `rng` (the game's: one number when assigned and at each `regenerate()`) | The same seed grows the same clouds, however often they grow again |
 | `field: SkyPuffField`, `regenerate()`, `drawn_profile()`, `material()`, `middle()` | The core; button **Regenerate** |
-| Editor | Warnings: rotated or scaled (ignored), following a deck that no layer casts (it uses its own numbers), following a camera when the scene has none, more than 20,000 puffs |
+| Editor | Warnings: rotated or scaled (ignored), following a deck that no layer casts (it uses its own numbers), following a camera when the scene has none, more than 20,000 puffs, one of the kit's profiles (`puffs/`) in a game's scene |
 
 ### `SkyCloudPass` (Node)
 
@@ -235,7 +235,7 @@ A turn shows the clouds that come in softer for a few frames, and flying through
 
 ### `SkyRecipe` (Resource)
 
-`layers: Array[SkyLayer]` (back to front; consecutive cloud decks with a height, `_sky_slab()`, are drawn in the order each ray meets them, whatever their order here; assign a new array or use `add_layer(layer, at = -1)` and `remove_layer(layer)`: an array changed in place is not heard); `drawn(renderer)` (the enabled layers, with fallbacks), `layer(type)`, `prefixes(renderer)`, `shader_code(renderer)`, `values(renderer)`, `static subpass_of(item, renderer)`, `static top_down(decks)` (the decks' indices from the highest to the lowest).
+`layers: Array[SkyLayer]` (back to front; consecutive cloud decks with a height, `_sky_slab()`, are drawn in the order each ray meets them, whatever their order here; assign a new array or use `add_layer(layer, at = -1)` and `remove_layer(layer)`: an array changed in place is not heard in the game; in the editor a `SkyComposer` hears it, for **Make Unique (Recursive)**); `drawn(renderer)` (the enabled layers, with fallbacks), `layer(type)`, `prefixes(renderer)`, `shader_code(renderer)`, `values(renderer)`, `static subpass_of(item, renderer)`, `static top_down(decks)` (the decks' indices from the highest to the lowest).
 
 ### Layers
 

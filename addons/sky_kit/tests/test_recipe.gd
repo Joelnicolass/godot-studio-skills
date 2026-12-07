@@ -100,3 +100,35 @@ func test_add_remove_and_let_go() -> void:
 	recipe = null
 	sun = null
 	check(gone_recipe.get_ref() == null and gone_layer.get_ref() == null, "a recipe and its layers are freed when let go")
+
+
+func test_layers_put_in_place_are_heard() -> void:
+	# The editor's Make Unique (Recursive) copies a recipe, then puts copies of its layers in the copy's array in place.
+	var kit_sun := SkySun.new()
+	var recipe := recipe_of([SkyGradient.new(), kit_sun])
+	check(not recipe._sky_hear_layers(), "an array set through the setter is already heard")
+	var heard := [0]
+	recipe.changed.connect(func() -> void: heard[0] += 1)
+	var copy := SkySun.new()
+	recipe.layers[1] = copy
+	copy.size = 5.0
+	check(heard[0] == 0, "a layer put in place is not heard by itself")
+	check(recipe._sky_hear_layers(), "the array changed since it was last heard")
+	check(heard[0] == 1, "and the recipe says so (every composer that draws it): %d" % heard[0])
+	check(not recipe._sky_hear_layers() and heard[0] == 1, "once")
+	copy.size = 6.0
+	check(heard[0] == 2, "then its changes are the recipe's: %d" % heard[0])
+	kit_sun.size = 7.0
+	check(heard[0] == 2, "and the layer it replaced is no longer heard: %d" % heard[0])
+	recipe.layers = recipe.layers.duplicate()
+	kit_sun.size = 8.0
+	copy.size = 9.0
+	check(heard[0] == 4, "a new array after it: the same layers heard once each: %d" % heard[0])
+	# A layer taken out in place is not kept alive by the recipe.
+	recipe.layers.erase(copy)
+	recipe._sky_hear_layers()
+	var gone := weakref(copy)
+	copy = null
+	check(gone.get_ref() == null, "a layer taken out in place is freed when let go")
+	recipe.layers.append(null)
+	check(recipe._sky_hear_layers() and not recipe._sky_hear_layers(), "a null in the array is heard once")

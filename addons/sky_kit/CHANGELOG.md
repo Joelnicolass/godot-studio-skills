@@ -1,5 +1,12 @@
 # SkyKit changes
 
+## 0.2.1
+
+- `SkyComposer` warns when a game's scene uses one of the kit's recipes as it is, and `SkyDayCycle` when it uses one of the kit's palettes: a change in the inspector would change the kit's file, in every game (the editor saves it). It also warns about a copy made unique without its parts (its layers or curves are still the kit's): the fix is **Make Unique (Recursive)** in the inspector. The kit's own scenes (the examples) use them as they are, with no warning, and a layer may use the kit's textures. `SkyCloudPuffs3D` warns the same about one of the kit's puff profiles (`puffs/`).
+- The warnings are refreshed when a scene is saved (out of the kit's folder, with **Save Scene As**) or another one is opened, not only when a node is selected.
+- A recipe made unique with **Make Unique (Recursive)** draws the changes of its layers: the editor puts the copies of the layers in the recipe's array in place, and the composer did not hear them (a layer changed in the inspector did not change the sky until the scene was opened again). `SkyRecipe` now hears layers put into `layers` in place when a composer asks, which it does in the editor, and tells every composer that draws it. A layer taken out of the array in place is not kept alive.
+- README, skill and `/add-sky`: how to copy a recipe or palette into the game (Make Unique (Recursive); the FileSystem dock's Duplicate; `ResourceSaver.save(load(path).duplicate(true), game_path)` from a script, never a copy of the file's text with its uid), and a scene started from `minimal.tscn` copies both.
+
 ## 0.2.0
 
 - `SkyDayCycle` follows a `SkyWeather` given to it (`weather`, empty by default: nothing changes). Past a cover of 0.5 its sun and moon dim down to `overcast_light` (0.15) at a cover of 1 and turn toward `overcast_color` (the moon only with the palette's `moon_color`: with none it keeps its own colour), so an overcast day has a dim, grey light and faint shadows; a storm thickens the Environment's fog (its density and its height density) up to `storm_fog` times (1 by default; depth fog stops at 1, volumetric fog is left alone). `overcast()` and `fog_density()` tell how much now; `SkyForecast.overcast(cover)` is the same ramp for any cover.

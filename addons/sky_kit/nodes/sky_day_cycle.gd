@@ -35,6 +35,8 @@ signal new_day(day: int)
 const DEFAULT_PALETTE := preload("res://addons/sky_kit/palettes/earth.tres")
 ## The group every SkyDayCycle in the tree is in (a SkyComposer finds its lights through it).
 const GROUP := &"sky_kit_day_cycles"
+# Warns about one of the kit's own files used as it is in a game's scene.
+const KIT_FILES := preload("res://addons/sky_kit/core/sky_kit_files.gd")
 ## Below this energy a light is hidden.
 const DARK := 0.0005
 
@@ -353,6 +355,11 @@ func _get_configuration_warnings() -> PackedStringArray:
 			if node != self:
 				out.append("Another SkyDayCycle (%s) turns the same day: keep one." % node.name)
 				break
+	var kit_file := KIT_FILES.warning(self, palette, "palette")
+	if kit_file.contains(DEFAULT_PALETTE.resource_path.get_file()):
+		kit_file += " Or leave palette empty: a copy of earth.tres of its own."
+	if not kit_file.is_empty():
+		out.append(kit_file)
 	return out
 
 
