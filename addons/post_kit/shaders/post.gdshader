@@ -9,7 +9,7 @@
 // post_feed.gdshaderinc's uniforms.
 //
 // It blends with premultiplied alpha, so what it does not bend or blur stays as it was underneath,
-// transparent things drawn before it included.
+// transparent things drawn before it included; colour fringes add their difference over it.
 shader_type spatial;
 render_mode unshaded, fog_disabled, depth_test_disabled, depth_draw_never, cull_disabled,
 		shadows_disabled, blend_premul_alpha;

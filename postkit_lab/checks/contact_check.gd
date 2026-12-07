@@ -10,8 +10,9 @@ extends Node
 ## In every renderer the contact shadows darken the floor at the shadowless rods, on the side away
 ## from the sun, and nothing on an open sunlit patch of floor; they skip the marked floor (and not
 ## when told to skip another value), do not show where the main pass blurs (it draws over the shade
-## pass), and change nothing at night; ambient occlusion with ao_light_affect 0 spares sunlit pixels
-## at least half of the sun's share of their light (measured, day against night), against 1.
+## pass), and change nothing at night; ambient occlusion darkens sunlit pixels less with
+## ao_light_affect 0 than with 1, by at least half of the sun's share of their light (measured on the
+## open patch, day against night).
 ## In Forward+ and Mobile, which read the sun's shadow (the lit shade pass): inside the shadow map's
 ## shadow the contact shadows change nothing (99.9 % of those pixels within 1 / 255) and
 ## ao_light_affect changes nothing. Compatibility guesses the sun from how bright a pixel is.

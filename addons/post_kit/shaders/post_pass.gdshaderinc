@@ -12,7 +12,15 @@
 // every renderer. Its own quad can skip pixels by their stencil value (PostStack.shade_skip_stencil)
 // and be lit by the sun (POSTKIT_LIT), so light() reads the sun's shadow and light at each pixel.
 // Where the main pass replaces the picture (depth of field, speed blur, rings), it reads the screen
-// copy, taken before the shade pass: the shade does not show there.
+// copy, taken before the shade pass: the shade does not show there. Colour fringes add their
+// difference over what is there instead.
+
+
+#ifndef POSTKIT_SHADE
+// Keeps the fringes' ratio finite where a channel is dark (in the screen's units: where a fringe
+// darkens a channel to black, at most this much light is left).
+const float POSTKIT_SUBTRACT_EPSILON = 0.004;
+#endif
 
 #include "res://addons/post_kit/shaders/post_screen.gdshaderinc"
 #include "res://addons/post_kit/shaders/post_feed.gdshaderinc"
@@ -140,11 +148,10 @@ void fragment() {
 	vec2 uv = postkit_shockwave_uv(SCREEN_UV, aspect, bend);
 	vec2 split = postkit_split(uv, px, bend);
 	// Only where the picture moves by a visible part of a pixel is it replaced by the (opaque) screen
-	// copy: elsewhere transparent things drawn before the pass stay.
+	// copy. Colour fringes, and a bend under that, add their difference over what is there.
 	float moved_px = length((uv - SCREEN_UV) / px);
-	float split_px = length(split / px);
-	float bend_w = max(step(0.25, moved_px), smoothstep(0.5, 1.0, split_px));
-	vec3 color = vec3(
+	float bend_w = step(0.25, moved_px);
+	vec3 sharp = vec3(
 		texture(postkit_screen, uv + split).r,
 		texture(postkit_screen, uv).g,
 		texture(postkit_screen, uv - split).b
@@ -152,14 +159,23 @@ void fragment() {
 
 	float dof_w;
 	vec3 blurred = postkit_dof(uv, px, depth_m, noise, INV_PROJECTION_MATRIX, dof_w);
-	color = mix(color, blurred, dof_w);
+	vec3 color = mix(sharp, blurred, dof_w);
 	float speed_w;
 	color = postkit_speed_blur(uv, aspect, color, noise, speed_w);
 
 	float keep = postkit_vignette(SCREEN_UV, aspect);
 	vec3 added = postkit_god_rays(SCREEN_UV, aspect.x, depth_m, sky, noise) + postkit_glare(uv, px, noise);
-	// w: the share of the picture this pass replaces with color.
+	// w: the share of the picture this pass replaces with color. The rest gets the fringes' difference
+	// (sharp, against the copy where the picture is: straight) over what is there, transparent things
+	// drawn before the pass and the shade included: out = x + b * (under - straight), x the picture
+	// over the copy. Premultiplied alpha subtracts only by taking a share of what is there, so where x
+	// is darker than straight in a channel, b drops to their ratio (what is there shows a little less,
+	// only there). With no fringes, b = 1 - w: out = (1 - w) * under + w * color.
 	float w = max(max(bend_w, dof_w), speed_w);
+	vec3 straight = texture(postkit_screen, SCREEN_UV).rgb;
+	vec3 x = mix(sharp, color, w);
+	vec3 ratio = (x + POSTKIT_SUBTRACT_EPSILON) / (straight + POSTKIT_SUBTRACT_EPSILON);
+	float b = clamp(min(1.0 - w, min(ratio.r, min(ratio.g, ratio.b))), 0.0, 1.0);
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Compatibility tonemaps and encodes what the pass writes, and its screen is already tonemapped
@@ -168,18 +184,17 @@ void fragment() {
 	// what was drawn after the copy of the screen); what is written is solved back through the
 	// tonemapper.
 	float keep_screen = pow(max(keep, 0.0), 1.0 / 2.2);
-	vec3 source = color * (w * keep_screen);
+	vec3 source = max(x - b * straight, vec3(0.0)) * keep_screen;
 	if (dot(added, added) > 0.0) {
-		vec3 under = texture(postkit_screen, SCREEN_UV).rgb;
-		vec3 base = postkit_screen_to_linear(mix(under, color, w)) * keep;
+		vec3 base = postkit_screen_to_linear(x) * keep;
 		source += max(postkit_linear_to_screen(base + added) - postkit_linear_to_screen(base), vec3(0.0));
 	}
 	ALBEDO = dot(source, source) > 0.0 ? postkit_albedo_for(source) : vec3(0.0);
-	ALPHA = 1.0 - (1.0 - w) * keep_screen;
+	ALPHA = 1.0 - b * keep_screen;
 #else
-	// out = under * (1 - ALPHA) + ALBEDO: ((1 - w) * under + w * color) * keep + added.
-	ALBEDO = color * w * keep + added;
-	ALPHA = 1.0 - (1.0 - w) * keep;
+	// out = under * (1 - ALPHA) + ALBEDO: (x + b * (under - straight)) * keep + added.
+	ALBEDO = max(x - b * straight, vec3(0.0)) * keep + added;
+	ALPHA = 1.0 - b * keep;
 #endif
 }
 
