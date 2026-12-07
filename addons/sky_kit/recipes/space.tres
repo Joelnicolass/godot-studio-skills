@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://dqmsxpfxd6veb"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_2252k"]
+[ext_resource type="Script" uid="uid://bcchguyiofr2d" path="res://addons/sky_kit/layers/sky_gradient.gd" id="2_md0ne"]
+[ext_resource type="Script" uid="uid://cuf25e3351n8u" path="res://addons/sky_kit/layers/sky_space.gd" id="3_52hjr"]
+[ext_resource type="Script" uid="uid://b5io01uvs37c7" path="res://addons/sky_kit/layers/sky_stars.gd" id="4_skpes"]
+[ext_resource type="Script" uid="uid://brftp46kshx5p" path="res://addons/sky_kit/layers/sky_planet.gd" id="5_yuhae"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="6_hyjhe"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="7_kt4kd"]
+
+[sub_resource type="Resource" id="Resource_b4be2"]
+script = ExtResource("2_md0ne")
+top = Color(0, 0, 0, 1)
+horizon = Color(0, 0, 0, 1)
+ground = Color(0, 0, 0, 1)
+
+[sub_resource type="Resource" id="Resource_fbdk7"]
+script = ExtResource("3_52hjr")
+nebula_amount = 0.5
+band_amount = 0.25
+turn = 0.0
+day_visibility = 1.0
+below_horizon = true
+
+[sub_resource type="Resource" id="Resource_l8su6"]
+script = ExtResource("4_skpes")
+amount = 0.7
+twinkle = 0.0
+turn = 0.0
+day_visibility = 1.0
+horizon_fade = 0.0
+
+[sub_resource type="Resource" id="Resource_kp56p"]
+script = ExtResource("5_yuhae")
+day_visibility = 1.0
+below_horizon = true
+
+[sub_resource type="Resource" id="Resource_hcmdn"]
+script = ExtResource("6_hyjhe")
+halo = 0.2
+below_horizon = true
+
+[resource]
+script = ExtResource("7_kt4kd")
+layers = Array[ExtResource("1_2252k")]([SubResource("Resource_b4be2"), SubResource("Resource_fbdk7"), SubResource("Resource_l8su6"), SubResource("Resource_kp56p"), SubResource("Resource_hcmdn")])

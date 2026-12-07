@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://bhaei6xxethj0"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_12oxm"]
+[ext_resource type="Script" uid="uid://bcchguyiofr2d" path="res://addons/sky_kit/layers/sky_gradient.gd" id="2_bawc6"]
+[ext_resource type="Script" uid="uid://b5io01uvs37c7" path="res://addons/sky_kit/layers/sky_stars.gd" id="3_n8qk1"]
+[ext_resource type="Script" uid="uid://dtd3rpan5ll1l" path="res://addons/sky_kit/layers/sky_moon.gd" id="4_p2qys"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="5_akqm6"]
+[ext_resource type="Script" uid="uid://be1wqarv0rbs8" path="res://addons/sky_kit/layers/sky_clouds.gd" id="6_bvari"]
+[ext_resource type="Script" uid="uid://cthwmuvmg0x7" path="res://addons/sky_kit/layers/sky_hills.gd" id="7_v87dk"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="8_pmmyx"]
+
+[sub_resource type="Resource" id="Resource_wotjk"]
+script = ExtResource("2_bawc6")
+colors_from = 1
+horizon_size = 0.45
+
+[sub_resource type="Resource" id="Resource_1dp87"]
+script = ExtResource("3_n8qk1")
+size = 2.4
+twinkle = 0.5
+shape = 1
+
+[sub_resource type="Resource" id="Resource_3r1ya"]
+script = ExtResource("4_p2qys")
+size = 6.0
+detail = 0.25
+halo = 0.0
+
+[sub_resource type="Resource" id="Resource_fi4om"]
+script = ExtResource("5_akqm6")
+size = 7.0
+energy = 1.6
+edge = 0.0
+rim = 0.0
+halo = 0.25
+halo_size = 10.0
+
+[sub_resource type="Resource" id="Resource_qfwcx"]
+script = ExtResource("6_bvari")
+style = 1
+size = 1400.0
+cover = 0.4
+softness = 0.0
+detail = 0.25
+shade_color = Color(0.62, 0.68, 0.85, 1)
+
+[sub_resource type="Resource" id="Resource_38uby"]
+script = ExtResource("7_v87dk")
+color = Color(0.32, 0.5, 0.42, 1)
+rows = 2
+height = 4.0
+roughness = 0.3
+rim = 0.0
+
+[resource]
+script = ExtResource("8_pmmyx")
+layers = Array[ExtResource("1_12oxm")]([SubResource("Resource_wotjk"), SubResource("Resource_1dp87"), SubResource("Resource_3r1ya"), SubResource("Resource_fi4om"), SubResource("Resource_qfwcx"), SubResource("Resource_38uby")])

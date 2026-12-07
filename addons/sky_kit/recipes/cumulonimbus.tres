@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SkyRecipe" format=3 uid="uid://b56lnuxnba8kn"]
+
+[ext_resource type="Script" uid="uid://csy4qktk6ybaw" path="res://addons/sky_kit/core/sky_layer.gd" id="1_2fj4i"]
+[ext_resource type="Script" uid="uid://dxftuytjk8gfo" path="res://addons/sky_kit/layers/sky_atmosphere.gd" id="2_osl1v"]
+[ext_resource type="Script" uid="uid://dtd3rpan5ll1l" path="res://addons/sky_kit/layers/sky_moon.gd" id="3_7vvj2"]
+[ext_resource type="Script" uid="uid://b6s1p8miaf8xh" path="res://addons/sky_kit/layers/sky_sun.gd" id="4_g36nu"]
+[ext_resource type="Script" uid="uid://bb874c6j5egg7" path="res://addons/sky_kit/layers/sky_lightning.gd" id="5_1287q"]
+[ext_resource type="Script" uid="uid://c5ktathpgt4lw" path="res://addons/sky_kit/layers/sky_volumetric.gd" id="6_dmsn5"]
+[ext_resource type="Script" uid="uid://s67o44v4hm2i" path="res://addons/sky_kit/core/sky_recipe.gd" id="7_ad2y0"]
+
+[sub_resource type="Resource" id="Resource_j1554"]
+script = ExtResource("2_osl1v")
+ozone = 2.0
+
+[sub_resource type="Resource" id="Resource_fqjxp"]
+script = ExtResource("3_7vvj2")
+
+[sub_resource type="Resource" id="Resource_ov326"]
+script = ExtResource("4_g36nu")
+
+[sub_resource type="Resource" id="Resource_ui6bc"]
+script = ExtResource("5_1287q")
+
+[sub_resource type="Resource" id="Resource_gunqt"]
+script = ExtResource("6_dmsn5")
+bottom = 1200.0
+thickness = 9000.0
+cloud_type = 1.0
+top_smooth = 0.3
+size = 9000.0
+cover = 0.22
+cover_variation = 0.6
+shape_size = 3500.0
+detail_size = 600.0
+base_color = Color(0.38, 0.39, 0.43, 1)
+color_height = 0.5
+rain = 0.5
+fade = 60000.0
+far = 120000.0
+
+[sub_resource type="Resource" id="Resource_tsk2w"]
+script = ExtResource("6_dmsn5")
+bottom = 1200.0
+thickness = 1500.0
+cloud_type = 0.4
+size = 2500.0
+cover = 0.18
+shape_size = 1300.0
+detail_size = 380.0
+fade = 60000.0
+casts_shadows = false
+
+[resource]
+script = ExtResource("7_ad2y0")
+layers = Array[ExtResource("1_2fj4i")]([SubResource("Resource_j1554"), SubResource("Resource_fqjxp"), SubResource("Resource_ov326"), SubResource("Resource_ui6bc"), SubResource("Resource_gunqt"), SubResource("Resource_tsk2w")])
