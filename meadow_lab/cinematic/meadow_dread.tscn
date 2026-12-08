@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cinematic/meadow_dread.gd" id="1_dread_scene"]
+[ext_resource type="PackedScene" path="res://meadow.tscn" id="2_meadow"]
+[ext_resource type="Script" path="res://cinematic/hour_dread.gd" id="3_hour_dread"]
+[ext_resource type="Script" path="res://cinematic/camera_shake.gd" id="4_camera_shake"]
+
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "overlays")]
+script = ExtResource("1_dread_scene")
+day = NodePath("Meadow/SkyDayCycle")
+weather = NodePath("Meadow/SkyWeather")
+dread = NodePath("HourDread")
+overlays = [NodePath("Meadow/Hud"), NodePath("Meadow/TuningPanel")]
+
+[node name="Meadow" parent="." instance=ExtResource("2_meadow")]
+
+[node name="HourDread" type="Node" parent="." node_paths=PackedStringArray("camera", "shake")]
+process_priority = -10
+script = ExtResource("3_hour_dread")
+camera = NodePath("../Meadow/Camera")
+shake = NodePath("../CameraShake")
+
+[node name="CameraShake" type="Node" parent="." node_paths=PackedStringArray("camera")]
+process_priority = 10
+script = ExtResource("4_camera_shake")
+camera = NodePath("../Meadow/Camera")

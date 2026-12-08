@@ -28,6 +28,9 @@
   - C: prende y apaga las copas de los abetos (apagadas, cada tarjeta se ilumina sola). P: el panel de ajustes (más abajo). H: oculta la ayuda.
   - La ayuda muestra los frames por segundo.
   - La imagen se dibuja siempre a 1600 × 900: una ventana más grande o en pantalla completa la estira (con franjas negras en una pantalla que no es 16:9), así cuesta lo mismo.
+- **La escena de terror:** `cinematic/meadow_dread.tscn` se reproduce apenas se abre (F6 sobre ella en el editor, o `godot --path meadow_lab res://cinematic/meadow_dread.tscn`). meadow.tscn queda como está.
+  - Desde las 17:00 la hora da siete golpes, cada uno antes que el anterior, hasta la medianoche. Con cada uno las agujas, el sol y el cielo saltan una hora, la cámara se lanza más cerca del reloj (de 10 m a 0,8 m, con la mirada subiendo hasta la esfera) y la imagen se sacude. Entre golpe y golpe queda un temblor que crece. A la medianoche, un rayo.
+  - `HourDread` tiene sus números (golpes, intervalos, vistas de inicio y de fin, sacudones y temblor), `CameraShake` los del sacudón. `meadow_dread.gd` los une a la pradera: adelanta la hora en cada golpe y llama al rayo.
 - **Ajustes:** la P abre un panel sobre la pradera que prende y apaga sus partes mientras corre, con el tiempo de cada frame al lado:
   - V-Sync y la resolución de FSR 2.
   - El SDFGI de Godot (con cómo participan el pasto, la bruma, los abetos y los candelabros), su SSAO y su SSIL, y el AO de PostKit, cada uno con su calidad y su intensidad. El SSAO no muestra nada mientras la pasada previa de profundidad está apagada (más abajo).
