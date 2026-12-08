@@ -46,8 +46,7 @@ spot_range = 8.0
 spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
-[node name="Doll" parent="." node_paths=PackedStringArray("watch", "ground") instance=ExtResource("6_doll")]
-watch = NodePath("../Meadow/Camera")
+[node name="Doll" parent="." node_paths=PackedStringArray("ground") instance=ExtResource("6_doll")]
 ground = NodePath("../Meadow/Ground")
 
 [node name="DollReveal" type="Node" parent="." node_paths=PackedStringArray("camera", "shake", "doll", "clock", "hide", "clearing", "grass", "film", "lamp")]

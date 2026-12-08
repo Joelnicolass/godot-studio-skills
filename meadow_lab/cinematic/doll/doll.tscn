@@ -2,14 +2,26 @@
 
 [ext_resource type="Script" path="res://cinematic/doll/doll_crawl.gd" id="1_crawl"]
 [ext_resource type="PackedScene" uid="uid://ynuwguh11yld" path="res://cinematic/doll/doll.blend" id="2_model"]
+[ext_resource type="Script" path="res://cinematic/rotoscope.gd" id="3_rotoscope"]
 
-[node name="Doll" type="Node3D" node_paths=PackedStringArray("body", "laugh_sound")]
+[node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound")]
 script = ExtResource("1_crawl")
-body = NodePath("Model/Doll/Torso")
+animations = NodePath("Model/AnimationPlayer")
+skeleton = NodePath("Model/Rig/Skeleton3D")
 laugh_sound = NodePath("Laugh")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
+[node name="AnimationPlayer" parent="Model" index="1"]
+root_motion_track = NodePath("Rig/Skeleton3D:Root")
+
+[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixer", "body")]
+script = ExtResource("3_rotoscope")
+mixer = NodePath("../Model/AnimationPlayer")
+body = NodePath("..")
+
 [node name="Laugh" type="AudioStreamPlayer3D" parent="."]
 editor_description = "The doll's laugh. Empty until the sound comes: give it a stream and it plays when the doll laughs."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.2)
+
+[editable path="Model"]
