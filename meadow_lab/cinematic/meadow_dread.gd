@@ -2,12 +2,12 @@ extends Node3D
 
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
-## `start_hour`, and each strike moves it on by an hour, on the hour: the hour hand glides to the
-## next hour (the minute hand stays at twelve), and the sun and the sky go with it. The mist starts
-## as the meadow's and climbs and thickens all along, faster as the strikes come sooner. Every jolt
-## of the camera comes with a jolt of the lens and a lightning strike. After the last strike the
-## reveal plays, then it all plays again. The help and the settings panel are hidden. Each sound is
-## a player with no stream yet: it plays at its moment once it has one.
+## `start_hour`, and each strike moves it on by an hour, on the hour: the hour hand ticks to the
+## next hour (drawing back, swinging, bouncing; the minute hand stays at twelve), and the sun and
+## the sky go with it. The mist starts low and climbs and thickens all along, faster as the strikes
+## come sooner. Every jolt of the camera comes with a jolt of the lens and a lightning strike. After
+## the last strike the reveal plays, then it all plays again. The help and the settings panel are
+## hidden. Each sound is a player with no stream yet: it plays at its moment once it has one.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
@@ -29,8 +29,21 @@ extends Node3D
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
 @export_range(0.0, 24.0, 1.0, "suffix:h") var start_hour := 17.0
-## How long the hour hand takes to reach the next hour (s).
-@export_range(0.0, 3.0, 0.05, "suffix:s") var sweep_s := 0.8
+@export_group("Hour hand")
+## Each tick of the hour hand, as an animator would draw it: it draws back a little (anticipation),
+## swings to the next hour fast, slowing in and out, overshoots it and bounces back and forth until
+## it settles (follow-through). The sun and the sky move with it.
+## How long a whole tick takes, from the draw back to the last bounce (s).
+@export_range(0.1, 3.0, 0.05, "suffix:s") var tick_s := 1.0
+## How far it draws back first, and how far past the hour it swings (a share of an hour: 1 is 30°).
+@export_range(0.0, 0.5, 0.01) var anticipation := 0.2
+@export_range(0.0, 0.5, 0.01) var overshoot := 0.25
+## The share of the tick spent drawing back, and swinging; the rest is the bounces.
+@export_range(0.05, 0.5, 0.01) var draw_back_share := 0.25
+@export_range(0.05, 0.5, 0.01) var swing_share := 0.2
+## How many times it swings back and forth while settling.
+@export_range(0.5, 6.0, 0.5) var bounces := 2.5
+@export_group("")
 ## After the last black it plays again from the start, this much later (s). R plays it again at once.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 4.0
 
@@ -78,7 +91,7 @@ func _on_struck(count: int, strikes: int) -> void:
 	if _sweep != null:
 		_sweep.kill()
 	_sweep = create_tween()
-	_sweep.tween_method(_set_hour, from, _hour, sweep_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sweep.tween_method(_tick.bind(from), 0.0, 1.0, tick_s)
 	if strike != null:
 		strike.pitch_scale = lerpf(strike_pitch.x, strike_pitch.y, float(count - 1) / maxf(strikes - 1, 1))
 	_play(strike)
@@ -91,8 +104,23 @@ func _process(_delta: float) -> void:
 		mist.density = climbed.y
 
 
-func _set_hour(hour: float) -> void:
-	day.hour = fposmod(hour, 24.0)
+# The hour at `u` (0 to 1) of a tick from `from` to the next hour.
+func _tick(u: float, from: float) -> void:
+	day.hour = fposmod(from + _tick_shape(u), 24.0)
+
+
+# A tick's way from 0 to 1: back to -anticipation (slow in and out), a fast swing to 1 + overshoot
+# (slow in, slamming at the end), then bounces about 1, each smaller, ending on it.
+func _tick_shape(u: float) -> float:
+	var back_end := draw_back_share
+	var swing_end := draw_back_share + swing_share
+	if u < back_end:
+		return -anticipation * smoothstep(0.0, 1.0, u / back_end)
+	if u < swing_end:
+		var t := (u - back_end) / swing_share
+		return lerpf(-anticipation, 1.0 + overshoot, t * t * (2.0 - t))
+	var t := (u - swing_end) / maxf(1.0 - swing_end, 0.001)
+	return 1.0 + overshoot * cos(t * bounces * TAU) * pow(1.0 - t, 3.0)
 
 
 func _on_finished() -> void:
