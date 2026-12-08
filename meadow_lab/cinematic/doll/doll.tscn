@@ -15,10 +15,10 @@ laugh_sound = NodePath("Laugh")
 [node name="AnimationPlayer" parent="Model" index="1"]
 root_motion_track = NodePath("Rig/Skeleton3D:Root")
 
-[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixer", "body")]
+[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers", "root_motion_body")]
 script = ExtResource("3_rotoscope")
-mixer = NodePath("../Model/AnimationPlayer")
-body = NodePath("..")
+mixers = [NodePath("../Model/AnimationPlayer")]
+root_motion_body = NodePath("..")
 
 [node name="Laugh" type="AudioStreamPlayer3D" parent="."]
 editor_description = "The doll's laugh. Empty until the sound comes: give it a stream and it plays when the doll laughs."
