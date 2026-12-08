@@ -1,5 +1,16 @@
 # RotoKit changes
 
+## 0.1.1
+
+- Root motion fixed for a root that lies turned at rest, as most rigs exported from a 3D app have it: the body walked the clip's path turned (a crawl forward came out as a climb). The turn and the motion are now read relative to the rotation the root lies at (a bone's pose, a node's own rotation) and in the axes of its parent (a skeleton, a parent bone or a parent node, turned, scaled or mirrored under the body as it is), so the body walks the clip's own path: checked against the clip played as keyed, within 1 mm and 0.1°, on rigs tilted, scaled, mirrored, under a posed bone, with a Node3D root or the Skeleton3D node itself as the root.
+- `root_motion_rest` (`REST`, `NONE`) and `root_motion_axes` (`PARENT`, `BODY`) choose how; `NONE` with `BODY` is the formula of Godot's docs, for a root that only turns round the body's up.
+- A Node3D root with a rotation of its own that the clip does not key now walks turned by it (0.1.0 left it out); `root_motion_rest = NONE` reads it as before.
+- `root_motion_mover`: a Callable that gets the body, its turn and its motion on each step, to move it the game's way (a body that collides). If its object is freed, the body is not moved and a warning says so.
+- New warnings: a root motion track whose node is not found, a body that is not above the root.
+- The README recommends `root_motion_local` for blends and for looping clips that turn.
+- A paused AnimationPlayer (`pause()`, stopped, or at the end of its animation) stays still, as Godot leaves it: 0.1.0 kept moving it on its steps, so a character told to stop went on crawling in place.
+- Found when the meadow lab moved its doll to the kit. 55 tests; the editor check also sees the two new settings (44).
+
 ## 0.1.0
 
 First version:

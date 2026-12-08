@@ -102,7 +102,15 @@ func _check_example() -> void:
 	_check("b: the ball stays under its orbit", not ball.top_level)
 	await _select(rotoscope)
 	for property_name: StringName in [
-		&"enabled", &"beat", &"mixers", &"skeletons", &"held", &"root_motion_body", &"rng_seed"
+		&"enabled",
+		&"beat",
+		&"mixers",
+		&"skeletons",
+		&"held",
+		&"root_motion_body",
+		&"root_motion_rest",
+		&"root_motion_axes",
+		&"rng_seed"
 	]:
 		_check("c: the inspector shows %s" % property_name, _property(property_name) != null)
 	var strip := _strip()

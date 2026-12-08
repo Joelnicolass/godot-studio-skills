@@ -25,6 +25,24 @@ extends Node
 ## step before). Step anything else of the look here (a shader's time, a particle burst).
 signal stepped(moved_s: float)
 
+## What a root's turn and motion are measured from (`root_motion_rest`).
+enum RootRest {
+	## The rotation it lies at, which root motion leaves alone: a bone's pose (its rest, unless code
+	## posed it), a node's own rotation. A root that lies turned, as in most rigs exported from a 3D
+	## app, walks where its clip says.
+	REST,
+	## None: its keys are its motion alone, as Godot's docs assume (a root keyed with no rest rotation).
+	NONE,
+}
+## The axes a root's motion is keyed in (`root_motion_axes`).
+enum RootAxes {
+	## Its parent's: its skeleton (or parent bone) or parent node, with their turn, scale and mirror
+	## under the body. The body must be above the root.
+	PARENT,
+	## The body's own, as Godot's docs assume.
+	BODY,
+}
+
 # Hands out the seeds of Rotoscopes left at rng_seed 0. Two fresh RandomNumberGenerators made in the
 # same microsecond start with the same seed, so each takes its own number from this one.
 static var _seeds := RandomNumberGenerator.new()
@@ -75,6 +93,16 @@ static var _stepper_ids: Dictionary[int, int] = {}
 	set(value):
 		root_motion_body = value
 		update_configuration_warnings()
+## What the root's turn and motion are measured from. Rest: the rotation it lies at (a bone's rest,
+## a node's own rotation), as rigs from a 3D app and rigs made in Godot have. None: its keys alone.
+## None with Body axes is Godot's docs' formula, right for a root that only turns round the body's up.
+@export var root_motion_rest := RootRest.REST
+## The axes the root's motion is keyed in. Parent: its skeleton's or parent node's, turned, scaled or
+## mirrored under the body as they are (the body above the root). Body: the body's own, as Godot's docs.
+@export var root_motion_axes := RootAxes.PARENT:
+	set(value):
+		root_motion_axes = value
+		update_configuration_warnings()
 
 @export_group("Randomness")
 ## The seed of its own `rng` (random holds, jitter): the same seed, the same beat. 0: a seed of its
@@ -100,6 +128,13 @@ var rng: RandomNumberGenerator:
 		_own_rng = value == null
 		clock.rng = rng
 
+## Called on each step instead of turning and moving `root_motion_body` (it needs one), with the
+## body, its turn (a Quaternion in the body's own axes) and its motion (a Vector3 in the world, along
+## the axes as they are once the body has turned): a body that must collide moves its own way
+## (`body.quaternion *= turn`, `body.move_and_collide(motion)`). Empty: the Rotoscope turns and moves
+## the body. If its object is freed, the body is no longer moved (a warning says so).
+var root_motion_mover: Callable
+
 ## When the steps fall (the core, plain data): its `moved_s`, `since_step_s` and `steps_taken`, and
 ## `upcoming_holds_s()` for the poses to come.
 var clock := RotoClock.new()
@@ -117,6 +152,8 @@ var _rng: RandomNumberGenerator
 var _own_rng := true
 var _taken := false
 var _saving := false
+# Whether it said once that root_motion_mover's object was freed.
+var _warned_mover := false
 # The tree whose added and removed nodes it watches while it steps, and whether a look is queued.
 var _followed: SceneTree
 var _sync_queued := false
@@ -218,8 +255,10 @@ func _step(moved_s: float) -> void:
 	var advanced: Array[AnimationMixer] = []
 	for node in _live(_mixer_modes):
 		var mixer := node as AnimationMixer
-		# As Godot itself would: not a mixer the game turned off, nor one that is paused.
-		if mixer.active and mixer.can_process():
+		# As Godot itself would: not a mixer the game turned off or whose processing is paused, nor a
+		# player that is not playing (paused with pause(), stopped, or at the end of its animation).
+		var playing := not mixer is AnimationPlayer or (mixer as AnimationPlayer).is_playing()
+		if mixer.active and mixer.can_process() and playing:
 			mixer.advance(moved_s)
 			advanced.append(mixer)
 	if not Engine.is_editor_hint():
@@ -233,8 +272,11 @@ func _step(moved_s: float) -> void:
 	stepped.emit(moved_s)
 
 
-# As Godot's docs move a body by root motion: it turns first, then moves along its turned axes (with
-# root_motion_local the position is in the body's own axes already).
+# Moves the body as the animation moved its root: the body turns as the root turned, then moves as it
+# moved, so the root keeps its place under the body and the body walks the clip's own path. Godot
+# gives the root's rotation as it is keyed, with its rest rotation in it, and its motion in the axes
+# of the root's parent: `root_motion_rest` and `root_motion_axes` say how to read them. With no rest
+# and the body's axes it is Godot's docs' formula for a root that only turns round the body's up.
 func _move_root(advanced: Array[AnimationMixer]) -> void:
 	if root_motion_body == null:
 		return
@@ -242,14 +284,76 @@ func _move_root(advanced: Array[AnimationMixer]) -> void:
 		if mixer.root_motion_track.is_empty():
 			continue
 		var body := root_motion_body
-		body.quaternion = (body.quaternion * mixer.get_root_motion_rotation()).normalized()
-		var axes: Quaternion = body.quaternion
+		var root := _root_motion_target(mixer)
+		var rest := _rest_rotation(root) if root_motion_rest == RootRest.REST else Quaternion.IDENTITY
+		var axes := _parent_axes(root, body) if root_motion_axes == RootAxes.PARENT else body.global_basis
+		# The turn in the axes it is keyed in, then in the body's (a Basis: a mirror between them gives
+		# a mirrored turn).
+		var turn_keyed := rest * mixer.get_root_motion_rotation() * rest.inverse()
+		var in_body := body.global_basis.inverse() * axes
+		var turn := (in_body * Basis(turn_keyed) * in_body.inverse()).get_rotation_quaternion()
+		var moved := mixer.get_root_motion_position()
 		if not mixer.root_motion_local:
-			axes = mixer.get_root_motion_rotation_accumulator().inverse() * body.quaternion
-		body.position += axes * mixer.get_root_motion_position()
+			moved = mixer.get_root_motion_rotation_accumulator().inverse() * moved
+		# Along the axes as they are once the body has turned.
+		var motion := (axes * Basis(turn_keyed)) * (rest * moved)
+		if not root_motion_mover.is_null():
+			if root_motion_mover.is_valid():
+				root_motion_mover.call(body, turn, motion)
+			elif not _warned_mover:
+				_warned_mover = true
+				push_warning("Rotoscope: root_motion_mover's object was freed; the body is not moved.")
+			return
+		body.quaternion = (body.quaternion * turn).normalized()
+		body.global_position += motion
 		if body.is_physics_interpolated_and_enabled():
 			body.reset_physics_interpolation()
 		return
+
+
+# The node that `mixer`'s root motion track names ("node"), a Node3D or a Skeleton3D, and its bone
+# ("bone", -1 for none); empty when it is not found.
+func _root_motion_target(mixer: AnimationMixer) -> Dictionary:
+	var track := mixer.root_motion_track
+	var base := mixer.get_node_or_null(mixer.root_node)
+	var node: Node3D = null
+	if base != null:
+		node = base.get_node_or_null(NodePath(track.get_concatenated_names())) as Node3D
+	if node == null:
+		return {}
+	var bone := -1
+	if node is Skeleton3D and track.get_subname_count() > 0:
+		bone = (node as Skeleton3D).find_bone(track.get_subname(0))
+	return {"node": node, "bone": bone}
+
+
+# The rotation the root lies at, which root motion leaves alone (Godot never writes the root motion
+# bone or node): a bone's pose, its rest unless code posed it, or a node's own rotation.
+func _rest_rotation(root: Dictionary) -> Quaternion:
+	if root.is_empty():
+		return Quaternion.IDENTITY
+	var node: Node3D = root["node"]
+	var bone: int = root["bone"]
+	if bone >= 0:
+		return (node as Skeleton3D).get_bone_pose_rotation(bone)
+	return node.quaternion
+
+
+# The axes, in the world, that the root's motion is keyed in: its parent bone's in the skeleton, or
+# its parent node's. The body's own when the root is not found.
+func _parent_axes(root: Dictionary, body: Node3D) -> Basis:
+	if root.is_empty():
+		return body.global_basis
+	var node: Node3D = root["node"]
+	var bone: int = root["bone"]
+	if bone >= 0:
+		var skeleton := node as Skeleton3D
+		var parent := skeleton.get_bone_parent(bone)
+		if parent < 0:
+			return skeleton.global_basis
+		return skeleton.global_basis * skeleton.get_bone_global_pose(parent).basis
+	var above := node.get_parent_node_3d()
+	return above.global_basis if above != null else Basis.IDENTITY
 
 
 # Takes or gives back what it steps, as `enabled`, the tree and the editor say.
@@ -527,9 +631,32 @@ func _get_configuration_warnings() -> PackedStringArray:
 				)
 			)
 	if root_motion_body != null:
-		var has_track := false
+		var moving: AnimationMixer = null
 		for mixer in found:
-			has_track = has_track or not mixer.root_motion_track.is_empty()
-		if not has_track:
+			if moving == null and not mixer.root_motion_track.is_empty():
+				moving = mixer
+		if moving == null:
 			warnings.append("root_motion_body: no mixer it steps has a root_motion_track, so nothing moves it.")
+		else:
+			warnings.append_array(_root_motion_warnings(moving))
+	return warnings
+
+
+# What is wrong with the root `mixer`'s track names, for the body it moves.
+func _root_motion_warnings(mixer: AnimationMixer) -> PackedStringArray:
+	var warnings := PackedStringArray()
+	var root := _root_motion_target(mixer)
+	if root.is_empty():
+		var missing := "root_motion_track: %s is not found from the mixer's root_node;" % mixer.root_motion_track
+		warnings.append(missing + " its motion is read in the body's axes.")
+	elif root_motion_axes == RootAxes.PARENT and not root_motion_body.is_ancestor_of(root["node"] as Node):
+		warnings.append(
+			(
+				(
+					"root_motion_body is not above the root (%s): its turn does not turn the root's axes, so it walks"
+					+ " off the clip's path. Put the model under the body, or set root_motion_axes to Body."
+				)
+				% mixer.root_motion_track
+			)
+		)
 	return warnings
