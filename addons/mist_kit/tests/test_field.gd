@@ -197,6 +197,22 @@ func test_leave_and_come_back() -> void:
 	drop(holder)
 
 
+func test_out_of_global_illumination() -> void:
+	var holder := world()
+	var field: MistField3D = await field_in(holder)
+	check(field.gi_mode == GeometryInstance3D.GI_MODE_DISABLED, "the box stays out of global illumination by default")
+	# Headless the field draws nothing: build its drawing by hand to see the box it draws in.
+	field._build()
+	check(field._mesh != null and field._mesh.gi_mode == GeometryInstance3D.GI_MODE_DISABLED, "the box takes it")
+	field.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	check(field._mesh.gi_mode == GeometryInstance3D.GI_MODE_STATIC, "a change reaches the box at once")
+	field._unbuild()
+	field._build()
+	check(field._mesh.gi_mode == GeometryInstance3D.GI_MODE_STATIC, "and a box built again")
+	field._unbuild()
+	drop(holder)
+
+
 func _read_only(field: MistField3D, property: String) -> bool:
 	for entry in field.get_property_list():
 		if entry["name"] == property:

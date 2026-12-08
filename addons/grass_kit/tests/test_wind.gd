@@ -105,8 +105,9 @@ func test_the_wind_particles_take_their_box_and_amount_from_their_root() -> void
 		var process := particles.process_material as ShaderMaterial
 		ok = ok and not particles.local_coords and process != null
 		ok = ok and process.shader.resource_path.ends_with("wind/wind_drift.gdshader")
+		ok = ok and particles.gi_mode == GeometryInstance3D.GI_MODE_DISABLED
 	check(names == ["Pollen", "Leaves", "Streaks"], "pollen, leaves and streaks (%s)" % [names])
-	check(ok, "each in world space, driven by wind_drift.gdshader")
+	check(ok, "each in world space, driven by wind_drift.gdshader, out of global illumination")
 	first.box_center_m = Vector3(0.0, 1.0, -8.0)
 	first.amount_ratio = 0.5
 	var applied := true

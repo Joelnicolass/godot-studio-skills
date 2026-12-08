@@ -1,5 +1,9 @@
 # MistKit changes
 
+## 0.2.0
+
+- **The box the mist is drawn in stays out of global illumination** (asked for in the meadow lab, with SDFGI). `MistField3D.gi_mode` (a `GeometryInstance3D.GIMode`, in Look) sets how SDFGI, VoxelGI and LightmapGI take it, at once. **Disabled by default:** in 0.1.0 the box was Static, the engine's default, and SDFGI took its faces as surfaces, a lid over what lies under the mist (in the meadow lab everything under it went dark and cold). Disabled, the mist's own light is the Environment's ambient light (what shows through it still takes the GI's); Dynamic lights it with SDFGI's light without SDFGI taking the box (a VoxelGI takes it every frame). Static gives the old behaviour back. Measured in Forward+ with SDFGI: an opaque lid set Static darkens what is under it, set Dynamic or Disabled it does not; the mist set Dynamic or Static takes SDFGI's light, set Disabled the light it has with SDFGI off.
+
 ## 0.1.0
 
 First version:

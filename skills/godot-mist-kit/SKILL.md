@@ -38,6 +38,7 @@ Enable the **MistKit** plugin (the window and the mask's area in the 3D view, th
 - **Effects are resources.** A stirrer at a body's feet uses the walk; a blade's stirrer `presets/sweep.tres`; the game's attacks and spells `play()` a preset or its own `MistPush` `.tres`, tuned with **Try** in the inspector. One owner per number: the effect's resource, never numbers in the game's code.
 - **The wind is the game's.** The game writes `wind` (metres a second on x and z) from its own wind; no kit reads another. A stirrer standing still in it parts the mist around it (`stir_in_wind`, on by default).
 - **Unscaled and upright** (turning it around Y is fine). `size` and `height` set the window and the carpet.
+- **Global illumination.** `gi_mode` Disabled (the default) keeps the box out of it, and the mist's own light is the Environment's ambient light (what shows through it still takes the GI's); Static makes SDFGI take the box's faces as a lid over what lies under the mist. Under SDFGI in an enclosed place (a cave, under trees), Dynamic lights the mist with SDFGI's light without that lid, unless the scene has a VoxelGI (it takes the box every frame).
 - **Cost knobs:** `resolution`, `steps`, `sim_hz`; the pixels the mist covers cost the most (about 2 ms of GPU over a whole 1080p screen on an Apple M4). Lower `steps` for a phone or the web, check the look there.
 
 ## Tree
