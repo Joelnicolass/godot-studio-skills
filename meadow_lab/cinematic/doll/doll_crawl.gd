@@ -41,12 +41,15 @@ func _ready() -> void:
 
 ## Starts crawling ahead (its +z).
 func crawl() -> void:
+	animations.active = true
 	animations.play(crawl_animation, blend_s)
 
 
-## Freezes where it is.
+## Freezes where it is. Off as well as paused: a Rotoscope moves a paused player on with its steps
+## (RotoKit 0.1.0), and the doll would crawl on the spot.
 func stop() -> void:
 	animations.pause()
+	animations.active = false
 
 
 ## Moves it by the root motion the animations made since the last call, along its own facing. Its
@@ -65,6 +68,7 @@ func step_root_motion(_moved_s := 0.0) -> void:
 
 ## Laughs, and the laugh plays.
 func laugh() -> void:
+	animations.active = true
 	animations.play(laugh_animation, blend_s)
 	if laugh_sound != null and laugh_sound.stream != null:
 		laugh_sound.play()
