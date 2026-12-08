@@ -150,7 +150,7 @@ Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientra
 - **Partículas y sprites.** Un `AnimatedSprite2D`/`3D` ya dibuja por poses (la velocidad de sus SpriteFrames); un `GPUParticles` consigue un ritmo parejo con su propio `fixed_fps` e `interpolate` apagado. Para los mismos pasos exactos, movelos desde `stepped`.
 - **Animá suave.** Poné claves como siempre: llevar a pasos una animación suave da poses limpias. Una animación con claves en dos llevada a pasos en dos puede caer entre sus claves.
 - **La cámara sigue suave.** Una cámara a pasos parece un frame rate roto, no animación.
-- **Pausa.** El Rotoscope sigue su `process_mode`: en pausa, sus mixers también se frenan. Un mixer que tiene que correr en pausa no es uno para llevar a pasos.
+- **Pausa.** El Rotoscope sigue su `process_mode`: en pausa, sus mixers también se frenan. Un mixer que tiene que correr en pausa no es uno para llevar a pasos. Un AnimationPlayer en pausa con `pause()` (o detenido) queda quieto, como lo deja Godot.
 - **Red.** Los pasos son solo cómo se ve: cada cliente da los suyos. El estado del juego (posiciones, el tiempo de una animación) queda donde lo guarda el juego.
 - **Un servidor dedicado** no dibuja nada: dejá ahí el Rotoscope apagado (`enabled = false`) y las animaciones corren como siempre.
 
@@ -161,4 +161,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (54)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).
+`ROTOKIT TESTS PASS (55)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).

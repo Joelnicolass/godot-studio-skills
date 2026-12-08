@@ -8,7 +8,8 @@
 - `root_motion_mover`: un Callable que recibe el cuerpo, su giro y su movimiento en cada paso, para moverlo a la manera del juego (un cuerpo que choca). Si se libera su objeto, el cuerpo no se mueve y un aviso lo dice.
 - Avisos nuevos: un root motion track cuyo nodo no se encuentra, un cuerpo que no está arriba de la raíz.
 - El README recomienda `root_motion_local` para mezclas y para clips en loop que giran.
-- Apareció cuando el lab de la pradera pasó su muñeca al kit. 54 tests; el chequeo del editor también ve los dos ajustes nuevos (44).
+- Un AnimationPlayer en pausa (`pause()`, detenido, o al final de su animación) queda quieto, como lo deja Godot: 0.1.0 lo seguía moviendo en sus pasos, así que un personaje al que le decían que parara seguía gateando en el lugar.
+- Apareció cuando el lab de la pradera pasó su muñeca al kit. 55 tests; el chequeo del editor también ve los dos ajustes nuevos (44).
 
 ## 0.1.0
 
