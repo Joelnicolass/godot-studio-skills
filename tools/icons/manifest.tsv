@@ -7,6 +7,7 @@ fsm_kit	FsmKit	emblem			addons/fsm_kit/icons/fsm_kit.svg	fsm_kit
 gesture_kit	GestureKit	emblem			addons/gesture_kit/icons/gesture_kit.svg	gesture_kit	
 grass_kit	GrassKit	emblem			addons/grass_kit/icons/grass_kit.svg	grass_kit	
 grid_kit	GridKit	emblem			addons/grid_kit/icons/grid_kit.svg	grid_kit	
+hair_kit	HairKit	emblem			addons/hair_kit/icons/hair_kit.svg	hair_kit	
 jiggle_kit	JiggleKit	emblem			addons/jiggle_kit/icons/jiggle_kit.svg	jiggle_kit	
 mist_kit	MistKit	emblem			addons/mist_kit/icons/mist_kit.svg	mist_kit	
 mp_kit	MpKit	emblem			addons/mp_kit/icons/mp_kit.svg	mp_kit	
@@ -60,6 +61,11 @@ grid_kit	GridCursor	node	Node3D	addons/grid_kit/nodes/grid_cursor.gd	addons/grid
 grid_kit	GridFog	node	Node3D	addons/grid_kit/nodes/grid_fog.gd	addons/grid_kit/icons/grid_fog.svg	fog	
 grid_kit	GridLayout	resource	Resource	addons/grid_kit/resources/grid_layout.gd	addons/grid_kit/icons/grid_layout.svg	grid_sheet	
 grid_kit	GridView3D	node	Node3D	addons/grid_kit/nodes/grid_view_3d.gd	addons/grid_kit/icons/grid_view_3d.svg	iso_tile	
+hair_kit	HairCardMesh	resource	PrimitiveMesh	addons/hair_kit/meshes/hair_card_mesh.gd	addons/hair_kit/icons/hair_card_mesh.svg	hair_card	
+hair_kit	HairLocks3D	node	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks_3d.gd	addons/hair_kit/icons/hair_locks_3d.svg	hair_locks	
+hair_kit	HairShells3D	node	MeshInstance3D	addons/hair_kit/nodes/hair_shells_3d.gd	addons/hair_kit/icons/hair_shells_3d.svg	fur_shells	
+hair_kit	HairStrandKind	resource	Resource	addons/hair_kit/resources/hair_strand_kind.gd	addons/hair_kit/icons/hair_strand_kind.svg	strands_wavy	
+hair_kit	HairStrands	resource	Resource	addons/hair_kit/resources/hair_strands.gd	addons/hair_kit/icons/hair_strands.svg	strand_atlas	
 jiggle_kit	Jiggle3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd	addons/jiggle_kit/icons/jiggle_3d.svg	jelly	
 jiggle_kit	JiggleProfile	resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd	addons/jiggle_kit/icons/jiggle_profile.svg	spring	
 jiggle_kit	JiggleSphere3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd	addons/jiggle_kit/icons/jiggle_sphere_3d.svg	ball	

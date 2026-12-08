@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HairStrandKind" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_qtqga"]
+
+[resource]
+script = ExtResource("1_qtqga")
+count = 96
+shortest = 0.95
+spread = 0.9
+braid_crossings = 9.0

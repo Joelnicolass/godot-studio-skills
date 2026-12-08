@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_toon.gdshader" id="1_3m70b"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face_flow.png" id="2_idxgd"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face.png" id="3_8j8cg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_3m70b")
+shader_parameter/strands = ExtResource("3_8j8cg")
+shader_parameter/flow = ExtResource("2_idxgd")
+shader_parameter/lit_color = Color(0.1, 0.06, 0.12, 1)
+shader_parameter/shade_color = Color(0.05, 0.03, 0.07, 1)
+shader_parameter/ring_width = 0.0
+shader_parameter/rim_strength = 0.0

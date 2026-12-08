@@ -1,0 +1,100 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/examples/minimal/minimal.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/minimal/chibi.glb" id="2_chibi"]
+[ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_locks_3d.gd" id="3_locks"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/cards_brown.tres" id="4_hair"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/cards_soft_face.tres" id="5_face"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.32, 0.38, 0.47, 1)
+sky_horizon_color = Color(0.55, 0.57, 0.6, 1)
+ground_bottom_color = Color(0.16, 0.15, 0.15, 1)
+ground_horizon_color = Color(0.55, 0.57, 0.6, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.2, 0.21, 0.24, 1)
+ambient_light_source = 3
+ambient_light_energy = 0.8
+sky = SubResource("sky")
+tonemap_mode = 4
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Chibi" parent="." instance=ExtResource("2_chibi")]
+
+[node name="Hair" parent="Chibi/Rig/Skeleton3D"]
+material_override = ExtResource("4_hair")
+
+[node name="Brows" parent="Chibi/Rig/Skeleton3D"]
+material_override = ExtResource("5_face")
+
+[node name="Lashes" parent="Chibi/Rig/Skeleton3D"]
+material_override = ExtResource("5_face")
+
+[node name="HairLocks3D" type="SpringBoneSimulator3D" parent="Chibi/Rig/Skeleton3D"]
+script = ExtResource("3_locks")
+thickness_m = 0.02
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Chibi/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Head"
+bone = 2
+position_offset = Vector3(0, 0.265, 0.013)
+radius = 0.19
+
+[node name="Neck" type="SpringBoneCollisionCapsule3D" parent="Chibi/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Neck"
+bone = 1
+position_offset = Vector3(0, 0.04, 0)
+radius = 0.08
+height = 0.2
+
+[node name="Arms" type="SpringBoneCollisionCapsule3D" parent="Chibi/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.43, 0.01)
+rotation_offset = Quaternion(0, 0, 0.7071068, 0.7071068)
+radius = 0.05
+height = 0.72
+
+[node name="Torso" type="SpringBoneCollisionCapsule3D" parent="Chibi/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.25, 0.015)
+radius = 0.11
+height = 0.44
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 1.5)
+fov = 36.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="LightTurn" type="Node3D" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="LightTurn"]
+transform = Transform3D(0.8660254, -0.25, 0.4330127, 0, 0.8660254, 0.5, -0.5, -0.4330127, 0.75, 0, 0, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.943858, -0.129146, 0.304061, 0, 0.920418, 0.390935, -0.33035, 0.368987, -0.868744, 0, 0.6, -0.6)
+light_color = Color(1, 0.85, 0.7, 1)
+shadow_enabled = true
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Overlay"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 720.0
+offset_bottom = 60.0
+text = "1. Cards: Kajiya-Kay, as games draw hair"
+
+[editable path="Chibi"]

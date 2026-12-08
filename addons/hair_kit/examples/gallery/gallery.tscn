@@ -1,0 +1,404 @@
+[gd_scene load_steps=41 format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/examples/gallery/gallery.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/gallery/bob_bangs.glb" id="2_bob"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/gallery/ponytail.glb" id="3_pony"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/gallery/afro.glb" id="4_afro"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/gallery/braid.glb" id="5_braid"]
+[ext_resource type="PackedScene" path="res://addons/hair_kit/examples/minimal/chibi.glb" id="6_chibi"]
+[ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_locks_3d.gd" id="7_locks"]
+[ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_shells_3d.gd" id="8_shells"]
+[ext_resource type="Script" path="res://addons/hair_kit/meshes/hair_card_mesh.gd" id="9_card"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/cards_black.tres" id="m_cards_black"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/cards_soft_face.tres" id="m_cards_soft_face"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_ginger.tres" id="m_physical_ginger"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_soft_face.tres" id="m_physical_soft_face"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_coily.tres" id="m_physical_coily"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_brown.tres" id="m_physical_brown"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_braid.tres" id="m_physical_braid"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/toon_cards.tres" id="m_toon_cards"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/toon_face.tres" id="m_toon_face"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/fur_short.tres" id="m_fur_short"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/fur_long.tres" id="m_fur_long"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/fur_stubble.tres" id="m_fur_stubble"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/fur_velvet.tres" id="m_fur_velvet"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/cards_blonde.tres" id="m_cards_blonde"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/physical_platinum.tres" id="m_physical_platinum"]
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/toon_violet.tres" id="m_toon_violet"]
+
+[sub_resource type="StandardMaterial3D" id="skin_toon"]
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.9, 0.72, 0.64, 1)
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.86, 0.67, 0.57, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="teddy"]
+albedo_color = Color(0.2, 0.13, 0.08, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="fur_long_skin"]
+albedo_color = Color(0.16, 0.14, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="fur_velvet_skin"]
+albedo_color = Color(0.28, 0.05, 0.08, 1)
+
+[sub_resource type="PrimitiveMesh" id="card_flat"]
+script = ExtResource("9_card")
+length_m = 0.32
+width_m = 0.06
+bend_deg = 25.0
+
+[sub_resource type="PrimitiveMesh" id="card_folded"]
+script = ExtResource("9_card")
+shape = 1
+length_m = 0.32
+width_m = 0.06
+twist_deg = 40.0
+card_seed = 1
+
+[sub_resource type="PrimitiveMesh" id="card_tube"]
+script = ExtResource("9_card")
+shape = 2
+length_m = 0.3
+width_m = 0.035
+taper = 0.4
+card_seed = 2
+
+[sub_resource type="PrimitiveMesh" id="card_cross"]
+script = ExtResource("9_card")
+shape = 3
+length_m = 0.3
+width_m = 0.05
+card_seed = 3
+
+[sub_resource type="PrimitiveMesh" id="card_curl"]
+script = ExtResource("9_card")
+length_m = 0.3
+width_m = 0.03
+segments = 48
+curl_turns = 3.0
+curl_radius_m = 0.02
+card_seed = 4
+
+[sub_resource type="PrimitiveMesh" id="card_spike"]
+script = ExtResource("9_card")
+shape = 2
+length_m = 0.26
+width_m = 0.05
+taper = 0.0
+segments = 10
+sides = 8
+bend_deg = 40.0
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.32, 0.38, 0.47, 1)
+sky_horizon_color = Color(0.55, 0.57, 0.6, 1)
+ground_bottom_color = Color(0.16, 0.15, 0.15, 1)
+ground_horizon_color = Color(0.55, 0.57, 0.6, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 1
+background_color = Color(0.2, 0.21, 0.24, 1)
+ambient_light_source = 3
+ambient_light_energy = 0.8
+sky = SubResource("sky")
+tonemap_mode = 4
+
+[node name="Gallery" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="BobBangs" parent="." instance=ExtResource("2_bob")]
+
+[node name="Hair" parent="BobBangs/Rig/Skeleton3D"]
+material_override = ExtResource("m_cards_black")
+
+[node name="Brows" parent="BobBangs/Rig/Skeleton3D"]
+material_override = ExtResource("m_cards_soft_face")
+
+[node name="Lashes" parent="BobBangs/Rig/Skeleton3D"]
+material_override = ExtResource("m_cards_soft_face")
+
+[node name="HairLocks3D" type="SpringBoneSimulator3D" parent="BobBangs/Rig/Skeleton3D"]
+script = ExtResource("7_locks")
+thickness_m = 0.02
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="BobBangs/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Head"
+bone = 2
+position_offset = Vector3(0, 0.265, 0.013)
+radius = 0.19
+
+[node name="Neck" type="SpringBoneCollisionCapsule3D" parent="BobBangs/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Neck"
+bone = 1
+position_offset = Vector3(0, 0.04, 0)
+radius = 0.08
+height = 0.2
+
+[node name="Ponytail" parent="." instance=ExtResource("3_pony")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 0)
+
+[node name="Hair" parent="Ponytail/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_ginger")
+
+[node name="Brows" parent="Ponytail/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="Lashes" parent="Ponytail/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="HairLocks3D" type="SpringBoneSimulator3D" parent="Ponytail/Rig/Skeleton3D"]
+script = ExtResource("7_locks")
+loose_tip = 0.25
+gravity = 0.8
+thickness_m = 0.03
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Ponytail/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Head"
+bone = 2
+position_offset = Vector3(0, 0.265, 0.013)
+radius = 0.19
+
+[node name="Neck" type="SpringBoneCollisionCapsule3D" parent="Ponytail/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Neck"
+bone = 1
+position_offset = Vector3(0, 0.04, 0)
+radius = 0.08
+height = 0.2
+
+[node name="Arms" type="SpringBoneCollisionCapsule3D" parent="Ponytail/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.43, 0.01)
+rotation_offset = Quaternion(0, 0, 0.7071068, 0.7071068)
+radius = 0.05
+height = 0.72
+
+[node name="Torso" type="SpringBoneCollisionCapsule3D" parent="Ponytail/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.25, 0.015)
+radius = 0.11
+height = 0.44
+
+[node name="Afro" parent="." instance=ExtResource("4_afro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 0)
+
+[node name="Hair" parent="Afro/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_coily")
+
+[node name="Brows" parent="Afro/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="Lashes" parent="Afro/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="Braid" parent="." instance=ExtResource("5_braid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 0)
+
+[node name="Hair" parent="Braid/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_brown")
+
+[node name="Braid" parent="Braid/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_braid")
+
+[node name="Brows" parent="Braid/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="Lashes" parent="Braid/Rig/Skeleton3D"]
+material_override = ExtResource("m_physical_soft_face")
+
+[node name="HairLocks3D" type="SpringBoneSimulator3D" parent="Braid/Rig/Skeleton3D"]
+script = ExtResource("7_locks")
+stiffness = 0.5
+gravity = 1.2
+thickness_m = 0.045
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Braid/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Head"
+bone = 2
+position_offset = Vector3(0, 0.265, 0.013)
+radius = 0.19
+
+[node name="Neck" type="SpringBoneCollisionCapsule3D" parent="Braid/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Neck"
+bone = 1
+position_offset = Vector3(0, 0.04, 0)
+radius = 0.08
+height = 0.2
+
+[node name="Arms" type="SpringBoneCollisionCapsule3D" parent="Braid/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.43, 0.01)
+rotation_offset = Quaternion(0, 0, 0.7071068, 0.7071068)
+radius = 0.05
+height = 0.72
+
+[node name="Torso" type="SpringBoneCollisionCapsule3D" parent="Braid/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Root"
+bone = 0
+position_offset = Vector3(0, 0.25, 0.015)
+radius = 0.11
+height = 0.44
+
+[node name="Toon" parent="." instance=ExtResource("2_bob")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0, 0)
+
+[node name="Body" parent="Toon/Rig/Skeleton3D"]
+material_override = SubResource("skin_toon")
+
+[node name="Hair" parent="Toon/Rig/Skeleton3D"]
+material_override = ExtResource("m_toon_cards")
+
+[node name="Brows" parent="Toon/Rig/Skeleton3D"]
+material_override = ExtResource("m_toon_face")
+
+[node name="Lashes" parent="Toon/Rig/Skeleton3D"]
+material_override = ExtResource("m_toon_face")
+
+[node name="HairLocks3D" type="SpringBoneSimulator3D" parent="Toon/Rig/Skeleton3D"]
+script = ExtResource("7_locks")
+thickness_m = 0.02
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Toon/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Head"
+bone = 2
+position_offset = Vector3(0, 0.265, 0.013)
+radius = 0.19
+
+[node name="Neck" type="SpringBoneCollisionCapsule3D" parent="Toon/Rig/Skeleton3D/HairLocks3D"]
+bone_name = "Neck"
+bone = 1
+position_offset = Vector3(0, 0.04, 0)
+radius = 0.08
+height = 0.2
+
+[node name="Fur" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 0)
+
+[node name="Teddy" parent="Fur" instance=ExtResource("6_chibi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0)
+
+[node name="Body" parent="Fur/Teddy/Rig/Skeleton3D"]
+material_override = SubResource("teddy")
+
+[node name="Hair" parent="Fur/Teddy/Rig/Skeleton3D"]
+visible = false
+
+[node name="Brows" parent="Fur/Teddy/Rig/Skeleton3D"]
+visible = false
+
+[node name="Lashes" parent="Fur/Teddy/Rig/Skeleton3D"]
+visible = false
+
+[node name="HairShells3D" type="MeshInstance3D" parent="Fur/Teddy/Rig/Skeleton3D/Body"]
+material_override = ExtResource("m_fur_short")
+script = ExtResource("8_shells")
+
+[node name="Long" type="MeshInstance3D" parent="Fur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.85, 0)
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("fur_long_skin")
+
+[node name="HairShells3D" type="MeshInstance3D" parent="Fur/Long"]
+material_override = ExtResource("m_fur_long")
+script = ExtResource("8_shells")
+shells = 24
+
+[node name="Stubble" type="MeshInstance3D" parent="Fur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.58, 0)
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("skin")
+
+[node name="HairShells3D" type="MeshInstance3D" parent="Fur/Stubble"]
+material_override = ExtResource("m_fur_stubble")
+script = ExtResource("8_shells")
+shells = 6
+
+[node name="Velvet" type="MeshInstance3D" parent="Fur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.31, 0)
+mesh = SubResource("ball")
+surface_material_override/0 = SubResource("fur_velvet_skin")
+
+[node name="HairShells3D" type="MeshInstance3D" parent="Fur/Velvet"]
+material_override = ExtResource("m_fur_velvet")
+script = ExtResource("8_shells")
+shells = 8
+
+[node name="Cards" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0, 0)
+
+[node name="Flat" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.95, 0)
+mesh = SubResource("card_flat")
+material_override = ExtResource("m_cards_blonde")
+
+[node name="Folded" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 0.95, 0)
+mesh = SubResource("card_folded")
+material_override = ExtResource("m_physical_brown")
+
+[node name="Tube" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("card_tube")
+material_override = ExtResource("m_physical_braid")
+
+[node name="Cross" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 0.95, 0)
+mesh = SubResource("card_cross")
+material_override = ExtResource("m_physical_ginger")
+
+[node name="Curl" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.95, 0)
+mesh = SubResource("card_curl")
+material_override = ExtResource("m_physical_platinum")
+
+[node name="Spike" type="MeshInstance3D" parent="Cards"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("card_spike")
+material_override = ExtResource("m_toon_violet")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66, 1.5)
+fov = 36.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="LightTurn" type="Node3D" parent="."]
+
+[node name="Sun" type="DirectionalLight3D" parent="LightTurn"]
+transform = Transform3D(0.8660254, -0.25, 0.4330127, 0, 0.8660254, 0.5, -0.5, -0.4330127, 0.75, 0, 0, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.943858, -0.129146, 0.304061, 0, 0.920418, 0.390935, -0.33035, 0.368987, -0.868744, 0, 0.6, -0.6)
+light_color = Color(1, 0.85, 0.7, 1)
+shadow_enabled = true
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Overlay"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(0.92, 0.9, 0.86, 1)
+
+[editable path="BobBangs"]
+[editable path="Ponytail"]
+[editable path="Afro"]
+[editable path="Braid"]
+[editable path="Toon"]
+[editable path="Fur/Teddy"]
