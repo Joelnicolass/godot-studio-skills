@@ -5,14 +5,24 @@
 [ext_resource type="Script" path="res://play/doll_player.gd" id="3_player"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="4_film"]
 [ext_resource type="Script" path="res://play/doll_play.gd" id="5_play"]
+[ext_resource type="Script" path="res://cinematic/camera_shake.gd" id="6_shake"]
+[ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="7_lens"]
+[ext_resource type="Script" path="res://play/crawl_jolts.gd" id="8_jolts"]
+[ext_resource type="Script" path="res://play/keep_upright.gd" id="9_upright"]
+[ext_resource type="PackedScene" path="res://play/hand_candle.tscn" id="10_candle"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("4_film")
 shader_parameter/amount = 1.0
+shader_parameter/fringe = 0.05
+shader_parameter/edge = 0.6
+shader_parameter/edge_fringe = 0.05
+shader_parameter/colour_fringe = 1.0
 
-[node name="DollPlay" type="Node3D" node_paths=PackedStringArray("grass")]
+[node name="DollPlay" type="Node3D" node_paths=PackedStringArray("grass", "candle")]
 script = ExtResource("5_play")
 grass = NodePath("Meadow/GrassField3D")
+candle = NodePath("Doll/Model/Rig/Skeleton3D/CandleHand/Upright/HandCandle")
 editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, its grass shorter, thicker and drawn less far (DollPlay's grass_height, grass_density, grass_reach), the mist lower and slower, the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
 
 [node name="Meadow" parent="." instance=ExtResource("1_meadow")]
@@ -52,6 +62,16 @@ follow = NodePath("../../Doll")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.5)
 ground = NodePath("../Meadow/Ground")
 
+[node name="CandleHand" type="BoneAttachment3D" parent="Doll/Model/Rig/Skeleton3D"]
+bone_name = "Hand.R"
+
+[node name="Upright" type="Node3D" parent="Doll/Model/Rig/Skeleton3D/CandleHand"]
+editor_description = "The candle in the doll's right fist, kept upright as the hand turns."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
+script = ExtResource("9_upright")
+
+[node name="HandCandle" parent="Doll/Model/Rig/Skeleton3D/CandleHand/Upright" instance=ExtResource("10_candle")]
+
 [node name="MistStirrer3D" parent="Doll"]
 strength = 0.3
 
@@ -63,11 +83,32 @@ rotoscope = NodePath("../Doll/Rotoscope")
 camera = NodePath("../Meadow/Camera")
 woods = [NodePath("../Meadow/Woods/FirB"), NodePath("../Meadow/Woods/FirC"), NodePath("../Meadow/Woods/YoungFirA"), NodePath("../Meadow/Woods/YoungFirB"), NodePath("../Meadow/Woods/YoungFirC")]
 
+[node name="CameraShake" type="Node" parent="." node_paths=PackedStringArray("camera")]
+process_priority = 10
+script = ExtResource("6_shake")
+camera = NodePath("../Meadow/Camera")
+max_yaw_deg = 3.0
+max_pitch_deg = 3.0
+max_roll_deg = 7.0
+max_slide_m = 0.04
+frequency_hz = 5.0
+
+[node name="LensJolt" type="Node" parent="." node_paths=PackedStringArray("screen")]
+script = ExtResource("7_lens")
+screen = NodePath("../Film/Screen")
+
+[node name="CrawlJolts" type="Node" parent="." node_paths=PackedStringArray("player", "shake", "lens")]
+editor_description = "The camera's unease while the doll crawls: a tremor, stumbles that jolt the camera and the lens, and the lens bent a little."
+script = ExtResource("8_jolts")
+player = NodePath("../DollPlayer")
+shake = NodePath("../CameraShake")
+lens = NodePath("../LensJolt")
+
 [node name="Film" type="CanvasLayer" parent="."]
 layer = 50
 
 [node name="Screen" type="ColorRect" parent="Film"]
-editor_description = "Over the whole picture, the cinematic's old film (film.gdshader): black and white, grain, flicker, vignette."
+editor_description = "Over the whole picture, the cinematic's old film (film.gdshader): black and white, grain, flicker, vignette, the lens's edges bent all along (edge), and its colours parting in colour over the black and white (fringe, edge_fringe, colour_fringe). LensJolt drives its distort."
 material = SubResource("ShaderMaterial_film")
 anchors_preset = 15
 anchor_right = 1.0

@@ -32,6 +32,12 @@ extends Node
 @export var right := &"crawl_right"
 @export var hurry := &"crawl_hurry"
 
+## Crawling now (sent somewhere), and hurrying as it does: for what reacts to it (CrawlJolts).
+var crawling: bool:
+	get:
+		return _crawling
+var hurrying := false
+
 var _wish := Vector3.ZERO
 var _crawling := false
 var _home := Vector2.ZERO
@@ -57,14 +63,15 @@ func _process(_delta: float) -> void:
 	ahead = ahead.normalized()
 	var side := Vector3(-ahead.z, 0.0, ahead.x)
 	_wish = side * move.x - ahead * move.y
-	var crawling := _wish.length() > 0.2
-	if crawling != _crawling:
-		_crawling = crawling
-		if crawling:
+	var sent := _wish.length() > 0.2
+	if sent != _crawling:
+		_crawling = sent
+		if sent:
 			doll.crawl()
 		else:
 			doll.stop()
-	doll.animations.speed_scale = crawl_speed * (hurry_speed if Input.is_action_pressed(hurry) else 1.0)
+	hurrying = sent and Input.is_action_pressed(hurry)
+	doll.animations.speed_scale = crawl_speed * (hurry_speed if hurrying else 1.0)
 
 
 # After the doll's own step (its root motion): it turns toward where it is sent, and keeps out.
