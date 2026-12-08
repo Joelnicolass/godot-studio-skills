@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HairStrands" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_khi8w"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/brow.tres" id="2_rb0hr"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/lash.tres" id="3_vjg0f"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/stubble.tres" id="4_1hkc2"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/fuzz.tres" id="5_l7g4n"]
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strands.gd" id="6_b8qcw"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face_flow.png" id="6_vjg0f"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face.png" id="8_1hkc2"]
+
+[resource]
+script = ExtResource("6_b8qcw")
+columns = Array[ExtResource("1_khi8w")]([ExtResource("2_rb0hr"), ExtResource("3_vjg0f"), ExtResource("4_1hkc2"), ExtResource("5_l7g4n")])
+rng_seed = 5
+strands_texture = ExtResource("8_1hkc2")
+flow_texture = ExtResource("6_vjg0f")

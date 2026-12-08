@@ -23,8 +23,11 @@ NODE_BASES = {
     "HBoxContainer", "MarginContainer", "AnimationPlayer", "MultiplayerSpawner",
     "MultiplayerSynchronizer", "MeshInstance3D", "MultiMeshInstance3D", "NavigationRegion2D",
     "NavigationRegion3D", "Timer", "Marker2D", "Marker3D", "Sprite2D", "Sprite3D",
+    "SpringBoneSimulator3D",
 }
-RESOURCE_BASES = {"Resource", "ImageTexture", "Texture2D", "Material", "ShaderMaterial", "Mesh", "Shape3D"}
+RESOURCE_BASES = {
+    "Resource", "ImageTexture", "Texture2D", "Material", "ShaderMaterial", "Mesh", "PrimitiveMesh", "Shape3D",
+}
 
 
 def scan():

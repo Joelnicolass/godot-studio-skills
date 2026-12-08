@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_fur_shell.gdshader" id="1_kq0tq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_kq0tq")
+shader_parameter/length_m = 0.0015
+shader_parameter/density = 700.0
+shader_parameter/thickness = 0.45
+shader_parameter/length_variation = 0.3
+shader_parameter/comb = Vector3(0, 0, 0)
+shader_parameter/sway_m = 0.0
+shader_parameter/root_color = Color(0.03, 0.022, 0.018, 1)
+shader_parameter/tip_color = Color(0.06, 0.045, 0.035, 1)

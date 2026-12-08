@@ -72,7 +72,7 @@ Quick map principles → feel (Tween **or** player curves):
 | 5 Follow through | parallel track or tween with delay |
 | 6 Slow in/out | ease in/out or more keys at the extremes |
 | 7 Arcs | curved path, not a linear position lerp |
-| 8 Secondary | child (cape, badge, hair) offset in time; in 3D, a soft mesh that lags and settles on its own: JiggleKit (`godot-jiggle-kit`) |
+| 8 Secondary | child (cape, badge, hair) offset in time; in 3D, a soft mesh that lags and settles on its own: JiggleKit (`godot-jiggle-kit`); hair that swings, blows and settles: HairKit (`godot-hair-kit`) |
 | 9 Timing | duration / `speed_scale`; a whole character in steps (on twos, on threes, a rotoscoped look) while the rest runs smooth: RotoKit (`godot-roto-kit`) |
 | 10 Exaggeration | bigger than the “real” motion |
 
