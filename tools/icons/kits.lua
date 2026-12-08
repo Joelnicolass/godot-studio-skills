@@ -23,6 +23,7 @@ local kits = {
 	{ id = "plat_kit", name = "PlatKit", color = "#efe4c8" }, -- cream
 	{ id = "post_kit", name = "PostKit", color = "#6ff2c1" }, -- mint
 	{ id = "prop_kit", name = "PropKit", color = "#2faf7c" }, -- emerald
+	{ id = "roto_kit", name = "RotoKit", color = "#6c63ff" }, -- indigo
 	{ id = "rts_kit", name = "RtsKit", color = "#f58a33" }, -- orange
 	{ id = "sky_kit", name = "SkyKit", color = "#29a9e0" }, -- cerulean
 	{ id = "spill_kit", name = "SpillKit", color = "#e5484d" }, -- red
@@ -210,6 +211,10 @@ local icons = {
 	RtsTargetProbe = { "magnifier" },
 	RtsUnit = { "unit" },
 	RtsWedgeFormation = { "formation_wedge" },
+
+	-- roto_kit
+	RotoBeat = { "stair_steps" },
+	Rotoscope = { "film_strip" },
 
 	-- sky_kit
 	SkyAtmosphere = { "air_globe" },

@@ -36,6 +36,7 @@ SKILL_NAMES=(
   godot-post-kit
   godot-sky-kit
   godot-mist-kit
+  godot-roto-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -74,6 +75,7 @@ COMMAND_FILES=(
   add-post.md
   add-sky.md
   add-mist.md
+  add-rotoscope.md
   create-material.md
   research-feature.md
   manage-changes.md

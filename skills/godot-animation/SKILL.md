@@ -73,7 +73,7 @@ Mapeo rápido principios → feel (Tween **o** curvas del player):
 | 6 Slow in/out | ease in/out o más keys en los extremos |
 | 7 Arcs | trayectoria curva, no lerp lineal de posición |
 | 8 Secondary | hijo (capa, badge, pelo) desfasado; en 3D, una malla blanda que se queda atrás y se acomoda sola: JiggleKit (`godot-jiggle-kit`) |
-| 9 Timing | duración / `speed_scale` |
+| 9 Timing | duración / `speed_scale`; un personaje entero a pasos (en dos, en tres, un aspecto rotoscopiado) mientras el resto sigue suave: RotoKit (`godot-roto-kit`) |
 | 10 Exaggeration | más grande que el movimiento “real” |
 
 ```gdscript

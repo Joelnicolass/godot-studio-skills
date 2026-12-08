@@ -106,6 +106,8 @@ prop_kit	PropScatter2D	node	Node2D	Node2D	addons/prop_kit/scatter/prop_scatter_2
 prop_kit	PropScatter3D	node	Node3D	Node3D	addons/prop_kit/scatter/prop_scatter_3d.gd
 prop_kit	PropScatterRules	resource	Resource	Resource	addons/prop_kit/core/prop_scatter_rules.gd
 prop_kit	PropVariant	resource	Resource	Resource	addons/prop_kit/core/prop_variant.gd
+roto_kit	RotoBeat	resource	Resource	Resource	addons/roto_kit/core/roto_beat.gd
+roto_kit	Rotoscope	node	Node	Node	addons/roto_kit/nodes/rotoscope.gd
 rts_kit	RtsArcFormation	resource	RtsFormation	Resource	addons/rts_kit/orders/formations/rts_arc_formation.gd
 rts_kit	RtsArmedCommand	node	Node	Node	addons/rts_kit/input/rts_armed_command.gd
 rts_kit	RtsArmedPreview	node	Node	Node	addons/rts_kit/input/rts_armed_preview.gd

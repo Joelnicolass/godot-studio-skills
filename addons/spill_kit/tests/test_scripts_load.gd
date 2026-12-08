@@ -22,7 +22,8 @@ func test_no_other_kit() -> void:
 		"bot_kit", "grid_kit", "turn_kit", "wallet_kit", "command_kit", "unlock_kit", "stat_kit",
 		"deck_kit", "dice_kit", "gesture_kit", "warmup_kit", "jiggle_kit", "post_kit", "sky_kit",
 		"MpKit", "MpActor", "MpSync", "FsmMachine", "FsmState", "Rts", "GrassField", "Perception",
-		"PlatKit", "PropKit", "Jiggle3D", "PostStack", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
+		"PlatKit", "PropKit", "Jiggle3D", "PostStack", "SkyComposer", "SkyDayCycle",
+		"mist_kit", "MistField3D", "MistStirrer3D", "roto_kit", "Rotoscope", "RotoBeat",
 	]
 	var seen := 0
 	for path in _kit_files(["gd", "tscn", "tres", "gdshader", "cfg"], false):
