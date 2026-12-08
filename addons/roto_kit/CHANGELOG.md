@@ -1,5 +1,15 @@
 # Cambios de RotoKit
 
+## 0.1.1
+
+- Arreglado el root motion de una raíz girada en reposo, como la tiene la mayoría de los rigs exportados de un programa 3D: el cuerpo recorría el camino del clip girado (gatear hacia adelante salía como trepar). Ahora el giro y el movimiento se leen relativos a la rotación en la que está la raíz (la pose de un hueso, la rotación propia de un nodo) y en los ejes de su padre (un esqueleto, un hueso padre o un nodo padre, girado, escalado o espejado bajo el cuerpo como esté), así el cuerpo recorre el camino propio del clip: revisado contra el clip reproducido como está en las claves, a menos de 1 mm y 0,1°, en rigs inclinados, escalados, espejados, bajo un hueso posado, con una raíz Node3D o con el nodo Skeleton3D mismo como raíz.
+- `root_motion_rest` (`REST`, `NONE`) y `root_motion_axes` (`PARENT`, `BODY`) eligen cómo; `NONE` con `BODY` es la cuenta de la documentación de Godot, para una raíz que solo gira alrededor del arriba del cuerpo.
+- Una raíz Node3D con una rotación propia que el clip no tiene en sus claves ahora camina girada por ella (0.1.0 la dejaba afuera); `root_motion_rest = NONE` la lee como antes.
+- `root_motion_mover`: un Callable que recibe el cuerpo, su giro y su movimiento en cada paso, para moverlo a la manera del juego (un cuerpo que choca). Si se libera su objeto, el cuerpo no se mueve y un aviso lo dice.
+- Avisos nuevos: un root motion track cuyo nodo no se encuentra, un cuerpo que no está arriba de la raíz.
+- El README recomienda `root_motion_local` para mezclas y para clips en loop que giran.
+- Apareció cuando el lab de la pradera pasó su muñeca al kit. 54 tests; el chequeo del editor también ve los dos ajustes nuevos (44).
+
 ## 0.1.0
 
 Primera versión:
