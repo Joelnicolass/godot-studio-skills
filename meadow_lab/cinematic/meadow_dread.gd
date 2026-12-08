@@ -45,7 +45,7 @@ extends Node3D
 @export_range(0.5, 6.0, 0.5) var bounces := 2.5
 @export_group("")
 ## After the last black it plays again from the start, this much later (s). R plays it again at once.
-@export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 4.0
+@export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 1.0
 
 @export_group("Sounds")
 ## Under everything, from the start.
