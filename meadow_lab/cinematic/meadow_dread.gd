@@ -2,10 +2,11 @@ extends Node3D
 
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
-## `start_hour`, each strike moves it on by an hour, on the hour (the hands, the sun and the sky jump
-## with it), the last strike brings a lightning strike, and then the reveal plays; then it plays
-## again. The help and the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment once
-## it has one.
+## `start_hour`, and each strike moves it on by an hour, on the hour: the minute hand sweeps a whole
+## turn and the hour hand a twelfth, fast, and the sun and the sky race along with them. The last
+## strike brings a lightning strike, then the reveal plays, then it all plays again. The help and
+## the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment
+## once it has one.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
@@ -15,6 +16,8 @@ extends Node3D
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
 @export_range(0.0, 24.0, 1.0, "suffix:h") var start_hour := 17.0
+## How long each strike's hour takes to go by (s): the hands spin round in it.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var sweep_s := 0.6
 ## After the last black it plays again from the start, this much later (s). R plays it again at once.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 4.0
 
@@ -32,9 +35,13 @@ extends Node3D
 ## The last black.
 @export var end: AudioStreamPlayer
 
+var _hour := 0.0
+var _sweep: Tween
+
 
 func _ready() -> void:
 	day.running = false
+	_hour = start_hour
 	day.hour = start_hour
 	for overlay in overlays:
 		overlay.visible = false
@@ -47,10 +54,20 @@ func _ready() -> void:
 
 
 func _on_struck(count: int, strikes: int) -> void:
-	day.hour = fposmod(roundf(day.hour) + 1.0, 24.0)
+	# From the hour it was to the next, on the hour, even if the last sweep is still going.
+	var from := roundf(_hour)
+	_hour = from + 1.0
+	if _sweep != null:
+		_sweep.kill()
+	_sweep = create_tween()
+	_sweep.tween_method(_set_hour, from, _hour, sweep_s).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if strike != null:
 		strike.pitch_scale = lerpf(strike_pitch.x, strike_pitch.y, float(count - 1) / maxf(strikes - 1, 1))
 	_play(strike)
+
+
+func _set_hour(hour: float) -> void:
+	day.hour = fposmod(hour, 24.0)
 
 
 func _on_finished() -> void:
