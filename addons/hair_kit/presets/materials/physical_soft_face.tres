@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_physical_soft.gdshader" id="1_c1b6x"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face_flow.png" id="2_ol03t"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/face.png" id="3_0xpcg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_c1b6x")
+shader_parameter/strands = ExtResource("3_0xpcg")
+shader_parameter/flow = ExtResource("2_ol03t")
+shader_parameter/root_fade = 0.0
+shader_parameter/melanin = 0.7
+shader_parameter/redness = 0.1

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_physical.gdshader" id="1_vu6dl"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/curly_flow.png" id="2_uxetj"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/curly.png" id="3_tmd33"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vu6dl")
+shader_parameter/strands = ExtResource("3_tmd33")
+shader_parameter/flow = ExtResource("2_uxetj")
+shader_parameter/melanin = 0.55
+shader_parameter/redness = 0.9

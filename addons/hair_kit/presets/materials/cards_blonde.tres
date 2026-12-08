@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_cards.gdshader" id="1_pyyk5"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/wavy_flow.png" id="2_0efdu"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/wavy.png" id="3_w3drl"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pyyk5")
+shader_parameter/strands = ExtResource("3_w3drl")
+shader_parameter/flow = ExtResource("2_0efdu")
+shader_parameter/root_color = Color(0.22, 0.14, 0.065, 1)
+shader_parameter/tip_color = Color(0.55, 0.42, 0.24, 1)
+shader_parameter/primary_sheen = Color(0.5, 0.48, 0.44, 1)
+shader_parameter/secondary_sheen = Color(0.5, 0.38, 0.2, 1)
+shader_parameter/backlight_color = Color(1, 0.8, 0.5, 1)

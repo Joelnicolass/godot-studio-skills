@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HairStrands" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_wl0u0"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/wavy.tres" id="2_cd3l2"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/wavy_sparse.tres" id="3_510y2"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/clumped.tres" id="4_4kcft"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/flyaway.tres" id="5_enqy0"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/wavy_flow.png" id="6_510y2"]
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strands.gd" id="6_gjxhx"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/wavy.png" id="8_4kcft"]
+
+[resource]
+script = ExtResource("6_gjxhx")
+columns = Array[ExtResource("1_wl0u0")]([ExtResource("2_cd3l2"), ExtResource("3_510y2"), ExtResource("4_4kcft"), ExtResource("5_enqy0")])
+rng_seed = 2
+strands_texture = ExtResource("8_4kcft")
+flow_texture = ExtResource("6_510y2")

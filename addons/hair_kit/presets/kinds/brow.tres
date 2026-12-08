@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HairStrandKind" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_r8byo"]
+
+[resource]
+script = ExtResource("1_r8byo")
+count = 150
+width_px = 2.4
+taper = 0.2
+shortest = 0.16
+longest = 0.3
+start_spread = 1.0
+spread = 0.5
+lean_deg = 10.0
+bend = -0.06
+wave = 0.0

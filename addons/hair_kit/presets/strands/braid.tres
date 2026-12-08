@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HairStrands" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_22hfm"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/braid.tres" id="2_hix0m"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/clumped.tres" id="3_p2csm"]
+[ext_resource type="Resource" path="res://addons/hair_kit/presets/kinds/flyaway.tres" id="4_2yim6"]
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strands.gd" id="5_o0uub"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/braid_flow.png" id="5_p2csm"]
+[ext_resource type="Texture2D" path="res://addons/hair_kit/presets/strands/braid.png" id="7_2yim6"]
+
+[resource]
+script = ExtResource("5_o0uub")
+columns = Array[ExtResource("1_22hfm")]([ExtResource("2_hix0m"), ExtResource("2_hix0m"), ExtResource("3_p2csm"), ExtResource("4_2yim6")])
+rng_seed = 4
+strands_texture = ExtResource("7_2yim6")
+flow_texture = ExtResource("5_p2csm")
