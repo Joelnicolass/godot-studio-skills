@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://cinematic/light_shafts.gd" id="9_shafts"]
 [ext_resource type="Shader" path="res://cinematic/light_shafts.gdshader" id="10_shafts"]
 [ext_resource type="AudioStream" uid="uid://twn7n44oswav" path="res://sounds/nature_loop.wav" id="12_nature"]
-[ext_resource type="AudioStream" uid="uid://ccjau7r6sux6r" path="res://sounds/piano_riser.mp3" id="13_approach"]
+[ext_resource type="AudioStream" uid="uid://wrweb04u0voy" path="res://sounds/approach_riser.mp3" id="13_approach"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shafts"]
 render_priority = 1
@@ -150,7 +150,7 @@ bus = &"Nature"
 [node name="Cut" type="AudioStreamPlayer" parent="Sounds"]
 
 [node name="Approach" type="AudioStreamPlayer" parent="Sounds"]
-editor_description = "A riser of piano strings played backwards (sounds/piano_riser.mp3), from the picture coming back until it peaks as the doll laughs."
+editor_description = "An uneasy synth riser (sounds/approach_riser.mp3), heard at once as the picture comes back, peaking as the doll laughs."
 stream = ExtResource("13_approach")
 
 [node name="End" type="AudioStreamPlayer" parent="Sounds"]
