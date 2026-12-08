@@ -12,6 +12,7 @@
 [ext_resource type="Shader" path="res://cinematic/light_shafts.gdshader" id="10_shafts"]
 [ext_resource type="AudioStream" uid="uid://twn7n44oswav" path="res://sounds/nature_loop.wav" id="12_nature"]
 [ext_resource type="AudioStream" uid="uid://wrweb04u0voy" path="res://sounds/approach_riser.mp3" id="13_approach"]
+[ext_resource type="AudioStream" uid="uid://c5x5y080ta4v5" path="res://sounds/strike_hit.mp3" id="14_strike"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shafts"]
 render_priority = 1
@@ -133,7 +134,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Sounds" type="Node" parent="."]
-editor_description = "Empty players for the cinematic's sounds: give each a stream and MeadowDread plays it at its moment (the doll's laugh is on the doll)."
+editor_description = "The cinematic's sounds: MeadowDread plays each at its moment if it has a stream (the doll's laugh is on the doll)."
 
 [node name="Nature" type="AudioStreamPlayer" parent="Sounds"]
 editor_description = "The sound of nature, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import), through the Nature bus's delay and reverb."
@@ -144,6 +145,9 @@ bus = &"Nature"
 [node name="Ambience" type="AudioStreamPlayer" parent="Sounds"]
 
 [node name="Strike" type="AudioStreamPlayer" parent="Sounds"]
+editor_description = "A trailer hit (sounds/strike_hit.mp3) with each strike, as the camera lunges at the clock, lower each hour. Up to three ring at once: each one's tail goes on under the next."
+stream = ExtResource("14_strike")
+max_polyphony = 3
 
 [node name="Thunder" type="AudioStreamPlayer" parent="Sounds"]
 

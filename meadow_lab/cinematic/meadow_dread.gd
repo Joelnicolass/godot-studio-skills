@@ -7,8 +7,8 @@ extends Node3D
 ## the sky go with it. The mist starts low and climbs and thickens all along, faster as the strikes
 ## come sooner. Every jolt of the camera comes with a jolt of the lens and a lightning strike. After
 ## the last strike the reveal plays, then the game (`next_scene`) begins, or it all plays again. The
-## help and the settings panel are hidden. Each sound is a player with no stream yet: it plays at
-## its moment once it has one.
+## help and the settings panel are hidden. Each sound is a player: it plays at its moment if it has
+## a stream.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
