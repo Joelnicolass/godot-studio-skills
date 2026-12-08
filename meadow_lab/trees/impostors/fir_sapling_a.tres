@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TreeImpostor" format=3]
+
+[ext_resource type="Script" path="res://trees/tree_impostor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://trees/impostors/fir_sapling_a_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://trees/impostors/fir_sapling_a_normal.png" id="3_normal"]
+
+[resource]
+script = ExtResource("1_script")
+resource_name = "fir_sapling_a"
+albedo = ExtResource("2_albedo")
+normal = ExtResource("3_normal")
+frames = 8
+size = Vector2(6.0682, 8.9486)
+bottom = 0.0010

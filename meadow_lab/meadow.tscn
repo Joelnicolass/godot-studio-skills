@@ -1,63 +1,76 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://meadow.gd" id="1_xt6ww"]
-[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="2_idjki"]
-[ext_resource type="Resource" path="res://trees/fir_tree_sway.tres" id="3_qw68s"]
-[ext_resource type="Resource" path="res://trees/fir_sapling_sway.tres" id="4_phlif"]
-[ext_resource type="Material" path="res://trees/materials/fir_tree_b_twigs.tres" id="5_oo0ou"]
-[ext_resource type="Material" path="res://trees/materials/fir_tree_c_twigs.tres" id="6_6qxt1"]
-[ext_resource type="Material" path="res://trees/materials/fir_sapling_a_twigs.tres" id="7_dilst"]
-[ext_resource type="Material" path="res://trees/materials/fir_sapling_b_twigs.tres" id="8_yby21"]
-[ext_resource type="Material" path="res://trees/materials/fir_sapling_c_twigs.tres" id="9_r28dk"]
-[ext_resource type="Script" path="res://orbit_camera.gd" id="10_y5v6x"]
-[ext_resource type="PackedScene" path="res://wind/meadow_wind_particles.tscn" id="11_db44s"]
-[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_wind_particles.gd" id="12_qfypy"]
-[ext_resource type="PackedScene" path="res://wind/near_blades.tscn" id="13_tvcqd"]
-[ext_resource type="PackedScene" path="res://wind/rain_particles.tscn" id="14_qu2jd"]
-[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_composer.gd" id="15_acd2g"]
-[ext_resource type="Resource" path="res://sky/meadow_sky.tres" id="16_wlvyg"]
-[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_day_cycle.gd" id="17_4uowb"]
-[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_weather.gd" id="19_yd42a"]
-[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_shadows.gd" id="20_baml7"]
-[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_buffer.gd" id="21_tpfgb"]
-[ext_resource type="Script" path="res://ground/meadow_ground.gd" id="22_cn2gq"]
-[ext_resource type="Material" path="res://ground/ground_material.tres" id="23_eg0pa"]
-[ext_resource type="Script" path="res://addons/grass_kit/field/grass_field_3d.gd" id="24_yutvh"]
-[ext_resource type="Resource" path="res://grass/meadow_grass_ground.res" id="25_aqjte"]
-[ext_resource type="Resource" path="res://grass/meadow_look.tres" id="26_nigma"]
-[ext_resource type="Resource" path="res://grass/meadow_quality.tres" id="27_spaca"]
-[ext_resource type="Resource" path="res://grass/meadow_wind.tres" id="28_juv3t"]
-[ext_resource type="PackedScene" path="res://clock/grandfather_clock.tscn" id="29_t8y20"]
-[ext_resource type="Script" path="res://clock/clock_hands.gd" id="30_hvkv1"]
-[ext_resource type="Script" path="res://addons/grass_kit/field/grass_clear_3d.gd" id="31_ccb7f"]
-[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="32_qy0me"]
-[ext_resource type="Resource" path="res://mist/clock_push.tres" id="33_k8j7h"]
-[ext_resource type="Script" path="res://candles/candle_holder.gd" id="34_76wns"]
-[ext_resource type="PackedScene" path="res://candles/candleholder_03.glb" id="35_pbfpb"]
-[ext_resource type="Resource" path="res://mist/candle_push.tres" id="36_l2y5x"]
-[ext_resource type="PackedScene" path="res://candles/candleholder_02.glb" id="37_s1igf"]
-[ext_resource type="PackedScene" path="res://candles/candleholder_01.glb" id="38_clijh"]
-[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_field_3d.gd" id="39_uuoog"]
-[ext_resource type="Script" path="res://trees/meadow_trees.gd" id="40_o33c4"]
-[ext_resource type="PackedScene" path="res://trees/fir_tree_b.glb" id="41_v6crr"]
-[ext_resource type="PackedScene" path="res://trees/fir_tree_b_far.glb" id="42_hktki"]
-[ext_resource type="PackedScene" path="res://trees/fir_tree_c.glb" id="43_caool"]
-[ext_resource type="PackedScene" path="res://trees/fir_tree_c_far.glb" id="44_vb0vb"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_a.glb" id="45_np478"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_a_far.glb" id="46_rbivq"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_b.glb" id="47_6ouft"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_b_far.glb" id="48_3bjwg"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_c.glb" id="49_exlwm"]
-[ext_resource type="PackedScene" path="res://trees/fir_sapling_c_far.glb" id="50_neoge"]
-[ext_resource type="Script" path="res://addons/post_kit/nodes/post_stack.gd" id="51_3qk2f"]
-[ext_resource type="Resource" path="res://post/meadow_preset.tres" id="52_7v1pd"]
-[ext_resource type="Material" path="res://post/meadow_look.tres" id="53_qx4rb"]
-[ext_resource type="Script" path="res://tuning/tuning_panel.gd" id="54_iu67k"]
+[ext_resource type="Script" path="res://meadow.gd" id="1_oo0ou"]
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_sway.gd" id="2_6qxt1"]
+[ext_resource type="Resource" path="res://trees/fir_tree_sway.tres" id="3_dilst"]
+[ext_resource type="Resource" path="res://trees/fir_sapling_sway.tres" id="4_yby21"]
+[ext_resource type="Material" path="res://trees/materials/fir_tree_b_twigs.tres" id="5_r28dk"]
+[ext_resource type="Material" path="res://trees/materials/fir_tree_c_twigs.tres" id="6_y5v6x"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_a_twigs.tres" id="7_db44s"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_b_twigs.tres" id="8_qfypy"]
+[ext_resource type="Material" path="res://trees/materials/fir_sapling_c_twigs.tres" id="9_tvcqd"]
+[ext_resource type="Script" path="res://orbit_camera.gd" id="10_qu2jd"]
+[ext_resource type="PackedScene" path="res://wind/meadow_wind_particles.tscn" id="11_acd2g"]
+[ext_resource type="Script" path="res://addons/grass_kit/wind/grass_wind_particles.gd" id="12_wlvyg"]
+[ext_resource type="PackedScene" path="res://wind/near_blades.tscn" id="13_4uowb"]
+[ext_resource type="PackedScene" path="res://wind/rain_particles.tscn" id="14_ljpdk"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_composer.gd" id="15_yd42a"]
+[ext_resource type="Resource" path="res://sky/meadow_sky.tres" id="16_baml7"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_day_cycle.gd" id="17_tpfgb"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_weather.gd" id="18_cn2gq"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_shadows.gd" id="19_eg0pa"]
+[ext_resource type="Script" path="res://addons/sky_kit/nodes/sky_cloud_buffer.gd" id="20_yutvh"]
+[ext_resource type="Script" path="res://ground/meadow_ground.gd" id="21_aqjte"]
+[ext_resource type="Material" path="res://ground/ground_material.tres" id="22_nigma"]
+[ext_resource type="Script" path="res://addons/grass_kit/field/grass_field_3d.gd" id="23_spaca"]
+[ext_resource type="Resource" path="res://grass/meadow_grass_ground.res" id="24_juv3t"]
+[ext_resource type="Resource" path="res://grass/meadow_look.tres" id="25_t8y20"]
+[ext_resource type="Resource" path="res://grass/meadow_quality.tres" id="26_hvkv1"]
+[ext_resource type="Resource" path="res://grass/meadow_wind.tres" id="27_ccb7f"]
+[ext_resource type="PackedScene" path="res://clock/grandfather_clock.tscn" id="28_qy0me"]
+[ext_resource type="Script" path="res://clock/clock_hands.gd" id="29_k8j7h"]
+[ext_resource type="Script" path="res://addons/grass_kit/field/grass_clear_3d.gd" id="30_76wns"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="31_pbfpb"]
+[ext_resource type="Resource" path="res://mist/clock_push.tres" id="32_l2y5x"]
+[ext_resource type="Script" path="res://candles/candle_holder.gd" id="33_s1igf"]
+[ext_resource type="PackedScene" path="res://candles/candleholder_03.glb" id="34_clijh"]
+[ext_resource type="Resource" path="res://mist/candle_push.tres" id="35_uuoog"]
+[ext_resource type="PackedScene" path="res://candles/candleholder_02.glb" id="36_o33c4"]
+[ext_resource type="PackedScene" path="res://candles/candleholder_01.glb" id="37_v6crr"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_field_3d.gd" id="38_hktki"]
+[ext_resource type="Script" path="res://trees/meadow_trees.gd" id="39_caool"]
+[ext_resource type="PackedScene" path="res://trees/fir_tree_b.glb" id="40_vb0vb"]
+[ext_resource type="PackedScene" path="res://trees/fir_tree_b_far.glb" id="41_np478"]
+[ext_resource type="Resource" path="res://trees/impostors/fir_tree_b.tres" id="42_rbivq"]
+[ext_resource type="PackedScene" path="res://trees/fir_tree_c.glb" id="43_6ouft"]
+[ext_resource type="PackedScene" path="res://trees/fir_tree_c_far.glb" id="44_3bjwg"]
+[ext_resource type="Resource" path="res://trees/impostors/fir_tree_c.tres" id="45_exlwm"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_a.glb" id="46_neoge"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_a_far.glb" id="47_3qk2f"]
+[ext_resource type="Resource" path="res://trees/impostors/fir_sapling_a.tres" id="48_7v1pd"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_b.glb" id="49_qx4rb"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_b_far.glb" id="50_iu67k"]
+[ext_resource type="Resource" path="res://trees/impostors/fir_sapling_b.tres" id="51_fr64b"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_c.glb" id="52_gcr2e"]
+[ext_resource type="PackedScene" path="res://trees/fir_sapling_c_far.glb" id="53_fn3j2"]
+[ext_resource type="Resource" path="res://trees/impostors/fir_sapling_c.tres" id="54_i2yc7"]
+[ext_resource type="Script" path="res://addons/post_kit/nodes/post_stack.gd" id="55_r1s6w"]
+[ext_resource type="Resource" path="res://post/meadow_preset.tres" id="56_su70w"]
+[ext_resource type="Material" path="res://post/meadow_look.tres" id="57_oythp"]
+[ext_resource type="Script" path="res://tuning/tuning_panel.gd" id="58_0kovp"]
 
-[sub_resource type="Environment" id="Environment_fr64b"]
+[sub_resource type="Environment" id="Environment_gw1a4"]
 ambient_light_source = 3
 reflected_light_source = 2
 tonemap_mode = 4
+ssr_enabled = true
+ssr_max_steps = 128
+ssr_depth_tolerance = 0.2
+ssil_enabled = true
+ssil_radius = 6.0
+sdfgi_use_occlusion = true
+sdfgi_cascades = 6
+sdfgi_min_cell_size = 0.15
 glow_enabled = true
 glow_levels/1 = 0.5
 glow_levels/2 = 0.6
@@ -80,7 +93,7 @@ volumetric_fog_sky_affect = 0.0
 adjustment_enabled = true
 adjustment_contrast = 1.05
 
-[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_gcr2e"]
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_qd04l"]
 dof_blur_far_enabled = true
 dof_blur_far_transition = 20.0
 dof_blur_near_enabled = true
@@ -88,24 +101,23 @@ dof_blur_near_distance = 5.5
 dof_blur_near_transition = 2.4
 dof_blur_amount = 0.025
 
-[sub_resource type="LabelSettings" id="LabelSettings_fn3j2"]
+[sub_resource type="LabelSettings" id="LabelSettings_1nf7y"]
 font_size = 14
 outline_size = 5
 outline_color = Color(0, 0, 0, 0.55)
 
-[node name="Meadow" type="Node3D" unique_id=749785373]
-script = ExtResource("1_xt6ww")
-sways = Array[ExtResource("2_idjki")]([ExtResource("3_qw68s"), ExtResource("4_phlif")])
-crown_materials = Array[ShaderMaterial]([ExtResource("5_oo0ou"), ExtResource("6_6qxt1"), ExtResource("7_dilst"), ExtResource("8_yby21"), ExtResource("9_r28dk")])
+[node name="Meadow" type="Node3D" unique_id=190767764]
+script = ExtResource("1_oo0ou")
+sways = Array[ExtResource("2_6qxt1")]([ExtResource("3_dilst"), ExtResource("4_yby21")])
+crown_materials = Array[ShaderMaterial]([ExtResource("5_r28dk"), ExtResource("6_y5v6x"), ExtResource("7_db44s"), ExtResource("8_qfypy"), ExtResource("9_tvcqd")])
 wind_steps = PackedFloat32Array(0.35, 1, 1.4)
 hours = PackedFloat32Array(8.5, 12.5, 16.5, 18.4)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1784411106]
-environment = SubResource("Environment_fr64b")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=778691770]
+environment = SubResource("Environment_gw1a4")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1287479396]
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1352448152]
 transform = Transform3D(-0.9396926, -0.1710101, 0.2961982, 0, 0.8660254, 0.5, -0.3420202, 0.4698463, -0.81379765, 0, 20, 0)
-light_angular_distance = 0.5
 shadow_enabled = true
 shadow_bias = 0.04
 shadow_normal_bias = 1.2
@@ -115,43 +127,43 @@ directional_shadow_split_1 = 0.22
 directional_shadow_blend_splits = true
 directional_shadow_max_distance = 130.0
 
-[node name="Flash" type="DirectionalLight3D" parent="." unique_id=887597692]
+[node name="Flash" type="DirectionalLight3D" parent="." unique_id=672203406]
 visible = false
 light_color = Color(0.78, 0.84, 1, 1)
 sky_mode = 1
 
-[node name="Camera" type="Camera3D" parent="." unique_id=1409697013 node_paths=PackedStringArray("target", "ground")]
+[node name="Camera" type="Camera3D" parent="." unique_id=432180563 node_paths=PackedStringArray("target", "ground")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6, 6.6)
-attributes = SubResource("CameraAttributesPractical_gcr2e")
+attributes = SubResource("CameraAttributesPractical_qd04l")
 fov = 36.0
 far = 6000.0
-script = ExtResource("10_y5v6x")
+script = ExtResource("10_qu2jd")
 target = NodePath("../GrandfatherClock")
 ground = NodePath("../Ground")
 
-[node name="WindParticles" type="Node3D" parent="Camera" unique_id=594264891 instance=ExtResource("11_db44s")]
+[node name="WindParticles" type="Node3D" parent="Camera" unique_id=609699223 instance=ExtResource("11_acd2g")]
 unique_name_in_owner = true
-script = ExtResource("12_qfypy")
+script = ExtResource("12_wlvyg")
 box_center_m = Vector3(0, 2.2, -14)
 box_half_m = Vector3(10, 2.2, 14)
 
-[node name="NearBlades" type="Node3D" parent="Camera" unique_id=1498572225 instance=ExtResource("13_tvcqd")]
+[node name="NearBlades" type="Node3D" parent="Camera" unique_id=1838743441 instance=ExtResource("13_4uowb")]
 unique_name_in_owner = true
-script = ExtResource("12_qfypy")
+script = ExtResource("12_wlvyg")
 box_center_m = Vector3(0, 1.1, -4.5)
 box_half_m = Vector3(4.5, 1, 3.5)
 
-[node name="RainParticles" type="Node3D" parent="Camera" unique_id=2051349286 instance=ExtResource("14_qu2jd")]
+[node name="RainParticles" type="Node3D" parent="Camera" unique_id=134015983 instance=ExtResource("14_ljpdk")]
 unique_name_in_owner = true
-script = ExtResource("12_qfypy")
+script = ExtResource("12_wlvyg")
 box_center_m = Vector3(0, 5, -7)
 box_half_m = Vector3(10, 5, 11)
 amount_ratio = 0.0
 
-[node name="SkyComposer" type="Node" parent="." unique_id=1788547452 node_paths=PackedStringArray("sun", "camera", "world_environment")]
-script = ExtResource("15_acd2g")
-recipe = ExtResource("16_wlvyg")
+[node name="SkyComposer" type="Node" parent="." unique_id=101216767 node_paths=PackedStringArray("sun", "camera", "world_environment")]
+script = ExtResource("15_yd42a")
+recipe = ExtResource("16_baml7")
 sun = NodePath("../Sun")
 camera = NodePath("../Camera")
 world_environment = NodePath("../WorldEnvironment")
@@ -160,221 +172,234 @@ wind = Vector2(12.599999, -6.16)
 cloud_evolution = 2.0
 reflections_every = 0.25
 
-[node name="SkyDayCycle" type="Node" parent="." unique_id=14567161 node_paths=PackedStringArray("sun", "world_environment")]
+[node name="SkyDayCycle" type="Node" parent="." unique_id=1825021364 node_paths=PackedStringArray("sun", "world_environment")]
 unique_name_in_owner = true
-script = ExtResource("17_4uowb")
+script = ExtResource("17_tpfgb")
 hour = 17.1
 day_length = 240.0
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
 north = 80.0
 
-[node name="SkyWeather" type="Node" parent="." unique_id=401339538 node_paths=PackedStringArray("flash_light")]
+[node name="SkyWeather" type="Node" parent="." unique_id=557345530 node_paths=PackedStringArray("flash_light")]
 unique_name_in_owner = true
-script = ExtResource("19_yd42a")
+script = ExtResource("18_cn2gq")
 cover = 0.6
 flash_light = NodePath("../Flash")
 rng_seed = 7
 
-[node name="SkyCloudShadows" type="Node" parent="." unique_id=28196952 node_paths=PackedStringArray("camera")]
-script = ExtResource("20_baml7")
+[node name="SkyCloudShadows" type="Node" parent="." unique_id=1886307031 node_paths=PackedStringArray("camera")]
+script = ExtResource("19_eg0pa")
 darkness = 0.3
 camera = NodePath("../Camera")
 
-[node name="SkyCloudBuffer" type="Node" parent="." unique_id=2018418135 node_paths=PackedStringArray("camera")]
-script = ExtResource("21_tpfgb")
+[node name="SkyCloudBuffer" type="Node" parent="." unique_id=1004375147 node_paths=PackedStringArray("camera")]
+script = ExtResource("20_yutvh")
 camera = NodePath("../Camera")
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=1664764683]
-script = ExtResource("22_cn2gq")
-material = ExtResource("23_eg0pa")
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1669190402]
+script = ExtResource("21_aqjte")
+material = ExtResource("22_nigma")
 
-[node name="GrassField3D" type="Node3D" parent="." unique_id=166845956 node_paths=PackedStringArray("camera")]
+[node name="GrassField3D" type="Node3D" parent="." unique_id=1760144042 node_paths=PackedStringArray("camera")]
 unique_name_in_owner = true
-script = ExtResource("24_yutvh")
-ground = ExtResource("25_aqjte")
-look = ExtResource("26_nigma")
-quality = ExtResource("27_spaca")
-wind = ExtResource("28_juv3t")
+script = ExtResource("23_spaca")
+ground = ExtResource("24_juv3t")
+look = ExtResource("25_t8y20")
+quality = ExtResource("26_hvkv1")
+wind = ExtResource("27_ccb7f")
 camera = NodePath("../Camera")
 
-[node name="GrandfatherClock" type="Node3D" parent="." unique_id=347282665 node_paths=PackedStringArray("hour_hand", "minute_hand") instance=ExtResource("29_t8y20")]
+[node name="GrandfatherClock" type="Node3D" parent="." unique_id=163922673 node_paths=PackedStringArray("hour_hand", "minute_hand") instance=ExtResource("28_qy0me")]
 unique_name_in_owner = true
-script = ExtResource("30_hvkv1")
+script = ExtResource("29_k8j7h")
 hour_hand = NodePath("Model/vintage_grandfather_clock_01_HourHand")
 minute_hand = NodePath("Model/vintage_grandfather_clock_01_MinuteHand")
 
-[node name="GrassClear3D" type="Node3D" parent="GrandfatherClock" unique_id=593461321]
-script = ExtResource("31_ccb7f")
+[node name="GrassClear3D" type="Node3D" parent="GrandfatherClock" unique_id=1251194670]
+script = ExtResource("30_76wns")
 radius = 0.4
 soft = 0.35
 
-[node name="MistStirrer3D" type="Node3D" parent="GrandfatherClock" unique_id=1106934481]
-script = ExtResource("32_qy0me")
-effect = ExtResource("33_k8j7h")
+[node name="MistStirrer3D" type="Node3D" parent="GrandfatherClock" unique_id=1262653392]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("32_l2y5x")
 min_speed = 0.0
 
-[node name="Candles" type="Node3D" parent="." unique_id=1360810902]
+[node name="Candles" type="Node3D" parent="." unique_id=1999591234]
 
-[node name="CandleHolder1" type="Node3D" parent="Candles" unique_id=897857953]
+[node name="CandleHolder1" type="Node3D" parent="Candles" unique_id=1894087107]
 transform = Transform3D(0.07167074, 0, 0.99742836, 0, 1, 0, -0.99742836, 0, 0.07167074, -1.05, 0, -0.1)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = true
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder1" unique_id=1327788706 instance=ExtResource("35_pbfpb")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder1" unique_id=1553286650 instance=ExtResource("34_clijh")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder1" unique_id=560506448]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder1" unique_id=1254329028]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder2" type="Node3D" parent="Candles" unique_id=1019418029]
+[node name="CandleHolder2" type="Node3D" parent="Candles" unique_id=1819175759]
 transform = Transform3D(-0.12398589, 0, 0.992284, 0, 1, 0, -0.992284, 0, -0.12398589, 1.05, 0, -0.1)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = true
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder2" unique_id=1004608526 instance=ExtResource("35_pbfpb")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder2" unique_id=213665944 instance=ExtResource("34_clijh")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder2" unique_id=926265549]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder2" unique_id=2100775312]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder3" type="Node3D" parent="Candles" unique_id=282267846]
+[node name="CandleHolder3" type="Node3D" parent="Candles" unique_id=1893528093]
 transform = Transform3D(0.87865376, 0, 0.47745952, 0, 1, 0, -0.47745952, 0, 0.87865376, -1.55, 0, 0.7)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = true
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder3" unique_id=1148264991 instance=ExtResource("37_s1igf")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder3" unique_id=1388750243 instance=ExtResource("36_o33c4")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder3" unique_id=162781308]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder3" unique_id=1277290042]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder4" type="Node3D" parent="Candles" unique_id=52388161]
+[node name="CandleHolder4" type="Node3D" parent="Candles" unique_id=1487514468]
 transform = Transform3D(0.7499202, 0, -0.66152835, 0, 1, 0, 0.66152835, 0, 0.7499202, 1.55, 0, 0.7)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = true
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder4" unique_id=580495212 instance=ExtResource("37_s1igf")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder4" unique_id=690087785 instance=ExtResource("36_o33c4")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder4" unique_id=1693180060]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder4" unique_id=724214933]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder5" type="Node3D" parent="Candles" unique_id=1762796671]
+[node name="CandleHolder5" type="Node3D" parent="Candles" unique_id=1563462491]
 transform = Transform3D(0.99734205, 0, 0.07286203, 0, 1, 0, -0.07286203, 0, 0.99734205, 0, 0, -1.4)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = true
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder5" unique_id=973732632 instance=ExtResource("37_s1igf")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder5" unique_id=351021960 instance=ExtResource("36_o33c4")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder5" unique_id=1536747256]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder5" unique_id=171802312]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder6" type="Node3D" parent="Candles" unique_id=184701980]
+[node name="CandleHolder6" type="Node3D" parent="Candles" unique_id=1707541017]
 transform = Transform3D(0.99922407, 0, -0.039386377, 0, 1, 0, 0.039386377, 0, 0.99922407, -1.35, 0, 1.25)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder6" unique_id=608328698 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder6" unique_id=498935293 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder6" unique_id=2005214964]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder6" unique_id=1432768363]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder7" type="Node3D" parent="Candles" unique_id=1702054819]
+[node name="CandleHolder7" type="Node3D" parent="Candles" unique_id=1222736737]
 transform = Transform3D(0.9999015, 0, -0.014035455, 0, 1, 0, 0.014035455, 0, 0.9999015, -0.8, 0, 1.6)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder7" unique_id=293483877 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder7" unique_id=900601550 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder7" unique_id=1073981095]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder7" unique_id=309678402]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder8" type="Node3D" parent="Candles" unique_id=49573564]
+[node name="CandleHolder8" type="Node3D" parent="Candles" unique_id=297190239]
 transform = Transform3D(0.99937856, 0, -0.03524965, 0, 1, 0, 0.03524965, 0, 0.99937856, -0.25, 0, 1.8)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder8" unique_id=257326664 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder8" unique_id=1433224801 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder8" unique_id=94065384]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder8" unique_id=600854272]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder9" type="Node3D" parent="Candles" unique_id=397742656]
+[node name="CandleHolder9" type="Node3D" parent="Candles" unique_id=1473041677]
 transform = Transform3D(0.99515724, 0, 0.09829569, 0, 1, 0, -0.09829569, 0, 0.99515724, 0.3, 0, 1.75)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder9" unique_id=400617905 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder9" unique_id=1506164949 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder9" unique_id=1223457671]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder9" unique_id=216246438]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder10" type="Node3D" parent="Candles" unique_id=134391752]
+[node name="CandleHolder10" type="Node3D" parent="Candles" unique_id=1221002953]
 transform = Transform3D(0.99645257, 0, 0.08415641, 0, 1, 0, -0.08415641, 0, 0.99645257, 0.85, 0, 1.55)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder10" unique_id=1933567530 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder10" unique_id=511139752 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder10" unique_id=469200648]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder10" unique_id=1682683413]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder11" type="Node3D" parent="Candles" unique_id=1834660842]
+[node name="CandleHolder11" type="Node3D" parent="Candles" unique_id=400326867]
 transform = Transform3D(0.99972755, 0, -0.023341378, 0, 1, 0, 0.023341378, 0, 0.99972755, 1.3, 0, 1.2)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder11" unique_id=22867178 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder11" unique_id=1553240061 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder11" unique_id=9210702]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder11" unique_id=1868254504]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder12" type="Node3D" parent="Candles" unique_id=1877933175]
+[node name="CandleHolder12" type="Node3D" parent="Candles" unique_id=2060058926]
 transform = Transform3D(0.9995374, 0, 0.030412704, 0, 1, 0, -0.030412704, 0, 0.9995374, -0.7, 0, -1.2)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder12" unique_id=1783167913 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder12" unique_id=1540496133 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder12" unique_id=670321053]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder12" unique_id=541381406]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="CandleHolder13" type="Node3D" parent="Candles" unique_id=899970355]
+[node name="CandleHolder13" type="Node3D" parent="Candles" unique_id=1789206391]
 transform = Transform3D(0.9986427, 0, -0.05208425, 0, 1, 0, 0.05208425, 0, 0.9986427, 0.75, 0, -1.15)
-script = ExtResource("34_76wns")
+script = ExtResource("33_s1igf")
+gi_mode = 0
 metadata/casts = false
 
-[node name="Model" type="Node3D" parent="Candles/CandleHolder13" unique_id=1084602358 instance=ExtResource("38_clijh")]
+[node name="Model" type="Node3D" parent="Candles/CandleHolder13" unique_id=433213198 instance=ExtResource("37_v6crr")]
 
-[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder13" unique_id=1235979437]
-script = ExtResource("32_qy0me")
-effect = ExtResource("36_l2y5x")
+[node name="MistStirrer3D" type="Node3D" parent="Candles/CandleHolder13" unique_id=1724930620]
+script = ExtResource("31_pbfpb")
+effect = ExtResource("35_uuoog")
 min_speed = 0.0
 
-[node name="MistField3D" type="Node3D" parent="." unique_id=456123715]
+[node name="MistField3D" type="Node3D" parent="." unique_id=597574873]
 unique_name_in_owner = true
-script = ExtResource("39_uuoog")
+script = ExtResource("38_hktki")
 size = Vector2(48, 48)
 height = 1.2
 density = 0.55
@@ -389,49 +414,59 @@ glow = 0.4
 resolution = 512
 steps = 23
 
-[node name="Woods" type="Node3D" parent="." unique_id=2015743789]
+[node name="Woods" type="Node3D" parent="." unique_id=1915791267]
 
-[node name="FirB" type="Node3D" parent="Woods" unique_id=470726151]
-script = ExtResource("40_o33c4")
-model = ExtResource("41_v6crr")
-far_model = ExtResource("42_hktki")
+[node name="FirB" type="Node3D" parent="Woods" unique_id=2068324684]
+script = ExtResource("39_caool")
+model = ExtResource("40_vb0vb")
+far_model = ExtResource("41_np478")
+impostor = ExtResource("42_rbivq")
 trees = Array[Transform3D]([Transform3D(2.8388476, 0, 1.6090622, 0, 3.2631483, 0, -1.6090622, 0, 2.8388476, 37.815414, -0.7350438, 56.95888), Transform3D(2.2525337, 0, 0.22064169, 0, 2.263314, 0, -0.22064169, 0, 2.2525337, 50.913437, -0.8780241, 50.224026), Transform3D(2.975651, 0, -0.24109253, 0, 2.985402, 0, 0.24109253, 0, 2.975651, 49.402756, -0.6210847, 61.459183), Transform3D(1.0038463, 0, 2.8551204, 0, 3.0264533, 0, -2.8551204, 0, 1.0038463, 34.04709, 0.045884967, 44.87862), Transform3D(1.7282075, 0, -1.7280068, 0, 2.4439125, 0, 1.7280068, 0, 1.7282075, -45.153477, 0.14261982, -36.17296), Transform3D(2.321647, 0, 0.5647165, 0, 2.3893406, 0, -0.5647165, 0, 2.321647, -25.692923, -0.51133764, -55.822544), Transform3D(1.4192121, 0, 2.4214592, 0, 2.8067112, 0, -2.4214592, 0, 1.4192121, -24.57535, -0.3231916, -63.812714), Transform3D(2.3891618, 0, -2.0274274, 0, 3.1334577, 0, 2.0274274, 0, 2.3891618, -17.103218, -0.14768688, -62.827065), Transform3D(0.26147434, 0, -2.738937, 0, 2.7513895, 0, 2.738937, 0, 0.26147434, -31.875639, 2.5746806, -83.454865), Transform3D(3.0706723, 0, -0.6478787, 0, 3.1382756, 0, 0.6478787, 0, 3.0706723, -45.69931, -0.8988257, 41.714832), Transform3D(2.4531536, 0, -1.1156795, 0, 2.6949403, 0, 1.1156795, 0, 2.4531536, -49.958984, -0.4265995, 32.722347), Transform3D(-1.2048873, 0, -3.1506355, 0, 3.3731673, 0, 3.1506355, 0, -1.2048873, -58.255592, -0.25400987, 28.124962), Transform3D(2.792226, 0, 1.76308, 0, 3.3022685, 0, -1.76308, 0, 2.792226, -53.686096, -0.6373476, 55.374943), Transform3D(-3.2699265, 0, 0.8545433, 0, 3.379743, 0, -0.8545433, 0, -3.2699265, -35.132854, 0.45540312, 62.74074), Transform3D(-1.5777806, 0, -2.8184192, 0, 3.2299967, 0, 2.8184192, 0, -1.5777806, -39.300835, -0.5151009, 30.715008), Transform3D(1.0145175, 0, 2.6854393, 0, 2.8706846, 0, -2.6854393, 0, 1.0145175, 65.87592, -1.0058465, -21.431776), Transform3D(-3.2893465, 0, -0.76366657, 0, 3.376831, 0, 0.76366657, 0, -3.2893465, 51.524044, -0.072340034, -22.58906), Transform3D(0.097305454, 0, 3.274618, 0, 3.2760632, 0, -3.274618, 0, 0.097305454, 51.87868, 0.26022312, -4.3321724), Transform3D(-1.1074294, 0, -2.5989377, 0, 2.8250446, 0, 2.5989377, 0, -1.1074294, -17.525257, -0.41947964, 38.351223), Transform3D(-2.9652607, 0, -0.21915886, 0, 2.9733486, 0, 0.21915886, 0, -2.9652607, 16.918936, 0.097808264, 30.587627), Transform3D(-1.4798762, 0, -2.181063, 0, 2.6357293, 0, 2.181063, 0, -1.4798762, -15.7700615, -0.7355592, 24.784298), Transform3D(-0.1574232, 0, 2.8710384, 0, 2.8753512, 0, -2.8710384, 0, -0.1574232, 17.478033, 0.31872863, 42.002983), Transform3D(1.199748, 0, 2.2452517, 0, 2.5456924, 0, -2.2452517, 0, 1.199748, 41.87433, 2.6575854, -82.66383), Transform3D(-0.6945737, 0, -3.1277862, 0, 3.2039785, 0, 3.1277862, 0, -0.6945737, 36.648533, 0.76573753, -75.996765), Transform3D(-0.12124766, 0, -3.26069, 0, 3.2629435, 0, 3.26069, 0, -0.12124766, -84.40201, 6.9043913, -61.781048), Transform3D(-2.084891, 0, -1.2465504, 0, 2.4291272, 0, 1.2465504, 0, -2.084891, -110.9214, 11.933926, -49.79696), Transform3D(-2.358856, 0, 0.42469493, 0, 2.3967826, 0, -0.42469493, 0, -2.358856, -87.60889, 2.538869, -14.854778), Transform3D(0.23859242, 0, -3.2923653, 0, 3.3009992, 0, 3.2923653, 0, 0.23859242, -94.79658, 4.718851, -33.73784), Transform3D(1.2059268, 0, -2.2750714, 0, 2.5749192, 0, 2.2750714, 0, 1.2059268, -13.864212, -0.27458715, -46.57091), Transform3D(2.0357828, 0, 2.284237, 0, 3.059763, 0, -2.284237, 0, 2.0357828, 1.8406808, 0.015849328, -55.433258), Transform3D(-2.170404, 0, -0.81813383, 0, 2.3194818, 0, 0.81813383, 0, -2.170404, 91.02576, 2.185404, -10.616355), Transform3D(2.3223884, 0, 0.019458283, 0, 2.32247, 0, -0.019458283, 0, 2.3223884, 111.32307, 9.657593, -9.1344595), Transform3D(1.0892793, 0, -2.6112952, 0, 2.8293803, 0, 2.6112952, 0, 1.0892793, 119.50113, 12.471308, -3.8037624), Transform3D(-2.4003758, 0, 0.82838327, 0, 2.5392957, 0, -0.82838327, 0, -2.4003758, 97.22095, 4.965226, -16.963154), Transform3D(2.6252253, 0, 0.75078934, 0, 2.7304747, 0, -0.75078934, 0, 2.6252253, 7.866771, 2.228951, -91.55667), Transform3D(3.0498297, 0, 0.928483, 0, 3.188031, 0, -0.928483, 0, 3.0498297, -18.418545, 12.528936, -124.91431), Transform3D(-1.8816075, 0, -2.1293075, 0, 2.8415484, 0, 2.1293075, 0, -1.8816075, 15.007592, 3.7297893, -94.99229), Transform3D(-0.00020463295, 0, 2.2487037, 0, 2.2487037, 0, -2.2487037, 0, -0.00020463295, 3.517181, 13.194513, -124.954185), Transform3D(-2.1518924, 0, -1.1651163, 0, 2.447067, 0, 1.1651163, 0, -2.1518924, -5.849931, 9.109604, -108.93372), Transform3D(-3.1096458, 0, 0.8634361, 0, 3.2272928, 0, -0.8634361, 0, -3.1096458, 32.7364, 0.21663429, -42.09567), Transform3D(2.6642191, 0, 0.33179545, 0, 2.6848001, 0, -0.33179545, 0, 2.6642191, 42.244373, 1.1642908, -27.720913), Transform3D(-1.6489786, 0, 1.5411829, 0, 2.2570722, 0, -1.5411829, 0, -1.6489786, 8.563376, 1.4063311, -31.985073), Transform3D(-2.9657276, 0, 0.24260132, 0, 2.9756336, 0, -0.24260132, 0, -2.9657276, 83.46174, 0.70895195, -12.533552), Transform3D(-0.5566518, 0, 2.401159, 0, 2.464838, 0, -2.401159, 0, -0.5566518, 73.87778, 0.74673724, -33.81512), Transform3D(-2.1013255, 0, 2.3717947, 0, 3.1687503, 0, -2.3717947, 0, -2.1013255, 69.33347, -0.76466036, -12.541315), Transform3D(-3.166507, 0, 0.15996921, 0, 3.170545, 0, -0.15996921, 0, -3.166507, 93.673325, 5.6908627, -33.005905), Transform3D(-2.72093, 0, -1.6109931, 0, 3.1620815, 0, 1.6109931, 0, -2.72093, -50.763783, 0.22468802, 15.427572), Transform3D(-2.568271, 0, 1.7376531, 0, 3.1008797, 0, -1.7376531, 0, -2.568271, 66.44451, -1.0282301, 5.128226), Transform3D(-2.7718272, 0, 0.56423044, 0, 2.8286715, 0, -0.56423044, 0, -2.7718272, -63.389153, 0.26590934, -19.523691), Transform3D(2.806297, 0, 1.2442098, 0, 3.0697494, 0, -1.2442098, 0, 2.806297, -23.038382, 1.071157, 73.53642), Transform3D(2.4413655, 0, -0.24543504, 0, 2.4536715, 0, 0.24543504, 0, 2.4413655, 112.73141, 14.317982, -51.55094), Transform3D(-0.32365975, 0, -2.748689, 0, 2.767679, 0, 2.748689, 0, -0.32365975, 2.3209603, 10.127225, -112.049706), Transform3D(-0.6325519, 0, -3.1563532, 0, 3.2191129, 0, 3.1563532, 0, -0.6325519, 94.464325, 8.990736, -52.544407), Transform3D(-1.6310066, 0, -2.7685444, 0, 3.213257, 0, 2.7685444, 0, -1.6310066, -95.6563, 8.744077, -57.167248), Transform3D(-0.39299688, 0, 2.8667703, 0, 2.8935823, 0, -2.8667703, 0, -0.39299688, 108.45252, 10.335992, -31.412897), Transform3D(1.1256778, 0, -1.6784297, 0, 2.0209594, 0, 1.6784297, 0, 1.1256778, -3.5740538, -0.08951586, -44.74898), Transform3D(-1.8864802, 0, 1.4279677, 0, 2.365988, 0, -1.4279677, 0, -1.8864802, -106.32752, 11.644089, -62.473045), Transform3D(2.3608077, 0, 0.1952144, 0, 2.368865, 0, -0.1952144, 0, 2.3608077, -4.7398515, 1.119343, -80.89886), Transform3D(-0.287862, 0, 2.1559467, 0, 2.1750793, 0, -2.1559467, 0, -0.287862, -116.23813, 12.920337, -29.41665), Transform3D(-0.16056699, 0, 2.3960624, 0, 2.4014363, 0, -2.3960624, 0, -0.16056699, -42.812504, 7.277817, -99.47583), Transform3D(2.3374827, 0, -1.665601, 0, 2.8702006, 0, 1.665601, 0, 2.3374827, -58.46999, 1.4754127, -58.023987), Transform3D(-1.8060751, 0, -1.119122, 0, 2.124698, 0, 1.119122, 0, -1.8060751, -88.7134, 12.440268, -81.15857), Transform3D(2.3789084, 0, -0.15070084, 0, 2.383677, 0, 0.15070084, 0, 2.3789084, 2.7410886, 1.3953575, -87.304695), Transform3D(-1.2960228, 0, -1.9796492, 0, 2.3661542, 0, 1.9796492, 0, -1.2960228, 26.355312, -0.33816943, -45.140896), Transform3D(2.7229912, 0, 0.4949595, 0, 2.7676103, 0, -0.4949595, 0, 2.7229912, -23.395365, 4.3612537, -92.04224), Transform3D(-1.6365795, 0, -1.6256702, 0, 2.3067718, 0, 1.6256702, 0, -1.6365795, -36.492825, 8.354825, -105.31319), Transform3D(1.3626121, 0, -2.312168, 0, 2.6838093, 0, 2.312168, 0, 1.3626121, 119.92218, 13.418746, -38.519836), Transform3D(0.6652249, 0, 2.9149501, 0, 2.9898927, 0, -2.9149501, 0, 0.6652249, 42.40948, 1.0609697, -20.794668), Transform3D(-0.7246643, 0, 2.6057637, 0, 2.704652, 0, -2.6057637, 0, -0.7246643, 64.33533, 3.0194852, -65.192566), Transform3D(-2.9145339, 0, 0.4338703, 0, 2.9466507, 0, -0.4338703, 0, -2.9145339, 86.14975, 10.410356, -76.7669), Transform3D(-2.2445073, 0, 0.47560984, 0, 2.2943447, 0, -0.47560984, 0, -2.2445073, -76.407295, 0.35658696, -21.502943), Transform3D(-2.7805336, 0, -1.7115617, 0, 3.2650898, 0, 1.7115617, 0, -2.7805336, -93.35786, 10.495147, -70.00007), Transform3D(-0.71984804, 0, 2.0201724, 0, 2.1445928, 0, -2.0201724, 0, -0.71984804, 40.41975, 0.7706972, -43.775257), Transform3D(1.5906718, 0, 2.8924448, 0, 3.3009806, 0, -2.8924448, 0, 1.5906718, 2.3128603, 0.33133247, -48.41506), Transform3D(0.18777286, 0, 2.951427, 0, 2.9573941, 0, -2.951427, 0, 0.18777286, -77.75923, 5.4795275, -62.622658), Transform3D(0.44158623, 0, -2.4131677, 0, 2.453238, 0, 2.4131677, 0, 0.44158623, 4.754108, -0.09910194, -78.215546), Transform3D(1.8338249, 0, 1.3454044, 0, 2.2744288, 0, -1.3454044, 0, 1.8338249, 77.764, 2.9507582, -51.50879), Transform3D(0.029424062, 0, 2.531116, 0, 2.5312872, 0, -2.531116, 0, 0.029424062, -58.60296, 7.5748606, -86.9343), Transform3D(-0.0059076515, 0, 2.8853476, 0, 2.8853536, 0, -2.8853476, 0, -0.0059076515, 48.169315, 0.34659645, -10.93297), Transform3D(3.20232, 0, 0.08356521, 0, 3.2034101, 0, -0.08356521, 0, 3.20232, 95.28657, 11.093697, -67.22406), Transform3D(-1.1240612, 0, -2.3405023, 0, 2.5964332, 0, 2.3405023, 0, -1.1240612, 107.65146, 11.748498, -43.24616), Transform3D(-2.8190193, 0, 1.7164961, 0, 3.3004892, 0, -1.7164961, 0, -2.8190193, -6.287942, 0.17624334, -66.69562), Transform3D(2.6004388, 0, 1.2092636, 0, 2.8678565, 0, -1.2092636, 0, 2.6004388, -66.45643, 13.420251, -105.70164), Transform3D(2.6132166, 0, -0.23440705, 0, 2.6237087, 0, 0.23440705, 0, 2.6132166, 26.654799, -0.6134182, -52.741108), Transform3D(-0.89048755, 0, 1.8273234, 0, 2.0327516, 0, -1.8273234, 0, -0.89048755, -33.17171, -0.967056, -36.18923), Transform3D(-2.756079, 0, 1.2567989, 0, 3.0291111, 0, -1.2567989, 0, -2.756079, -42.72352, 0.40876657, -49.01049), Transform3D(1.984586, 0, 0.29699314, 0, 2.0066855, 0, -0.29699314, 0, 1.984586, 64.05506, 1.3620701, -46.720078), Transform3D(-1.1783535, 0, 2.5638843, 0, 2.821705, 0, -2.5638843, 0, -1.1783535, -0.029190568, -0.0031173008, -62.54616), Transform3D(-0.47374552, 0, 2.9825666, 0, 3.0199568, 0, -2.9825666, 0, -0.47374552, 35.08052, 0.8126312, -30.365324), Transform3D(-0.8704916, 0, 2.3254132, 0, 2.4830027, 0, -2.3254132, 0, -0.8704916, 61.5022, 11.53586, -98.25834), Transform3D(-2.0092504, 0, 2.5001698, 0, 3.2074814, 0, -2.5001698, 0, -2.0092504, 74.15455, 4.3049903, -63.53436), Transform3D(2.8036258, 0, -0.428716, 0, 2.836215, 0, 0.428716, 0, 2.8036258, 50.528343, 6.981803, -90.843376), Transform3D(-2.194741, 0, 0.6868265, 0, 2.2996998, 0, -0.6868265, 0, -2.194741, -33.17957, -0.4328106, -29.286606), Transform3D(-0.6276609, 0, -2.573186, 0, 2.6486306, 0, 2.573186, 0, -0.6276609, 49.96944, 12.342303, -108.88603), Transform3D(2.8227136, 0, 0.42554194, 0, 2.85461, 0, -0.42554194, 0, 2.8227136, -33.87731, -0.5484778, -54.061947), Transform3D(-2.0997703, 0, 1.4731867, 0, 2.5650175, 0, -1.4731867, 0, -2.0997703, 21.05666, -0.90600455, -77.27939), Transform3D(-2.7050562, 0, -1.1750238, 0, 2.9492388, 0, 1.1750238, 0, -2.7050562, 86.647095, 5.35986, -50.572662), Transform3D(1.7193334, 0, -1.1151637, 0, 2.0493164, 0, 1.1151637, 0, 1.7193334, 19.090567, 0.12990467, -44.079243), Transform3D(0.68182945, 0, 2.5328956, 0, 2.6230614, 0, -2.5328956, 0, 0.68182945, -75.68575, 9.5756035, -81.99836), Transform3D(-0.3208134, 0, 3.1745558, 0, 3.1907248, 0, -3.1745558, 0, -0.3208134, 60.003883, -0.46914917, -26.679407), Transform3D(3.1509225, 0, -0.8179474, 0, 3.2553573, 0, 0.8179474, 0, 3.1509225, -84.922554, 0.9987508, -26.257093), Transform3D(-1.232626, 0, -2.5460777, 0, 2.8287592, 0, 2.5460777, 0, -1.232626, -59.443752, 11.692112, -103.32322), Transform3D(-0.76276433, 0, 1.9667455, 0, 2.109478, 0, -1.9667455, 0, -0.76276433, -53.64133, 9.72194, -99.49855), Transform3D(-1.7509753, 0, -1.2525716, 0, 2.1528702, 0, 1.2525716, 0, -1.7509753, 88.52771, 4.8198957, -38.695824), Transform3D(2.4957736, 0, -0.8025372, 0, 2.6216314, 0, 0.8025372, 0, 2.4957736, 77.8437, 9.316638, -78.98897), Transform3D(-2.22281, 0, -0.8708945, 0, 2.3873293, 0, 0.8708945, 0, -2.22281, 93.33464, 7.3108354, -44.108494), Transform3D(-1.5724006, 0, 2.727998, 0, 3.1487167, 0, -2.727998, 0, -1.5724006, -59.2446, 0.38968992, -14.180632), Transform3D(1.8228179, 0, 2.6480305, 0, 3.2147675, 0, -2.6480305, 0, 1.8228179, -43.930695, 0.50067955, -10.915786), Transform3D(1.5743192, 0, -1.6080023, 0, 2.2503672, 0, 1.6080023, 0, 1.5743192, -24.319956, 2.346688, -83.6865), Transform3D(-1.6398904, 0, -2.0204313, 0, 2.602188, 0, 2.0204313, 0, -1.6398904, 67.72086, 7.7393813, -81.347305), Transform3D(-1.1769753, 0, 2.7506208, 0, 2.9918532, 0, -2.7506208, 0, -1.1769753, 30.41718, 0.27001992, -36.022465), Transform3D(1.7310936, 0, -2.568816, 0, 3.0976605, 0, 2.568816, 0, 1.7310936, -82.41508, 11.780572, -84.74461), Transform3D(2.4426303, 0, -0.030429898, 0, 2.4428198, 0, 0.030429898, 0, 2.4426303, -81.687515, 2.3171964, -44.671062), Transform3D(-2.1395602, 0, -1.618283, 0, 2.68264, 0, 1.618283, 0, -2.1395602, -21.312742, -0.6590348, -7.834571), Transform3D(-1.83175, 0, 1.1492062, 0, 2.1624022, 0, -1.1492062, 0, -1.83175, 26.49127, 0.4434651, -4.1640987), Transform3D(-2.1230893, 0, 0.5169062, 0, 2.1851087, 0, -0.5169062, 0, -2.1230893, -17.4313, -0.14737108, 1.8484305), Transform3D(1.6775421, 0, -2.0001972, 0, 2.6105433, 0, 2.0001972, 0, 1.6775421, 11.133212, 0.24185845, -10.684095), Transform3D(-1.0421839, 0, 1.7502974, 0, 2.0370784, 0, -1.7502974, 0, -1.0421839, 18.1492, 1.0204084, 11.425826), Transform3D(0.690489, 0, -1.4908134, 0, 1.6429546, 0, 1.4908134, 0, 0.690489, 12.304535, 0.37937683, 7.799913), Transform3D(-1.1354358, 0, -1.242679, 0, 1.68329, 0, 1.242679, 0, -1.1354358, 21.414135, 0.35798106, 3.8786604), Transform3D(-0.9931882, 0, -2.2462943, 0, 2.4560661, 0, 2.2462943, 0, -0.9931882, -24.929785, -0.556243, -15.378059), Transform3D(-1.1405733, 0, -1.5837843, 0, 1.9517376, 0, 1.5837843, 0, -1.1405733, -4.554492, -0.18647924, -13.057756), Transform3D(2.5512211, 0, 0.5008995, 0, 2.5999289, 0, -0.5008995, 0, 2.5512211, 20.081074, 1.356513, -21.335852), Transform3D(-0.13896489, 0, -1.966495, 0, 1.971399, 0, 1.966495, 0, -0.13896489, 10.763048, 0.81259876, -24.57682), Transform3D(2.942168, 0, 0.09025032, 0, 2.943552, 0, -0.09025032, 0, 2.942168, -65.02582, 12.333593, 103.795105), Transform3D(2.0638933, 0, -1.5134099, 0, 2.5593095, 0, 1.5134099, 0, 2.0638933, 50.371693, 14.259861, 114.3487), Transform3D(-1.6612821, 0, -1.8087068, 0, 2.455866, 0, 1.8087068, 0, -1.6612821, -70.661964, 12.588678, 101.779686), Transform3D(2.3728905, 0, -2.1939545, 0, 3.2317247, 0, 2.1939545, 0, 2.3728905, -109.56299, 12.504822, 46.669926), Transform3D(-2.4020765, 0, -2.251073, 0, 3.2920055, 0, 2.251073, 0, -2.4020765, -60.545155, 8.237844, 90.91707), Transform3D(-2.1119854, 0, 2.0885377, 0, 2.9702647, 0, -2.0885377, 0, -2.1119854, -90.48908, 13.473115, 85.31013), Transform3D(1.7916646, 0, 2.7661517, 0, 3.295703, 0, -2.7661517, 0, 1.7916646, -88.36519, 5.730637, 43.742634), Transform3D(1.9737605, 0, 1.7238086, 0, 2.6205432, 0, -1.7238086, 0, 1.9737605, 21.37191, 6.7436767, -102.52678), Transform3D(2.139537, 0, -0.7652114, 0, 2.2722604, 0, 0.7652114, 0, 2.139537, -98.45644, 6.3837786, -20.599825), Transform3D(-0.7426964, 0, 2.928826, 0, 3.021526, 0, -2.928826, 0, -0.7426964, -41.833714, 7.120252, 98.300766), Transform3D(2.034951, 0, -1.8603735, 0, 2.7571752, 0, 1.8603735, 0, 2.034951, 105.810776, 10.205611, 32.8497), Transform3D(-1.701531, 0, -1.5080142, 0, 2.2736127, 0, 1.5080142, 0, -1.701531, 69.36482, 7.5573015, 80.59634), Transform3D(1.883232, 0, 1.2509218, 0, 2.2608335, 0, -1.2509218, 0, 1.883232, -39.63191, 4.2578588, 90.585846), Transform3D(-2.6304538, 0, -0.09710251, 0, 2.6322453, 0, 0.09710251, 0, -2.6304538, -90.21294, 12.3080845, 73.24326), Transform3D(-0.6510929, 0, -2.788585, 0, 2.8635864, 0, 2.788585, 0, -0.6510929, -31.701063, 5.1828732, -96.687126), Transform3D(1.8752112, 0, 2.7075665, 0, 3.293529, 0, -2.7075665, 0, 1.8752112, -2.526407, 10.249651, 110.216415), Transform3D(2.5966077, 0, 1.87358, 0, 3.2019796, 0, -1.87358, 0, 2.5966077, 119.64805, 12.608993, -22.81693), Transform3D(2.1998806, 0, 0.6573714, 0, 2.295999, 0, -0.6573714, 0, 2.1998806, -27.649834, 12.794142, 117.11116), Transform3D(2.0896327, 0, 0.69951975, 0, 2.203609, 0, -0.69951975, 0, 2.0896327, 85.108864, 6.225628, -57.11394), Transform3D(-0.6281357, 0, 2.6999977, 0, 2.7721007, 0, -2.6999977, 0, -0.6281357, 103.768486, 14.131591, -69.14669), Transform3D(0.4984329, 0, 2.1746643, 0, 2.2310536, 0, -2.1746643, 0, 0.4984329, -15.206593, 9.337757, 106.93331), Transform3D(2.1143951, 0, -0.90917957, 0, 2.301581, 0, 0.90917957, 0, 2.1143951, -12.560962, 13.271214, 117.30822), Transform3D(-2.7992275, 0, 0.90546197, 0, 2.9420292, 0, -0.90546197, 0, -2.7992275, 21.091776, 11.643456, -114.464455), Transform3D(1.0147464, 0, -3.0098212, 0, 3.1762767, 0, 3.0098212, 0, 1.0147464, -122.41011, 12.023895, 21.631006), Transform3D(2.3163772, 0, 1.5810043, 0, 2.8044925, 0, -1.5810043, 0, 2.3163772, 78.53069, 12.710247, 92.46691), Transform3D(0.14366367, 0, 3.225015, 0, 3.2282133, 0, -3.225015, 0, 0.14366367, 86.057816, 10.590167, 75.06275), Transform3D(0.48990119, 0, -2.1549964, 0, 2.2099802, 0, 2.1549964, 0, 0.48990119, -107.90974, 8.921384, 19.793943), Transform3D(0.09950939, 0, -2.9460511, 0, 2.9477313, 0, 2.9460511, 0, 0.09950939, 18.41309, 9.286889, -108.50297), Transform3D(2.5709438, 0, -0.15108897, 0, 2.5753796, 0, 0.15108897, 0, 2.5709438, 72.01249, 12.1561165, 97.260704), Transform3D(1.3719983, 0, 3.012791, 0, 3.3104815, 0, -3.012791, 0, 1.3719983, 49.60143, 10.307222, -101.8283), Transform3D(1.0201261, 0, 2.4623804, 0, 2.6653283, 0, -2.4623804, 0, 1.0201261, 60.842075, 10.490278, 97.1538), Transform3D(-0.51185846, 0, -2.6112418, 0, 2.6609364, 0, 2.6112418, 0, -0.51185846, 66.935524, 9.280184, 89.13934), Transform3D(-2.6917148, 0, 0.70565933, 0, 2.7826755, 0, -0.70565933, 0, -2.6917148, 36.9838, 14.43223, 119.99358), Transform3D(-1.838609, 0, 2.8516471, 0, 3.3929892, 0, -2.8516471, 0, -1.838609, 43.795593, 4.5308514, -89.421005), Transform3D(-2.071116, 0, -2.5720103, 0, 3.3022354, 0, 2.5720103, 0, -2.071116, 114.25707, 12.786263, -40.12607), Transform3D(-0.06396226, 0, -2.7436907, 0, 2.7444363, 0, 2.7436907, 0, -0.06396226, 56.760128, 11.969023, 103.43151), Transform3D(1.6997675, 0, 2.1897562, 0, 2.7720463, 0, -2.1897562, 0, 1.6997675, -84.18998, 9.018998, -69.2699), Transform3D(-1.1394478, 0, 1.9524558, 0, 2.260625, 0, -1.9524558, 0, -1.1394478, 43.401516, 12.487478, -113.083916), Transform3D(2.3625484, 0, -1.9246331, 0, 3.0472689, 0, 1.9246331, 0, 2.3625484, 83.58567, 13.169231, 89.63637), Transform3D(2.6687036, 0, 0.70969635, 0, 2.7614574, 0, -0.70969635, 0, 2.6687036, -104.39683, 7.514298, 5.9768367), Transform3D(-1.7053617, 0, -2.6461186, 0, 3.1480474, 0, 2.6461186, 0, -1.7053617, -116.13038, 12.416036, -8.628639), Transform3D(3.26417, 0, 0.8345124, 0, 3.3691566, 0, -0.8345124, 0, 3.26417, 107.07327, 13.203159, 64.06032), Transform3D(0.5061626, 0, -2.474442, 0, 2.5256808, 0, 2.474442, 0, 0.5061626, 89.369644, 7.8673363, 56.558945), Transform3D(1.5469553, 0, 2.6150446, 0, 3.0383432, 0, -2.6150446, 0, 1.5469553, 76.21608, 8.565258, 77.78573), Transform3D(-0.21651265, 0, -2.238101, 0, 2.2485492, 0, 2.238101, 0, -0.21651265, 90.911255, 4.75939, 43.84431), Transform3D(2.0787153, 0, 1.9545126, 0, 2.8532748, 0, -1.9545126, 0, 2.0787153, -101.07253, 9.528578, 39.74655), Transform3D(2.1848192, 0, 0.99872065, 0, 2.402265, 0, -0.99872065, 0, 2.1848192, -20.41706, 5.7388005, 98.10083), Transform3D(2.9096155, 0, -0.7460403, 0, 3.0037374, 0, 0.7460403, 0, 2.9096155, 42.524414, 5.639689, 91.5479), Transform3D(0.5497098, 0, -2.7601302, 0, 2.8143382, 0, 2.7601302, 0, 0.5497098, -79.07064, 5.507847, 58.613304), Transform3D(1.0785818, 0, -2.0924828, 0, 2.3541076, 0, 2.0924828, 0, 1.0785818, 93.27036, 9.675833, -58.83048), Transform3D(-2.0412853, 0, 2.2252517, 0, 3.0197003, 0, -2.2252517, 0, -2.0412853, 36.51764, 5.418839, 92.64945), Transform3D(-2.1258485, 0, 2.267046, 0, 3.1078496, 0, -2.267046, 0, -2.1258485, 38.430183, 13.901929, 114.28005), Transform3D(0.59301054, 0, -2.9508371, 0, 3.009834, 0, 2.9508371, 0, 0.59301054, 60.903698, 8.838373, 91.62215), Transform3D(0.15564674, 0, 2.335996, 0, 2.3411756, 0, -2.335996, 0, 0.15564674, -71.25233, 11.713909, 95.47812), Transform3D(-1.7651758, 0, 2.7867053, 0, 3.2987227, 0, -2.7867053, 0, -1.7651758, 111.162415, 11.915229, 30.582233), Transform3D(2.6959536, 0, -1.2441161, 0, 2.9691734, 0, 1.2441161, 0, 2.6959536, 64.397606, 13.016881, 104.90395), Transform3D(1.6881412, 0, -1.9709737, 0, 2.5951028, 0, 1.9709737, 0, 1.6881412, -85.13473, 13.316232, -90.8969), Transform3D(-0.41389427, 0, -2.2162557, 0, 2.2545726, 0, 2.2162557, 0, -0.41389427, -53.920944, 4.887651, 84.93125), Transform3D(-2.3158033, 0, -0.89945805, 0, 2.484345, 0, 0.89945805, 0, -2.3158033, 59.967903, 14.190772, 110.17092), Transform3D(-2.197474, 0, 1.0093625, 0, 2.4182029, 0, -1.0093625, 0, -2.197474, 110.88584, 10.142345, -19.99897), Transform3D(-1.3035214, 0, 2.9161544, 0, 3.194233, 0, -2.9161544, 0, -1.3035214, 35.25971, 8.439211, 99.915665), Transform3D(3.0101318, 0, -0.9736953, 0, 3.1636965, 0, 0.9736953, 0, 3.0101318, 116.41383, 11.701904, -17.349651), Transform3D(-0.83114904, 0, 2.410587, 0, 2.5498507, 0, -2.410587, 0, -0.83114904, -116.16698, 11.477204, 2.0238762), Transform3D(0.69373584, 0, 2.2741716, 0, 2.3776302, 0, -2.2741716, 0, 0.69373584, 94.256004, 13.721882, 82.43394), Transform3D(3.0530322, 0, -0.012370915, 0, 3.0530572, 0, 0.012370915, 0, 3.0530322, -94.160835, 12.448892, 68.459076), Transform3D(2.1291063, 0, 0.81172675, 0, 2.2785947, 0, -0.81172675, 0, 2.1291063, -110.17674, 11.382149, -36.45226), Transform3D(1.2941912, 0, 2.8803463, 0, 3.1577406, 0, -2.8803463, 0, 1.2941912, -85.21027, 6.14228, 50.222076), Transform3D(-1.8252875, 0, 1.5450615, 0, 2.39142, 0, -1.5450615, 0, -1.8252875, 86.735634, 9.765938, 69.065674), Transform3D(-2.0976784, 0, -1.9233384, 0, 2.8459594, 0, 1.9233384, 0, -2.0976784, 2.5015216, 11.437468, 113.247284), Transform3D(-2.2305858, 0, -0.3050424, 0, 2.251347, 0, 0.3050424, 0, -2.2305858, -88.50732, 9.678366, 63.76738), Transform3D(-2.5435762, 0, -0.7654875, 0, 2.6562665, 0, 0.7654875, 0, -2.5435762, -4.3754587, 11.328937, -117.167595), Transform3D(1.4867653, 0, -2.7243328, 0, 3.1036205, 0, 2.7243328, 0, 1.4867653, -90.10087, 8.37788, 54.64491), Transform3D(-2.015399, 0, 2.603643, 0, 3.2925355, 0, -2.603643, 0, -2.015399, -113.43778, 12.843259, 40.216778), Transform3D(2.4370348, 0, 0.037304174, 0, 2.4373202, 0, -0.037304174, 0, 2.4370348, -2.9726574, 6.642707, 102.29814), Transform3D(2.812296, 0, -1.3524492, 0, 3.1205971, 0, 1.3524492, 0, 2.812296, -124.17444, 13.447761, -2.670596), Transform3D(2.3171089, 0, 1.9339464, 0, 3.0181355, 0, -1.9339464, 0, 2.3171089, -8.565702, 9.28605, 107.74382), Transform3D(-1.2702608, 0, 2.8864255, 0, 3.1535716, 0, -2.8864255, 0, -1.2702608, 23.341917, 5.646272, 97.8009), Transform3D(0.97505754, 0, -2.4402068, 0, 2.6278026, 0, 2.4402068, 0, 0.97505754, -110.765396, 10.0423155, 0.52259743), Transform3D(2.2901542, 0, -0.62207466, 0, 2.373138, 0, 0.62207466, 0, 2.2901542, 96.040436, 5.241613, 23.25989), Transform3D(1.7603587, 0, -2.6557963, 0, 3.1862385, 0, 2.6557963, 0, 1.7603587, 101.73946, 12.877286, 66.757904), Transform3D(2.9619412, 0, 0.86928225, 0, 3.0868669, 0, -0.86928225, 0, 2.9619412, 6.870985, 9.728665, 109.74598), Transform3D(-2.6357188, 0, -1.4954475, 0, 3.0304086, 0, 1.4954475, 0, -2.6357188, 54.152203, 9.291966, 97.09677), Transform3D(0.13113742, 0, -2.232457, 0, 2.2363052, 0, 2.232457, 0, 0.13113742, 122.67429, 14.382988, 28.147186), Transform3D(0.3930397, 0, -2.9097323, 0, 2.9361577, 0, 2.9097323, 0, 0.3930397, -91.81167, 6.6682687, -52.610962), Transform3D(1.0443932, 0, -2.4334702, 0, 2.648119, 0, 2.4334702, 0, 1.0443932, 28.869835, 4.935617, 94.079254), Transform3D(2.5221741, 0, 1.9565585, 0, 3.192097, 0, -1.9565585, 0, 2.5221741, 69.645546, 11.796207, -96.708374), Transform3D(1.7520216, 0, -2.8569121, 0, 3.351347, 0, 2.8569121, 0, 1.7520216, 116.79086, 12.940582, 34.43975), Transform3D(0.2899148, 0, 2.5134003, 0, 2.5300655, 0, -2.5134003, 0, 0.2899148, -57.574287, 4.285537, 79.62347), Transform3D(2.0438125, 0, -1.7155956, 0, 2.6684148, 0, 1.7155956, 0, 2.0438125, 98.23443, 6.9529514, -29.588905), Transform3D(-0.5044996, 0, -2.741983, 0, 2.7880082, 0, 2.741983, 0, -0.5044996, -67.35657, 8.125245, 83.36932), Transform3D(3.1701446, 0, 0.044554204, 0, 3.1704576, 0, -0.044554204, 0, 3.1701446, -67.140625, 7.1808205, -78.72827), Transform3D(-2.4141412, 0, 1.2196968, 0, 2.704762, 0, -1.2196968, 0, -2.4141412, -21.826973, 13.20174, 118.06364), Transform3D(-1.5863272, 0, 2.4999447, 0, 2.9607697, 0, -2.4999447, 0, -1.5863272, -100.70434, 7.6411376, 28.082375), Transform3D(1.9874573, 0, -1.6138544, 0, 2.5601783, 0, 1.6138544, 0, 1.9874573, 70.41439, 4.736918, 70.322136), Transform3D(0.88816184, 0, -2.6380584, 0, 2.783556, 0, 2.6380584, 0, 0.88816184, -30.380669, 9.85856, -109.97502), Transform3D(-2.1225038, 0, 1.5789407, 0, 2.6453876, 0, -1.5789407, 0, -2.1225038, -118.47232, 12.740867, -15.051337), Transform3D(-3.0984704, 0, -0.3124973, 0, 3.1141891, 0, 0.3124973, 0, -3.0984704, 95.28113, 7.1936407, 48.239334), Transform3D(0.7341063, 0, 2.1721027, 0, 2.2928023, 0, -2.1721027, 0, 0.7341063, -100.15469, 11.415283, -70.805725), Transform3D(2.2964678, 0, -1.9266618, 0, 2.9976308, 0, 1.9266618, 0, 2.2964678, 77.373474, 11.625339, -87.96813), Transform3D(-1.6573445, 0, 2.186311, 0, 2.7434916, 0, -2.186311, 0, -1.6573445, 33.739185, 10.962063, 107.29151), Transform3D(-2.7184527, 0, 1.0843451, 0, 2.926737, 0, -1.0843451, 0, -2.7184527, -85.465065, 12.569006, 82.56984), Transform3D(-0.20914088, 0, -2.3624003, 0, 2.3716397, 0, 2.3624003, 0, -0.20914088, -5.0880365, 14.706111, 122.48825), Transform3D(-2.3303993, 0, 0.1321626, 0, 2.3341439, 0, -0.1321626, 0, -2.3303993, -94.04975, 10.584978, 59.32956), Transform3D(-2.828924, 0, 0.113183215, 0, 2.8311872, 0, -0.113183215, 0, -2.828924, 118.87407, 12.403175, -11.503237), Transform3D(2.9122264, 0, 0.4707172, 0, 2.9500232, 0, -0.4707172, 0, 2.9122264, 110.50801, 13.068919, 52.67927), Transform3D(0.6006753, 0, -2.6080377, 0, 2.6763167, 0, 2.6080377, 0, 0.6006753, -32.699856, 6.205152, 96.89682)])
+gi_mode = 0
 
-[node name="FirC" type="Node3D" parent="Woods" unique_id=1232459129]
-script = ExtResource("40_o33c4")
-model = ExtResource("43_caool")
-far_model = ExtResource("44_vb0vb")
+[node name="FirC" type="Node3D" parent="Woods" unique_id=809470880]
+script = ExtResource("39_caool")
+model = ExtResource("43_6ouft")
+far_model = ExtResource("44_3bjwg")
+impostor = ExtResource("45_exlwm")
 trees = Array[Transform3D]([Transform3D(2.6027532, 0, -1.2143462, 0, 2.8721004, 0, 1.2143462, 0, 2.6027532, 43.21278, -0.7227294, 51.378662), Transform3D(-2.476633, 0, -0.21387118, 0, 2.4858506, 0, 0.21387118, 0, -2.476633, 45.517056, 0.41776672, 71.0542), Transform3D(0.8832084, 0, 2.2869031, 0, 2.4515266, 0, -2.2869031, 0, 0.8832084, -34.10736, -0.31267434, -43.630737), Transform3D(0.26805505, 0, -2.6311877, 0, 2.6448066, 0, 2.6311877, 0, 0.26805505, -24.464931, -0.7169519, -41.433624), Transform3D(2.6467137, 0, -1.2701544, 0, 2.9357088, 0, 1.2701544, 0, 2.6467137, -36.781803, 0.43460998, -19.455326), Transform3D(-1.9031348, 0, -1.6849896, 0, 2.5418718, 0, 1.6849896, 0, -1.9031348, -23.16527, 1.1684653, -76.53308), Transform3D(2.2371175, 0, 1.8975074, 0, 2.9334671, 0, -1.8975074, 0, 2.2371175, -31.234966, 0.09310713, -68.31837), Transform3D(-0.36622357, 0, -2.6698732, 0, 2.6948733, 0, 2.6698732, 0, -0.36622357, -43.380848, 1.4008799, -69.23426), Transform3D(-2.590006, 0, -1.780993, 0, 3.1432574, 0, 1.780993, 0, -2.590006, -41.052505, -0.37735695, 51.12928), Transform3D(-1.2708747, 0, 2.685122, 0, 2.9706907, 0, -2.685122, 0, -1.2708747, -38.039024, -0.38717407, 38.21296), Transform3D(-1.2161802, 0, -3.1043906, 0, 3.334117, 0, 3.1043906, 0, -1.2161802, -58.98734, -0.77355707, 45.49114), Transform3D(1.7139202, 0, 2.6929457, 0, 3.1920965, 0, -2.6929457, 0, 1.7139202, -49.03734, -1.1583759, 49.42001), Transform3D(-2.0993187, 0, -1.6711704, 0, 2.6832721, 0, 1.6711704, 0, -2.0993187, 78.34259, 2.1839497, -43.152645), Transform3D(-0.2278535, 0, 2.2595735, 0, 2.2710328, 0, -2.2595735, 0, -0.2278535, 54.146893, 0.13047819, -30.810686), Transform3D(-0.3307046, 0, -2.5977402, 0, 2.6187055, 0, 2.5977402, 0, -0.3307046, 37.30944, 1.3173299, -12.396166), Transform3D(-2.3685071, 0, 0.27421072, 0, 2.3843274, 0, -0.27421072, 0, -2.3685071, -12.768698, -0.025017995, 48.20098), Transform3D(1.9138805, 0, 2.1545162, 0, 2.8818185, 0, -2.1545162, 0, 1.9138805, 29.51703, 2.8963306, -89.13628), Transform3D(2.282322, 0, -0.12444856, 0, 2.2857125, 0, 0.12444856, 0, 2.282322, 28.779919, 0.6472546, -81.422676), Transform3D(-0.60627735, 0, 2.7424488, 0, 2.8086648, 0, -2.7424488, 0, -0.60627735, 34.119816, 0.41020963, -63.256363), Transform3D(1.3954023, 0, 3.0923722, 0, 3.3926263, 0, -3.0923722, 0, 1.3954023, 22.896994, -0.96602196, -70.89876), Transform3D(1.550754, 0, 1.9234567, 0, 2.4707334, 0, -1.9234567, 0, 1.550754, 41.189083, 0.89746284, -68.93308), Transform3D(1.0680462, 0, -2.0511072, 0, 2.3125231, 0, 2.0511072, 0, 1.0680462, 47.945515, 0.3672487, -60.699078), Transform3D(2.9243844, 0, -0.94552857, 0, 3.0734425, 0, 0.94552857, 0, 2.9243844, 37.67581, 3.6685486, -89.81604), Transform3D(-0.50004435, 0, 2.7046916, 0, 2.7505274, 0, -2.7046916, 0, -0.50004435, 22.837284, -0.5023308, -61.051617), Transform3D(2.490437, 0, 1.8620703, 0, 3.1095953, 0, -1.8620703, 0, 2.490437, -97.077896, 6.843335, -45.197838), Transform3D(-1.4499905, 0, -2.053024, 0, 2.51344, 0, 2.053024, 0, -1.4499905, -9.321081, -0.58570236, -53.53831), Transform3D(0.5355028, 0, -3.1547844, 0, 3.1999106, 0, 3.1547844, 0, 0.5355028, -2.1622758, 0.19187793, -35.608135), Transform3D(-0.38776878, 0, -2.523282, 0, 2.5529037, 0, 2.523282, 0, -0.38776878, 9.577727, 0.24941185, -49.83295), Transform3D(-1.5095932, 0, -2.1382718, 0, 2.6174564, 0, 2.1382718, 0, -1.5095932, 106.529594, 8.0459585, -3.1450903), Transform3D(-2.387591, 0, 0.69580245, 0, 2.486912, 0, -0.69580245, 0, -2.387591, 98.69132, 4.6322975, -7.9720798), Transform3D(0.3298788, 0, -2.7588155, 0, 2.7784677, 0, 2.7588155, 0, 0.3298788, 98.36009, 4.685049, 0.63578045), Transform3D(-0.76890063, 0, 2.2652566, 0, 2.3921947, 0, -2.2652566, 0, -0.76890063, 84.923676, 0.45024848, 0.021691442), Transform3D(-3.0406227, 0, 0.100779474, 0, 3.0422924, 0, -0.100779474, 0, -3.0406227, 112.62752, 11.345885, 5.6676664), Transform3D(-1.7332658, 0, 1.3971797, 0, 2.2262797, 0, -1.3971797, 0, -1.7332658, 20.829926, 0.8984265, -33.679367), Transform3D(-1.6761851, 0, -1.7964534, 0, 2.4569983, 0, 1.7964534, 0, -1.6761851, 94.49613, 4.9144235, -23.970226), Transform3D(-2.7033803, 0, -0.17763674, 0, 2.7092104, 0, 0.17763674, 0, -2.7033803, 82.481895, 1.9353902, -30.413612), Transform3D(-0.4475283, 0, -2.8337579, 0, 2.8688788, 0, 2.8337579, 0, -0.4475283, 78.67033, 0.5079379, -22.657362), Transform3D(0.76233035, 0, 2.7100303, 0, 2.8152108, 0, -2.7100303, 0, 0.76233035, 86.929886, 2.3433814, -21.70069), Transform3D(-2.7631476, 0, -0.5340439, 0, 2.8142827, 0, 0.5340439, 0, -2.7631476, 102.86578, 7.4890814, -22.5783), Transform3D(1.4492278, 0, 2.1634738, 0, 2.6040123, 0, -2.1634738, 0, 1.4492278, -34.91011, 0.15051374, -1.376407), Transform3D(0.049425688, 0, -2.8516366, 0, 2.8520648, 0, 2.8516366, 0, 0.049425688, 80.90677, -0.06048978, 19.754406), Transform3D(-0.7378081, 0, -2.7918053, 0, 2.8876526, 0, 2.7918053, 0, -0.7378081, -20.2509, -0.7618216, -20.060171), Transform3D(-0.7314144, 0, 1.961899, 0, 2.093804, 0, -1.961899, 0, -0.7314144, -47.034027, 0.77208096, -57.679726), Transform3D(-1.5324937, 0, -2.2200592, 0, 2.6976285, 0, 2.2200592, 0, -1.5324937, -46.933952, 0.56729376, -19.97465), Transform3D(-2.2332149, 0, -1.0483503, 0, 2.46704, 0, 1.0483503, 0, -2.2332149, 52.797073, 3.5149195, -77.462234), Transform3D(1.890615, 0, 2.6268494, 0, 3.2364738, 0, -2.6268494, 0, 1.890615, -59.448772, 0.8650006, -49.204834), Transform3D(2.6702867, 0, 1.6091774, 0, 3.1176724, 0, -1.6091774, 0, 2.6702867, -60.468796, 3.4110355, -66.08121), Transform3D(-1.1220725, 0, -1.788138, 0, 2.1110387, 0, 1.788138, 0, -1.1220725, -105.19373, 9.779413, -42.104813), Transform3D(2.665101, 0, -1.5951136, 0, 3.1059864, 0, 1.5951136, 0, 2.665101, 58.70522, 6.30239, -82.8126), Transform3D(2.3711789, 0, -1.4230484, 0, 2.7654214, 0, 1.4230484, 0, 2.3711789, 19.465452, -0.27557608, -55.358448), Transform3D(-0.13823727, 0, -2.613111, 0, 2.616765, 0, 2.613111, 0, -0.13823727, 97.32038, 13.291845, -77.05276), Transform3D(1.904247, 0, -0.83159316, 0, 2.0779085, 0, 0.83159316, 0, 1.904247, -26.32241, 11.383996, -115.29309), Transform3D(1.2139446, 0, -2.671096, 0, 2.9340103, 0, 2.671096, 0, 1.2139446, -52.81554, 11.729863, -109.27632), Transform3D(0.7931463, 0, -3.1350262, 0, 3.2338014, 0, 3.1350262, 0, 0.7931463, 12.586972, -0.31456536, -64.00495), Transform3D(-1.4789935, 0, -1.5914904, 0, 2.1726167, 0, 1.5914904, 0, -1.4789935, 37.20372, 9.570095, -105.908195), Transform3D(-1.829821, 0, 2.1064267, 0, 2.7902112, 0, -2.1064267, 0, -1.829821, 47.83746, 0.6437265, -48.608604), Transform3D(-2.609347, 0, -1.6058394, 0, 3.0638885, 0, 1.6058394, 0, -2.609347, -43.988403, 3.6389575, -82.47393), Transform3D(2.0351527, 0, -0.9577436, 0, 2.2492485, 0, 0.9577436, 0, 2.0351527, 76.08156, 12.405102, -94.732185), Transform3D(-1.3800446, 0, 1.7975726, 0, 2.2662282, 0, -1.7975726, 0, -1.3800446, -52.973587, 5.383746, -81.74833), Transform3D(-2.088077, 0, -0.79907095, 0, 2.2357504, 0, 0.79907095, 0, -2.088077, -59.01288, 0.9069963, -32.857624), Transform3D(-2.780784, 0, 0.26830396, 0, 2.7936976, 0, -0.26830396, 0, -2.780784, 105.11931, 12.673701, -52.42726), Transform3D(-1.0618277, 0, 3.218081, 0, 3.3887348, 0, -3.218081, 0, -1.0618277, -77.26795, 3.2910795, -54.125385), Transform3D(-2.4141636, 0, -0.21416862, 0, 2.4236448, 0, 0.21416862, 0, -2.4141636, 62.349472, -0.24658798, -34.72984), Transform3D(-2.9925678, 0, -1.3250607, 0, 3.2728043, 0, 1.3250607, 0, -2.9925678, 44.559452, 8.052632, -98.05698), Transform3D(0.9974481, 0, -2.4481354, 0, 2.6435335, 0, 2.4481354, 0, 0.9974481, -41.57332, 5.2229223, -91.75506), Transform3D(0.804703, 0, 2.063498, 0, 2.2148523, 0, -2.063498, 0, 0.804703, 9.345117, 11.319559, -114.47655), Transform3D(3.1409047, 0, -0.49358815, 0, 3.1794515, 0, 0.49358815, 0, 3.1409047, 48.923695, 0.84288186, -37.82456), Transform3D(0.35800174, 0, -3.0870857, 0, 3.1077747, 0, 3.0870857, 0, 0.35800174, -53.445957, 0.8593437, -42.657196), Transform3D(2.1104064, 0, 2.3938234, 0, 3.1912704, 0, -2.3938234, 0, 2.1104064, 75.26856, 6.4788475, -71.266106), Transform3D(1.8402035, 0, -2.3332741, 0, 2.9716187, 0, 2.3332741, 0, 1.8402035, -47.80613, 0.5504997, -27.103363), Transform3D(-2.350415, 0, -1.2906139, 0, 2.6814427, 0, 1.2906139, 0, -2.350415, -48.64124, 6.1838803, -88.91341), Transform3D(-1.054376, 0, 2.7736986, 0, 2.967341, 0, -2.7736986, 0, -1.054376, -69.83996, 2.5209224, -56.024662), Transform3D(-1.8719258, 0, -2.7152126, 0, 3.2979517, 0, 2.7152126, 0, -1.8719258, 102.82831, 12.591263, -60.325737), Transform3D(2.5419126, 0, 1.3863187, 0, 2.8953755, 0, -1.3863187, 0, 2.5419126, -14.122917, 2.5256078, -83.56408), Transform3D(-0.5710088, 0, 2.3143795, 0, 2.3837793, 0, -2.3143795, 0, -0.5710088, 54.4988, 1.05265, -48.76781), Transform3D(-2.8010917, 0, 1.7356378, 0, 3.2952318, 0, -1.7356378, 0, -2.8010917, -10.819, 5.4100475, -98.36727), Transform3D(1.3910991, 0, 2.509992, 0, 2.8697066, 0, -2.509992, 0, 1.3910991, -36.782948, 12.065737, -117.360634), Transform3D(2.92413, 0, 0.55078626, 0, 2.9755507, 0, -0.55078626, 0, 2.92413, 99.4544, 9.005579, -41.78887), Transform3D(-1.8826145, 0, -2.6089904, 0, 3.2173076, 0, 2.6089904, 0, -1.8826145, 70.84129, -0.56057656, -26.901524), Transform3D(-1.8153608, 0, 1.6236894, 0, 2.4355497, 0, -1.6236894, 0, -1.8153608, 28.042618, 8.555036, -105.49061), Transform3D(1.8864639, 0, -1.0146009, 0, 2.1419992, 0, 1.0146009, 0, 1.8864639, -88.60558, 4.2293, -44.837543), Transform3D(1.2947552, 0, 1.5592604, 0, 2.0267422, 0, -1.5592604, 0, 1.2947552, 57.04862, 0.5295676, -42.51551), Transform3D(2.1136703, 0, -1.3283533, 0, 2.4964225, 0, 1.3283533, 0, 2.1136703, 57.19787, -0.28006455, -14.858516), Transform3D(1.1414714, 0, -2.9776838, 0, 3.1889744, 0, 2.9776838, 0, 1.1414714, 62.20928, 12.96157, -107.33362), Transform3D(1.9902523, 0, -2.4873247, 0, 3.185575, 0, 2.4873247, 0, 1.9902523, -22.810236, 6.3157005, -99.69236), Transform3D(1.4121617, 0, 1.5202872, 0, 2.0749636, 0, -1.5202872, 0, 1.4121617, 54.468185, 10.14585, -97.86449), Transform3D(-2.9973748, 0, 0.15056649, 0, 3.001154, 0, -0.15056649, 0, -2.9973748, -76.52581, 0.59281945, -37.265327), Transform3D(1.1991533, 0, 2.3883102, 0, 2.672451, 0, -2.3883102, 0, 1.1991533, -67.24426, 0.027045121, -25.19603), Transform3D(2.3407161, 0, -2.1972833, 0, 3.2104526, 0, 2.1972833, 0, 2.3407161, -83.21668, 10.155144, -74.798), Transform3D(0.54068166, 0, -1.9669431, 0, 2.0399024, 0, 1.9669431, 0, 0.54068166, 38.357845, 13.337261, -116.848625), Transform3D(3.1109836, 0, 0.43613026, 0, 3.1414053, 0, -0.43613026, 0, 3.1109836, 84.83511, 7.570672, -65.24677), Transform3D(-0.93123865, 0, 3.1888626, 0, 3.322055, 0, -3.1888626, 0, -0.93123865, 9.893878, 7.873684, -105.37899), Transform3D(2.4223402, 0, 1.071735, 0, 2.648839, 0, -1.071735, 0, 2.4223402, -119.0908, 13.866325, -37.542583), Transform3D(-2.6599283, 0, 0.63432467, 0, 2.7345176, 0, -0.63432467, 0, -2.6599283, 68.49002, 5.8264136, -74.44997), Transform3D(-0.92029107, 0, 2.9660187, 0, 3.1055117, 0, -2.9660187, 0, -0.92029107, -39.0534, -0.53982824, -33.01374), Transform3D(2.2270882, 0, 1.247829, 0, 2.5528414, 0, -1.247829, 0, 2.2270882, -76.54759, 13.570475, -98.52684), Transform3D(0.24823645, 0, -3.2166097, 0, 3.226174, 0, 3.2166097, 0, 0.24823645, 86.43148, 12.088341, -84.6641), Transform3D(2.8053966, 0, -1.4251891, 0, 3.1466513, 0, 1.4251891, 0, 2.8053966, -38.810677, -0.04916774, -58.853294), Transform3D(-2.4592857, 0, -2.3294241, 0, 3.3873742, 0, 2.3294241, 0, -2.4592857, -28.909882, -0.52725977, -48.548664), Transform3D(0.15798214, 0, 2.866883, 0, 2.8712325, 0, -2.866883, 0, 0.15798214, -103.573326, 8.708023, -28.864466), Transform3D(-1.5628241, 0, 1.3891428, 0, 2.0909655, 0, -1.3891428, 0, -1.5628241, 10.701035, 0.7544423, -42.71905), Transform3D(1.5249819, 0, -1.5611168, 0, 2.1823509, 0, 1.5611168, 0, 1.5249819, 111.709175, 14.123511, -58.248238), Transform3D(3.1344595, 0, -0.22730641, 0, 3.1426907, 0, 0.22730641, 0, 3.1344595, 59.824963, 1.3273664, -55.786346), Transform3D(-0.5180737, 0, 2.254711, 0, 2.3134654, 0, -2.254711, 0, -0.5180737, 12.065692, 12.859369, -120.442635), Transform3D(-2.1057074, 0, -1.5080513, 0, 2.5900235, 0, 1.5080513, 0, -2.1057074, -72.07583, 7.547729, -76.05587), Transform3D(-2.5494976, 0, -1.4507941, 0, 2.933384, 0, 1.4507941, 0, -2.5494976, -53.16762, 1.201988, -22.772007), Transform3D(1.2347325, 0, 2.9600182, 0, 3.207222, 0, -2.9600182, 0, 1.2347325, -63.659225, 1.041188, -41.457397), Transform3D(-0.12434409, 0, 2.610621, 0, 2.6135805, 0, -2.610621, 0, -0.12434409, 56.401344, 2.276485, -69.64754), Transform3D(1.7893873, 0, -1.3328787, 0, 2.231249, 0, 1.3328787, 0, 1.7893873, -60.08637, 5.128857, -73.87157), Transform3D(-2.4135518, 0, -0.80288696, 0, 2.5435917, 0, 0.80288696, 0, -2.4135518, -60.544994, 9.68616, -94.66694), Transform3D(0.74564695, 0, -2.5394008, 0, 2.6466103, 0, 2.5394008, 0, 0.74564695, -69.38443, 5.3419023, -69.472855), Transform3D(0.16717032, 0, 3.0577903, 0, 3.0623565, 0, -3.0577903, 0, 0.16717032, 1.960005, 4.3270593, -97.04476), Transform3D(0.5382924, 0, -2.7891383, 0, 2.8406076, 0, 2.7891383, 0, 0.5382924, -24.17899, 9.169828, -108.08369), Transform3D(2.3502672, 0, 0.7706775, 0, 2.4733984, 0, -0.7706775, 0, 2.3502672, -73.74094, 0.14443313, -29.490742), Transform3D(2.46315, 0, 1.1385844, 0, 2.7135737, 0, -1.1385844, 0, 2.46315, -10.433719, 11.518147, -118.33604), Transform3D(-1.987486, 0, -0.26151976, 0, 2.004618, 0, 0.26151976, 0, -1.987486, 34.776127, 6.381067, -99.083626), Transform3D(2.745192, 0, 0.0844394, 0, 2.7464905, 0, -0.0844394, 0, 2.745192, -69.12773, 12.862202, -99.59511), Transform3D(-2.9722164, 0, -0.76903135, 0, 3.0700943, 0, 0.76903135, 0, -2.9722164, -11.468103, 0.905541, -73.20252), Transform3D(-2.3683865, 0, 0.46933588, 0, 2.414442, 0, -0.46933588, 0, -2.3683865, -105.68182, 11.026824, -55.459244), Transform3D(1.9377675, 0, 1.6172899, 0, 2.5239987, 0, -1.6172899, 0, 1.9377675, -29.019077, 7.1456027, -102.72695), Transform3D(2.7821462, 0, 0.58047557, 0, 2.8420572, 0, -0.58047557, 0, 2.7821462, 71.47479, 10.748611, -88.1502), Transform3D(-1.1811402, 0, -3.113666, 0, 3.3301663, 0, 3.113666, 0, -1.1811402, -61.508183, 13.183929, -109.92763), Transform3D(1.1679385, 0, -1.8078628, 0, 2.1523123, 0, 1.8078628, 0, 1.1679385, 14.555866, 0.068479314, -83.878555), Transform3D(-1.1991786, 0, -2.8197284, 0, 3.0641308, 0, 2.8197284, 0, -1.1991786, -18.34479, 0.5514858, -69.79524), Transform3D(0.2112778, 0, 2.8849022, 0, 2.8926284, 0, -2.8849022, 0, 0.2112778, 27.928078, -0.16651808, -65.71686), Transform3D(-2.0263274, 0, 1.0229304, 0, 2.2698874, 0, -1.0229304, 0, -2.0263274, 41.312843, 0.29086703, -59.489174), Transform3D(1.8405681, 0, 1.3601371, 0, 2.2885942, 0, -1.3601371, 0, 1.8405681, -49.914864, 0.8961147, -50.513657), Transform3D(-0.253372, 0, 2.45253, 0, 2.4655833, 0, -2.45253, 0, -0.253372, 118.655594, 12.865011, -31.404022), Transform3D(1.0084028, 0, -2.8646216, 0, 3.0369282, 0, 2.8646216, 0, 1.0084028, -5.7362404, 12.42304, -123.77867), Transform3D(1.5959866, 0, 0.7549464, 0, 1.765536, 0, -0.7549464, 0, 1.5959866, -10.376402, -0.9265345, -16.657055), Transform3D(1.7375041, 0, 2.0628784, 0, 2.6971073, 0, -2.0628784, 0, 1.7375041, -14.087002, -1.0750846, -10.551259), Transform3D(1.091897, 0, -1.6227033, 0, 1.9558643, 0, 1.6227033, 0, 1.091897, -22.293062, -0.5942095, 10.714527), Transform3D(0.5963265, 0, -2.4287436, 0, 2.50088, 0, 2.4287436, 0, 0.5963265, -27.571707, 0.11444704, -5.569624), Transform3D(2.3733368, 0, 1.3994931, 0, 2.7552328, 0, -1.3994931, 0, 2.3733368, -12.720553, -0.47413045, 8.113193), Transform3D(1.6186672, 0, -2.297261, 0, 2.8102477, 0, 2.297261, 0, 1.6186672, 46.851173, 8.295737, 96.817314), Transform3D(2.9087775, 0, -0.089152694, 0, 2.9101434, 0, 0.089152694, 0, 2.9087775, -42.6594, 12.173726, -116.89889), Transform3D(1.7981563, 0, 1.5824696, 0, 2.3953238, 0, -1.5824696, 0, 1.7981563, 90.91917, 4.266636, 37.248913), Transform3D(-1.7581186, 0, 1.6372102, 0, 2.402382, 0, -1.6372102, 0, -1.7581186, -92.82873, 6.3011727, 35.808327), Transform3D(3.3633227, 0, -0.49647546, 0, 3.3997688, 0, 0.49647546, 0, 3.3633227, 15.521639, 14.516008, 122.321266), Transform3D(0.8716131, 0, -2.1235456, 0, 2.295464, 0, 2.1235456, 0, 0.8716131, -9.787405, 5.000393, 97.62125), Transform3D(1.8649513, 0, 1.7424161, 0, 2.5522652, 0, -1.7424161, 0, 1.8649513, -106.73012, 14.032953, 62.8397), Transform3D(2.1581595, 0, -2.002858, 0, 2.9443321, 0, 2.002858, 0, 2.1581595, -111.30198, 11.452764, -25.467434), Transform3D(-0.88951606, 0, 3.0161045, 0, 3.1445389, 0, -3.0161045, 0, -0.88951606, 98.8935, 7.8240604, 43.115578), Transform3D(-0.32412696, 0, -2.947915, 0, 2.9656806, 0, 2.947915, 0, -0.32412696, 40.758892, 12.019077, 106.69594), Transform3D(-0.4145063, 0, -2.3885407, 0, 2.4242406, 0, 2.3885407, 0, -0.4145063, -73.20626, 8.954199, 80.432396), Transform3D(0.55778354, 0, -3.2907348, 0, 3.3376725, 0, 3.2907348, 0, 0.55778354, 7.504718, 6.958764, 103.71424), Transform3D(-2.3977, 0, -0.97358894, 0, 2.5878255, 0, 0.97358894, 0, -2.3977, -44.10256, 10.748059, -110.401306), Transform3D(1.4260418, 0, 1.865182, 0, 2.3478713, 0, -1.865182, 0, 1.4260418, 30.990017, 13.352128, -117.29497), Transform3D(-2.6306617, 0, 1.6328002, 0, 3.096194, 0, -1.6328002, 0, -2.6306617, -16.817963, 14.326741, 122.90148), Transform3D(-0.44848323, 0, 2.837821, 0, 2.8730412, 0, -2.837821, 0, -0.44848323, -70.02586, 5.050607, 69.89145), Transform3D(-1.4343351, 0, -1.7407895, 0, 2.2555854, 0, 1.7407895, 0, -1.4343351, 84.63804, 7.1864715, 60.585518), Transform3D(-1.6527675, 0, 2.0905435, 0, 2.6649601, 0, -2.0905435, 0, -1.6527675, -106.33241, 9.243154, -13.440451), Transform3D(1.5970697, 0, 2.1096354, 0, 2.6459768, 0, -2.1096354, 0, 1.5970697, -118.997665, 12.166058, 25.946728), Transform3D(1.887272, 0, -2.6040735, 0, 3.2160525, 0, 2.6040735, 0, 1.887272, 78.7641, 11.537933, 85.1384), Transform3D(0.3853707, 0, 2.427848, 0, 2.4582427, 0, -2.427848, 0, 0.3853707, -71.47414, 10.8037405, -89.750595), Transform3D(2.4157283, 0, -0.9222203, 0, 2.5857754, 0, 0.9222203, 0, 2.4157283, 51.289757, 13.492305, -114.29182), Transform3D(-2.4809515, 0, 0.51279217, 0, 2.5333922, 0, -0.51279217, 0, -2.4809515, 56.244465, 6.420184, 87.557556), Transform3D(0.48178694, 0, 3.2646353, 0, 3.2999945, 0, -3.2646353, 0, 0.48178694, 93.7458, 12.749475, 75.08119), Transform3D(-1.1785065, 0, 3.181289, 0, 3.392562, 0, -3.181289, 0, -1.1785065, 51.04031, 4.5476737, 85.38857), Transform3D(1.8828096, 0, 1.7113016, 0, 2.5443122, 0, -1.7113016, 0, 1.8828096, 107.151245, 12.047788, 47.857628), Transform3D(0.71848595, 0, 2.1331656, 0, 2.2509148, 0, -2.1331656, 0, 0.71848595, 99.813286, 6.6054244, 17.522594), Transform3D(2.7722678, 0, -0.5145581, 0, 2.8196168, 0, 0.5145581, 0, 2.7722678, -106.79008, 12.7262, 54.256687), Transform3D(-2.4152904, 0, -1.7394769, 0, 2.9764757, 0, 1.7394769, 0, -2.4152904, 99.0705, 6.9629455, 30.768064), Transform3D(-0.846366, 0, 2.6074352, 0, 2.7413597, 0, -2.6074352, 0, -0.846366, -39.324883, 10.055727, 107.332115), Transform3D(1.1889186, 0, -2.1969922, 0, 2.4980597, 0, 2.1969922, 0, 1.1889186, 27.270847, 12.969012, 115.40494), Transform3D(-2.514136, 0, -0.39998192, 0, 2.5457544, 0, 0.39998192, 0, -2.514136, -34.917957, 8.235294, 102.32567), Transform3D(-2.8801167, 0, 1.1320472, 0, 3.0946085, 0, -1.1320472, 0, -2.8801167, -82.88594, 4.347236, -53.67868), Transform3D(0.7262168, 0, -2.5122445, 0, 2.6151028, 0, 2.5122445, 0, 0.7262168, -98.16628, 5.5996537, -0.2951146), Transform3D(-2.6164505, 0, -0.35370424, 0, 2.64025, 0, 0.35370424, 0, -2.6164505, -79.950745, 8.3323, 71.88215), Transform3D(0.16294321, 0, -2.696331, 0, 2.7012498, 0, 2.696331, 0, 0.16294321, -55.9142, 8.3020935, 95.63719), Transform3D(-2.6735709, 0, 0.643175, 0, 2.7498465, 0, -0.643175, 0, -2.6735709, 28.995419, 8.17808, 101.79245), Transform3D(-2.219206, 0, 0.55011517, 0, 2.2863731, 0, -0.55011517, 0, -2.219206, -108.54067, 10.470114, 31.017008), Transform3D(-2.4510665, 0, -1.5959756, 0, 2.9248703, 0, 1.5959756, 0, -2.4510665, -119.379906, 11.810022, 7.596202), Transform3D(0.2145434, 0, 2.2199683, 0, 2.2303112, 0, -2.2199683, 0, 0.2145434, 77.73988, 5.6500974, 64.118004), Transform3D(-2.2047276, 0, -0.9702255, 0, 2.4087677, 0, 0.9702255, 0, -2.2047276, -95.80975, 9.955444, -64.943596), Transform3D(2.6779919, 0, -1.242005, 0, 2.9519854, 0, 1.242005, 0, 2.6779919, -113.17111, 10.568255, 8.798523), Transform3D(2.219915, 0, 1.7813493, 0, 2.8462656, 0, -1.7813493, 0, 2.219915, 100.639305, 6.441652, 9.885397), Transform3D(2.5126405, 0, 0.37416783, 0, 2.540347, 0, -0.37416783, 0, 2.5126405, -64.498146, 9.100488, -87.07366), Transform3D(-1.2241505, 0, 1.8433514, 0, 2.2128012, 0, -1.8433514, 0, -1.2241505, -84.99596, 11.555917, 77.054016), Transform3D(-1.7959425, 0, 1.8450378, 0, 2.574796, 0, -1.8450378, 0, -1.7959425, -51.18579, 12.150259, 112.5307), Transform3D(1.9669167, 0, 1.119198, 0, 2.2630434, 0, -1.119198, 0, 1.9669167, -106.059616, 8.575713, -3.6017807), Transform3D(-0.29094988, 0, 2.438747, 0, 2.456041, 0, -2.438747, 0, -0.29094988, -98.793175, 9.640221, 48.496513), Transform3D(-2.0840833, 0, -2.041684, 0, 2.9175122, 0, 2.041684, 0, -2.0840833, -57.56551, 10.760039, 103.41845), Transform3D(2.075304, 0, 0.78691274, 0, 2.219486, 0, -0.78691274, 0, 2.075304, -103.042206, 8.865037, -34.792973), Transform3D(-1.9002241, 0, 1.5196265, 0, 2.4331288, 0, -1.5196265, 0, -1.9002241, 102.38074, 11.386288, 55.663338), Transform3D(1.8209289, 0, -1.9884394, 0, 2.6962333, 0, 1.9884394, 0, 1.8209289, -108.10859, 11.368836, 38.370293), Transform3D(2.2085376, 0, 1.8776791, 0, 2.8988476, 0, -1.8776791, 0, 2.2085376, -4.078634, 4.966114, -98.44358), Transform3D(-0.27965245, 0, 2.8390858, 0, 2.8528256, 0, -2.8390858, 0, -0.27965245, -100.85374, 5.9539685, 10.493669), Transform3D(-1.7754892, 0, 2.8479624, 0, 3.3560767, 0, -2.8479624, 0, -1.7754892, 124.67653, 13.3505535, -6.5213947), Transform3D(3.012257, 0, -0.70420265, 0, 3.093476, 0, 0.70420265, 0, 3.012257, -77.212036, 12.627588, 91.711624), Transform3D(1.3706857, 0, 2.558899, 0, 2.9028852, 0, -2.558899, 0, 1.3706857, 110.32798, 11.474576, 22.477097), Transform3D(-0.60506797, 0, 2.5727723, 0, 2.642965, 0, -2.5727723, 0, -0.60506797, 65.201744, 10.499956, -92.6849), Transform3D(0.93509954, 0, 2.1276472, 0, 2.3240683, 0, -2.1276472, 0, 0.93509954, -77.173874, 8.240821, -73.10647), Transform3D(1.9912485, 0, 1.4824345, 0, 2.482475, 0, -1.4824345, 0, 1.9912485, 12.832911, 10.229213, 110.24329), Transform3D(-0.49572024, 0, -2.6155918, 0, 2.662153, 0, 2.6155918, 0, -0.49572024, 74.036285, 12.647487, -101.72865), Transform3D(-2.556915, 0, -1.5504037, 0, 2.990245, 0, 1.5504037, 0, -2.556915, -119.29543, 12.709689, -22.318436), Transform3D(2.9173193, 0, -0.14430031, 0, 2.9208858, 0, 0.14430031, 0, 2.9173193, -98.09249, 12.423764, 63.26578), Transform3D(1.471854, 0, 2.7165012, 0, 3.089617, 0, -2.7165012, 0, 1.471854, 22.082832, 10.011457, 108.940414), Transform3D(-1.3818315, 0, -2.4892273, 0, 2.847053, 0, 2.4892273, 0, -1.3818315, -50.211666, 12.830182, -114.853195), Transform3D(-0.17461757, 0, 3.3628516, 0, 3.367382, 0, -3.3628516, 0, -0.17461757, 21.485191, 14.088344, 120.608284), Transform3D(2.620983, 0, 0.8617976, 0, 2.7590299, 0, -0.8617976, 0, 2.620983, -104.274925, 9.750553, -49.348183), Transform3D(-2.2346756, 0, 1.0553879, 0, 2.4713597, 0, -1.0553879, 0, -2.2346756, -114.87332, 12.002586, 30.416204), Transform3D(1.4276707, 0, 2.8050117, 0, 3.147433, 0, -2.8050117, 0, 1.4276707, 114.1821, 12.53741, 14.695085), Transform3D(2.4481044, 0, 0.5956378, 0, 2.5195236, 0, -0.5956378, 0, 2.4481044, 85.13231, 12.684185, -92.27496), Transform3D(-0.4715735, 0, 2.318168, 0, 2.3656466, 0, -2.318168, 0, -0.4715735, -100.22323, 6.6680436, -5.5750422), Transform3D(-2.632599, 0, -0.20589258, 0, 2.640638, 0, 0.20589258, 0, -2.632599, -95.980705, 13.956925, 76.916626), Transform3D(-2.601698, 0, 1.1728388, 0, 2.8538365, 0, -1.1728388, 0, -2.601698, 100.43395, 10.604405, -47.285976), Transform3D(2.1239433, 0, 0.6729975, 0, 2.2280173, 0, -0.6729975, 0, 2.1239433, 66.7111, 12.433951, -101.49504), Transform3D(0.464046, 0, 2.7356474, 0, 2.7747264, 0, -2.7356474, 0, 0.464046, 115.580864, 13.249902, 20.20823), Transform3D(0.2647356, 0, 2.8878248, 0, 2.8999338, 0, -2.8878248, 0, 0.2647356, -64.76953, 10.48102, 96.379326), Transform3D(1.8624015, 0, 2.7002456, 0, 3.2802234, 0, -2.7002456, 0, 1.8624015, -116.69055, 11.126997, 20.161375), Transform3D(-1.3147498, 0, 2.6151316, 0, 2.9270258, 0, -2.6151316, 0, -1.3147498, 10.949912, 13.616632, 117.754845), Transform3D(-2.8120828, 0, -0.62208474, 0, 2.8800693, 0, 0.62208474, 0, -2.8120828, 50.04246, 6.3402553, 90.85397), Transform3D(3.0637827, 0, 1.1517916, 0, 3.2731311, 0, -1.1517916, 0, 3.0637827, 109.03483, 13.001854, 58.31497), Transform3D(1.0130664, 0, 3.1371, 0, 3.2966194, 0, -3.1371, 0, 1.0130664, 1.5491482, 13.88641, 119.44543), Transform3D(1.3820038, 0, -1.7547811, 0, 2.2336497, 0, 1.7547811, 0, 1.3820038, 87.99991, 12.740484, 83.227066), Transform3D(-1.5138655, 0, -2.8526933, 0, 3.2294965, 0, 2.8526933, 0, -1.5138655, 103.570526, 8.372353, 21.953936), Transform3D(-2.7978652, 0, -0.52328146, 0, 2.8463788, 0, 0.52328146, 0, -2.7978652, -34.276268, 11.946024, 114.57358), Transform3D(-3.2860515, 0, -0.603456, 0, 3.341002, 0, 0.603456, 0, -3.2860515, -65.62363, 5.4711, 75.79488), Transform3D(2.7193158, 0, 0.9320589, 0, 2.8746152, 0, -0.9320589, 0, 2.7193158, 93.77884, 11.539477, 67.421135), Transform3D(0.44762594, 0, -2.9607239, 0, 2.9943705, 0, 2.9607239, 0, 0.44762594, 92.0405, 11.557415, -75.053856), Transform3D(-2.326376, 0, -0.5603961, 0, 2.3929205, 0, 0.5603961, 0, -2.326376, 79.41454, 7.7945013, 71.36298), Transform3D(-0.98513156, 0, -2.16248, 0, 2.3763006, 0, 2.16248, 0, -0.98513156, -125.55409, 12.877332, 6.0502586), Transform3D(1.1240805, 0, 2.1918492, 0, 2.4632823, 0, -2.1918492, 0, 1.1240805, 53.99087, 6.1308904, -85.71278), Transform3D(0.8800226, 0, -2.3342855, 0, 2.49466, 0, 2.3342855, 0, 0.8800226, 82.946144, 5.225835, 55.22504), Transform3D(2.6858804, 0, 1.3784053, 0, 3.0189328, 0, -1.3784053, 0, 2.6858804, 18.2238, 12.353971, 115.08998), Transform3D(3.0220132, 0, 0.18147998, 0, 3.0274575, 0, -0.18147998, 0, 3.0220132, -20.505533, 11.256817, -113.975), Transform3D(-2.827112, 0, 0.9754343, 0, 2.9906578, 0, -0.9754343, 0, -2.827112, 103.178154, 6.9308786, 3.6664948)])
+gi_mode = 0
 
-[node name="YoungFirA" type="Node3D" parent="Woods" unique_id=606190197]
-script = ExtResource("40_o33c4")
-model = ExtResource("45_np478")
-far_model = ExtResource("46_rbivq")
+[node name="YoungFirA" type="Node3D" parent="Woods" unique_id=760898441]
+script = ExtResource("39_caool")
+model = ExtResource("46_neoge")
+far_model = ExtResource("47_3qk2f")
+impostor = ExtResource("48_7v1pd")
 trees = Array[Transform3D]([Transform3D(1.7224649, 0, -1.2223332, 0, 2.1121042, 0, 1.2223332, 0, 1.7224649, 14.154494, 6.4242983, -101.11866), Transform3D(-2.2378156, 0, -0.095783666, 0, 2.2398646, 0, 0.095783666, 0, -2.2378156, -28.50067, 0.1727393, 1.2322958), Transform3D(-1.4079612, 0, 1.678767, 0, 2.1910303, 0, -1.678767, 0, -1.4079612, 33.47815, 0.46626717, 40.322693), Transform3D(-0.66234136, 0, -1.9128139, 0, 2.0242414, 0, 1.9128139, 0, -0.66234136, -3.9298272, -0.22294052, -23.930275), Transform3D(-0.9544259, 0, 1.771499, 0, 2.0122468, 0, -1.771499, 0, -0.9544259, -14.6005945, 9.680889, -109.533646), Transform3D(-1.3123327, 0, -0.5678874, 0, 1.4299347, 0, 0.5678874, 0, -1.3123327, 102.53125, 6.2400494, -14.083958), Transform3D(1.2168845, 0, 0.85269624, 0, 1.4858999, 0, -0.85269624, 0, 1.2168845, 22.442863, 14.739319, -127.259766), Transform3D(1.225695, 0, -0.25387606, 0, 1.2517114, 0, 0.25387606, 0, 1.225695, 47.195736, 0.18057403, 3.1537936), Transform3D(-2.1575458, 0, 0.28588778, 0, 2.1764042, 0, -0.28588778, 0, -2.1575458, 83.30595, 2.9304893, -36.93377), Transform3D(-0.81939006, 0, -0.011118176, 0, 0.81946546, 0, 0.011118176, 0, -0.81939006, -8.019739, -0.4057435, -25.415922), Transform3D(-1.2347407, 0, -1.9376913, 0, 2.297658, 0, 1.9376913, 0, -1.2347407, 59.868782, 0.17556109, -39.10539), Transform3D(0.54160255, 0, -1.8650705, 0, 1.9421177, 0, 1.8650705, 0, 0.54160255, 77.6854, 6.258625, -67.98019), Transform3D(-1.7089175, 0, 0.6572119, 0, 1.830936, 0, -0.6572119, 0, -1.7089175, 120.26687, 13.8618965, 12.134933), Transform3D(0.5428823, 0, 2.1745634, 0, 2.2413049, 0, -2.1745634, 0, 0.5428823, 39.308395, 1.1701342, -36.61647), Transform3D(0.08972821, 0, -1.1578838, 0, 1.1613553, 0, 1.1578838, 0, 0.08972821, -21.582094, -0.23129737, 32.923874), Transform3D(1.5990309, 0, -1.4164003, 0, 2.136139, 0, 1.4164003, 0, 1.5990309, -45.07868, -0.06780798, 19.89247), Transform3D(-2.1611059, 0, -0.6604129, 0, 2.259762, 0, 0.6604129, 0, -2.1611059, -56.115646, -0.5885515, 32.84518), Transform3D(1.8795178, 0, 0.53045285, 0, 1.9529381, 0, -0.53045285, 0, 1.8795178, -39.93255, 0.30088854, -24.12732), Transform3D(-1.1455405, 0, 0.16755673, 0, 1.1577297, 0, -0.16755673, 0, -1.1455405, -45.945976, 0.7410409, -42.733456), Transform3D(-0.47397816, 0, 0.8325042, 0, 0.95797634, 0, -0.8325042, 0, -0.47397816, 25.63298, 0.54247606, 9.942921), Transform3D(-1.0557175, 0, 1.3174889, 0, 1.688288, 0, -1.3174889, 0, -1.0557175, -36.000725, 2.2835095, -79.512505), Transform3D(1.3780726, 0, 1.0035882, 0, 1.7047796, 0, -1.0035882, 0, 1.3780726, -54.763863, 0.8899368, -52.895447), Transform3D(-0.44485995, 0, 0.8512491, 0, 0.9604818, 0, -0.8512491, 0, -0.44485995, -58.84222, 1.0269982, -41.111847), Transform3D(0.9681031, 0, 1.2103794, 0, 1.5499167, 0, -1.2103794, 0, 0.9681031, 29.072107, 1.491407, -11.104299), Transform3D(-0.08599336, 0, -1.6675141, 0, 1.66973, 0, 1.6675141, 0, -0.08599336, 49.916065, 0.40091044, -56.499577), Transform3D(1.526661, 0, 0.6987355, 0, 1.6789654, 0, -0.6987355, 0, 1.526661, 17.887262, 0.63778067, 54.59097), Transform3D(-1.144791, 0, -1.3101012, 0, 1.7398021, 0, 1.3101012, 0, -1.144791, 7.666216, -0.43292522, -65.78323), Transform3D(0.75970304, 0, 0.47557336, 0, 0.8962805, 0, -0.47557336, 0, 0.75970304, -19.856773, 0.5150513, 49.557938), Transform3D(-0.23530754, 0, 1.8122481, 0, 1.8274608, 0, -1.8122481, 0, -0.23530754, 81.53025, -0.018143574, -4.238371), Transform3D(-1.5499754, 0, -0.50621516, 0, 1.6305451, 0, 0.50621516, 0, -1.5499754, 16.339073, 0.39007437, 3.2840042), Transform3D(-0.28512818, 0, 0.6558996, 0, 0.7151939, 0, -0.6558996, 0, -0.28512818, -20.92538, -0.018321171, 2.9069924), Transform3D(0.49561504, 0, -0.69731086, 0, 0.85549796, 0, 0.69731086, 0, 0.49561504, 22.000347, 0.7392905, 8.5246525), Transform3D(-0.77562964, 0, -1.1158586, 0, 1.3589487, 0, 1.1158586, 0, -0.77562964, -24.784876, 0.04330995, -0.33703685), Transform3D(-0.7296824, 0, -0.88965076, 0, 1.150615, 0, 0.88965076, 0, -0.7296824, -17.219105, -0.6974597, 15.442546), Transform3D(1.2372103, 0, -0.032470886, 0, 1.2376363, 0, 0.032470886, 0, 1.2372103, 9.1430235, 0.28462225, -15.931098), Transform3D(-0.73420405, 0, 0.33255044, 0, 0.80600584, 0, -0.33255044, 0, -0.73420405, -17.504263, -1.116503, -14.7993555)])
+gi_mode = 0
 
-[node name="YoungFirB" type="Node3D" parent="Woods" unique_id=875070942]
-script = ExtResource("40_o33c4")
-model = ExtResource("47_6ouft")
-far_model = ExtResource("48_3bjwg")
+[node name="YoungFirB" type="Node3D" parent="Woods" unique_id=294068608]
+script = ExtResource("39_caool")
+model = ExtResource("49_qx4rb")
+far_model = ExtResource("50_iu67k")
+impostor = ExtResource("51_fr64b")
 trees = Array[Transform3D]([Transform3D(1.3958933, 0, -1.0071272, 0, 1.7212853, 0, 1.0071272, 0, 1.3958933, 12.653208, 1.1624676, -35.94329), Transform3D(-0.2518868, 0, 1.3354827, 0, 1.3590294, 0, -1.3354827, 0, -0.2518868, -48.32022, 0.7569223, -13.604164), Transform3D(1.1021571, 0, -0.48042926, 0, 1.2023156, 0, 0.48042926, 0, 1.1021571, -14.772494, 12.276058, -119.950035), Transform3D(1.4126047, 0, 1.1219879, 0, 1.8039703, 0, -1.1219879, 0, 1.4126047, -56.93427, 1.1475567, -25.228664), Transform3D(-0.04795231, 0, 1.8881298, 0, 1.8887386, 0, -1.8881298, 0, -0.04795231, -28.48837, -0.49568588, -42.840076), Transform3D(1.5910718, 0, 0.01410379, 0, 1.5911343, 0, -0.01410379, 0, 1.5910718, 68.89043, -0.6815512, 0.39873707), Transform3D(0.37397605, 0, 1.1383597, 0, 1.1982157, 0, -1.1383597, 0, 0.37397605, -69.652275, 0.140072, -20.581015), Transform3D(-1.6420643, 0, -0.69297653, 0, 1.7822995, 0, 0.69297653, 0, -1.6420643, 12.336949, -0.063854, -52.768345), Transform3D(2.091372, 0, 0.375176, 0, 2.1247573, 0, -0.375176, 0, 2.091372, 15.813268, 0.37241304, -3.425064), Transform3D(0.43965784, 0, -0.8427331, 0, 0.95052516, 0, 0.8427331, 0, 0.43965784, 1.6498913, -0.2110856, -17.073023), Transform3D(-1.9541631, 0, 1.0754843, 0, 2.2305648, 0, -1.0754843, 0, -1.9541631, 32.731514, -0.56747305, 63.51693), Transform3D(-2.013132, 0, 1.0682229, 0, 2.2789912, 0, -1.0682229, 0, -2.013132, 25.628479, 0.60318005, 48.533306), Transform3D(0.15749964, 0, -2.0953526, 0, 2.1012635, 0, 2.0953526, 0, 0.15749964, -40.37595, 0.2045564, -62.647186), Transform3D(0.27850068, 0, 1.122566, 0, 1.1565971, 0, -1.122566, 0, 0.27850068, -113.339645, 12.526674, -43.674225), Transform3D(-0.6267363, 0, 0.6598444, 0, 0.9100511, 0, -0.6598444, 0, -0.6267363, 12.265302, 0.5739971, -18.127884), Transform3D(-0.81758875, 0, 0.44202685, 0, 0.9294295, 0, -0.44202685, 0, -0.81758875, -61.99041, -0.49762133, 35.955956), Transform3D(1.051614, 0, -0.69086754, 0, 1.2582488, 0, 0.69086754, 0, 1.051614, -24.77396, -0.5016336, -47.964592), Transform3D(-1.4122018, 0, 1.6913276, 0, 2.2033844, 0, -1.6913276, 0, -1.4122018, 23.5943, 2.917759, -91.374886), Transform3D(1.7428638, 0, 0.08933427, 0, 1.7451518, 0, -0.08933427, 0, 1.7428638, -17.181263, -0.38420624, -27.779203), Transform3D(1.5091739, 0, 1.6876411, 0, 2.2640092, 0, -1.6876411, 0, 1.5091739, 52.05682, -0.33045134, 5.338424), Transform3D(0.8870309, 0, -0.24746525, 0, 0.9209033, 0, 0.24746525, 0, 0.8870309, 22.537067, -0.22245637, -49.613567), Transform3D(0.04762699, 0, 2.187118, 0, 2.1876366, 0, -2.187118, 0, 0.04762699, 108.54784, 10.354395, 10.311238), Transform3D(-0.24570403, 0, 1.0625321, 0, 1.0905709, 0, -1.0625321, 0, -0.24570403, 27.058437, 10.871219, -110.93208), Transform3D(0.49214116, 0, -1.0032074, 0, 1.1174203, 0, 1.0032074, 0, 0.49214116, 54.821266, 0.91282064, 69.762085), Transform3D(0.90988505, 0, -0.87787753, 0, 1.2643416, 0, 0.87787753, 0, 0.90988505, -72.39743, 0.59472084, -36.057014), Transform3D(-0.6277836, 0, -1.5692436, 0, 1.6901591, 0, 1.5692436, 0, -0.6277836, -2.5879512, 1.8889921, -86.70674), Transform3D(-1.0647144, 0, -0.7383701, 0, 1.2956879, 0, 0.7383701, 0, -1.0647144, 5.537679, 1.0317178, -39.095654), Transform3D(-0.034606773, 0, 2.0809596, 0, 2.0812473, 0, -2.0809596, 0, -0.034606773, -20.286068, -0.4902284, -57.75638), Transform3D(-0.032667708, 0, 1.9102703, 0, 1.9105496, 0, -1.9102703, 0, -0.032667708, -54.418453, 6.9652257, -88.08581), Transform3D(1.2476097, 0, 0.46279064, 0, 1.3306785, 0, -0.46279064, 0, 1.2476097, -37.943207, -0.1309244, -42.021652), Transform3D(-1.0079715, 0, -0.42479223, 0, 1.0938259, 0, 0.42479223, 0, -1.0079715, -12.01628, -0.26752785, -5.779874), Transform3D(-0.19707456, 0, -1.7192947, 0, 1.7305527, 0, 1.7192947, 0, -0.19707456, -11.594758, -0.12953018, 3.233222), Transform3D(-0.75323683, 0, 1.2971762, 0, 1.5000106, 0, -1.2971762, 0, -0.75323683, 5.5616546, 0.060892217, -14.695173)])
+gi_mode = 0
 
-[node name="YoungFirC" type="Node3D" parent="Woods" unique_id=1668908741]
-script = ExtResource("40_o33c4")
-model = ExtResource("49_exlwm")
-far_model = ExtResource("50_neoge")
+[node name="YoungFirC" type="Node3D" parent="Woods" unique_id=1563224953]
+script = ExtResource("39_caool")
+model = ExtResource("52_gcr2e")
+far_model = ExtResource("53_fn3j2")
+impostor = ExtResource("54_i2yc7")
 trees = Array[Transform3D]([Transform3D(-1.7960898, 0, -0.8166214, 0, 1.9730203, 0, 0.8166214, 0, -1.7960898, -10.655523, -0.45919284, -28.48024), Transform3D(1.0629551, 0, -0.35904515, 0, 1.1219568, 0, 0.35904515, 0, 1.0629551, 51.89714, 0.80388486, -40.927166), Transform3D(1.6438991, 0, -0.20223308, 0, 1.6562917, 0, 0.20223308, 0, 1.6438991, -12.673726, -0.36719576, 15.017728), Transform3D(1.8937049, 0, -1.0305336, 0, 2.1559494, 0, 1.0305336, 0, 1.8937049, 8.487545, -0.63098246, 57.666023), Transform3D(0.8811995, 0, 1.6406977, 0, 1.8623645, 0, -1.6406977, 0, 0.8811995, -14.429973, 3.9756465, -89.911766), Transform3D(0.9612783, 0, 0.47540617, 0, 1.0724118, 0, -0.47540617, 0, 0.9612783, -35.735203, 3.860709, -90.365974), Transform3D(-0.88372976, 0, -0.6891199, 0, 1.1206536, 0, 0.6891199, 0, -0.88372976, 33.958977, 0.021850979, 10.00415), Transform3D(1.7180878, 0, 1.0123996, 0, 1.9941862, 0, -1.0123996, 0, 1.7180878, 101.1438, 8.718608, -37.74464), Transform3D(-2.2010098, 0, -0.21945, 0, 2.2119226, 0, 0.21945, 0, -2.2010098, 44.996517, -0.8004701, 21.023401), Transform3D(-1.9500343, 0, -0.17248012, 0, 1.9576473, 0, 0.17248012, 0, -1.9500343, 87.3663, 5.010645, -43.7756), Transform3D(1.5670238, 0, -0.182749, 0, 1.5776441, 0, 0.182749, 0, 1.5670238, 17.665535, 1.0377777, -29.097122), Transform3D(1.7076756, 0, -0.18314703, 0, 1.7174687, 0, 0.18314703, 0, 1.7076756, 0.29586935, 13.685305, -130.53517), Transform3D(0.7727928, 0, -1.813462, 0, 1.9712567, 0, 1.813462, 0, 0.7727928, 60.05481, 9.033958, -90.204956), Transform3D(-0.42337018, 0, -1.2929181, 0, 1.3604703, 0, 1.2929181, 0, -0.42337018, 56.779236, 0.22496492, 58.265873), Transform3D(-1.6003519, 0, -0.39529482, 0, 1.6484491, 0, 0.39529482, 0, -1.6003519, 55.33202, -0.33511674, -18.422766), Transform3D(0.85800606, 0, -1.4048564, 0, 1.6461458, 0, 1.4048564, 0, 0.85800606, -11.190609, -0.41237134, -37.934853), Transform3D(0.93642503, 0, -0.8695285, 0, 1.2778778, 0, 0.8695285, 0, 0.93642503, -9.511137, 2.723453, -85.31963), Transform3D(-0.5918614, 0, 0.99290377, 0, 1.1559229, 0, -0.99290377, 0, -0.5918614, 20.998648, 1.3264164, -12.308449), Transform3D(1.2495139, 0, 1.7230977, 0, 2.128462, 0, -1.7230977, 0, 1.2495139, -34.205532, -0.44128385, -48.748142), Transform3D(-0.39936337, 0, -2.0266016, 0, 2.065576, 0, 2.0266016, 0, -0.39936337, -2.0627222, 0.3202992, -30.59047), Transform3D(0.9088926, 0, -0.18331607, 0, 0.92719495, 0, 0.18331607, 0, 0.9088926, -22.18262, -0.31151843, -30.288792), Transform3D(0.111911416, 0, -0.77416396, 0, 0.78221095, 0, 0.77416396, 0, 0.111911416, 20.114237, 0.8810102, -6.406442), Transform3D(-0.059259642, 0, -1.3910826, 0, 1.3923442, 0, 1.3910826, 0, -0.059259642, -11.065176, -0.07654645, -0.7620199), Transform3D(-0.8295458, 0, -1.1166937, 0, 1.3910971, 0, 1.1166937, 0, -0.8295458, -7.6843557, -0.08251317, -7.1338105), Transform3D(0.21800594, 0, 1.5717546, 0, 1.5868015, 0, -1.5717546, 0, 0.21800594, 7.09563, -0.07934008, 3.9888718), Transform3D(1.0440519, 0, -0.95394313, 0, 1.4142319, 0, 0.95394313, 0, 1.0440519, 8.223875, -0.06916966, -5.218437), Transform3D(-0.33885646, 0, -0.9231789, 0, 0.9834038, 0, 0.9231789, 0, -0.33885646, -18.959103, -0.28530398, -1.8436782), Transform3D(0.408635, 0, 1.4853604, 0, 1.5405447, 0, -1.4853604, 0, 0.408635, 15.708912, 0.7710997, -11.825741), Transform3D(-1.6486062, 0, 0.6627386, 0, 1.77683, 0, -0.6627386, 0, -1.6486062, -8.064057, -0.09522537, 5.8949695), Transform3D(-1.5432731, 0, 0.4113712, 0, 1.5971594, 0, -0.4113712, 0, -1.5432731, -16.62848, -0.6389649, 11.511597), Transform3D(-0.85847616, 0, 0.072154306, 0, 0.86150306, 0, -0.072154306, 0, -0.85847616, 19.301992, 0.4464659, -0.072875425)])
+gi_mode = 0
 
-[node name="PostStack" type="Node" parent="." unique_id=1771141219 node_paths=PackedStringArray("camera", "sun")]
-script = ExtResource("51_3qk2f")
-preset = ExtResource("52_7v1pd")
-look = ExtResource("53_qx4rb")
+[node name="PostStack" type="Node" parent="." unique_id=1480783534 node_paths=PackedStringArray("camera", "sun")]
+script = ExtResource("55_r1s6w")
+preset = ExtResource("56_su70w")
+look = ExtResource("57_oythp")
 camera = NodePath("../Camera")
 sun = NodePath("../Sun")
 rays_offscreen_margin = 0.7
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=795629364]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1147876540]
 
-[node name="Help" type="Label" parent="Hud" unique_id=1700497045]
+[node name="Help" type="Label" parent="Hud" unique_id=13978564]
 unique_name_in_owner = true
 anchors_preset = 2
 anchor_top = 1.0
@@ -441,10 +476,10 @@ offset_top = -78.0
 offset_right = 900.0
 offset_bottom = -16.0
 grow_vertical = 0
-label_settings = SubResource("LabelSettings_fn3j2")
+label_settings = SubResource("LabelSettings_1nf7y")
 vertical_alignment = 2
 
-[node name="TuningPanel" type="CanvasLayer" parent="." unique_id=1502147821 node_paths=PackedStringArray("meadow")]
+[node name="TuningPanel" type="CanvasLayer" parent="." unique_id=560122907 node_paths=PackedStringArray("meadow")]
 layer = 2
-script = ExtResource("54_iu67k")
+script = ExtResource("58_0kovp")
 meadow = NodePath("..")

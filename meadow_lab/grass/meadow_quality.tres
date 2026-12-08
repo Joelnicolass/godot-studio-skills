@@ -6,7 +6,7 @@
 script = ExtResource("1_quality")
 resource_name = "meadow_quality"
 density = 40.0
-radius = 40.0
+radius = 32.0
 near_radius = 11.0
 far_density = 0.2
 cell_size = 16.0
@@ -14,3 +14,4 @@ tiers = 8
 min_blade_pixels = 1.0
 near_fade = 0.6
 cast_shadows = false
+lod_bias = 0.1

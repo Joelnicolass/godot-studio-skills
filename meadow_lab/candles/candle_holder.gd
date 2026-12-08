@@ -49,6 +49,13 @@ const FLAME_GROWTH := 1.6
 	set(value):
 		shadows = value
 		_light_now()
+## How the model and its flames take part in global illumination (GeometryInstance3D's gi_mode).
+## Static: SDFGI and baked GI build their light with them; a candle is thinner than SDFGI's
+## smallest cell and goes dark in it. Disabled: they are left out of it and still lit by it.
+@export var gi_mode := GeometryInstance3D.GI_MODE_STATIC:
+	set(value):
+		gi_mode = value
+		_gi_now()
 ## The render layer (1 to 20) of what casts the light's shadows, besides the candleholders: put on it
 ## what should (the meadow puts the clock). The rest, the ground and the woods, casts no candle
 ## shadow: at a candle's scale it would not show, and drawing it six times is what costs.
@@ -146,6 +153,7 @@ func _ready() -> void:
 		flames.append(at + Vector3(0.0, height * 0.4, 0.0))
 		_flame_height += height
 	_flames = flames.size()
+	_gi_now()
 	if _flames == 0:
 		return
 	for shape in find_children("*", "GeometryInstance3D", true, false):
@@ -263,6 +271,18 @@ func _make_sparks() -> void:
 	_sparks.visibility_aabb = AABB(Vector3(-3.0, -0.5, -3.0), Vector3(6.0, 4.0, 6.0))
 	_sparks.position = _middle + Vector3(0.0, _flame_height * 0.5, 0.0)
 	add_child(_sparks, false, Node.INTERNAL_MODE_BACK)
+
+
+# The model's shapes and the flames take gi_mode.
+func _gi_now() -> void:
+	if not is_inside_tree():
+		return
+	var shapes := find_children("*", "GeometryInstance3D", true, false)
+	for child in get_children(true):
+		if child is GeometryInstance3D:
+			shapes.append(child)
+	for shape in shapes:
+		(shape as GeometryInstance3D).gi_mode = gi_mode
 
 
 func _energy() -> float:
