@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://candles/candle_holder.gd" id="1_holder"]
+[ext_resource type="Material" path="res://candles/materials/wax.tres" id="2_wax"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wax"]
+material = ExtResource("2_wax")
+top_radius = 0.01
+bottom_radius = 0.011
+height = 0.12
+radial_segments = 12
+rings = 1
+
+[node name="HandCandle" type="Node3D"]
+editor_description = "One candle to hold: a stub of the candleholders' wax with its flame marker (Flame_0, the size of theirs). CandleHolder gives it its flame, its light and its sparks; its light is a fifth of a holder's, as it is held a hand from the doll's face."
+script = ExtResource("1_holder")
+light_energy = 0.12
+gi_mode = 0
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Wax" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("CylinderMesh_wax")
+
+[node name="Flame_0" type="Node3D" parent="Model"]
+transform = Transform3D(0.0238, 0, 0, 0, 0.0238, 0, 0, 0, 0.0238, 0, 0.09, 0)
