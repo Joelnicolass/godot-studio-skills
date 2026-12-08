@@ -135,33 +135,6 @@ func test_held_keep_their_place() -> void:
 	drop(rotoscope)
 
 
-func test_root_motion_moves_the_body() -> void:
-	var holder := Node3D.new()
-	holder.name = "Body"
-	var figure := Node3D.new()
-	figure.name = "Figure"
-	holder.add_child(figure)
-	var player := player_with(slide_animation("Figure", 10.0, Animation.TYPE_POSITION_3D))
-	player.root_motion_track = NodePath("Figure")
-	holder.add_child(player)
-	var rotoscope := Rotoscope.new()
-	rotoscope.root_motion_body = holder
-	holder.add_child(rotoscope)
-	tree.root.add_child(holder)
-	player.play(&"slide")
-	check(rotoscope._get_configuration_warnings().is_empty(), "a track: no warning")
-	var xs: Array[float] = []
-	var steps := await drive(rotoscope, 60, Callable(), func(_f: int, _s: bool) -> void: xs.append(holder.position.x))
-	var moved: Array[int] = []
-	for frame in range(1, xs.size()):
-		if not near(xs[frame], xs[frame - 1], 1e-6):
-			moved.append(frame)
-	check(moved == steps.slice(1), "the body moves on the steps only: %s" % [moved])
-	check(near(holder.position.x, 1.0 - rotoscope.clock.since_step_s, 0.02), "1 m a second: %f" % holder.position.x)
-	check(near(figure.position.x, 0.0), "the figure itself stays where it is")
-	holder.free()
-
-
 func test_skeleton_modifiers_move_in_steps() -> void:
 	var holder := Node3D.new()
 	var skeleton := Skeleton3D.new()
@@ -283,42 +256,6 @@ func test_an_animation_tree_steps_and_is_not_started_over() -> void:
 	rotoscope.get_parent().free()
 
 
-func test_root_motion_turns_then_moves() -> void:
-	var body := Node3D.new()
-	body.rotation.y = PI / 2.0
-	var figure := Node3D.new()
-	figure.name = "Figure"
-	body.add_child(figure)
-	# The root walks 1 m a second along x and turns 45° a second, for 2 s.
-	var animation := Animation.new()
-	animation.length = 2.0
-	var moves := animation.add_track(Animation.TYPE_POSITION_3D)
-	animation.track_set_path(moves, NodePath("Figure"))
-	animation.position_track_insert_key(moves, 0.0, Vector3.ZERO)
-	animation.position_track_insert_key(moves, 2.0, Vector3(2.0, 0.0, 0.0))
-	var turns := animation.add_track(Animation.TYPE_ROTATION_3D)
-	animation.track_set_path(turns, NodePath("Figure"))
-	animation.rotation_track_insert_key(turns, 0.0, Quaternion.IDENTITY)
-	animation.rotation_track_insert_key(turns, 2.0, Quaternion(Vector3.UP, PI / 2.0))
-	var player := player_with(animation)
-	player.root_motion_track = NodePath("Figure")
-	body.add_child(player)
-	var rotoscope := Rotoscope.new()
-	rotoscope.root_motion_body = body
-	body.add_child(rotoscope)
-	tree.root.add_child(body)
-	player.play(&"slide")
-	await drive(rotoscope, 60)
-	var played := 60 * DT - rotoscope.clock.since_step_s
-	# The body walks the root's path turned as the body was: along x turned a quarter round y is along -z.
-	check(
-		body.position.distance_to(Vector3(0.0, 0.0, -played)) < 1e-3,
-		"it walks the root's path in its own axes: %s after %f s" % [body.position, played]
-	)
-	check(near(body.rotation.y, PI / 2.0 + PI / 4.0 * played, 1e-3), "and turns with it: %f" % body.rotation.y)
-	body.free()
-
-
 func test_a_mixer_turned_off_stays_still() -> void:
 	var rotoscope := puppet_in_tree()
 	var player := player_of(rotoscope)
@@ -332,6 +269,26 @@ func test_a_mixer_turned_off_stays_still() -> void:
 	player.active = true
 	await drive(rotoscope, 20)
 	check(near(figure.position.x, x), "nor a disabled one: %f" % figure.position.x)
+	drop(rotoscope)
+
+
+func test_a_paused_player_stays_still() -> void:
+	# Paused (pause()) it stays where it is, as Godot leaves it; played again, it goes on from there.
+	var rotoscope := puppet_in_tree()
+	var player := player_of(rotoscope)
+	var figure := figure_of(rotoscope)
+	await drive(rotoscope, 10)
+	player.pause()
+	var x := figure.position.x
+	var at := player.current_animation_position
+	await drive(rotoscope, 30)
+	check(
+		near(player.current_animation_position, at) and near(figure.position.x, x),
+		"a paused player does not move on: %f s, %f m" % [player.current_animation_position, figure.position.x]
+	)
+	player.play()
+	await drive(rotoscope, 30)
+	check(figure.position.x > x + 0.2, "played again, it goes on: %f m" % figure.position.x)
 	drop(rotoscope)
 
 

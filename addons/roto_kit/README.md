@@ -67,7 +67,12 @@ func _on_pose(moved_s: float) -> void:
 - **Qué encuentra.** Con `mixers` vacío, cada AnimationMixer bajo su padre, pero no los que están bajo el padre de otro Rotoscope (una escena de personaje con su propio Rotoscope conserva el suyo). Con `skeletons` vacío, cada Skeleton3D bajo su padre que tiene un `SkeletonModifier3D`. Un mixer o un esqueleto que se agrega ahí después (un arma, una parte que aparece) también lo encuentra. Un Rotoscope que pasa a otro padre toma lo que hay bajo el nuevo.
 - **Esqueletos.** Su `modifier_callback_mode_process` también es Manual y hacen `advance(moved_s)` en los pasos, después de los mixers: un look-at, un IK o spring bones se mueven a pasos sobre la pose a pasos, por el tiempo de un paso entero de una vez. Godot también corre los modificadores, sin tiempo, cada vez que cambia la pose de un hueso: si el código o un mixer que el Rotoscope no lleva a pasos escriben huesos en cada frame, un IK o un look-at los siguen en cada frame.
 - **Nodos en `held`.** Cada uno sale del movimiento de su padre (`top_level`, interpolación de física apagada) y, en cada paso, vuelve a donde estaba bajo su padre; con la interpolación de física prendida, a donde se dibuja el padre. Apagado, vuelve a estar bajo su padre como antes. Un Node3D bajo un Node3D, o un Node2D bajo un Node2D. Mientras lo sostiene es `top_level`: una pista de animación o el código que escriben su propio transform escriben coordenadas globales.
-- **Root motion.** En cada paso, el primer mixer con un `root_motion_track` mueve `root_motion_body` por su root motion, como lo hace la documentación de Godot: el cuerpo primero gira y después se mueve por sus ejes ya girados (por los ejes propios del cuerpo con el `root_motion_local` del mixer), antes de los esqueletos y de los nodos en `held`. Godot pierde el root motion del avance que cruza el final de un clip que no se repite; a pasos, eso puede ser la caminata de un paso entero.
+- **Root motion.** En cada paso, el primer mixer con un `root_motion_track` gira `root_motion_body` como giró la raíz y lo mueve como se movió, antes de los esqueletos y de los nodos en `held`: la raíz conserva su lugar bajo el cuerpo, y el cuerpo recorre el camino propio del clip. Godot da la rotación de la raíz como está en las claves, con su rotación de reposo adentro, y su movimiento en los ejes del padre de la raíz; dos ajustes dicen cómo leerlos:
+  - `root_motion_rest`: **Rest** (por defecto) mide el giro desde la rotación en la que está la raíz, que el root motion no toca: la pose de un hueso (su reposo, salvo que el código lo haya posado) o la rotación propia de un nodo. La tienen los rigs exportados de un programa 3D y los hechos en Godot, también un hueso raíz girado en reposo. **None** toma las claves como el movimiento solo.
+  - `root_motion_axes`: **Parent** (por defecto) lee el movimiento en los ejes del esqueleto de la raíz (o de su hueso padre, o de su nodo padre), girados, escalados o espejados bajo el cuerpo como estén. El cuerpo tiene que estar arriba de la raíz, como cuando el modelo está bajo él; un aviso dice cuando no lo está, o cuando no se encuentra el nodo de la pista. **Body** lo lee en los ejes propios del cuerpo.
+  - None y Body juntos son la cuenta de la documentación de Godot: va bien para una raíz con claves sin rotación de reposo que solo gira alrededor del arriba del cuerpo, y en otro caso la saca de su camino (gatear hacia adelante sale como trepar).
+  - `root_motion_mover`: un Callable que recibe en cada paso el cuerpo, su giro (en sus propios ejes) y su movimiento (en el mundo), para moverlo a la manera del juego (un cuerpo que choca). Necesita `root_motion_body`. El movimiento va por los ejes como quedan una vez que el cuerpo giró, así que aplicá el giro tal como llega. Si se libera su objeto, el cuerpo ya no se mueve y un aviso lo dice.
+  - También lee el `root_motion_local` del mixer. Prendelo para un AnimationTree que mezcla clips con claves giradas entre sí, o para un clip en loop que gira: sin él, el movimiento mezclado de Godot sale corto (dos clips a 90°, mitad y mitad: 0,71 de la velocidad) y un loop que gira se corre un poco en cada vuelta. Godot pierde el root motion del avance que cruza el final de un clip que no se repite; a pasos, eso puede ser la caminata de un paso entero.
 - **Orden.** Da los pasos en su propio `_process`. La física corre antes en cada frame, así que un cuerpo movido en `_physics_process` se alcanza en el mismo frame; el código que mueve en `_process` al padre de un nodo en `held` tiene que correr antes (un `process_priority` más bajo que el del Rotoscope). Los Tweens corren después de todos los `_process`: al padre de un nodo en `held` movido por un Tween se lo alcanza un frame tarde, salvo que el Tween corra en la física (`set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)`).
 - **En el editor** no toma nada hasta **Preview in steps**: entonces lo que reproduce el panel Animación en un AnimationPlayer se mueve a pasos, con los modificadores de los esqueletos (ni `held` ni el root motion). Un AnimationTree se ve suave: el editor lo reproduce con un player propio. Antes de guardar le devuelve a cada mixer su modo y los vuelve a tomar después; apagado, devuelve todo. No se guarda nada de la vista previa; apagala antes de duplicar un mixer o de guardar como escena una rama con uno, que copiarían su modo Manual.
 
@@ -96,6 +101,9 @@ Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientra
 | `skeletons: Array[Skeleton3D]` | Los esqueletos cuyos modificadores lleva a pasos; vacío: cada uno con un `SkeletonModifier3D` bajo su padre |
 | `held: Array[Node]` | Visuales que guardan su lugar entre pasos (Node3D o Node2D) |
 | `root_motion_body: Node3D` | Lo mueve el root motion del primer mixer con un `root_motion_track`; vacío: el root motion es del juego |
+| `root_motion_rest: RootRest` | `REST` (por defecto: medido desde la rotación en la que está la raíz) o `NONE` (sus claves solas) |
+| `root_motion_axes: RootAxes` | `PARENT` (por defecto: el esqueleto o el nodo padre de la raíz, como está bajo el cuerpo) o `BODY` (los del cuerpo) |
+| `root_motion_mover: Callable` | `func(body, turn: Quaternion, motion: Vector3)` en cada paso, en vez de que el Rotoscope gire (en los ejes del cuerpo) y mueva (en el mundo) el cuerpo; necesita `root_motion_body` |
 | `rng_seed: int`, `rng: RandomNumberGenerator` | Su propio azar desde `rng_seed` (0: una semilla propia en cada corrida), o el del juego en `rng` (entonces `rng_seed` no lo toca; null: otra vez el propio) |
 | `clock: RotoClock` | El núcleo: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()`, `restart()` (el próximo frame da un paso, con el tiempo conservado). Leelo; los pasos, con el `step()` del nodo |
 | `signal stepped(moved_s)` | Un paso: todo avanzó `moved_s` |
@@ -104,7 +112,7 @@ Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientra
 | `is_stepping() -> bool` | En un árbol, prendido y corriendo (o en vista previa) |
 | `static stepper_of(node) -> Rotoscope` | El Rotoscope que lleva ahora a pasos un mixer o un esqueleto, o null |
 | `preview_in_editor: bool` | Solo en el editor: **Preview in steps** (no se guarda) |
-| Editor | La tira de las poses de los próximos dos segundos y lo que lleva a pasos (en el inspector); **Another take** para un ritmo al azar; avisos: sin ritmo, nada que llevar a pasos, un nodo en `held` que no puede sostener, un cuerpo sin root motion track |
+| Editor | La tira de las poses de los próximos dos segundos y lo que lleva a pasos (en el inspector); **Another take** para un ritmo al azar; avisos: sin ritmo, nada que llevar a pasos, un nodo en `held` que no puede sostener, un cuerpo sin root motion track, un root motion track cuyo nodo no se encuentra, un cuerpo que no está arriba de la raíz |
 
 ### `RotoBeat` (Resource)
 
@@ -127,7 +135,9 @@ Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientra
 | La cabeza que gira hacia el jugador, también a pasos | El `LookAtModifier3D` en su esqueleto: lo encuentra con el esqueleto |
 | Una malla bajo un cuerpo que mueve la física | `held = [Model]` |
 | Una caminata por root motion | `root_motion_track` en el mixer, `root_motion_body = el cuerpo` |
-| Root motion con colisiones | Dejá `root_motion_body` vacío; en `stepped`, leé `get_root_motion_position()` y `move_and_collide` |
+| Root motion con colisiones | `root_motion_mover = func(body, turn, motion): body.quaternion *= turn; body.move_and_collide(motion)` |
+| Root motion con claves como las espera la documentación de Godot (sin rotación de reposo, un giro solo alrededor del arriba del cuerpo) | `root_motion_rest = NONE`, `root_motion_axes = BODY` |
+| Root motion de una mezcla de clips, o de un clip en loop que gira | `root_motion_local = true` en el mixer |
 | Un material, una luz o partículas en los mismos pasos | `stepped.connect(...)` y avanzalos `moved_s` |
 | El tiempo de un shader a pasos, sin Rotoscope | `RotoClock.new(beat, rng)`; `if clock.tick(delta): time += clock.moved_s` |
 | Acción más rápida en unos, más lenta en dos | Cambiá `beat` en el juego (en unos mientras ataca) |
@@ -140,7 +150,7 @@ Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientra
 - **Partículas y sprites.** Un `AnimatedSprite2D`/`3D` ya dibuja por poses (la velocidad de sus SpriteFrames); un `GPUParticles` consigue un ritmo parejo con su propio `fixed_fps` e `interpolate` apagado. Para los mismos pasos exactos, movelos desde `stepped`.
 - **Animá suave.** Poné claves como siempre: llevar a pasos una animación suave da poses limpias. Una animación con claves en dos llevada a pasos en dos puede caer entre sus claves.
 - **La cámara sigue suave.** Una cámara a pasos parece un frame rate roto, no animación.
-- **Pausa.** El Rotoscope sigue su `process_mode`: en pausa, sus mixers también se frenan. Un mixer que tiene que correr en pausa no es uno para llevar a pasos.
+- **Pausa.** El Rotoscope sigue su `process_mode`: en pausa, sus mixers también se frenan. Un mixer que tiene que correr en pausa no es uno para llevar a pasos. Un AnimationPlayer en pausa con `pause()` (o detenido) queda quieto, como lo deja Godot.
 - **Red.** Los pasos son solo cómo se ve: cada cliente da los suyos. El estado del juego (posiciones, el tiempo de una animación) queda donde lo guarda el juego.
 - **Un servidor dedicado** no dibuja nada: dejá ahí el Rotoscope apagado (`enabled = false`) y las animaciones corren como siempre.
 
@@ -151,4 +161,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (44)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (42)`). Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).
+`ROTOKIT TESTS PASS (55)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).
