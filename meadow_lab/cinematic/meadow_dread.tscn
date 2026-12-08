@@ -12,7 +12,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("7_film")
 
-[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "shake", "lens", "clock", "overlays", "ambience", "strike", "thunder", "cut", "end")]
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "shake", "lens", "clock", "mist", "overlays", "ambience", "strike", "thunder", "cut", "end")]
 script = ExtResource("1_dread_scene")
 day = NodePath("Meadow/SkyDayCycle")
 weather = NodePath("Meadow/SkyWeather")
@@ -21,6 +21,7 @@ reveal = NodePath("DollReveal")
 shake = NodePath("CameraShake")
 lens = NodePath("LensJolt")
 clock = NodePath("Meadow/GrandfatherClock")
+mist = NodePath("Meadow/MistField3D")
 overlays = [NodePath("Meadow/Hud"), NodePath("Meadow/TuningPanel")]
 ambience = NodePath("Sounds/Ambience")
 strike = NodePath("Sounds/Strike")
@@ -29,6 +30,12 @@ cut = NodePath("Sounds/Cut")
 end = NodePath("Sounds/End")
 
 [node name="Meadow" parent="." instance=ExtResource("2_meadow")]
+
+[node name="MistField3D" parent="Meadow"]
+editor_description = "The meadow's mist, at its own height but thicker and more even: MeadowDread makes it climb as the strikes go on."
+density = 0.85
+coverage = 0.9
+breakup = 0.35
 
 [node name="HourDread" type="Node" parent="." node_paths=PackedStringArray("camera", "shake")]
 process_priority = -10
@@ -59,7 +66,7 @@ camera = NodePath("../Meadow/Camera")
 shake = NodePath("../CameraShake")
 doll = NodePath("../Doll")
 clock = NodePath("../Meadow/GrandfatherClock")
-hide = [NodePath("../Meadow/GrandfatherClock/Model"), NodePath("../Meadow/GrandfatherClock/ContactShadow")]
+hide = [NodePath("../Meadow/GrandfatherClock/Model"), NodePath("../Meadow/GrandfatherClock/ContactShadow"), NodePath("../Meadow/GrandfatherClock/MistStirrer3D")]
 clearing = NodePath("../Meadow/GrandfatherClock/GrassClear3D")
 grass = NodePath("../Meadow/GrassField3D")
 film = NodePath("../Film/Screen")

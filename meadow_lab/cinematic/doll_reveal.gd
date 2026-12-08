@@ -36,7 +36,7 @@ signal finished
 ## How long the black lasts (s).
 @export_range(0.0, 10.0, 0.1, "suffix:s") var black_s := 1.5
 ## Where the camera waits, from the clock, in the clock's axes (m): low on the ground.
-@export var camera_at := Vector3(0.0, 0.3, 2.4)
+@export var camera_at := Vector3(0.0, 0.45, 2.4)
 @export_range(10.0, 90.0, 0.5, "suffix:°") var view_fov := 40.0
 ## How near the doll's face comes to the camera before it laughs (m).
 @export_range(0.1, 3.0, 0.05, "suffix:m") var near_m := 0.6

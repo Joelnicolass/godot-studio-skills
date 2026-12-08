@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://cinematic/doll/doll_crawl.gd" id="1_crawl"]
 [ext_resource type="PackedScene" uid="uid://ynuwguh11yld" path="res://cinematic/doll/doll.blend" id="2_model"]
 [ext_resource type="Script" path="res://cinematic/rotoscope.gd" id="3_rotoscope"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="4_stirrer"]
+[ext_resource type="Resource" path="res://cinematic/doll/doll_push.tres" id="5_push"]
 
 [node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound")]
 script = ExtResource("1_crawl")
@@ -19,6 +21,13 @@ root_motion_track = NodePath("Rig/Skeleton3D:Root")
 script = ExtResource("3_rotoscope")
 mixers = [NodePath("../Model/AnimationPlayer")]
 root_motion_body = NodePath("..")
+
+[node name="MistStirrer3D" type="Node3D" parent="."]
+editor_description = "The doll is a body in the mist: it parts the mist where it crawls, heaps it at its sides and leaves eddies behind (doll_push.tres)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.05)
+script = ExtResource("4_stirrer")
+effect = ExtResource("5_push")
+min_speed = 0.05
 
 [node name="Laugh" type="AudioStreamPlayer3D" parent="."]
 editor_description = "The doll's laugh. Empty until the sound comes: give it a stream and it plays when the doll laughs."
