@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://clock/clock_hands.gd" id="1_hands"]
 [ext_resource type="PackedScene" uid="uid://b53ecgg3xde8p" path="res://clock/grandfather_clock.glb" id="2_model"]
+[ext_resource type="AudioStream" uid="uid://d2gy0d257b2w7" path="res://clock/clock_tick.wav" id="3_tick"]
 
 [sub_resource type="Gradient" id="Gradient_contact"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -15,10 +16,11 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[node name="GrandfatherClock" type="Node3D" node_paths=PackedStringArray("hour_hand", "minute_hand")]
+[node name="GrandfatherClock" type="Node3D" node_paths=PackedStringArray("hour_hand", "minute_hand", "tick")]
 script = ExtResource("1_hands")
 hour_hand = NodePath("Model/vintage_grandfather_clock_01_HourHand")
 minute_hand = NodePath("Model/vintage_grandfather_clock_01_MinuteHand")
+tick = NodePath("Tick")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
@@ -30,3 +32,10 @@ texture_albedo = SubResource("GradientTexture2D_contact")
 upper_fade = 0.8
 lower_fade = 0.2
 cull_mask = 2
+
+[node name="Tick" type="AudioStreamPlayer3D" parent="."]
+editor_description = "The clock's tick at each change of the hour, at the face. ClockHands gives it a low pitch of its own each time (tick_pitch); the ClockTick bus (default_bus_layout.tres) adds a delay and a reverb."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.73, 0)
+stream = ExtResource("3_tick")
+unit_size = 5.0
+bus = &"ClockTick"
