@@ -3,7 +3,7 @@ extends Node3D
 
 ## The doll of the horror beat: plays doll.blend's own animations, Crawl and Laugh, made in Blender
 ## (a Rotoscope beside it plays them in steps). Crawl's root motion carries it forward; this keeps it
-## on the ground and says where its face is.
+## on the ground and says where its face is. Its hair swings on its own (HairSprings).
 
 ## The doll's animations, from doll.blend.
 @export var animations: AnimationPlayer
@@ -20,7 +20,6 @@ extends Node3D
 ## The bone that carries the face, and the middle of the face at rest, in the doll's space (m).
 @export var head_bone := &"Head"
 @export var face_at := Vector3(0.0, 0.27, 0.29)
-
 var _on_ground := Vector2.INF
 
 
