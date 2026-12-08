@@ -7,16 +7,19 @@
 [ext_resource type="Script" path="res://cinematic/doll_reveal.gd" id="5_reveal"]
 [ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="6_doll"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="7_film"]
+[ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="8_lens"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("7_film")
 
-[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "clock", "overlays", "ambience", "strike", "thunder", "cut", "end")]
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "shake", "lens", "clock", "overlays", "ambience", "strike", "thunder", "cut", "end")]
 script = ExtResource("1_dread_scene")
 day = NodePath("Meadow/SkyDayCycle")
 weather = NodePath("Meadow/SkyWeather")
 dread = NodePath("HourDread")
 reveal = NodePath("DollReveal")
+shake = NodePath("CameraShake")
+lens = NodePath("LensJolt")
 clock = NodePath("Meadow/GrandfatherClock")
 overlays = [NodePath("Meadow/Hud"), NodePath("Meadow/TuningPanel")]
 ambience = NodePath("Sounds/Ambience")
@@ -62,11 +65,15 @@ grass = NodePath("../Meadow/GrassField3D")
 film = NodePath("../Film/Screen")
 lamp = NodePath("../Meadow/Camera/Lamp")
 
+[node name="LensJolt" type="Node" parent="." node_paths=PackedStringArray("screen")]
+script = ExtResource("8_lens")
+screen = NodePath("../Film/Screen")
+
 [node name="Film" type="CanvasLayer" parent="."]
 layer = 100
 
 [node name="Screen" type="ColorRect" parent="Film"]
-editor_description = "Old film over the whole picture (film.gdshader): black and white, grain, flicker, and the cuts to black. DollReveal drives it."
+editor_description = "Over the whole picture (film.gdshader): the lens jolts (LensJolt drives them), and the old film: black and white, grain, flicker, and the cuts to black (DollReveal drives them)."
 material = SubResource("ShaderMaterial_film")
 anchors_preset = 15
 anchor_right = 1.0

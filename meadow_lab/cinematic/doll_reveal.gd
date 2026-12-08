@@ -55,8 +55,6 @@ var _aim := Vector3.ZERO
 func _ready() -> void:
 	if doll != null:
 		doll.visible = false
-	if film != null:
-		film.visible = false
 	if lamp != null:
 		lamp.visible = false
 
@@ -145,7 +143,6 @@ func _follow(delta: float) -> void:
 func _set_film(amount: float, black: float) -> void:
 	if film == null:
 		return
-	film.visible = true
 	var material := film.material as ShaderMaterial
 	material.set_shader_parameter(&"amount", amount)
 	material.set_shader_parameter(&"black", black)

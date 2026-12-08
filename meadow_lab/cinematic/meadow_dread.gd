@@ -3,8 +3,9 @@ extends Node3D
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
 ## `start_hour`, and each strike moves it on by an hour, on the hour: the hour hand glides to the
-## next hour (the minute hand stays at twelve), and the sun and the sky go with it. The last
-## strike brings a lightning strike, then the reveal plays, then it all plays again. The help and
+## next hour (the minute hand stays at twelve), and the sun and the sky go with it. Every jolt of the
+## camera comes with a jolt of the lens and a lightning strike. After the last strike the reveal
+## plays, then it all plays again. The help and
 ## the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment
 ## once it has one.
 
@@ -12,6 +13,9 @@ extends Node3D
 @export var weather: SkyWeather
 @export var dread: HourDread
 @export var reveal: DollReveal
+## Its kicks bring the lens jolt and the lightning.
+@export var shake: CameraShake
+@export var lens: LensJolt
 ## Its minute hand is held at twelve.
 @export var clock: ClockHands
 ## Hidden while it plays.
@@ -51,6 +55,7 @@ func _ready() -> void:
 	dread.struck.connect(_on_struck)
 	dread.finished.connect(_on_finished)
 	weather.struck.connect(_on_lightning)
+	shake.kicked.connect(_on_kick)
 	reveal.blacked_out.connect(_on_black)
 	reveal.finished.connect(_on_end)
 	_play(ambience)
@@ -74,8 +79,12 @@ func _set_hour(hour: float) -> void:
 
 
 func _on_finished() -> void:
-	weather.strike()
 	reveal.play()
+
+
+func _on_kick(amount: float) -> void:
+	lens.kick(amount)
+	weather.strike()
 
 
 func _on_lightning(_toward: Vector3, _distance: float, thunder_in: float) -> void:
