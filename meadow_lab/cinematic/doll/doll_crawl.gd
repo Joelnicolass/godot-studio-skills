@@ -59,6 +59,8 @@ func step_root_motion(_moved_s := 0.0) -> void:
 		return
 	global_position += global_basis * animations.get_root_motion_position()
 	quaternion = (quaternion * animations.get_root_motion_rotation()).normalized()
+	# On the ground in the same step, not a frame later: what follows it moves once a step.
+	_keep_on_ground()
 
 
 ## Laughs, and the laugh plays.
@@ -84,6 +86,10 @@ func _process(delta: float) -> void:
 			glide.global_transform = goal
 		else:
 			glide.global_transform = glide.global_transform.interpolate_with(goal, 1.0 - exp(-glide_follow * delta))
+	_keep_on_ground()
+
+
+func _keep_on_ground() -> void:
 	var at := Vector2(global_position.x, global_position.z)
 	if ground == null or at == _on_ground:
 		return

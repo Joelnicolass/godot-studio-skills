@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://play/doll_player.gd" id="3_player"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="4_film"]
 [ext_resource type="Script" path="res://play/doll_play.gd" id="5_play"]
-[ext_resource type="Script" path="res://cinematic/camera_shake.gd" id="6_shake"]
 [ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="7_lens"]
 [ext_resource type="Script" path="res://play/crawl_jolts.gd" id="8_jolts"]
 [ext_resource type="Script" path="res://play/keep_upright.gd" id="9_upright"]
@@ -28,6 +27,7 @@ editor_description = "The doll as a character to play, in the cinematic's black 
 [node name="Meadow" parent="." instance=ExtResource("1_meadow")]
 
 [node name="Camera" parent="Meadow" node_paths=PackedStringArray("target")]
+process_priority = 5
 fov = 55.0
 target = NodePath("../../Doll")
 look_height_m = 0.22
@@ -35,7 +35,6 @@ distance_m = 1.7
 pitch_deg = 20.0
 distance_range = Vector2(0.8, 10)
 pitch_range = Vector2(-5, 60)
-target_follow = 6.0
 
 [node name="GrassField3D" parent="Meadow"]
 trample_group = &"grass_tramplers"
@@ -83,25 +82,17 @@ rotoscope = NodePath("../Doll/Rotoscope")
 camera = NodePath("../Meadow/Camera")
 woods = [NodePath("../Meadow/Woods/FirB"), NodePath("../Meadow/Woods/FirC"), NodePath("../Meadow/Woods/YoungFirA"), NodePath("../Meadow/Woods/YoungFirB"), NodePath("../Meadow/Woods/YoungFirC")]
 
-[node name="CameraShake" type="Node" parent="." node_paths=PackedStringArray("camera")]
-process_priority = 10
-script = ExtResource("6_shake")
-camera = NodePath("../Meadow/Camera")
-max_yaw_deg = 3.0
-max_pitch_deg = 3.0
-max_roll_deg = 7.0
-max_slide_m = 0.04
-frequency_hz = 5.0
-
 [node name="LensJolt" type="Node" parent="." node_paths=PackedStringArray("screen")]
 script = ExtResource("7_lens")
 screen = NodePath("../Film/Screen")
 
-[node name="CrawlJolts" type="Node" parent="." node_paths=PackedStringArray("player", "shake", "lens")]
-editor_description = "The camera's unease while the doll crawls: a tremor, stumbles that jolt the camera and the lens, and the lens bent a little."
+[node name="CrawlJolts" type="Node" parent="." node_paths=PackedStringArray("player", "rotoscope", "camera", "lens")]
+editor_description = "The camera moves in the doll's steps while it crawls: a small turn at random held from step to step, a stumble now and then, the lens bending with them."
+process_priority = 10
 script = ExtResource("8_jolts")
 player = NodePath("../DollPlayer")
-shake = NodePath("../CameraShake")
+rotoscope = NodePath("../Doll/Rotoscope")
+camera = NodePath("../Meadow/Camera")
 lens = NodePath("../LensJolt")
 
 [node name="Film" type="CanvasLayer" parent="."]
