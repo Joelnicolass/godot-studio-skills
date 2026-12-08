@@ -62,6 +62,7 @@ func test_no_other_kit_or_game() -> void:
 			for word in ["mp_kit", "MpKit", "MpInput", "fsm_kit", "FsmMachine", "FsmState", "perception_kit", "Perception",
 					"rts_kit", "prop_kit", "grass_kit", "plat_kit", "spill_kit", "grid_kit", "turn_kit", "wallet_kit",
 					"command_kit", "unlock_kit", "stat_kit", "deck_kit", "dice_kit", "gesture_kit", "GestureArea",
-					"warmup_kit", "jiggle_kit", "Jiggle3D", "post_kit", "PostStack", "sky_kit", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
+					"warmup_kit", "jiggle_kit", "Jiggle3D", "post_kit", "PostStack", "sky_kit", "SkyComposer", "SkyDayCycle",
+					"mist_kit", "MistField3D", "MistStirrer3D", "roto_kit", "Rotoscope", "RotoBeat",
 					"Intervendoom", "Eternauta", "Sacrifice", "Albores"]:
 				check(not code.contains(word), "%s names no other kit or game (%s)" % [file, word])

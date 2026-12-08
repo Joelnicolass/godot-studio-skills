@@ -1,0 +1,283 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://addons/roto_kit/examples/minimal/minimal.gd" id="1_minimal"]
+[ext_resource type="Script" path="res://addons/roto_kit/nodes/rotoscope.gd" id="2_rotoscope"]
+[ext_resource type="Resource" path="res://addons/roto_kit/presets/on_twos.tres" id="3_on_twos"]
+
+[sub_resource type="Environment" id="Environment_sky"]
+background_mode = 1
+background_color = Color(0.13, 0.14, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.58, 0.68, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.32, 0.34, 0.3, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_floor"]
+material = SubResource("Material_floor")
+size = Vector2(8, 5)
+
+[sub_resource type="StandardMaterial3D" id="Material_puppet"]
+albedo_color = Color(0.86, 0.47, 0.28, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh_body"]
+material = SubResource("Material_puppet")
+radius = 0.26
+height = 0.9
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("Material_puppet")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="BoxMesh" id="Mesh_arm"]
+material = SubResource("Material_puppet")
+size = Vector3(0.11, 0.5, 0.11)
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Figure:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Figure:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Figure/ArmLeft:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0.4)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Figure/ArmRight:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.4)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Figure/Head:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_dance"]
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Figure:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.16, 0), Vector3(0, 0, 0), Vector3(0, 0.16, 0), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Figure:rotation")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.6, 0), Vector3(0, -0.6, 0), Vector3(0, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Figure/ArmLeft:rotation")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.4), Vector3(0, 0, 2.3), Vector3(0, 0, 0.4), Vector3(0, 0, 1.5), Vector3(0, 0, 0.4)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Figure/ArmRight:rotation")
+tracks/3/interp = 2
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, -0.4), Vector3(0, 0, -1.5), Vector3(0, 0, -0.4), Vector3(0, 0, -2.3), Vector3(0, 0, -0.4)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Figure/Head:rotation")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 1, 2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.3), Vector3(0, 0, -0.3), Vector3(0, 0, 0.3)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_puppet"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"dance": SubResource("Animation_dance")
+}
+
+[sub_resource type="StandardMaterial3D" id="Material_ball"]
+albedo_color = Color(0.36, 0.62, 0.95, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_ball"]
+material = SubResource("Material_ball")
+radius = 0.11
+height = 0.22
+
+[sub_resource type="StandardMaterial3D" id="Material_windmill"]
+albedo_color = Color(0.88, 0.86, 0.78, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_pole"]
+material = SubResource("Material_windmill")
+top_radius = 0.04
+bottom_radius = 0.07
+height = 1.4
+
+[sub_resource type="BoxMesh" id="Mesh_blade"]
+material = SubResource("Material_windmill")
+size = Vector3(1.1, 0.12, 0.03)
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1_minimal")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 4.2)
+fov = 50.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0, -0.5, -0.383022, 0.642788, -0.663414, 0.321394, 0.766044, 0.55667, 0, 3, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_sky")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_floor")
+
+[node name="Puppet" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, 0)
+
+[node name="Figure" type="Node3D" parent="Puppet"]
+
+[node name="Body" type="MeshInstance3D" parent="Puppet/Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+mesh = SubResource("Mesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="Puppet/Figure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="ArmLeft" type="Node3D" parent="Puppet/Figure"]
+transform = Transform3D(0.921061, 0.389418, 0, -0.389418, 0.921061, 0, 0, 0, 1, 0.3, 0.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Puppet/Figure/ArmLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="ArmRight" type="Node3D" parent="Puppet/Figure"]
+transform = Transform3D(0.921061, -0.389418, 0, 0.389418, 0.921061, 0, 0, 0, 1, -0.3, 0.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Puppet/Figure/ArmRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Puppet"]
+libraries = {
+&"": SubResource("AnimationLibrary_puppet")
+}
+autoplay = "dance"
+
+[node name="Rotoscope" type="Node" parent="Puppet" node_paths=PackedStringArray("held")]
+unique_name_in_owner = true
+script = ExtResource("2_rotoscope")
+beat = ExtResource("3_on_twos")
+held = [NodePath("../../Orbit/Ball")]
+
+[node name="Orbit" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.8, 0)
+
+[node name="Ball" type="MeshInstance3D" parent="Orbit"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0, 0)
+mesh = SubResource("Mesh_ball")
+
+[node name="Windmill" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, 0)
+
+[node name="Pole" type="MeshInstance3D" parent="Windmill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("Mesh_pole")
+
+[node name="Blades" type="Node3D" parent="Windmill"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0.08)
+
+[node name="BladeA" type="MeshInstance3D" parent="Windmill/Blades"]
+mesh = SubResource("Mesh_blade")
+
+[node name="BladeB" type="MeshInstance3D" parent="Windmill/Blades"]
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_blade")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="UI"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 940.0
+offset_bottom = 40.0
+text = "Rotoscope: on twos."
