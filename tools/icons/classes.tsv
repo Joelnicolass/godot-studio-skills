@@ -36,6 +36,11 @@ grid_kit	GridCursor	node	Node3D	Node3D	addons/grid_kit/nodes/grid_cursor.gd
 grid_kit	GridFog	node	Node3D	Node3D	addons/grid_kit/nodes/grid_fog.gd
 grid_kit	GridLayout	resource	Resource	Resource	addons/grid_kit/resources/grid_layout.gd
 grid_kit	GridView3D	node	Node3D	Node3D	addons/grid_kit/nodes/grid_view_3d.gd
+hair_kit	HairCardMesh	resource	PrimitiveMesh	PrimitiveMesh	addons/hair_kit/meshes/hair_card_mesh.gd
+hair_kit	HairLocks3D	node	SpringBoneSimulator3D	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks_3d.gd
+hair_kit	HairShells3D	node	MeshInstance3D	MeshInstance3D	addons/hair_kit/nodes/hair_shells_3d.gd
+hair_kit	HairStrandKind	resource	Resource	Resource	addons/hair_kit/resources/hair_strand_kind.gd
+hair_kit	HairStrands	resource	Resource	Resource	addons/hair_kit/resources/hair_strands.gd
 jiggle_kit	Jiggle3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd
 jiggle_kit	JiggleProfile	resource	Resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd
 jiggle_kit	JiggleSphere3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd

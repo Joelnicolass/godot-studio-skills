@@ -193,6 +193,7 @@ Cada kit es un addon que se copia al juego con `./install.sh --addon <proyecto> 
 | Un cielo de cualquier tipo, un ciclo de día y noche, nubes, clima y relámpagos, las sombras de las nubes | SkyKit | `/add-sky` | `addons/sky_kit/examples/minimal/` |
 | Bruma baja que reacciona (los cuerpos la abren, espadas y hechizos la empujan), en bancos, sobre un mundo grande | MistKit | `/add-mist` | `addons/mist_kit/examples/minimal/` |
 | Movimiento a pasos, rotoscopiado (en dos, en tres, stop motion) mientras el resto sigue suave | RotoKit | `/add-rotoscope` | `addons/roto_kit/examples/minimal/` |
+| Pelo y pelaje: cards de pelo sobre un personaje, texturas de pelos, pelo de cards, físico y toon, capas de pelaje, mechones que se balancean con el viento | HairKit | `/add-hair` | `addons/hair_kit/examples/minimal/` |
 
 El ejemplo mínimo es la integración más chica que anda; el README de cada kit explica su código y suma tips y recomendaciones. Lo que el kit no hace (las reglas, el puntaje, el movimiento de una unidad de RTS) queda en el juego.
 

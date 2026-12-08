@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HairStrandKind" format=3]
+
+[ext_resource type="Script" path="res://addons/hair_kit/resources/hair_strand_kind.gd" id="1_wkpks"]
+
+[resource]
+script = ExtResource("1_wkpks")
+count = 14
+width_px = 1.2
+taper = 0.2
+shortest = 0.35
+spread = 1.0
+lean_deg = 6.0
+wave = 0.02
+frizz = 0.06

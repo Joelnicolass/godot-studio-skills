@@ -29,6 +29,7 @@ const OTHER_KITS: Array[String] = [
 	"sky_kit",
 	"mist_kit",
 	"jiggle_kit",
+	"hair_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
@@ -90,7 +91,8 @@ const OTHER_KITS: Array[String] = [
 	"SkyPuff",
 	"SkyForecast",
 	"Mist",
-	"Jiggle"
+	"Jiggle",
+	"Hair"
 ]
 
 

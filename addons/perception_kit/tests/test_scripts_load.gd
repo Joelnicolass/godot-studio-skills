@@ -50,5 +50,6 @@ func test_no_other_kit() -> void:
 				"warmup_kit", "jiggle_kit", "post_kit", "sky_kit", "MpKit", "FsmMachine", "FsmState", "Jiggle3D",
 				"PostStack", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
 				"roto_kit", "Rotoscope", "RotoBeat",
+				"hair_kit", "HairLocks3D", "HairShells3D", "HairCardMesh", "HairStrands",
 			]:
 				check(not code.contains(kit), "%s names no other kit (%s)" % [file, kit])

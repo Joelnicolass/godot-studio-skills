@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Material" path="res://addons/hair_kit/presets/materials/toon_outline.tres" id="1_5axnl"]
+[ext_resource type="Shader" path="res://addons/hair_kit/shaders/hair_toon.gdshader" id="2_efqyu"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("1_5axnl")
+shader = ExtResource("2_efqyu")

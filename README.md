@@ -23,14 +23,14 @@ Con el kit:
 - Código estándar de Godot: patrones probados (señales, bus `Events`, FSM, componentes…), tipado real, `gdformat` / `gdlint`, y GUT + CI si hay tests (skill `godot-code-quality`).
 - Un RFC a la vez, con **árbol de archivos** aprobado, review, playtest y pase visual si los pedís
 - MpKit aparte del gameplay; notas entre sesiones en Engram o `.studio/MEMORY.md` si hace falta.
-- El juego vive en **otro** repo; acá hay skills, commands, agentes y addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- El juego vive en **otro** repo; acá hay skills, commands, agentes y addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Pieza               | Dónde                                                                          | Qué es                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orquestador         | `skills/godot-studio-workflow/`                                                | El agente del chat: entrevista + `/implement-feature` (PRD/RFC opcionales)                       |
 | Cómo escribir Godot | `skills/`                                                                      | Arquitectura, composición, calidad de código, MpKit, FSM, plataformas 2D, controles de RTS, props y su navmesh, pasto, percepción, sangre y otras sustancias, bots, tableros, turnos, recursos y jugadas, gestos táctiles, una pantalla de carga que precalienta shaders, juicy, materiales, investigar features, visual, memoria, tests y CI, un banco de determinismo (con AgentKit) |
 | Subagentes          | `agents/`                                                                      | Tech lead, developer, reviewer; tester y visual opcionales. Playtester: módulo playtest          |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer con nodos y sin RPCs a mano: el juego en un `.tres` (`MpGame`), el mundo en un nodo (`MpWorld`), los verbos de la partida en `Mp`, más `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (las jugadas de un juego por turnos o sin peones), `MpSeatState` (lo que solo ve un asiento) y `MpSeatBots` (bots en los asientos libres). Predicción, buffers adaptativos, compensación de lag y calidad de red; LAN, dedicated, salas online, partida privada, web, relay para servidores sin IP pública (Railway), deploy a VPS y asistente *Setup game*. **Cero** gameplay. Empezá por `addons/mp_kit/QUICKSTART.md` (paso a paso: `GUIDE.md`); pruebas sin juego en `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | CLI de agentes + harness. Este kit lo instala; no se mantiene acá.                               |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. Sin autoload.                                                         |
@@ -56,6 +56,7 @@ Con el kit:
 | SkyKit              | `addons/sky_kit/`                                                              | Cielos de cualquier tipo: un `SkyComposer` apila capas en un solo shader de cielo (una atmósfera física, degradés, el sol, la luna con fases, estrellas, auroras, el espacio, nubes 2D en estilo realista, toon, pintado o pixel, nubes volumétricas, colinas, rayos de sol, relámpagos) desde 14 recetas, con nubes que se desplazan y cambian de forma; un `SkyDayCycle` mueve el sol y la luna a lo largo del día y pone la luz y la niebla según la hora; `SkyWeather` trae tormentas y relámpagos, las nubes proyectan sombras en el suelo, nubes de malla, nubes volumétricas para atravesar volando. Compatibility (WebGL 2), Forward+ y Mobile, a la vista en la vista 3D. Empezá por `addons/sky_kit/README.md`; tests en `skykit_lab/`. |
 | MistKit             | `addons/mist_kit/`                                                             | Bruma baja sobre el suelo que reacciona: un `MistField3D` simula una alfombra de bruma en la GPU, iluminada por Godot como cualquier material; un cuerpo que camina a través de ella (`MistStirrer3D`) abre un surco que se vuelve a llenar y deja remolinos, efectos que hacés vos (`MistPush`: un barrido, una ráfaga, un torbellino, un penacho) la empujan; se junta en bancos que el viento lleva y que cambian de forma, solo donde una máscara pintada la deja, en una ventana que sigue al jugador sobre un mundo de cualquier tamaño. Compatibility (WebGL 2), Forward+ y Mobile. Empezá por `addons/mist_kit/README.md`; tests en `mistkit_lab/`. |
 | RotoKit             | `addons/roto_kit/`                                                             | Movimiento rotoscopiado: un `Rotoscope` al lado del AnimationPlayer o del AnimationTree de un personaje lo mueve a pasos, unas pocas poses por segundo, cada pose sostenida uno o más pasos (en dos, en tres, al azar o con un patrón), mientras el resto de la imagen sigue suave y cada animación mantiene su velocidad; los modificadores del esqueleto (IK, look-at, spring bones), los visuales que mueve el código y el root motion van a pasos con él. Ritmos como presets, una tira de las poses y una vista previa en el editor. 2D y 3D, todos los renderers. Empezá por `addons/roto_kit/README.md`; tests en `rotokit_lab/`. |
+| HairKit             | `addons/hair_kit/`                                                             | Pelo y pelaje, y las herramientas para hacerlos: texturas de pelos pintadas a partir de unos pocos números (lacio, ondulado, rulos, crespo, una trenza, cejas, pestañas) y horneadas en el editor; cards de pelo hechas en Godot (`HairCardMesh`) o puestas sobre cualquier cabeza por un script de Blender con los huesos que las balancean; shaders de cards que no necesitan ordenar (Kajiya-Kay, pelo físico desde la melanina, pelo toon con su contorno); capas de pelaje sobre cualquier malla con UVs (`HairShells3D`); mechones que se balancean con spring bones y viento (`HairLocks3D`). Todos los renderers y la web. Arrancá con `addons/hair_kit/README.md`; tests en `hairkit_lab/`. |
 
 Qué **no** entra acá: puntaje, copy, escenas de un título, `GameSession`, `SceneDirector`. Eso es código del juego.
 
@@ -128,23 +129,24 @@ Camino corto (default):
 23. `/add-sky` — cielos de cualquier tipo: realistas, volumétricos, toon, pintados, pixel, el espacio, una tormenta; un ciclo de día y noche, clima y relámpagos, las sombras de las nubes en el suelo (addon SkyKit)
 24. `/add-mist` — bruma baja que reacciona: los cuerpos la abren al caminar a través de ella, efectos que hacés vos (un barrido, una ráfaga, un torbellino) la empujan, en bancos que lleva el viento, solo donde la pintás (addon MistKit)
 25. `/add-rotoscope` — movimiento rotoscopiado: las animaciones se mueven a pasos, unas pocas poses por segundo (en dos, en tres, dibujado a mano), mientras el resto de la imagen sigue suave (addon RotoKit)
-26. `/new-mp-feature` — solo scaffold de un actor MpKit
-27. `/create-material` — material / textura procedural con [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-28. `/research-feature` — entender una mecánica de un juego similar (investigación web, y decompilarlo si se puede abrir) antes de implementarla
-29. `/workflow-status`
+26. `/add-hair` — pelo y pelaje: cards de pelo puestas sobre tu personaje, texturas de pelos a partir de unos pocos números, shaders de pelo de cards, físico y toon, capas de pelaje, mechones que se balancean con el viento (addon HairKit)
+27. `/new-mp-feature` — solo scaffold de un actor MpKit
+28. `/create-material` — material / textura procedural con [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+29. `/research-feature` — entender una mecánica de un juego similar (investigación web, y decompilarlo si se puede abrir) antes de implementarla
+30. `/workflow-status`
 
 Contrato escrito, si lo pedís:
 
-30. `/create-prd` → `PRD.md` (GDD **corto y vivo**, no el título entero)
-31. `/verify-prd` → `PRD-REVIEW.md`
-32. `/extract-features` → `FEATURES.md`
-33. `/generate-rules` → `RULES.md`
-34. `/create-visual-guide` → `VISUAL.md`
-35. `/generate-rfcs` → `RFCs/` + `RFCS.md`
-36. `/implement-rfc <id>`
-37. `/review-rfc <id>`
-38. `/manage-changes`
-39. `/test-strategy` — opcional
+31. `/create-prd` → `PRD.md` (GDD **corto y vivo**, no el título entero)
+32. `/verify-prd` → `PRD-REVIEW.md`
+33. `/extract-features` → `FEATURES.md`
+34. `/generate-rules` → `RULES.md`
+35. `/create-visual-guide` → `VISUAL.md`
+36. `/generate-rfcs` → `RFCs/` + `RFCS.md`
+37. `/implement-rfc <id>`
+38. `/review-rfc <id>`
+39. `/manage-changes`
+40. `/test-strategy` — opcional
 
 ## Instalar addons en un proyecto Godot
 
@@ -173,6 +175,7 @@ Contrato escrito, si lo pedís:
 ./install.sh --addon /path/to/godot-project sky_kit     # SkyKit
 ./install.sh --addon /path/to/godot-project mist_kit    # MistKit
 ./install.sh --addon /path/to/godot-project roto_kit    # RotoKit
+./install.sh --addon /path/to/godot-project hair_kit    # HairKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (lo trae del repo playtest)
 ```
 
@@ -212,6 +215,7 @@ Cada kit trae un **ejemplo mínimo**: la integración más chica que anda, para 
 | SkyKit | `addons/sky_kit/examples/minimal/minimal.tscn`: un campo con pilares bajo un cielo despejado, el día corre en dos minutos, de la tarde a una noche estrellada con la luna; `examples/showcase/showcase.tscn` tiene cada receta y cada pieza (capas, el día, el clima, las sombras, el pase, el buffer, nubes de malla) para prender y apagar desde un panel, y una cámara que vuela (también a través de nubes volumétricas) | — | [README](addons/sky_kit/README.md) | `skykit_lab/` |
 | MistKit | `addons/mist_kit/examples/minimal/minimal.tscn`: una alfombra de bruma de la mañana alrededor de un poste; un caminante da vueltas a su alrededor y salta, y abre un surco que se vuelve a llenar; un clic reproduce una ráfaga, E un torbellino, W da vuelta el viento; `examples/roaming/roaming.tscn` tiene bancos sobre un campo de 160 m, la ventana siguiendo al caminante y un camino despejado por una máscara pintada | — | [README](addons/mist_kit/README.md) | `mistkit_lab/` |
 | RotoKit | `addons/roto_kit/examples/minimal/minimal.tscn`: un títere baila y una bola gira a su alrededor, los dos a pasos, mientras un molino gira suave; Espacio apaga y prende el Rotoscope, del 1 al 5 eligen su ritmo (en unos, en dos, en tres, dibujado a mano, stop motion) | — | [README](addons/roto_kit/README.md) | `rotokit_lab/` |
+| HairKit | `addons/hair_kit/examples/minimal/minimal.tscn`: un chibi con pelo largo, cejas y pestañas puestos por el script de Blender del kit, sus mechones balanceándose mientras mira alrededor; del 1 al 5 cambian el look (cards, physical castaño, rubio, entrecano, toon), un clic sacude el pelo, W sopla viento; `examples/gallery/gallery.tscn` tiene un bob con flequillo, una cola de caballo, un afro, una trenza, pelo toon, pelaje (un osito y pelotas) y cada forma de card | — | [README](addons/hair_kit/README.md) | `hairkit_lab/` |
 
 Cada lab es un proyecto Godot chico, con el kit por symlink; su README dice cómo correr los tests.
 
@@ -244,6 +248,7 @@ addons/post_kit/
 addons/sky_kit/
 addons/mist_kit/
 addons/roto_kit/
+addons/hair_kit/
 mpkit_lab/                     # tests, pruebas de red y ejemplos de MpKit, sin juego
 fsmkit_lab/                    # tests y ejemplo de FsmKit, sin juego
 platkit_lab/                   # tests y ejemplo de PlatKit, sin juego
@@ -264,6 +269,7 @@ postkit_lab/                   # tests, ejemplo, chequeo del editor, chequeos de
 skykit_lab/                    # tests, ejemplos, chequeo del editor, generadores de recetas y sondas de capturas de SkyKit, sin juego
 mistkit_lab/                   # tests, ejemplos, chequeo del editor y sonda de capturas de MistKit, sin juego
 rotokit_lab/                   # tests, ejemplo, chequeo del editor y sonda con ventana de RotoKit, sin juego
+hairkit_lab/                   # tests, ejemplos, chequeo del editor, sonda con ventana y las herramientas que hacen sus presets y modelos de HairKit, sin juego
 meadow_lab/                    # GrassKit, SkyKit y PostKit juntos: una pradera fotorrealista con un reloj, sin juego
 grasskit_lab/                  # tests y ejemplos de GrassKit, sin juego
 perceptionkit_lab/             # tests y ejemplos de PerceptionKit, sin juego
@@ -303,6 +309,7 @@ skills/
   godot-sky-kit/
   godot-mist-kit/
   godot-roto-kit/
+  godot-hair-kit/
   godot-material-maker/
   godot-feature-research/
   godot-determinism/
