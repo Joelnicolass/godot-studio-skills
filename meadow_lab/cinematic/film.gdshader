@@ -2,7 +2,9 @@ shader_type canvas_item;
 
 // Over the whole picture: old film. `amount` turns it black and white, with contrast, grain and a
 // flicker that change on the film's own frames; `black` cuts it to black; `distort` jolts the lens
-// (the middle swells, the colours part toward the edges). All at 0: the picture as it is.
+// (the middle swells, the colours part toward the edges); `edge` bends the lens's edges for as long
+// as it is up (they bow, waver, part their colours and blur; the middle stays sharp). All at 0: the
+// picture as it is.
 
 uniform sampler2D screen : hint_screen_texture, filter_linear;
 // From the picture's colours (0) to black and white film (1).
@@ -20,6 +22,14 @@ uniform float distort : hint_range(0.0, 1.0) = 0.0;
 // red and the blue part at the edges (a share of the screen).
 uniform float bulge : hint_range(0.0, 0.9) = 0.3;
 uniform float fringe : hint_range(0.0, 0.1) = 0.025;
+// The lens's edges, bent for as long as this is up, 0 to 1 (DollReveal drives it).
+uniform float edge : hint_range(0.0, 1.0) = 0.0;
+// At full `edge`: how far the edges bow (the middle grows by as much, so no border shows), how far
+// they waver, how far the red and the blue part there and how far they blur (shares of the screen).
+uniform float edge_bow : hint_range(0.0, 1.0) = 0.3;
+uniform float edge_waver : hint_range(0.0, 0.05) = 0.005;
+uniform float edge_fringe : hint_range(0.0, 0.1) = 0.02;
+uniform float edge_blur : hint_range(0.0, 0.2) = 0.05;
 // The film's frames a second: the grain and the flicker change this often.
 uniform float film_fps : hint_range(1.0, 60.0) = 12.0;
 
@@ -35,14 +45,24 @@ vec2 lens(vec2 uv, float swell) {
 }
 
 void fragment() {
-	vec3 picture;
-	if (distort > 0.0) {
-		vec2 uv = lens(SCREEN_UV, bulge * distort);
-		vec2 apart = (uv - 0.5) * fringe * distort * 2.0;
-		picture = vec3(texture(screen, uv + apart).r, texture(screen, uv).g, texture(screen, uv - apart).b);
-	} else {
-		picture = texture(screen, SCREEN_UV).rgb;
+	vec2 uv = distort > 0.0 ? lens(SCREEN_UV, bulge * distort) : SCREEN_UV;
+	// 0 in the middle, 1 in the corners; its square is (almost) only the edges.
+	vec2 from_middle = uv - 0.5;
+	float out_r = min(dot(from_middle, from_middle) * 2.0, 1.0);
+	float at_edge = out_r * out_r;
+	if (edge > 0.0) {
+		float bow = edge_bow * edge;
+		uv = 0.5 + from_middle * (1.0 + bow * at_edge) / (1.0 + bow);
+		uv += edge_waver * edge * at_edge * vec2(sin(uv.y * 23.0 + TIME * 2.3), sin(uv.x * 19.0 + TIME * 1.7));
 	}
+	vec2 apart = (uv - 0.5) * (fringe * distort + edge_fringe * edge * out_r) * 2.0;
+	vec2 smear = (uv - 0.5) * edge_blur * edge * at_edge;
+	vec3 picture = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		vec2 at = uv + smear * (float(i) / 3.0 - 0.5);
+		picture += vec3(texture(screen, at + apart).r, texture(screen, at).g, texture(screen, at - apart).b);
+	}
+	picture *= 0.25;
 	float frame = floor(TIME * film_fps);
 	float grey = dot(picture, vec3(0.2126, 0.7152, 0.0722));
 	grey = clamp((grey - 0.45) * contrast + 0.45, 0.0, 1.0);

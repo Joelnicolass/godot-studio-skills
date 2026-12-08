@@ -59,11 +59,12 @@ script = ExtResource("4_camera_shake")
 camera = NodePath("../Meadow/Camera")
 
 [node name="Lamp" type="SpotLight3D" parent="Meadow/Camera"]
-editor_description = "The camera's own light, from DollReveal's reveal on: the doll is seen by it at midnight."
-light_energy = 1.5
+editor_description = "The camera's own light, from DollReveal's reveal on: the doll is seen by it at midnight. It does not fade with distance, so the doll's face does not burn white as the camera comes close."
+light_energy = 0.7
 light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 spot_range = 8.0
+spot_attenuation = 0.0
 spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
