@@ -150,7 +150,7 @@ The defaults are on twos. A change shows from the next pose, also while it runs;
 - **Particles and sprites.** An `AnimatedSprite2D`/`3D` already draws in poses (its SpriteFrames' speed); a `GPUParticles` gets a steady beat with its own `fixed_fps` and `interpolate` off. For the exact same steps, drive them from `stepped`.
 - **Animate smooth.** Key as usual: stepping a smooth animation gives clean poses. An animation keyed on twos and stepped on twos may land between its keys.
 - **The camera stays smooth.** A camera in steps looks like a broken frame rate, not like animation.
-- **Pause.** The Rotoscope follows its `process_mode`: paused, its mixers stop too. A mixer meant to run while paused is not one to step.
+- **Pause.** The Rotoscope follows its `process_mode`: paused, its mixers stop too. A mixer meant to run while paused is not one to step. An AnimationPlayer paused with `pause()` (or stopped) stays still, as Godot leaves it.
 - **Network.** The steps are only how it looks: each client steps its own. The game's state (positions, the time of an animation) stays where the game keeps it.
 - **A dedicated server** draws nothing: leave the Rotoscope off there (`enabled = false`) and the animations run as always.
 
@@ -161,4 +161,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (54)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).
+`ROTOKIT TESTS PASS (55)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).

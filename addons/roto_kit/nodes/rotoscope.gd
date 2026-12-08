@@ -255,8 +255,10 @@ func _step(moved_s: float) -> void:
 	var advanced: Array[AnimationMixer] = []
 	for node in _live(_mixer_modes):
 		var mixer := node as AnimationMixer
-		# As Godot itself would: not a mixer the game turned off, nor one that is paused.
-		if mixer.active and mixer.can_process():
+		# As Godot itself would: not a mixer the game turned off or whose processing is paused, nor a
+		# player that is not playing (paused with pause(), stopped, or at the end of its animation).
+		var playing := not mixer is AnimationPlayer or (mixer as AnimationPlayer).is_playing()
+		if mixer.active and mixer.can_process() and playing:
 			mixer.advance(moved_s)
 			advanced.append(mixer)
 	if not Engine.is_editor_hint():

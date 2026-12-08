@@ -8,7 +8,8 @@
 - `root_motion_mover`: a Callable that gets the body, its turn and its motion on each step, to move it the game's way (a body that collides). If its object is freed, the body is not moved and a warning says so.
 - New warnings: a root motion track whose node is not found, a body that is not above the root.
 - The README recommends `root_motion_local` for blends and for looping clips that turn.
-- Found when the meadow lab moved its doll to the kit. 54 tests; the editor check also sees the two new settings (44).
+- A paused AnimationPlayer (`pause()`, stopped, or at the end of its animation) stays still, as Godot leaves it: 0.1.0 kept moving it on its steps, so a character told to stop went on crawling in place.
+- Found when the meadow lab moved its doll to the kit. 55 tests; the editor check also sees the two new settings (44).
 
 ## 0.1.0
 

@@ -272,6 +272,26 @@ func test_a_mixer_turned_off_stays_still() -> void:
 	drop(rotoscope)
 
 
+func test_a_paused_player_stays_still() -> void:
+	# Paused (pause()) it stays where it is, as Godot leaves it; played again, it goes on from there.
+	var rotoscope := puppet_in_tree()
+	var player := player_of(rotoscope)
+	var figure := figure_of(rotoscope)
+	await drive(rotoscope, 10)
+	player.pause()
+	var x := figure.position.x
+	var at := player.current_animation_position
+	await drive(rotoscope, 30)
+	check(
+		near(player.current_animation_position, at) and near(figure.position.x, x),
+		"a paused player does not move on: %f s, %f m" % [player.current_animation_position, figure.position.x]
+	)
+	player.play()
+	await drive(rotoscope, 30)
+	check(figure.position.x > x + 0.2, "played again, it goes on: %f m" % figure.position.x)
+	drop(rotoscope)
+
+
 func test_freed_while_it_steps() -> void:
 	var ball := Node3D.new()
 	var rotoscope := puppet_in_tree(
