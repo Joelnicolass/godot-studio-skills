@@ -3,8 +3,8 @@ extends Node3D
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
 ## `start_hour`, each strike moves it on by an hour, on the hour (the hands, the sun and the sky jump
-## with it), the last strike brings a lightning strike, and then the reveal plays. The help and the
-## settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment once
+## with it), the last strike brings a lightning strike, and then the reveal plays; then it plays
+## again. The help and the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment once
 ## it has one.
 
 @export var day: SkyDayCycle
@@ -15,6 +15,8 @@ extends Node3D
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
 @export_range(0.0, 24.0, 1.0, "suffix:h") var start_hour := 17.0
+## After the last black it plays again from the start, this much later (s). R plays it again at once.
+@export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 4.0
 
 @export_group("Sounds")
 ## Under everything, from the start.
@@ -40,7 +42,7 @@ func _ready() -> void:
 	dread.finished.connect(_on_finished)
 	weather.struck.connect(_on_lightning)
 	reveal.blacked_out.connect(_on_black)
-	reveal.finished.connect(_play.bind(end))
+	reveal.finished.connect(_on_end)
 	_play(ambience)
 
 
@@ -64,6 +66,17 @@ func _on_lightning(_toward: Vector3, _distance: float, thunder_in: float) -> voi
 func _on_black() -> void:
 	dread.stop()
 	_play(cut)
+
+
+func _on_end() -> void:
+	_play(end)
+	get_tree().create_timer(again_after_s).timeout.connect(get_tree().reload_current_scene)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and key.keycode == KEY_R:
+		get_tree().reload_current_scene()
 
 
 func _play(player: AudioStreamPlayer) -> void:
