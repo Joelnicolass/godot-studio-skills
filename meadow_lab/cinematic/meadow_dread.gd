@@ -3,11 +3,11 @@ extends Node3D
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
 ## `start_hour`, and each strike moves it on by an hour, on the hour: the hour hand glides to the
-## next hour (the minute hand stays at twelve), and the sun and the sky go with it. Every jolt of the
-## camera comes with a jolt of the lens and a lightning strike. After the last strike the reveal
-## plays, then it all plays again. The help and
-## the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment
-## once it has one.
+## next hour (the minute hand stays at twelve), and the sun and the sky go with it. The mist starts
+## as the meadow's and climbs and thickens all along, faster as the strikes come sooner. Every jolt
+## of the camera comes with a jolt of the lens and a lightning strike. After the last strike the
+## reveal plays, then it all plays again. The help and the settings panel are hidden. Each sound is
+## a player with no stream yet: it plays at its moment once it has one.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
@@ -18,6 +18,13 @@ extends Node3D
 @export var lens: LensJolt
 ## Its minute hand is held at twelve.
 @export var clock: ClockHands
+## It climbs as HourDread goes on.
+@export var mist: MistField3D
+## How much the mist has climbed by the last strike: its height (m) and its density, over its own.
+@export var mist_rise := Vector2(0.9, 0.5)
+## The mist once the picture is back, set in the dark: low round the doll, which parts it as it
+## crawls (height m, density).
+@export var mist_after := Vector2(0.35, 0.75)
 ## Hidden while it plays.
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
@@ -43,11 +50,14 @@ extends Node3D
 
 var _hour := 0.0
 var _sweep: Tween
+var _mist_from := Vector2.ZERO
+var _mist_climbs := true
 
 
 func _ready() -> void:
 	day.running = false
 	clock.hours_only = true
+	_mist_from = Vector2(mist.height, mist.density)
 	_hour = start_hour
 	day.hour = start_hour
 	for overlay in overlays:
@@ -74,6 +84,13 @@ func _on_struck(count: int, strikes: int) -> void:
 	_play(strike)
 
 
+func _process(_delta: float) -> void:
+	if _mist_climbs:
+		var climbed := _mist_from + mist_rise * dread.progress()
+		mist.height = climbed.x
+		mist.density = climbed.y
+
+
 func _set_hour(hour: float) -> void:
 	day.hour = fposmod(hour, 24.0)
 
@@ -94,6 +111,9 @@ func _on_lightning(_toward: Vector3, _distance: float, thunder_in: float) -> voi
 
 func _on_black() -> void:
 	dread.stop()
+	_mist_climbs = false
+	mist.height = mist_after.x
+	mist.density = mist_after.y
 	_play(cut)
 
 

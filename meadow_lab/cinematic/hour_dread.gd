@@ -52,6 +52,7 @@ var _view := Vector4.ZERO
 var _look := 0.0
 var _settling := 0.0
 var _landed := true
+var _last_hit := 0.0
 
 
 func _ready() -> void:
@@ -72,11 +73,21 @@ func play() -> void:
 	_to_look = look_m.x
 	_lunge = lunge_s
 	_landed = true
+	_last_hit = 0.0
 	if shake != null:
 		shake.hold = 0.0
 	if camera != null:
 		camera.set_process_unhandled_input(false)
 		_aim(start_view, look_m.x)
+
+
+## How far it has gone: 0 as it starts, 1 at the last strike, growing steadily from one strike to
+## the next (faster as the strikes come sooner). For what climbs with it (the mist).
+func progress() -> float:
+	if _strike >= strikes:
+		return 1.0
+	var gap := maxf(_next - _last_hit, 0.001)
+	return (_strike + clampf((_clock - _last_hit) / gap, 0.0, 1.0)) / strikes
 
 
 ## Stops where it is: the camera stays where it was put, without the mouse, and the shake as it is,
@@ -119,6 +130,7 @@ func _hit() -> void:
 	_to_look = lerpf(look_m.x, look_m.y, share * share)
 	_lunge = 0.0
 	_landed = false
+	_last_hit = _next
 	_next += first_gap_s * pow(gap_shrink, _strike - 1)
 	if shake != null:
 		shake.kick(lerpf(strike_kick.x, strike_kick.y, share))
