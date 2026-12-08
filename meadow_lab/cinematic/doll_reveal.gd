@@ -6,7 +6,8 @@ extends Node
 ## The picture comes back in black and white film, from low on the ground, with what `show` holds
 ## lit in the dark (the camera's lamp, a light behind the doll, its haze). The doll
 ## crawls toward the camera, and the nearer it comes the wider the view grows, the closer the camera
-## comes to it and the more the lens bends, its edges bent all the while; near it, it stops and laughs, and the picture cuts to black again.
+## comes to it and the more the lens bends, its edges bent all the while; halfway the picture cuts
+## to upside down and stays so; near it, it stops and laughs, and the picture cuts to black again.
 ## It aims the camera at the doll each frame, before the shake turns it: give it a lower
 ## process_priority than the CameraShake.
 
@@ -49,6 +50,10 @@ signal finished
 ## The lens's edges, bent for as long as the picture is back: when it comes back and once the doll
 ## is near (0 to 1; film.gdshader's `edge` and how far it goes: edge_bow, edge_waver, ...).
 @export var edge_bend := Vector2(0.6, 1.0)
+## Halfway (this share of the doll's way) the picture is turned over about the camera's own axis
+## by `turn_deg`, at once, a cut with no turning between, and it stays turned.
+@export_range(0.0, 1.0, 0.01) var turn_at := 0.5
+@export_range(-360.0, 360.0, 1.0, "suffix:°") var turn_deg := 180.0
 ## As the view widens the camera comes toward the doll too: the share of the way to its face the
 ## camera has come once the doll is near (0: it stays where it waited).
 @export_range(0.0, 0.9, 0.01) var approach := 0.5
@@ -66,6 +71,7 @@ var _clock_s := 0.0
 var _aim := Vector3.ZERO
 var _from_m := 0.0
 var _camera_from := Vector3.ZERO
+var _turned := false
 
 
 func _ready() -> void:
@@ -124,6 +130,7 @@ func _black() -> void:
 	camera.set_process_unhandled_input(false)
 	camera.global_position = at
 	_camera_from = at
+	_turned = false
 	camera.fov = view_fov
 	doll.global_position = clock.global_position
 	doll.look_at(Vector3(at.x, clock.global_position.y, at.z), Vector3.UP, true)
@@ -159,10 +166,14 @@ func _follow(delta: float) -> void:
 	var near := 0.0
 	if _from_m > near_m:
 		near = clampf((_from_m - _distance()) / (_from_m - near_m), 0.0, 1.0)
+	if near >= turn_at and near > 0.0:
+		_turned = true
 	near = near * near
 	# The camera comes toward the face as the view widens; as it comes, the doll is nearer sooner.
 	camera.global_position = _camera_from.lerp(_aim, approach * near)
 	camera.look_at(_aim)
+	if _turned:
+		camera.rotate_object_local(Vector3.BACK, deg_to_rad(turn_deg))
 	camera.focus(camera.global_position.distance_to(_aim))
 	camera.fov = lerpf(view_fov, near_fov, near)
 	if lens != null:
