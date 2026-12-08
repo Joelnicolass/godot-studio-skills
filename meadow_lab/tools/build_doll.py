@@ -3,8 +3,9 @@
 # again overwrites it. A baby doll crawling toward the
 # viewer, a white porcelain face with hollow black eyes and a small open mouth with teeth, long lank
 # hair falling to the ground round it, ragged clothes. It is made of stiff parts joined at the
-# shoulders, elbows, wrists, hips, knees and neck, each part's origin at its joint, so the game turns
-# them as a doll's limbs (DollCrawl). Blender 5.2, headless, from the repo root:
+# shoulders, elbows, wrists, hips, knees and neck: a bone for each joint (the armature Rig), each part
+# wholly on its bone. Two animations, smooth, as NLA tracks: Crawl (two pulls of each arm, the Root
+# bone carrying the doll forward) and Laugh. The game plays them in steps (Rotoscope). Blender 5.2, headless, from the repo root:
 #   blender -b --factory-startup -P meadow_lab/tools/build_doll.py -- meadow_lab [preview.png]
 # With a picture's path it also renders a preview (Cycles), after saving: the preview's camera, lights
 # and floor stay out of the .blend.
@@ -75,17 +76,6 @@ def new_object(name: str, bm: bmesh.types.BMesh, mats: list) -> bpy.types.Object
 		poly.use_smooth = True
 	ob = bpy.data.objects.new(name, mesh)
 	bpy.context.scene.collection.objects.link(ob)
-	return ob
-
-
-def at_joint(ob: bpy.types.Object, joint: Vector, parent: bpy.types.Object = None) -> bpy.types.Object:
-	# The mesh is built in place: move its origin to the joint, then hang it on its parent.
-	ob.data.transform(Matrix.Translation(-joint))
-	ob.location = joint
-	bpy.context.view_layer.update()
-	if parent is not None:
-		ob.parent = parent
-		ob.matrix_parent_inverse = parent.matrix_world.inverted()
 	return ob
 
 
@@ -185,7 +175,7 @@ tube(bm, NECK + Vector((0, 0.02, -0.02)), HEAD_AT + Vector((0, 0.02, -0.06)), 0.
 for v in bm.verts:
 	if v not in skull:
 		v[shade] = (1.0, 1.0, 1.0, 1.0)
-head = new_object("Head", bm, [PORCELAIN, TEETH])
+head = new_object("HeadMesh", bm, [PORCELAIN, TEETH])
 mod = head.modifiers.new("Smooth", "SUBSURF")
 mod.levels = 1
 mod.render_levels = 1
@@ -272,7 +262,7 @@ CHEST = Vector((0.0, -0.02, 0.12))
 bm = bmesh.new()
 ellipsoid(bm, Vector((0.0, 0.06, 0.11)), Vector((0.095, 0.17, 0.07)), 0, 32, Matrix.Rotation(math.radians(8.0), 4, "X"))
 rumple(bm, 0.004, 1.0)
-torso = new_object("Torso", bm, [CLOTH])
+torso = new_object("TorsoMesh", bm, [CLOTH])
 
 SHOULDERS = [Vector((s * 0.085, -0.07, 0.15)) for s in (-1, 1)]
 ELBOWS = [Vector((s * 0.15, -0.2, 0.075)) for s in (-1, 1)]
@@ -322,31 +312,209 @@ for i, side in enumerate(("L", "R")):
 	shin = new_object("Shin" + side, bm, [CLOTH, PORCELAIN])
 	parts += [upper, fore, hand, thigh, shin]
 
-# --- joints: each part turns about its own -------------------------------------------------------
-root = bpy.data.objects.new("Doll", None)
-bpy.context.scene.collection.objects.link(root)
-at_joint(torso, CHEST, root)
-at_joint(head, NECK, torso)
-at_joint(hair, NECK, head)
+# --- the rig: a bone for each joint, each part wholly on its bone -----------------------------------
+FPS = 24
+bpy.context.scene.render.fps = FPS
+rig = bpy.data.objects.new("Rig", bpy.data.armatures.new("Rig"))
+bpy.context.scene.collection.objects.link(rig)
+for ob in bpy.context.selected_objects:
+	ob.select_set(False)
+bpy.context.view_layer.objects.active = rig
+rig.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+
+
+def bone(name: str, head: Vector, tail: Vector, parent: str = "", connect: bool = False) -> None:
+	b = rig.data.edit_bones.new(name)
+	b.head = head
+	b.tail = tail
+	b.roll = 0.0
+	if parent:
+		b.parent = rig.data.edit_bones[parent]
+		b.use_connect = connect
+
+
+# Root: on the ground under the doll; its motion is the doll's travel (Godot: root motion).
+bone("Root", Vector((0.0, 0.0, 0.0)), Vector((0.0, -0.1, 0.0)))
+bone("Torso", CHEST, NECK, "Root")
+bone("Head", NECK, HEAD_AT + Vector((0.0, -0.02, 0.09)), "Torso")
 for i, side in enumerate(("L", "R")):
-	upper = bpy.data.objects["UpperArm" + side]
-	fore = bpy.data.objects["Forearm" + side]
-	hand = bpy.data.objects["Hand" + side]
-	thigh = bpy.data.objects["Thigh" + side]
-	shin = bpy.data.objects["Shin" + side]
-	at_joint(upper, SHOULDERS[i], torso)
-	at_joint(fore, ELBOWS[i], upper)
-	at_joint(hand, WRISTS[i], fore)
-	at_joint(thigh, HIPS[i], torso)
-	at_joint(shin, KNEES[i], thigh)
+	bone("UpperArm." + side, SHOULDERS[i], ELBOWS[i], "Torso")
+	bone("Forearm." + side, ELBOWS[i], WRISTS[i], "UpperArm." + side, True)
+	bone("Hand." + side, WRISTS[i], WRISTS[i] + Vector((0.0, -0.07, -0.015)), "Forearm." + side, True)
+	bone("Thigh." + side, HIPS[i], KNEES[i], "Torso")
+	bone("Shin." + side, KNEES[i], ANKLES[i], "Thigh." + side, True)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+BONE_OF = {"TorsoMesh": "Torso", "HeadMesh": "Head", "Hair": "Head"}
+for side in ("L", "R"):
+	for name in ("UpperArm", "Forearm", "Hand", "Thigh", "Shin"):
+		BONE_OF[name + side] = name + "." + side
+for ob in parts:
+	group = ob.vertex_groups.new(name=BONE_OF[ob.name])
+	group.add(range(len(ob.data.vertices)), 1.0, "REPLACE")
+	mod = ob.modifiers.new("Rig", "ARMATURE")
+	mod.object = rig
+	ob.parent = rig
+
+# --- the animations: Crawl and Laugh, smooth (the game plays them in steps) ------------------------
+# The poses are worked out in Godot's axes (y up, z ahead), each turn about the doll's own axes at
+# the joint, then keyed as each bone's own rotation.
+REST = {b.name: b.matrix_local.to_3x3() for b in rig.data.bones}
+CYCLE = 26  # frames: one pull with each arm
+REACH = 0.07  # m, a hand ahead of its rest and behind it
+LIFT = 0.06  # m, a hand lifted as it reaches
+SPEED = 2.0 * REACH / (0.6 * CYCLE / FPS)  # m/s: as fast as a planted hand slides back
+_last_turn: dict = {}
+
+
+def to_g(v: Vector) -> Vector:
+	return Vector((v.x, v.z, -v.y))
+
+
+def euler_g(x: float, y: float, z: float) -> Matrix:
+	# Godot's Basis.from_euler (YXZ) in Blender's axes.
+	return Matrix.Rotation(y, 3, "Z") @ Matrix.Rotation(x, 3, "X") @ Matrix.Rotation(-z, 3, "Y")
+
+
+def key(name: str, frame: int, turn: tuple = (0.0, 0.0, 0.0), shift: Vector = None) -> None:
+	pb = rig.pose.bones[name]
+	rest = REST[name]
+	pb.rotation_mode = "QUATERNION"
+	q = (rest.inverted() @ euler_g(*turn) @ rest).to_quaternion()
+	last = _last_turn.get(name)
+	if last is not None and q.dot(last) < 0.0:
+		q.negate()
+	_last_turn[name] = q
+	pb.rotation_quaternion = q
+	pb.keyframe_insert("rotation_quaternion", frame=frame, group=name)
+	if shift is not None:
+		pb.location = rest.inverted() @ Vector((shift.x, -shift.z, shift.y))
+		pb.keyframe_insert("location", frame=frame, group=name)
+
+
+def arm(side: str, i: int, p: float, frame: int) -> None:
+	# The hand reaches through the air while p < 0.4, then is planted and pushed back; the shoulder
+	# and the elbow turn to put the wrist there (two bones, in the side view: z ahead, y up).
+	lift = 0.0
+	if p < 0.4:
+		u = p / 0.4
+		lift = math.sin(u * math.pi)
+		swing = -1.0 + 2.0 * (u * u * (3.0 - 2.0 * u))
+	else:
+		swing = 1.0 - 2.0 * (p - 0.4) / 0.6
+	elbow = to_g(ELBOWS[i] - SHOULDERS[i])
+	wrist = to_g(WRISTS[i] - ELBOWS[i])
+	bone1 = Vector((elbow.z, elbow.y))
+	bone2 = Vector((wrist.z, wrist.y))
+	goal = bone1 + bone2 + Vector((REACH * swing, LIFT * lift))
+	a = bone1.length
+	b = bone2.length
+	d = min(max(goal.length, abs(a - b) + 0.001), a + b - 0.001)
+	bend = math.acos(min(max((a * a + d * d - b * b) / (2.0 * a * d), -1.0), 1.0))
+	upper_angle = math.atan2(goal.y, goal.x) + bend
+	elbow_at = Vector((math.cos(upper_angle), math.sin(upper_angle))) * a
+	fore = goal.normalized() * d - elbow_at
+	turn1 = math.atan2(bone1.y, bone1.x) - upper_angle
+	turn2 = math.atan2(bone2.y, bone2.x) - math.atan2(fore.y, fore.x) - turn1
+	key("UpperArm." + side, frame, (turn1, 0.0, 0.0))
+	key("Forearm." + side, frame, (turn2, 0.0, 0.0))
+	# Flat on the ground while planted; hanging, fingers down, while it reaches.
+	key("Hand." + side, frame, (-(turn1 + turn2) + 0.7 * lift, 0.0, 0.0))
+
+
+def legs(phase: float, frame: int) -> None:
+	for side, out, at in (("L", -1.0, 0.25), ("R", 1.0, 0.75)):
+		drag = math.sin(math.tau * (phase + at))
+		key("Thigh." + side, frame, (0.06 * drag, 0.12 * drag * out, 0.0))
+		key("Shin." + side, frame, (-0.15 - 0.12 * max(drag, 0.0), 0.0, 0.0))
+
+
+# The head cocks in jerks: (frame, turn) held until the next.
+TWITCHES = [(0, (0.0, 0.0, 0.0)), (12, (-0.1, 0.12, 0.45)), (24, (0.05, -0.08, -0.2)), (34, (-0.12, 0.0, 0.5)), (46, (0.0, 0.0, 0.0))]
+
+
+def twitch(frame: int) -> tuple:
+	held = TWITCHES[0][1]
+	for at, turn in TWITCHES:
+		if frame >= at:
+			held = turn
+	return held
+
+
+def crawl(frame: int) -> None:
+	t = frame / FPS
+	phase = (frame / CYCLE) % 1.0
+	sway = math.sin(math.tau * phase)
+	key("Torso", frame, (0.0, 0.05 * sway, 0.07 * sway), Vector((0.0, 0.006 * abs(sway), 0.0)))
+	arm("L", 0, phase, frame)
+	arm("R", 1, (phase + 0.5) % 1.0, frame)
+	legs(phase, frame)
+	key("Head", frame, twitch(frame))
+
+
+def laugh(frame: int) -> None:
+	t = frame / FPS
+	shudder = math.sin(t * math.tau * 5.0)
+	key("Torso", frame, (0.0, 0.0, 0.04 * shudder), Vector((0.0, 0.004 * shudder, 0.0)))
+	arm("L", 0, 0.7, frame)
+	arm("R", 1, 0.7, frame)
+	legs(0.0, frame)
+	key("Head", frame, (-0.1 + 0.2 * shudder, 0.0, 0.12 * math.sin(t * math.tau * 3.0)))
+
+
+def action(name: str, frames: int, step: int, pose) -> bpy.types.Action:
+	act = bpy.data.actions.new(name)
+	rig.animation_data.action = act
+	_last_turn.clear()
+	for frame in range(0, frames + 1, step):
+		pose(frame)
+	if name == "Crawl":
+		travel = SPEED * frames / FPS
+		key("Root", 0, shift=Vector((0.0, 0.0, 0.0)))
+		key("Root", frames, shift=Vector((0.0, 0.0, travel)))
+	act.use_frame_range = True
+	act.frame_start = 0
+	act.frame_end = frames
+	act.use_cyclic = True
+	act.use_fake_user = True
+	rig.animation_data.action = None
+	track = rig.animation_data.nla_tracks.new()
+	track.name = name
+	strip = track.strips.new(name, 0, act)
+	if hasattr(strip, "action_slot") and len(act.slots) > 0:
+		strip.action_slot = act.slots[0]
+	return act
+
+
+rig.animation_data_create()
+crawl_action = action("Crawl", 2 * CYCLE, 2, crawl)
+laugh_action = action("Laugh", FPS, 1, laugh)
+# The doll's travel is steady: Root moves in a straight line.
+for layer in getattr(crawl_action, "layers", []):
+	for strip in layer.strips:
+		for bag in strip.channelbags:
+			for curve in bag.fcurves:
+				if curve.data_path.startswith('pose.bones["Root"]'):
+					for point in curve.keyframe_points:
+						point.interpolation = "LINEAR"
+for curve in getattr(crawl_action, "fcurves", []):
+	if curve.data_path.startswith('pose.bones["Root"]'):
+		for point in curve.keyframe_points:
+			point.interpolation = "LINEAR"
+bpy.context.scene.frame_start = 0
+bpy.context.scene.frame_end = 2 * CYCLE
+parts = parts + [rig]
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
-tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts)
+tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts if o.type == "MESH")
 print("DOLL", OUT, os.path.getsize(OUT), "tris", tris)
 
 if PREVIEW:
+	rig.animation_data.nla_tracks["Laugh"].mute = True
+	bpy.context.scene.frame_set(14)
 	cam_data = bpy.data.cameras.new("Cam")
 	cam_data.lens = 50
 	cam = bpy.data.objects.new("Cam", cam_data)
