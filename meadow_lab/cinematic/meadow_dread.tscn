@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="8_lens"]
 [ext_resource type="Script" path="res://cinematic/light_shafts.gd" id="9_shafts"]
 [ext_resource type="Shader" path="res://cinematic/light_shafts.gdshader" id="10_shafts"]
+[ext_resource type="AudioStream" uid="uid://ckwc6os27asml" path="res://sounds/bg_loop.ogg" id="11_music"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shafts"]
 render_priority = 1
@@ -131,6 +132,12 @@ mouse_filter = 2
 
 [node name="Sounds" type="Node" parent="."]
 editor_description = "Empty players for the cinematic's sounds: give each a stream and MeadowDread plays it at its moment (the doll's laugh is on the doll)."
+
+[node name="Music" type="AudioStreamPlayer" parent="Sounds"]
+editor_description = "The background music, a loop of its own (sounds/bg_loop.ogg, looped on import), from the start, under the other sounds."
+stream = ExtResource("11_music")
+volume_db = -6.0
+autoplay = true
 
 [node name="Ambience" type="AudioStreamPlayer" parent="Sounds"]
 

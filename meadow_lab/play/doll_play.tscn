@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://play/crawl_jolts.gd" id="8_jolts"]
 [ext_resource type="PackedScene" path="res://play/hand_candle.tscn" id="10_candle"]
 [ext_resource type="Script" path="res://play/idle_head.gd" id="11_head"]
+[ext_resource type="AudioStream" uid="uid://ckwc6os27asml" path="res://sounds/bg_loop.ogg" id="12_music"]
+[ext_resource type="AudioStream" uid="uid://twn7n44oswav" path="res://sounds/nature_loop.wav" id="13_nature"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("4_film")
@@ -101,6 +103,17 @@ player = NodePath("../DollPlayer")
 rotoscope = NodePath("../Krasue/Rotoscope")
 camera = NodePath("../Meadow/Camera")
 lens = NodePath("../LensJolt")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+editor_description = "The background music, a loop of its own (sounds/bg_loop.ogg, looped on import), from the start, under the other sounds."
+stream = ExtResource("12_music")
+volume_db = -6.0
+autoplay = true
+
+[node name="Nature" type="AudioStreamPlayer" parent="."]
+editor_description = "The sound of nature under the music, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import)."
+stream = ExtResource("13_nature")
+autoplay = true
 
 [node name="Film" type="CanvasLayer" parent="."]
 layer = 50
