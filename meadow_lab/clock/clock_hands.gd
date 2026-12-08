@@ -12,6 +12,12 @@ extends Node3D
 	set(value):
 		hour = value
 		_turn()
+## The minute hand stays at twelve and the hour hand alone moves: the time goes by an hour at a
+## time, the hour hand gliding to the next.
+@export var hours_only := false:
+	set(value):
+		hours_only = value
+		_turn()
 @export var hour_hand: Node3D:
 	set(value):
 		if hour_hand != null:
@@ -36,4 +42,5 @@ func _turn() -> void:
 	if hour_hand != null:
 		hour_hand.basis = Basis(Vector3.BACK, -on_face / 12.0 * TAU) * _rest_hour
 	if minute_hand != null:
-		minute_hand.basis = Basis(Vector3.BACK, -fposmod(on_face, 1.0) * TAU) * _rest_minute
+		var minutes := 0.0 if hours_only else fposmod(on_face, 1.0)
+		minute_hand.basis = Basis(Vector3.BACK, -minutes * TAU) * _rest_minute
