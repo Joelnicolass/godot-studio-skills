@@ -52,7 +52,7 @@ Follow [godot-roto-kit](../skills/godot-roto-kit/SKILL.md) and `addons/roto_kit/
 - A `Rotoscope` next to each stepping character's mixer (one above a group that poses together); a preset in `beat`, or the game's `.tres`.
 - `held` for meshes under bodies that code or physics moves; `root_motion_body` for a body that follows root motion (or root motion read in `stepped`).
 - The game's other stepped things connected to `stepped(moved_s)`.
-- Tell the person how to check it: select the Rotoscope, look at the strip, turn on **Preview in steps** and play the animation from the Animation panel; then play the game (with a debug key that turns the Rotoscope off and on, if the game has one, to compare).
+- Tell the person how to check it: select the Rotoscope, look at the strip, turn on **Preview in steps** and play the animation from the Animation panel (an AnimationPlayer's; an AnimationTree previews smooth); then play the game (with a debug key that switches its `beat` to null and back, if the game has one, to compare).
 
 ## 4. Done when
 

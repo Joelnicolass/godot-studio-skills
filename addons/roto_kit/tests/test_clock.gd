@@ -164,7 +164,7 @@ func test_upcoming_holds_without_moving_on() -> void:
 	copy.seed = rng.seed
 	copy.state = rng.state
 	var upcoming := clock.upcoming_holds_s(5)
-	check(rng.state == state, "the preview draws from a copy")
+	check(rng.state == state, "the preview leaves the rng where it was")
 	var with_copy := clock.upcoming_holds_s(5, copy)
 	check(upcoming == with_copy, "the same as with a copy passed in")
 	var actual := PackedFloat32Array()
@@ -184,6 +184,36 @@ func test_beat_changes_on_the_next_hold() -> void:
 	beat.pattern = PackedInt32Array([4])
 	steps.append_array(steps_of(clock, 40, DT).map(func(frame: int) -> int: return frame + 10))
 	check(gaps(steps).has(10), "on fours: 10 frames a pose: %s" % [gaps(steps)])
+
+
+func test_restart_keeps_the_time() -> void:
+	var clock := RotoClock.new(beat_of(24.0, [2]))
+	steps_of(clock, 3, DT)
+	var pending := clock.since_step_s
+	clock.restart()
+	check(clock.tick(DT), "restart(): the next tick steps")
+	check(near(clock.moved_s, pending + DT), "by all the time since the last step, none lost: %f" % clock.moved_s)
+
+
+func test_odd_ticks() -> void:
+	var clock := RotoClock.new(beat_of(24.0, [2]))
+	check(clock.tick(0.0) and near(clock.moved_s, 0.0), "the first tick steps, a zero one too")
+	check(not clock.tick(0.0), "a zero tick after it: no step")
+	clock.tick(-1.0)
+	check(near(clock.since_step_s, 0.0), "a negative tick counts as none: %f" % clock.since_step_s)
+	var empty := RotoClock.new(beat_of(24.0, []))
+	var steps := steps_of(empty, 12, DT)
+	check(
+		gaps(steps).all(func(gap: int) -> bool: return gap == 2 or gap == 3),
+		"an empty pattern holds 1 step (2.5 frames): %s" % [gaps(steps)]
+	)
+
+
+func test_a_random_beat_that_draws_nothing_needs_no_rng() -> void:
+	var clock := RotoClock.new(random_beat(0.0, 3))
+	check(clock.next_hold() == 1 and not clock._warned_rng, "chance 0: one step, and no rng asked for")
+	clock.beat = random_beat(0.5, 1)
+	check(clock.next_hold() == 1 and not clock._warned_rng, "at most 1 step: the same")
 
 
 func _rng(seed_value: int) -> RandomNumberGenerator:

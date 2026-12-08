@@ -23,7 +23,7 @@ Motion that looks rotoscoped, drawn pose by pose over film: a character moves in
 ./install.sh --addon /path/to/godot-project roto_kit
 ```
 
-Enable the **RotoKit** plugin: it adds `Rotoscope` to Create Node, and the strip of poses and **Preview in steps** to its inspector. The node works without it.
+Enable the **RotoKit** plugin: it adds the strip of poses and **Preview in steps** to the Rotoscope's inspector. `Rotoscope` is in Create Node and works without it.
 
 ## In 3 steps
 
@@ -60,15 +60,16 @@ func _on_pose(moved_s: float) -> void:
 
 ## How it steps
 
-- **The steps.** The first frame steps at once; then a pose holds `hold / fps` seconds, `hold` from the pattern in turn or drawn by chance (one step, plus one more with `hold_chance`, up to `max_hold`), each moved up to `jitter` of itself earlier or later. What a frame overshoots carries to the next pose, so on twos at 60 frames a second every pose holds exactly 5 frames, and at 30 they alternate 2 and 3. A frame longer than a whole hold (a hitch, a pause) is one step, and the beat starts again from there.
-- **The time is kept.** Each step moves everything on by `moved_s`: all the time gone since the step before. After a second, a walk has walked a second.
-- **Mixers.** While it runs, each one's `callback_mode_process` is Manual and the Rotoscope calls `advance(moved_s)` on its steps. Turned off (`enabled`), out of the tree or freed, each gets back the mode it had (Idle, Physics). A mixer is stepped by one Rotoscope at a time: a second one leaves it and warns.
-- **What it finds.** With `mixers` empty, every AnimationMixer under its parent, but not those under another Rotoscope's parent (a character scene with its own Rotoscope keeps its own). With `skeletons` empty, every Skeleton3D under its parent that has a `SkeletonModifier3D`. A Rotoscope moved to another parent takes what is under the new one.
-- **Skeletons.** Their `modifier_callback_mode_process` is Manual too and they `advance(moved_s)` on the steps, after the mixers: a look-at, an IK or spring bones move in steps over the stepped pose, by a whole step's time at once.
-- **Held nodes.** Each leaves its parent's motion (`top_level`, physics interpolation off) and, on each step, goes back where it sat under its parent. Off, it is back under its parent as it was. A Node3D under a Node3D, or a Node2D under a Node2D.
-- **Root motion.** On each step, the first mixer with a `root_motion_track` moves `root_motion_body` by its root motion (position in the body's axes, then rotation), before the skeletons and the held nodes.
+- **The steps.** The first frame steps at once; then a pose holds `hold / fps` seconds, `hold` from the pattern in turn or drawn by chance (one step, plus one more with `hold_chance`, up to `max_hold`), each moved up to `jitter` of itself earlier or later. What a frame overshoots carries to the next pose, so on twos at a steady 60 frames a second every pose holds 5 frames, and at 30 they alternate 2 and 3; a frame that comes a little late or early moves a step by a frame. A frame longer than a whole hold (a hitch, a pause) is one step, and the beat starts again from there.
+- **The time is kept.** Each step moves everything on by `moved_s`: all the time gone since the step before. After a second, a walk has walked a second. `rotoscope.clock.restart()` makes the next frame step (a pattern from its first hold) and keeps the time; `rotoscope.step()` steps now. Do not call `tick()` or `step()` on the node's own clock: that uses up time and moves nothing.
+- **Mixers.** While it runs, each one's `callback_mode_process` is Manual and the Rotoscope calls `advance(moved_s)` on its steps, if the mixer is `active` and can process (a tree the game turned off stays still). Turned off (`enabled`), out of the tree or freed, each gets back the mode it had (Idle, Physics). A mixer is stepped by one Rotoscope at a time: a second one leaves it and warns.
+- **An AnimationTree starts over** when Godot changes its callback mode: its state machine goes back to its start. So to go smooth for a while at runtime (a cutscene, a slow-motion moment), set `beat` to null (a step every frame) rather than `enabled = false`. Changing `mixers`, `skeletons` or `held` while it runs leaves alone what stays in them.
+- **What it finds.** With `mixers` empty, every AnimationMixer under its parent, but not those under another Rotoscope's parent (a character scene with its own Rotoscope keeps its own). With `skeletons` empty, every Skeleton3D under its parent that has a `SkeletonModifier3D`. A mixer or skeleton added there later (a weapon, a spawned part) is found too. A Rotoscope moved to another parent takes what is under the new one.
+- **Skeletons.** Their `modifier_callback_mode_process` is Manual too and they `advance(moved_s)` on the steps, after the mixers: a look-at, an IK or spring bones move in steps over the stepped pose, by a whole step's time at once. Godot also runs the modifiers, with no time, whenever a bone pose changes: if code or a mixer the Rotoscope does not step writes bones every frame, an IK or a look-at follows them every frame.
+- **Held nodes.** Each leaves its parent's motion (`top_level`, physics interpolation off) and, on each step, goes back where it sat under its parent; with physics interpolation on, where the parent is drawn. Off, it is back under its parent as it was. A Node3D under a Node3D, or a Node2D under a Node2D. While held it is `top_level`: an animation track or code that writes its own transform writes global coordinates then.
+- **Root motion.** On each step, the first mixer with a `root_motion_track` moves `root_motion_body` by its root motion, as Godot's docs do it: the body turns first, then moves along its turned axes (along the body's own axes with the mixer's `root_motion_local`), before the skeletons and the held nodes. Godot drops the root motion of the advance that crosses the end of a clip that does not loop; in steps, that can be a whole step's walk.
 - **Order.** It steps in its own `_process`. Physics runs before it each frame, so a body moved in `_physics_process` is caught up the same frame; code that moves a held node's parent in `_process` should run first (a lower `process_priority` than the Rotoscope's). Tweens run after every `_process`: a held node's parent moved by a Tween is caught up a frame late, unless the Tween runs on physics (`set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)`).
-- **In the editor** it takes nothing until **Preview in steps**: then what the Animation panel plays moves in steps (the mixers and skeletons; not `held` nor the root motion). Before a save it gives each mixer its own mode back and takes them again after; off, it gives everything back. Nothing of the preview is saved.
+- **In the editor** it takes nothing until **Preview in steps**: then what the Animation panel plays on an AnimationPlayer moves in steps, with the skeletons' modifiers (not `held` nor the root motion). An AnimationTree previews smooth: the editor plays it through a player of its own. Before a save it gives each mixer its own mode back and takes them again after; off, it gives everything back. Nothing of the preview is saved; turn it off before you duplicate a mixer or save a branch with one as a scene, which would copy its Manual mode.
 
 ## The beat (`RotoBeat`)
 
@@ -81,7 +82,7 @@ func _on_pose(moved_s: float) -> void:
 | `jitter` | Each step up to this share of its hold earlier or later | 0 | 0 | 0 | 0 | 0.15 |
 | | Poses a second on average | 24 | 12 | 8 | 7.4 | 10 |
 
-The defaults are on twos. A change shows at once, also while it runs; the inspector shows only the fields of the holds it uses. One beat can be shared by many Rotoscopes: to change one character's alone, make it unique (the beat's menu → **Make Unique**) or save a copy. In code, `beat.poses_per_second()`, `average_hold()` and `is_random()`.
+The defaults are on twos. A change shows from the next pose, also while it runs; the inspector shows only the fields of the holds it uses. One beat can be shared by many Rotoscopes: to change one character's alone, make it unique (the beat's menu → **Make Unique**) or save a copy. In code, `beat.poses_per_second()`, `average_hold()` and `is_random()`.
 
 ## API
 
@@ -96,10 +97,9 @@ The defaults are on twos. A change shows at once, also while it runs; the inspec
 | `held: Array[Node]` | Visuals that keep their place between steps (Node3D or Node2D) |
 | `root_motion_body: Node3D` | Moved by the root motion of the first mixer with a `root_motion_track`; empty: the root motion is the game's |
 | `rng_seed: int`, `rng: RandomNumberGenerator` | Its own randomness from `rng_seed` (0: a seed of its own each run), or the game's in `rng` (`rng_seed` then leaves it alone; null: its own again) |
-| `clock: RotoClock` | The core: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()` |
+| `clock: RotoClock` | The core: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()`, `restart()` (the next frame steps, the time kept). Read it; step with the node's `step()` |
 | `signal stepped(moved_s)` | A step: everything moved on by `moved_s` |
 | `step()` | A step now (while it runs); the next one a whole hold later |
-| `restart()` | The next frame steps, a pattern from its first hold |
 | `found_mixers()`, `found_skeletons()` | What it steps (the lists, or what it finds) |
 | `is_stepping() -> bool` | In a tree, on, and running (or previewing) |
 | `static stepper_of(node) -> Rotoscope` | The Rotoscope that steps a mixer or skeleton now, or null |
@@ -112,7 +112,7 @@ The defaults are on twos. A change shows at once, also while it runs; the inspec
 
 ### `RotoClock` (RefCounted)
 
-`RotoClock.new(beat, rng)`; `beat`, `rng`, `moved_s`, `since_step_s`, `steps_taken`; `tick(delta) -> bool` (true when a step falls: move on by `moved_s`), `step() -> float` (a step now), `restart()`, `next_hold() -> int` (moves the pattern on, draws by chance), `upcoming_holds_s(count, rng = null) -> PackedFloat32Array` (the seconds of the next poses, without moving on). A beat that draws numbers needs `rng`; with none it holds 1 step, no jitter, and says so once. Constant `EARLY_S`.
+`RotoClock.new(beat, rng)`; `beat`, `rng`, `moved_s`, `since_step_s`, `steps_taken`; `tick(delta) -> bool` (true when a step falls: move on by `moved_s`), `step() -> float` (a step now), `restart()` (the next tick steps; the time since the last step is kept), `next_hold() -> int` (moves the pattern on, draws by chance), `upcoming_holds_s(count, rng = null) -> PackedFloat32Array` (the seconds of the next poses, without moving on). A beat that draws numbers needs `rng`; with none it holds 1 step, no jitter, and says so once. Constant `EARLY_S`.
 
 ## You want → you write
 
@@ -131,6 +131,7 @@ The defaults are on twos. A change shows at once, also while it runs; the inspec
 | A material, a light or particles in the same steps | `stepped.connect(...)` and move them on by `moved_s` |
 | A shader's time in steps with no Rotoscope | `RotoClock.new(beat, rng)`; `if clock.tick(delta): time += clock.moved_s` |
 | Faster action on ones, slower on twos | Change `beat` in the game (on ones while it attacks) |
+| Smooth for a while (a cutscene) | `beat = null`, then the beat back |
 | The same steps every run | `rng_seed`, or the match's `rng` |
 
 ## Tips
@@ -150,4 +151,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (n)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check`. With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).
+`ROTOKIT TESTS PASS (44)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (42)`). With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).

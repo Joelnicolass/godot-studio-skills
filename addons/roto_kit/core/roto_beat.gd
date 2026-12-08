@@ -7,7 +7,8 @@ extends Resource
 ## one step or more, by chance (RANDOM) or by a pattern in turn (PATTERN); `jitter` moves each step
 ## a little earlier or later. Film is 24 frames a second, so 24 fps with every pose held for 2 steps
 ## is animation «on twos» (12 poses a second), the defaults. The kit's presets/ has a few beats.
-## Changing a number shows at once, also while it runs. Several Rotoscope nodes can share one beat.
+## Changing a number shows from the next pose, also while it runs. Several Rotoscope nodes can share
+## one beat.
 
 ## How long each pose holds: by chance, or by a pattern in turn.
 enum Holds { RANDOM, PATTERN }

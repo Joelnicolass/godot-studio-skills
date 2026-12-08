@@ -12,6 +12,6 @@
   - The `editor_check` plugin only acts with that argument; without it, the lab opens normally.
   - It checks that `Rotoscope` and `RotoBeat` are classes with their icons, and opens `minimal.tscn`: no warnings, nothing taken in the editor (the player keeps its own mode, the ball stays under its orbit).
   - Through the inspector: its fields, the strip of poses (24 on twos in 2 s) and what it steps; on threes picked (16 poses) and undone with the shortcut; a random beat shows **Another take**, which draws other holds.
-  - **Preview in steps**: the player becomes Manual, the dance the editor plays changes about 12 times a second, a copy saved meanwhile has no `callback_mode_process` and nothing of the preview, and off gives the player its own mode back.
-  - A preset in the inspector draws its strip and shows no preview.
+  - **Preview in steps**: the player becomes Manual, the dance the editor plays changes about 12 times a second and only on steps, a copy saved meanwhile has no `callback_mode_process` and nothing of the preview, an AnimationTree added meanwhile keeps its own mode, and off gives the player its own mode back.
+  - A preset in the inspector draws its strip, shows **Another take** and its fields (no `pattern` for a random beat), and no preview.
   - It never saves the example: it saves a copy in `editor_check/tmp`, checks it and deletes it. At the end it checks that the example on disk did not change.

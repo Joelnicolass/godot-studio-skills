@@ -7,6 +7,7 @@ const MANUAL := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 const PHYSICS := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
 const IDLE := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
 const MODIFIER := preload("res://addons/roto_kit/tests/fixture_modifier.gd")
+const HAND_DRAWN := preload("res://addons/roto_kit/presets/hand_drawn.tres")
 
 
 func test_animation_moves_only_on_steps() -> void:
@@ -234,7 +235,7 @@ func test_moved_to_another_parent() -> void:
 
 
 func test_randomness() -> void:
-	var beat := load("res://addons/roto_kit/presets/hand_drawn.tres") as RotoBeat
+	var beat := HAND_DRAWN
 	var a := Rotoscope.new()
 	var b := Rotoscope.new()
 	for node: Rotoscope in [a, b]:
@@ -257,6 +258,138 @@ func test_randomness() -> void:
 		node.free()
 
 
+func test_an_animation_tree_steps_and_is_not_started_over() -> void:
+	var rotoscope := tree_in_tree()
+	var animation_tree := rotoscope.get_parent().get_node("AnimationTree") as AnimationTree
+	var figure := figure_of(rotoscope)
+	check(animation_tree.callback_mode_process == MANUAL, "its AnimationTree is Manual while it runs")
+	var steps := await drive(rotoscope, 30)
+	check(steps.size() == 6, "6 steps in 30 frames: %d" % steps.size())
+	var before := figure.position.x
+	var pending := rotoscope.clock.since_step_s
+	check(before > 0.3, "it plays: %f" % before)
+	var ball := Node3D.new()
+	figure.add_child(ball)
+	rotoscope.held = [ball]
+	rotoscope.skeletons = []
+	rotoscope.mixers = [animation_tree]
+	await drive(rotoscope, 30)
+	var walked := figure.position.x - before
+	var expected := 30 * DT + pending - rotoscope.clock.since_step_s
+	check(near(walked, expected, 1e-3), "changing its lists does not start the tree over: %f, %f" % [walked, expected])
+	check(rotoscope._mixer_modes[animation_tree] == IDLE, "and the tree's own Idle is still what it gives back")
+	rotoscope.enabled = false
+	check(animation_tree.callback_mode_process == IDLE, "off: Idle back")
+	rotoscope.get_parent().free()
+
+
+func test_root_motion_turns_then_moves() -> void:
+	var body := Node3D.new()
+	body.rotation.y = PI / 2.0
+	var figure := Node3D.new()
+	figure.name = "Figure"
+	body.add_child(figure)
+	# The root walks 1 m a second along x and turns 45° a second, for 2 s.
+	var animation := Animation.new()
+	animation.length = 2.0
+	var moves := animation.add_track(Animation.TYPE_POSITION_3D)
+	animation.track_set_path(moves, NodePath("Figure"))
+	animation.position_track_insert_key(moves, 0.0, Vector3.ZERO)
+	animation.position_track_insert_key(moves, 2.0, Vector3(2.0, 0.0, 0.0))
+	var turns := animation.add_track(Animation.TYPE_ROTATION_3D)
+	animation.track_set_path(turns, NodePath("Figure"))
+	animation.rotation_track_insert_key(turns, 0.0, Quaternion.IDENTITY)
+	animation.rotation_track_insert_key(turns, 2.0, Quaternion(Vector3.UP, PI / 2.0))
+	var player := player_with(animation)
+	player.root_motion_track = NodePath("Figure")
+	body.add_child(player)
+	var rotoscope := Rotoscope.new()
+	rotoscope.root_motion_body = body
+	body.add_child(rotoscope)
+	tree.root.add_child(body)
+	player.play(&"slide")
+	await drive(rotoscope, 60)
+	var played := 60 * DT - rotoscope.clock.since_step_s
+	# The body walks the root's path turned as the body was: along x turned a quarter round y is along -z.
+	check(
+		body.position.distance_to(Vector3(0.0, 0.0, -played)) < 1e-3,
+		"it walks the root's path in its own axes: %s after %f s" % [body.position, played]
+	)
+	check(near(body.rotation.y, PI / 2.0 + PI / 4.0 * played, 1e-3), "and turns with it: %f" % body.rotation.y)
+	body.free()
+
+
+func test_a_mixer_turned_off_stays_still() -> void:
+	var rotoscope := puppet_in_tree()
+	var player := player_of(rotoscope)
+	var figure := figure_of(rotoscope)
+	await drive(rotoscope, 10)
+	var x := figure.position.x
+	player.active = false
+	await drive(rotoscope, 20)
+	check(near(figure.position.x, x), "an inactive player does not move on: %f" % figure.position.x)
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	player.active = true
+	await drive(rotoscope, 20)
+	check(near(figure.position.x, x), "nor a disabled one: %f" % figure.position.x)
+	drop(rotoscope)
+
+
+func test_freed_while_it_steps() -> void:
+	var ball := Node3D.new()
+	var rotoscope := puppet_in_tree(
+		func(r: Rotoscope) -> void:
+			figure_of(r).add_child(ball)
+			r.held = [ball]
+	)
+	var player := player_of(rotoscope)
+	await drive(rotoscope, 5)
+	ball.free()
+	player.free()
+	await drive(rotoscope, 10)
+	check(rotoscope.is_stepping(), "it goes on")
+	check(rotoscope._mixer_modes.is_empty() and rotoscope._local.is_empty(), "and forgets what was freed")
+	check(not Rotoscope._stepper_ids.values().has(rotoscope.get_instance_id()), "its notes too")
+	var late := player_with(slide_animation("Figure:position"), "Late")
+	rotoscope.get_parent().add_child(late)
+	rotoscope.mixers = [late]
+	late.free()
+	rotoscope.enabled = false
+	rotoscope.enabled = true
+	check(rotoscope.found_mixers().is_empty(), "a freed mixer in its list is left out")
+	drop(rotoscope)
+
+
+func test_a_mixer_added_later_is_found() -> void:
+	var rotoscope := puppet_in_tree()
+	var late := player_with(slide_animation("Figure:position"), "Late")
+	rotoscope.get_parent().add_child(late)
+	await frames(1)
+	check(
+		late.callback_mode_process == MANUAL and Rotoscope.stepper_of(late) == rotoscope,
+		"a player added under its parent is taken"
+	)
+	var away := Node3D.new()
+	tree.root.add_child(away)
+	late.reparent(away)
+	await frames(1)
+	check(late.callback_mode_process == IDLE and Rotoscope.stepper_of(late) == null, "taken away: its own Idle back")
+	check(player_of(rotoscope).callback_mode_process == MANUAL, "and the first player is still its own")
+	away.free()
+	drop(rotoscope)
+
+
+func test_rng_seed_while_it_runs() -> void:
+	var rotoscope := puppet_in_tree(func(r: Rotoscope) -> void: r.beat = HAND_DRAWN)
+	var first := rotoscope.rng
+	rotoscope.rng_seed = 77
+	check(
+		rotoscope.rng != first and rotoscope.rng.seed == 77 and rotoscope.clock.rng == rotoscope.rng,
+		"a new seed: its own rng from it, the clock's too"
+	)
+	drop(rotoscope)
+
+
 func test_warnings() -> void:
 	var holder := Node3D.new()
 	var lonely := Rotoscope.new()
@@ -276,6 +409,28 @@ func test_warnings() -> void:
 	var rotoscope := puppet_in_tree()
 	check(rotoscope._get_configuration_warnings().is_empty(), "a puppet: no warning")
 	drop(rotoscope)
+
+
+## Holder > Figure, an AnimationTree playing "slide" (an AnimationNodeAnimation), a Rotoscope; in the tree.
+func tree_in_tree() -> Rotoscope:
+	var holder := Node3D.new()
+	var figure := Node3D.new()
+	figure.name = "Figure"
+	holder.add_child(figure)
+	var animation_tree := AnimationTree.new()
+	animation_tree.name = "AnimationTree"
+	var library := AnimationLibrary.new()
+	library.add_animation(&"slide", slide_animation("Figure:position"))
+	animation_tree.add_animation_library(&"", library)
+	var root := AnimationNodeAnimation.new()
+	root.animation = &"slide"
+	animation_tree.tree_root = root
+	holder.add_child(animation_tree)
+	var rotoscope := Rotoscope.new()
+	rotoscope.name = "Rotoscope"
+	holder.add_child(rotoscope)
+	tree.root.add_child(holder)
+	return rotoscope
 
 
 func _has(rotoscope: Rotoscope, text: String) -> bool:
