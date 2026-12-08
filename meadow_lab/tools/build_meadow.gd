@@ -78,6 +78,8 @@ func _place_candles(parent: Node) -> void:
 		# Off: the candles' shadows cost about 4 ms at night. The panel turns on the ones marked here.
 		holder.shadows = false
 		holder.set_meta(&"casts", entry[4])
+		# Out of SDFGI: a candle is thinner than its smallest cell and goes dark in it.
+		holder.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		_own(holder, candles)
 		var model: Node3D = (load("res://candles/candleholder_%s.glb" % entry[0]) as PackedScene).instantiate()
 		model.name = "Model"
@@ -125,6 +127,24 @@ func _build() -> void:
 	# No SSAO: it costs about 6 ms here even at its lowest (it draws the grass once more for its
 	# normals), and the grass shades its own roots.
 	env.ssao_enabled = false
+	# Light bounced on screen at its best (project.godot sets their quality to the top): SSIL adds
+	# the light bounced between what is on screen (the grass, the candles' light on the clock); SSR
+	# the reflections on the brass, the wax and the wet wood. SDFGI is off: it costs about 20 ms
+	# here, and by day its sky light is colder and weaker than the sky's own ambient. The settings
+	# panel turns it on, with these values.
+	env.sdfgi_enabled = false
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_read_sky_light = true
+	env.sdfgi_cascades = 6
+	env.sdfgi_min_cell_size = 0.15
+	env.ssil_enabled = true
+	env.ssil_radius = 6.0
+	env.ssil_intensity = 1.0
+	env.ssr_enabled = true
+	env.ssr_max_steps = 128
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.ssr_depth_tolerance = 0.2
 	# A lens's halo round what is brighter than white (the flames, the sun): tight, as a camera
 	# shows it, with no wide veil and no bloom over the whole picture.
 	env.glow_enabled = true
@@ -169,7 +189,9 @@ func _build() -> void:
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.2
-	sun.light_angular_distance = 0.5
+	# No soft edge from the sun's size (light_angular_distance): its search costs about 2 ms over the
+	# grass, and shadow_blur already softens the edges as much.
+	sun.light_angular_distance = 0.0
 	sun.directional_shadow_max_distance = 130.0
 	# Two splits: the near one sharp around the clock, the far one for the woods.
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -437,7 +459,7 @@ func _plant(scene: PackedScene, at: Vector2, size: float, floor_m: float) -> voi
 var planted := {}  # model path -> Array[Transform3D]
 
 
-# One MeadowTrees per model, each with its far version.
+# One MeadowTrees per model, each with its far version and its card (tools/bake_impostors.gd).
 func _make_tree_nodes(woods: Node3D) -> void:
 	var names := {
 		"res://trees/fir_tree_b.glb": "FirB", "res://trees/fir_tree_c.glb": "FirC",
@@ -452,9 +474,12 @@ func _make_tree_nodes(woods: Node3D) -> void:
 		node.name = names[path]
 		node.model = load(path)
 		node.far_model = load(path.replace(".glb", "_far.glb"))
+		node.impostor = load(path.replace(".glb", ".tres").replace("res://trees/", "res://trees/impostors/"))
 		var list: Array[Transform3D] = []
 		list.assign(planted[path])
 		node.trees = list
+		# Out of SDFGI: it would take each crown's cards for a solid wall and shut the sky out.
+		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		_own(node, woods)
 		print("trees ", names[path], " ", list.size())
 

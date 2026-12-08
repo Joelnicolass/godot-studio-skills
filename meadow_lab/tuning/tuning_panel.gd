@@ -16,7 +16,9 @@ const HAZE_BEFORE := {
 }
 # A longer lens from a little farther: the clock takes half the picture's height.
 const CLOSE_VIEW := Vector4(0.0, 4.0, 12.0, 22.0)
-const QUALITIES: PackedStringArray = ["Very low", "Low", "Medium", "High"]
+const QUALITIES: PackedStringArray = ["Very low", "Low", "Medium", "High", "Ultra"]
+# GeometryInstance3D.GIMode, in its order.
+const GI_MODES: PackedStringArray = ["Disabled", "Static", "Dynamic"]
 
 var _env: Environment
 var _stack: PostStack
@@ -31,10 +33,11 @@ var _pool: SpotLight3D
 var _pool_energy := 0.0
 var _haze_now := {}
 var _candles_casting: Array[bool] = []
-var _ssao_quality := RenderingServer.ENV_SSAO_QUALITY_VERY_LOW
-var _ssao_half := true
-var _ssil_quality := RenderingServer.ENV_SSIL_QUALITY_VERY_LOW
-var _ssil_half := true
+# They start as project.godot sets them.
+var _ssao_quality := ProjectSettings.get_setting("rendering/environment/ssao/quality", 2) as RenderingServer.EnvironmentSSAOQuality
+var _ssao_half := ProjectSettings.get_setting("rendering/environment/ssao/half_size", true) as bool
+var _ssil_quality := ProjectSettings.get_setting("rendering/environment/ssil/quality", 2) as RenderingServer.EnvironmentSSILQuality
+var _ssil_half := ProjectSettings.get_setting("rendering/environment/ssil/half_size", true) as bool
 var _panel: PanelContainer
 var _fps: Label
 var _frames := 0
@@ -120,10 +123,10 @@ func _build() -> void:
 	_section(box, "Frame")
 	_check(box, "V-Sync (off: the real frame time)", DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED,
 		func(on: bool) -> void: DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if on else DisplayServer.VSYNC_DISABLED))
-	_slider(box, "Resolution (FSR 2)", 0.5, 1.0, 0.05, get_viewport().scaling_3d_scale,
+	_slider(box, "Resolution (FSR 2)", 0.5, 1.0, 0.01, get_viewport().scaling_3d_scale,
 		func(v: float) -> void: get_viewport().scaling_3d_scale = v)
 
-	_section(box, "Godot SSAO (ambient occlusion)")
+	_section(box, "Godot SSAO (needs the depth prepass, off in project.godot)")
 	_check(box, "On", _env.ssao_enabled, func(on: bool) -> void: _env.ssao_enabled = on)
 	_options(box, "Quality", QUALITIES, _ssao_quality, func(i: int) -> void:
 		_ssao_quality = i as RenderingServer.EnvironmentSSAOQuality
@@ -136,6 +139,26 @@ func _build() -> void:
 	_env.ssao_intensity = 2.0
 	_env.ssao_radius = 1.0
 	_env.ssao_light_affect = 0.0
+
+	_section(box, "Godot SDFGI (global light)")
+	_check(box, "On", _env.sdfgi_enabled, func(on: bool) -> void: _env.sdfgi_enabled = on)
+	_slider(box, "Energy", 0.0, 3.0, 0.05, _env.sdfgi_energy, func(v: float) -> void: _env.sdfgi_energy = v)
+	_slider(box, "Bounces", 0.0, 1.0, 0.05, _env.sdfgi_bounce_feedback, func(v: float) -> void: _env.sdfgi_bounce_feedback = v)
+	var lab_parts: Array = meadow.get_node("Woods").get_children() + meadow.get_node("Candles").get_children()
+	_check(box, "Trees and candles in it", lab_parts.any(func(n: Node) -> bool: return n.gi_mode == GeometryInstance3D.GI_MODE_STATIC), func(on: bool) -> void:
+		for node in lab_parts:
+			node.gi_mode = GeometryInstance3D.GI_MODE_STATIC if on else GeometryInstance3D.GI_MODE_DISABLED
+		_rebuild_sdfgi())
+	_check(box, "Grass in it", _field.quality.gi_mode == GeometryInstance3D.GI_MODE_STATIC, func(on: bool) -> void:
+		_field.quality.gi_mode = GeometryInstance3D.GI_MODE_STATIC if on else GeometryInstance3D.GI_MODE_DISABLED
+		_rebuild_sdfgi())
+	_options(box, "Mist", GI_MODES, _mist.gi_mode, func(i: int) -> void:
+		_mist.gi_mode = i as GeometryInstance3D.GIMode
+		_rebuild_sdfgi())
+
+	_section(box, "Godot SSR (reflections)")
+	_check(box, "On", _env.ssr_enabled, func(on: bool) -> void: _env.ssr_enabled = on)
+	_slider(box, "Steps", 16.0, 256.0, 8.0, _env.ssr_max_steps, func(v: float) -> void: _env.ssr_max_steps = int(v))
 
 	_section(box, "Godot SSIL (bounced light)")
 	_check(box, "On", _env.ssil_enabled, func(on: bool) -> void: _env.ssil_enabled = on)
@@ -198,11 +221,18 @@ func _build() -> void:
 
 
 func _apply_ssao() -> void:
-	RenderingServer.environment_set_ssao_quality(_ssao_quality, _ssao_half, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssao_quality(_ssao_quality, _ssao_half, _setting("ssao/adaptive_target", 0.5),
+		_setting("ssao/blur_passes", 2), _setting("ssao/fadeout_from", 50.0), _setting("ssao/fadeout_to", 300.0))
 
 
 func _apply_ssil() -> void:
-	RenderingServer.environment_set_ssil_quality(_ssil_quality, _ssil_half, 0.5, 4, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(_ssil_quality, _ssil_half, _setting("ssil/adaptive_target", 0.5),
+		_setting("ssil/blur_passes", 4), _setting("ssil/fadeout_from", 50.0), _setting("ssil/fadeout_to", 300.0))
+
+
+# A rendering/environment setting of project.godot, or its default.
+func _setting(name: String, default: Variant) -> Variant:
+	return ProjectSettings.get_setting("rendering/environment/" + name, default)
 
 
 func _set_haze(volumetric: bool) -> void:
@@ -227,6 +257,15 @@ func _param(name: StringName) -> float:
 func _set_param(name: StringName, value: float) -> void:
 	# Both of the stack's passes (the shade pass has the AO and contact shadows).
 	_stack.set_look_value(name, value)
+
+
+# SDFGI builds its cells again, with what now takes part in it.
+func _rebuild_sdfgi() -> void:
+	if not _env.sdfgi_enabled:
+		return
+	_env.sdfgi_enabled = false
+	await get_tree().process_frame
+	_env.sdfgi_enabled = true
 
 
 func _section(box: VBoxContainer, text: String) -> void:
