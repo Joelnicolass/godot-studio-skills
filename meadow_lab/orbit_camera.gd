@@ -99,10 +99,11 @@ func _place() -> void:
 		at.y = maxf(at.y, floor_y + clearance_m)
 	global_position = at
 	look_at(center)
-	_focus(at.distance_to(center))
+	focus(at.distance_to(center))
 
 
-func _focus(distance: float) -> void:
+## Focuses the depth of field on a point this far away (m).
+func focus(distance: float) -> void:
 	var practical := attributes as CameraAttributesPractical
 	if practical == null:
 		return

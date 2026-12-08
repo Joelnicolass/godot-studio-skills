@@ -4,13 +4,25 @@
 [ext_resource type="PackedScene" path="res://meadow.tscn" id="2_meadow"]
 [ext_resource type="Script" path="res://cinematic/hour_dread.gd" id="3_hour_dread"]
 [ext_resource type="Script" path="res://cinematic/camera_shake.gd" id="4_camera_shake"]
+[ext_resource type="Script" path="res://cinematic/doll_reveal.gd" id="5_reveal"]
+[ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="6_doll"]
+[ext_resource type="Shader" path="res://cinematic/film.gdshader" id="7_film"]
 
-[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "overlays")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
+shader = ExtResource("7_film")
+
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "overlays", "ambience", "strike", "thunder", "cut", "end")]
 script = ExtResource("1_dread_scene")
 day = NodePath("Meadow/SkyDayCycle")
 weather = NodePath("Meadow/SkyWeather")
 dread = NodePath("HourDread")
+reveal = NodePath("DollReveal")
 overlays = [NodePath("Meadow/Hud"), NodePath("Meadow/TuningPanel")]
+ambience = NodePath("Sounds/Ambience")
+strike = NodePath("Sounds/Strike")
+thunder = NodePath("Sounds/Thunder")
+cut = NodePath("Sounds/Cut")
+end = NodePath("Sounds/End")
 
 [node name="Meadow" parent="." instance=ExtResource("2_meadow")]
 
@@ -24,3 +36,54 @@ shake = NodePath("../CameraShake")
 process_priority = 10
 script = ExtResource("4_camera_shake")
 camera = NodePath("../Meadow/Camera")
+
+[node name="Lamp" type="SpotLight3D" parent="Meadow/Camera"]
+editor_description = "The camera's own light, from DollReveal's reveal on: the doll is seen by it at midnight."
+light_energy = 1.5
+shadow_enabled = true
+spot_range = 8.0
+spot_angle = 32.0
+spot_angle_attenuation = 0.6
+
+[node name="Doll" parent="." node_paths=PackedStringArray("watch", "ground") instance=ExtResource("6_doll")]
+watch = NodePath("../Meadow/Camera")
+ground = NodePath("../Meadow/Ground")
+
+[node name="DollReveal" type="Node" parent="." node_paths=PackedStringArray("camera", "shake", "doll", "clock", "hide", "clearing", "grass", "film", "lamp")]
+process_priority = -5
+script = ExtResource("5_reveal")
+camera = NodePath("../Meadow/Camera")
+shake = NodePath("../CameraShake")
+doll = NodePath("../Doll")
+clock = NodePath("../Meadow/GrandfatherClock")
+hide = [NodePath("../Meadow/GrandfatherClock/Model"), NodePath("../Meadow/GrandfatherClock/ContactShadow")]
+clearing = NodePath("../Meadow/GrandfatherClock/GrassClear3D")
+grass = NodePath("../Meadow/GrassField3D")
+film = NodePath("../Film/Screen")
+lamp = NodePath("../Meadow/Camera/Lamp")
+
+[node name="Film" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Screen" type="ColorRect" parent="Film"]
+editor_description = "Old film over the whole picture (film.gdshader): black and white, grain, flicker, and the cuts to black. DollReveal drives it."
+material = SubResource("ShaderMaterial_film")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Sounds" type="Node" parent="."]
+editor_description = "Empty players for the cinematic's sounds: give each a stream and MeadowDread plays it at its moment (the doll's laugh is on the doll)."
+
+[node name="Ambience" type="AudioStreamPlayer" parent="Sounds"]
+
+[node name="Strike" type="AudioStreamPlayer" parent="Sounds"]
+
+[node name="Thunder" type="AudioStreamPlayer" parent="Sounds"]
+
+[node name="Cut" type="AudioStreamPlayer" parent="Sounds"]
+
+[node name="End" type="AudioStreamPlayer" parent="Sounds"]
