@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://play/crawl_jolts.gd" id="8_jolts"]
 [ext_resource type="Script" path="res://play/keep_upright.gd" id="9_upright"]
 [ext_resource type="PackedScene" path="res://play/hand_candle.tscn" id="10_candle"]
+[ext_resource type="Script" path="res://play/idle_head.gd" id="11_head"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("4_film")
@@ -60,6 +61,12 @@ follow = NodePath("../../Doll")
 [node name="Doll" parent="." node_paths=PackedStringArray("ground") groups=["grass_tramplers"] instance=ExtResource("2_doll")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.5)
 ground = NodePath("../Meadow/Ground")
+
+[node name="IdleHead" type="SkeletonModifier3D" parent="Doll/Model/Rig/Skeleton3D" node_paths=PackedStringArray("animations", "body") index="0"]
+editor_description = "While the doll holds still only its head moves: it looks aside, tilts, nods, holds the look, now and then jerks to the next. Before HairSprings, so the hair goes with it."
+script = ExtResource("11_head")
+animations = NodePath("../../../AnimationPlayer")
+body = NodePath("../../../..")
 
 [node name="CandleHand" type="BoneAttachment3D" parent="Doll/Model/Rig/Skeleton3D"]
 bone_name = "Hand.R"
