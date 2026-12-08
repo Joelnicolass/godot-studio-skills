@@ -95,6 +95,9 @@ light = NodePath("../../GrandfatherClock/Backlight")
 [node name="Doll" parent="." node_paths=PackedStringArray("ground") instance=ExtResource("6_doll")]
 ground = NodePath("../Meadow/Ground")
 
+[node name="HairWind" parent="Doll" node_paths=PackedStringArray("grass")]
+grass = NodePath("../../Meadow/GrassField3D")
+
 [node name="DollReveal" type="Node" parent="." node_paths=PackedStringArray("camera", "shake", "doll", "clock", "hide", "clearing", "grass", "film", "show", "lens")]
 process_priority = -5
 script = ExtResource("5_reveal")

@@ -5,7 +5,8 @@
 [ext_resource type="Script" path="res://addons/roto_kit/nodes/rotoscope.gd" id="3_rotoscope"]
 [ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="4_stirrer"]
 [ext_resource type="Resource" path="res://cinematic/doll/doll_push.tres" id="5_push"]
-[ext_resource type="Script" path="res://cinematic/doll/hair_springs.gd" id="6_springs"]
+[ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_locks_3d.gd" id="6_springs"]
+[ext_resource type="Script" path="res://cinematic/doll/hair_wind.gd" id="8_wind"]
 [ext_resource type="Resource" path="res://addons/roto_kit/presets/hand_drawn.tres" id="7_beat"]
 
 [node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound", "glide")]
@@ -21,18 +22,26 @@ glide = NodePath("MistStirrer3D")
 root_motion_track = NodePath("Rig/Skeleton3D:Root")
 
 [node name="HairSprings" type="SpringBoneSimulator3D" parent="Model/Rig/Skeleton3D"]
-editor_description = "The hair's physics: each lock of the hair (the Hair bone chains) swings on its own, lags behind the head and settles, and keeps out of the head (Head). Its numbers: stiffness, loose tip, drag, gravity, variation."
+editor_description = "The hair's physics, HairKit's HairLocks3D: each lock of the hair (the Hair bone chains) swings on its own, lags behind the head and settles, keeps out of the head (Head) and streams in the wind (HairWind). Its numbers: stiffness, loose tip, drag, gravity, variation, gust. A fixed seed, so each lock lands the same each run."
 script = ExtResource("6_springs")
+tip_direction = 2
+rng_seed = 7
 
 [node name="Head" type="SpringBoneCollisionSphere3D" parent="Model/Rig/Skeleton3D/HairSprings"]
 bone_name = "Head"
 position_offset = Vector3(0, 0.126, 0.024)
 radius = 0.095
 
-[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers")]
+[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers", "root_motion_body")]
 script = ExtResource("3_rotoscope")
 beat = ExtResource("7_beat")
 mixers = [NodePath("../Model/AnimationPlayer")]
+root_motion_body = NodePath("..")
+
+[node name="HairWind" type="Node" parent="." node_paths=PackedStringArray("hair")]
+editor_description = "The meadow's wind in the hair: give it the scene's grass where the doll is placed."
+script = ExtResource("8_wind")
+hair = NodePath("../Model/Rig/Skeleton3D/HairSprings")
 
 [node name="MistStirrer3D" type="Node3D" parent="."]
 editor_description = "The doll is a body in the mist: it parts the mist where it crawls, heaps it at its sides and leaves eddies behind (doll_push.tres)."
@@ -45,6 +54,6 @@ min_speed = 0.05
 editor_description = "The doll's laugh. Empty until the sound comes: give it a stream and it plays when the doll laughs."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.2)
 
-[connection signal="stepped" from="Rotoscope" to="." method="step_root_motion"]
+[connection signal="stepped" from="Rotoscope" to="." method="keep_on_ground"]
 
 [editable path="Model"]

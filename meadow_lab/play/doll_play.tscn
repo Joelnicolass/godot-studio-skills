@@ -78,6 +78,9 @@ script = ExtResource("9_upright")
 
 [node name="HandCandle" parent="Doll/Model/Rig/Skeleton3D/CandleHand/Upright" instance=ExtResource("10_candle")]
 
+[node name="HairWind" parent="Doll" node_paths=PackedStringArray("grass")]
+grass = NodePath("../../Meadow/GrassField3D")
+
 [node name="MistStirrer3D" parent="Doll"]
 strength = 0.3
 
