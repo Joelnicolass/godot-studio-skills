@@ -83,8 +83,11 @@ func face_position() -> Vector3:
 	var bone := skeleton.find_bone(head_bone)
 	if bone < 0:
 		return global_position
+	# The face at rest, from the doll's space into the skeleton's (a model's skeleton can lie turned
+	# under it), then turned as the head is now.
+	var at_rest := skeleton.global_transform.affine_inverse() * (global_transform * face_at)
 	var turned := skeleton.get_bone_global_pose(bone) * skeleton.get_bone_global_rest(bone).affine_inverse()
-	return skeleton.global_transform * (turned * face_at)
+	return skeleton.global_transform * (turned * at_rest)
 
 
 func _process(delta: float) -> void:
