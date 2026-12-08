@@ -145,6 +145,7 @@ func _check_preview(rotoscope: Rotoscope, player: AnimationPlayer, figure: Node3
 	_check("e: but holds nothing in the editor", not ball.top_level)
 	# What the animation panel's play button does.
 	player.play(&"dance")
+	var steps_before := rotoscope.clock.steps_taken
 	var changes := 0
 	var frames := 0
 	var last := figure.transform
@@ -156,9 +157,13 @@ func _check_preview(rotoscope: Rotoscope, player: AnimationPlayer, figure: Node3
 			changes += 1
 			last = figure.transform
 	var seconds := (Time.get_ticks_usec() - start) / 1000000.0
+	var steps := rotoscope.clock.steps_taken - steps_before
 	_check(
-		"e: the dance moves in steps: %d changes in %d frames over %.2f s" % [changes, frames, seconds],
-		changes >= 6 and changes <= ceili(seconds * 12.0) + 2 and (frames < 30 or changes < frames)
+		(
+			"e: the dance moves in steps: %d changes in %d steps and %d frames over %.2f s"
+			% [changes, steps, frames, seconds]
+		),
+		changes >= 6 and changes <= steps and steps <= ceili(seconds * 12.0) + 2 and (frames < 30 or changes < frames)
 	)
 	var copy := TMP + "/minimal_copy.tscn"
 	EditorInterface.save_scene_as(copy, false)
@@ -170,11 +175,31 @@ func _check_preview(rotoscope: Rotoscope, player: AnimationPlayer, figure: Node3
 		not saved.contains("callback_mode_process") and not saved.contains("preview_in_editor")
 	)
 	_check("e: after the save it previews again", rotoscope.is_stepping() and player.callback_mode_process == MANUAL)
+	await _check_a_tree_added(rotoscope, player)
 	player.stop()
 	toggle.button_pressed = false
 	await _frames(2)
 	_check("e: off: the player its own again", not rotoscope.is_stepping() and player.callback_mode_process == IDLE)
 	_check("e: and nothing runs", not rotoscope.is_processing())
+
+
+# An AnimationTree added while the preview is on is found but left alone: the editor previews a tree through a
+# player of its own, and a tree whose callback changes starts over.
+func _check_a_tree_added(rotoscope: Rotoscope, player: AnimationPlayer) -> void:
+	var tree := AnimationTree.new()
+	tree.name = "AddedTree"
+	tree.callback_mode_process = IDLE
+	player.get_parent().add_child(tree)
+	tree.owner = EditorInterface.get_edited_scene_root()
+	await _frames(3)
+	_check(
+		"e: an AnimationTree added meanwhile keeps its own process callback",
+		tree.callback_mode_process == IDLE and Rotoscope.stepper_of(tree) == null
+	)
+	_check("e: and the player is still stepped", Rotoscope.stepper_of(player) == rotoscope)
+	tree.get_parent().remove_child(tree)
+	tree.free()
+	await _frames(3)
 
 
 func _check_a_preset() -> void:
@@ -183,9 +208,14 @@ func _check_a_preset() -> void:
 	await _frames(10)
 	var strip := _strip()
 	_check("f: a preset in the inspector draws its strip", strip != null and _poses(strip) > 10)
-	_check("f: a random preset shows Another take", _named_button("AnotherTake") != null)
+	var another := _named_button("AnotherTake")
+	_check("f: a random preset shows Another take", another != null and another.is_visible_in_tree())
 	_check("f: and no preview (a beat plays nothing)", _named_button("Preview") == null)
-	_check("f: its fields: fps, holds, hold_chance, jitter", _property(&"fps") and _property(&"hold_chance"))
+	var shown := true
+	for property_name: StringName in [&"fps", &"holds", &"hold_chance", &"max_hold", &"jitter"]:
+		shown = shown and _property(property_name) != null
+	_check("f: its fields: fps, holds, hold_chance, max_hold, jitter", shown)
+	_check("f: and no pattern for a random beat", _property(&"pattern") == null)
 
 
 # --- reading the inspector --------------------------------------------------------------------

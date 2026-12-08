@@ -23,7 +23,7 @@ Movimiento que parece rotoscopiado, dibujado pose por pose sobre película: un p
 ./install.sh --addon /path/to/godot-project roto_kit
 ```
 
-Habilitá el plugin **RotoKit**: agrega `Rotoscope` a Crear nodo, y la tira de poses y **Preview in steps** a su inspector. El nodo anda sin él.
+Habilitá el plugin **RotoKit**: agrega la tira de poses y **Preview in steps** al inspector del Rotoscope. `Rotoscope` está en Crear nodo y anda sin él.
 
 ## En 3 pasos
 
@@ -60,15 +60,16 @@ func _on_pose(moved_s: float) -> void:
 
 ## Cómo da los pasos
 
-- **Los pasos.** El primer frame da un paso enseguida; después una pose dura `hold / fps` segundos, con `hold` del patrón, por turno, o sorteado (un paso, más uno con `hold_chance`, hasta `max_hold`), cada uno corrido hasta `jitter` de sí mismo antes o después. Lo que un frame se pasa queda para la pose siguiente, así que en dos a 60 frames por segundo cada pose dura justo 5 frames, y a 30 alternan 2 y 3. Un frame más largo que una duración entera (un tirón, una pausa) es un solo paso, y el ritmo vuelve a empezar desde ahí.
-- **El tiempo se conserva.** Cada paso avanza todo `moved_s`: todo el tiempo que pasó desde el paso anterior. Después de un segundo, una caminata caminó un segundo.
-- **Mixers.** Mientras corre, el `callback_mode_process` de cada uno es Manual y el Rotoscope llama a `advance(moved_s)` en sus pasos. Apagado (`enabled`), fuera del árbol o liberado, cada uno recupera el modo que tenía (Idle, Physics). Un mixer lo lleva un solo Rotoscope a la vez: un segundo lo deja y avisa.
-- **Qué encuentra.** Con `mixers` vacío, cada AnimationMixer bajo su padre, pero no los que están bajo el padre de otro Rotoscope (una escena de personaje con su propio Rotoscope conserva el suyo). Con `skeletons` vacío, cada Skeleton3D bajo su padre que tiene un `SkeletonModifier3D`. Un Rotoscope que pasa a otro padre toma lo que hay bajo el nuevo.
-- **Esqueletos.** Su `modifier_callback_mode_process` también es Manual y hacen `advance(moved_s)` en los pasos, después de los mixers: un look-at, un IK o spring bones se mueven a pasos sobre la pose a pasos, por el tiempo de un paso entero de una vez.
-- **Nodos en `held`.** Cada uno sale del movimiento de su padre (`top_level`, interpolación de física apagada) y, en cada paso, vuelve a donde estaba bajo su padre. Apagado, vuelve a estar bajo su padre como antes. Un Node3D bajo un Node3D, o un Node2D bajo un Node2D.
-- **Root motion.** En cada paso, el primer mixer con un `root_motion_track` mueve `root_motion_body` por su root motion (la posición en los ejes del cuerpo, después la rotación), antes de los esqueletos y de los nodos en `held`.
+- **Los pasos.** El primer frame da un paso enseguida; después una pose dura `hold / fps` segundos, con `hold` del patrón, por turno, o sorteado (un paso, más uno con `hold_chance`, hasta `max_hold`), cada uno corrido hasta `jitter` de sí mismo antes o después. Lo que un frame se pasa queda para la pose siguiente, así que en dos a 60 frames por segundo parejos cada pose dura 5 frames, y a 30 alternan 2 y 3; un frame que llega un poco tarde o temprano corre un paso un frame. Un frame más largo que una duración entera (un tirón, una pausa) es un solo paso, y el ritmo vuelve a empezar desde ahí.
+- **El tiempo se conserva.** Cada paso avanza todo `moved_s`: todo el tiempo que pasó desde el paso anterior. Después de un segundo, una caminata caminó un segundo. `rotoscope.clock.restart()` hace que el próximo frame dé un paso (un patrón desde su primera duración) y conserva el tiempo; `rotoscope.step()` da un paso ya. No llames a `tick()` ni a `step()` en el reloj propio del nodo: gasta tiempo y no mueve nada.
+- **Mixers.** Mientras corre, el `callback_mode_process` de cada uno es Manual y el Rotoscope llama a `advance(moved_s)` en sus pasos, si el mixer está `active` y puede procesar (un árbol que el juego apagó queda quieto). Apagado (`enabled`), fuera del árbol o liberado, cada uno recupera el modo que tenía (Idle, Physics). Un mixer lo lleva un solo Rotoscope a la vez: un segundo lo deja y avisa.
+- **Un AnimationTree vuelve a empezar** cuando Godot cambia su modo de callback: su máquina de estados vuelve al principio. Así que para ir suave un rato mientras se juega (una cinemática, un momento en cámara lenta), poné `beat` en null (un paso por frame) en vez de `enabled = false`. Cambiar `mixers`, `skeletons` o `held` mientras corre deja tranquilo lo que sigue en ellos.
+- **Qué encuentra.** Con `mixers` vacío, cada AnimationMixer bajo su padre, pero no los que están bajo el padre de otro Rotoscope (una escena de personaje con su propio Rotoscope conserva el suyo). Con `skeletons` vacío, cada Skeleton3D bajo su padre que tiene un `SkeletonModifier3D`. Un mixer o un esqueleto que se agrega ahí después (un arma, una parte que aparece) también lo encuentra. Un Rotoscope que pasa a otro padre toma lo que hay bajo el nuevo.
+- **Esqueletos.** Su `modifier_callback_mode_process` también es Manual y hacen `advance(moved_s)` en los pasos, después de los mixers: un look-at, un IK o spring bones se mueven a pasos sobre la pose a pasos, por el tiempo de un paso entero de una vez. Godot también corre los modificadores, sin tiempo, cada vez que cambia la pose de un hueso: si el código o un mixer que el Rotoscope no lleva a pasos escriben huesos en cada frame, un IK o un look-at los siguen en cada frame.
+- **Nodos en `held`.** Cada uno sale del movimiento de su padre (`top_level`, interpolación de física apagada) y, en cada paso, vuelve a donde estaba bajo su padre; con la interpolación de física prendida, a donde se dibuja el padre. Apagado, vuelve a estar bajo su padre como antes. Un Node3D bajo un Node3D, o un Node2D bajo un Node2D. Mientras lo sostiene es `top_level`: una pista de animación o el código que escriben su propio transform escriben coordenadas globales.
+- **Root motion.** En cada paso, el primer mixer con un `root_motion_track` mueve `root_motion_body` por su root motion, como lo hace la documentación de Godot: el cuerpo primero gira y después se mueve por sus ejes ya girados (por los ejes propios del cuerpo con el `root_motion_local` del mixer), antes de los esqueletos y de los nodos en `held`. Godot pierde el root motion del avance que cruza el final de un clip que no se repite; a pasos, eso puede ser la caminata de un paso entero.
 - **Orden.** Da los pasos en su propio `_process`. La física corre antes en cada frame, así que un cuerpo movido en `_physics_process` se alcanza en el mismo frame; el código que mueve en `_process` al padre de un nodo en `held` tiene que correr antes (un `process_priority` más bajo que el del Rotoscope). Los Tweens corren después de todos los `_process`: al padre de un nodo en `held` movido por un Tween se lo alcanza un frame tarde, salvo que el Tween corra en la física (`set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)`).
-- **En el editor** no toma nada hasta **Preview in steps**: entonces lo que reproduce el panel Animación se mueve a pasos (los mixers y los esqueletos; ni `held` ni el root motion). Antes de guardar le devuelve a cada mixer su modo y los vuelve a tomar después; apagado, devuelve todo. No se guarda nada de la vista previa.
+- **En el editor** no toma nada hasta **Preview in steps**: entonces lo que reproduce el panel Animación en un AnimationPlayer se mueve a pasos, con los modificadores de los esqueletos (ni `held` ni el root motion). Un AnimationTree se ve suave: el editor lo reproduce con un player propio. Antes de guardar le devuelve a cada mixer su modo y los vuelve a tomar después; apagado, devuelve todo. No se guarda nada de la vista previa; apagala antes de duplicar un mixer o de guardar como escena una rama con uno, que copiarían su modo Manual.
 
 ## El ritmo (`RotoBeat`)
 
@@ -81,7 +82,7 @@ func _on_pose(moved_s: float) -> void:
 | `jitter` | Cada paso hasta esta parte de su duración antes o después | 0 | 0 | 0 | 0 | 0.15 |
 | | Poses por segundo en promedio | 24 | 12 | 8 | 7.4 | 10 |
 
-Por defecto es en dos. Un cambio se ve enseguida, también mientras corre; el inspector muestra solo los campos de las duraciones que usa. Muchos Rotoscopes pueden compartir un ritmo: para cambiar el de un solo personaje, hacelo único (el menú del ritmo → **Make Unique**) o guardá una copia. En código, `beat.poses_per_second()`, `average_hold()` e `is_random()`.
+Por defecto es en dos. Un cambio se ve desde la pose siguiente, también mientras corre; el inspector muestra solo los campos de las duraciones que usa. Muchos Rotoscopes pueden compartir un ritmo: para cambiar el de un solo personaje, hacelo único (el menú del ritmo → **Make Unique**) o guardá una copia. En código, `beat.poses_per_second()`, `average_hold()` e `is_random()`.
 
 ## API
 
@@ -96,10 +97,9 @@ Por defecto es en dos. Un cambio se ve enseguida, también mientras corre; el in
 | `held: Array[Node]` | Visuales que guardan su lugar entre pasos (Node3D o Node2D) |
 | `root_motion_body: Node3D` | Lo mueve el root motion del primer mixer con un `root_motion_track`; vacío: el root motion es del juego |
 | `rng_seed: int`, `rng: RandomNumberGenerator` | Su propio azar desde `rng_seed` (0: una semilla propia en cada corrida), o el del juego en `rng` (entonces `rng_seed` no lo toca; null: otra vez el propio) |
-| `clock: RotoClock` | El núcleo: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()` |
+| `clock: RotoClock` | El núcleo: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()`, `restart()` (el próximo frame da un paso, con el tiempo conservado). Leelo; los pasos, con el `step()` del nodo |
 | `signal stepped(moved_s)` | Un paso: todo avanzó `moved_s` |
 | `step()` | Un paso ya (mientras corre); el siguiente, una duración entera después |
-| `restart()` | El próximo frame da un paso, un patrón desde su primera duración |
 | `found_mixers()`, `found_skeletons()` | Lo que lleva a pasos (las listas, o lo que encuentra) |
 | `is_stepping() -> bool` | En un árbol, prendido y corriendo (o en vista previa) |
 | `static stepper_of(node) -> Rotoscope` | El Rotoscope que lleva ahora a pasos un mixer o un esqueleto, o null |
@@ -112,7 +112,7 @@ Por defecto es en dos. Un cambio se ve enseguida, también mientras corre; el in
 
 ### `RotoClock` (RefCounted)
 
-`RotoClock.new(beat, rng)`; `beat`, `rng`, `moved_s`, `since_step_s`, `steps_taken`; `tick(delta) -> bool` (true cuando cae un paso: avanzá `moved_s`), `step() -> float` (un paso ya), `restart()`, `next_hold() -> int` (avanza el patrón, sortea al azar), `upcoming_holds_s(count, rng = null) -> PackedFloat32Array` (los segundos de las próximas poses, sin avanzar). Un ritmo que sortea números necesita `rng`; sin uno dura 1 paso, sin jitter, y lo dice una vez. Constante `EARLY_S`.
+`RotoClock.new(beat, rng)`; `beat`, `rng`, `moved_s`, `since_step_s`, `steps_taken`; `tick(delta) -> bool` (true cuando cae un paso: avanzá `moved_s`), `step() -> float` (un paso ya), `restart()` (el próximo tick da un paso; el tiempo desde el último paso se conserva), `next_hold() -> int` (avanza el patrón, sortea al azar), `upcoming_holds_s(count, rng = null) -> PackedFloat32Array` (los segundos de las próximas poses, sin avanzar). Un ritmo que sortea números necesita `rng`; sin uno dura 1 paso, sin jitter, y lo dice una vez. Constante `EARLY_S`.
 
 ## Querés → escribís
 
@@ -131,6 +131,7 @@ Por defecto es en dos. Un cambio se ve enseguida, también mientras corre; el in
 | Un material, una luz o partículas en los mismos pasos | `stepped.connect(...)` y avanzalos `moved_s` |
 | El tiempo de un shader a pasos, sin Rotoscope | `RotoClock.new(beat, rng)`; `if clock.tick(delta): time += clock.moved_s` |
 | Acción más rápida en unos, más lenta en dos | Cambiá `beat` en el juego (en unos mientras ataca) |
+| Suave por un rato (una cinemática) | `beat = null`, después el ritmo de vuelta |
 | Los mismos pasos en cada corrida | `rng_seed`, o el `rng` de la partida |
 
 ## Consejos
@@ -150,4 +151,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (n)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check`. Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).
+`ROTOKIT TESTS PASS (44)`. En el editor de verdad: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (42)`). Con ventana: `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` mira la imagen del ejemplo durante dos segundos (el títere cambia solo en sus pasos, el molino en cada frame).

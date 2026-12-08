@@ -15,9 +15,11 @@ extends Node
 ##    by, so they keep their speed. Visuals under something code moves go in `held`; a body moved by
 ##    root motion in `root_motion_body`; `stepped` tells each step, to step anything else of the look.
 ## While it runs, each mixer's process callback is Manual and each skeleton's modifier callback too;
-## off (`enabled`), out of the tree or freed, each gets its own back. Give it a higher
-## process_priority than the code that moves the held nodes' parents, so they catch up with this
-## frame's move. One Rotoscope for several characters makes them step together.
+## off (`enabled`), out of the tree or freed, each gets its own back. Godot starts an AnimationTree
+## over when its callback changes: to go smooth for a while, set `beat` to null (a step every frame)
+## rather than turning it off. Give it a higher process_priority than the code that moves the held
+## nodes' parents, so they catch up with this frame's move. One Rotoscope for several characters
+## makes them step together.
 
 ## A step: the animations and the held nodes moved on, by `moved_s` seconds (all the time since the
 ## step before). Step anything else of the look here (a shader's time, a particle burst).
@@ -47,25 +49,24 @@ static var _stepper_ids: Dictionary[int, int] = {}
 
 @export_group("What moves in steps")
 ## The animations played in steps (AnimationPlayer, AnimationTree). Empty: every AnimationMixer under
-## its parent, but not those under another Rotoscope's parent.
+## its parent, but not those under another Rotoscope's parent; one added there later is found too.
 @export var mixers: Array[AnimationMixer] = []:
 	set(value):
-		_release()
 		mixers = value
 		_refresh()
 ## The skeletons whose modifiers (IK, look-at, spring bones) move in steps too. Empty: every
 ## Skeleton3D with a SkeletonModifier3D under its parent, but not those under another Rotoscope's
-## parent. A modifier moves on by a whole step's time at once.
+## parent. A modifier moves on by a whole step's time at once; Godot also runs it, with no time,
+## whenever a bone pose changes (code or a smooth mixer that writes bones every frame).
 @export var skeletons: Array[Skeleton3D] = []:
 	set(value):
-		_release()
 		skeletons = value
 		_refresh()
 ## Visuals that keep their place between steps (Node3D or Node2D, such as a mesh under a body that
 ## code or physics moves): each catches up with its parent only on the steps, as it sat under it.
+## While held it is top_level: a track or code that writes its transform writes global coordinates.
 @export var held: Array[Node] = []:
 	set(value):
-		_release()
 		held = value
 		_refresh()
 ## Moved by the root motion of the first mixer with a root_motion_track, on the steps. Empty: the
@@ -103,9 +104,10 @@ var rng: RandomNumberGenerator:
 ## `upcoming_holds_s()` for the poses to come.
 var clock := RotoClock.new()
 
-## Editor only: plays in steps what the editor's animation panel plays (the mixers and skeletons, not
-## `held` nor the root motion). Nothing of it is saved: each mixer gets its own callback back before
-## a save and when this is off.
+## Editor only: plays in steps what the editor's animation panel plays on an AnimationPlayer, and the
+## skeletons' modifiers (not an AnimationTree, which the editor plays through a player of its own,
+## nor `held` nor the root motion). Nothing of it is saved: each mixer gets its own callback back
+## before a save and when this is off.
 var preview_in_editor := false:
 	set(value):
 		preview_in_editor = value and Engine.is_editor_hint()
@@ -115,6 +117,9 @@ var _rng: RandomNumberGenerator
 var _own_rng := true
 var _taken := false
 var _saving := false
+# The tree whose added and removed nodes it watches while it steps, and whether a look is queued.
+var _followed: SceneTree
+var _sync_queued := false
 # What it took, and what each had before. Untyped: a node freed while it steps it stays a key that
 # can still be walked over and checked with is_instance_valid().
 var _mixer_modes := {}
@@ -165,19 +170,14 @@ func step() -> void:
 		_step(clock.step())
 
 
-## Starts the beat again: the next frame steps, a pattern from its first hold.
-func restart() -> void:
-	clock.restart()
-
-
 ## The mixers it plays in steps: `mixers`, or when empty the AnimationMixers under its parent (not
 ## those under another Rotoscope's parent).
 func found_mixers() -> Array[AnimationMixer]:
 	var found: Array[AnimationMixer] = []
 	if not mixers.is_empty():
-		for mixer in mixers:
-			if mixer != null and not found.has(mixer):
-				found.append(mixer)
+		for mixer: Variant in mixers:
+			if is_instance_valid(mixer) and not found.has(mixer):
+				found.append(mixer as AnimationMixer)
 		return found
 	for node in _under_parent("AnimationMixer"):
 		found.append(node as AnimationMixer)
@@ -189,9 +189,9 @@ func found_mixers() -> Array[AnimationMixer]:
 func found_skeletons() -> Array[Skeleton3D]:
 	var found: Array[Skeleton3D] = []
 	if not skeletons.is_empty():
-		for skeleton in skeletons:
-			if skeleton != null and not found.has(skeleton):
-				found.append(skeleton)
+		for skeleton: Variant in skeletons:
+			if is_instance_valid(skeleton) and not found.has(skeleton):
+				found.append(skeleton as Skeleton3D)
 		return found
 	for node in _under_parent("Skeleton3D"):
 		for child in node.get_children():
@@ -215,29 +215,41 @@ static func stepper_of(node: Node) -> Rotoscope:
 
 
 func _step(moved_s: float) -> void:
-	for mixer in _live(_mixer_modes):
-		(mixer as AnimationMixer).advance(moved_s)
+	var advanced: Array[AnimationMixer] = []
+	for node in _live(_mixer_modes):
+		var mixer := node as AnimationMixer
+		# As Godot itself would: not a mixer the game turned off, nor one that is paused.
+		if mixer.active and mixer.can_process():
+			mixer.advance(moved_s)
+			advanced.append(mixer)
 	if not Engine.is_editor_hint():
-		_move_root()
-	for skeleton in _live(_skeleton_modes):
-		(skeleton as Skeleton3D).advance(moved_s)
+		_move_root(advanced)
+	for node in _live(_skeleton_modes):
+		var skeleton := node as Skeleton3D
+		if skeleton.can_process():
+			skeleton.advance(moved_s)
 	for node in _live(_local):
 		_catch_up(node)
 	stepped.emit(moved_s)
 
 
-func _move_root() -> void:
+# As Godot's docs move a body by root motion: it turns first, then moves along its turned axes (with
+# root_motion_local the position is in the body's own axes already).
+func _move_root(advanced: Array[AnimationMixer]) -> void:
 	if root_motion_body == null:
 		return
-	for node in _live(_mixer_modes):
-		var mixer := node as AnimationMixer
-		if not mixer.root_motion_track.is_empty():
-			var body := root_motion_body
-			body.global_position += body.global_basis * mixer.get_root_motion_position()
-			body.quaternion *= mixer.get_root_motion_rotation()
-			if body.is_physics_interpolated_and_enabled():
-				body.reset_physics_interpolation()
-			return
+	for mixer in advanced:
+		if mixer.root_motion_track.is_empty():
+			continue
+		var body := root_motion_body
+		body.quaternion = (body.quaternion * mixer.get_root_motion_rotation()).normalized()
+		var axes: Quaternion = body.quaternion
+		if not mixer.root_motion_local:
+			axes = mixer.get_root_motion_rotation_accumulator().inverse() * body.quaternion
+		body.position += axes * mixer.get_root_motion_position()
+		if body.is_physics_interpolated_and_enabled():
+			body.reset_physics_interpolation()
+		return
 
 
 # Takes or gives back what it steps, as `enabled`, the tree and the editor say.
@@ -245,28 +257,59 @@ func _refresh() -> void:
 	var wanted := enabled and is_inside_tree() and not _saving
 	if Engine.is_editor_hint():
 		wanted = wanted and preview_in_editor
-	if wanted and not _taken:
-		_take()
-	elif not wanted and _taken:
+	if wanted:
+		if not _taken:
+			_taken = true
+			clock.restart()
+			clock.since_step_s = 0.0
+			_follow_tree(true)
+		_sync()
+	elif _taken:
 		_release()
 	set_process(_taken)
 	update_configuration_warnings()
 
 
-func _take() -> void:
-	_taken = true
-	clock.restart()
+# Takes what it should step now and gives back only what it should not: one it keeps is left alone
+# (Godot starts an AnimationTree over when its callback changes).
+func _sync() -> void:
+	var mixers_now: Array[Node] = []
 	for mixer in found_mixers():
-		if _claim(mixer):
-			_mixer_modes[mixer] = mixer.callback_mode_process
-			mixer.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	for skeleton in found_skeletons():
-		if _claim(skeleton):
+		# The editor plays an AnimationTree through a player of its own: the tree is left as it is.
+		if not (Engine.is_editor_hint() and mixer is AnimationTree):
+			mixers_now.append(mixer)
+	for node: Variant in _mixer_modes.keys():
+		if not is_instance_valid(node):
+			_mixer_modes.erase(node)
+		elif not mixers_now.has(node):
+			_give_back(node as Node, _mixer_modes)
+	for mixer in mixers_now:
+		if not _mixer_modes.has(mixer) and _claim(mixer):
+			_mixer_modes[mixer] = (mixer as AnimationMixer).callback_mode_process
+			(mixer as AnimationMixer).callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var skeletons_now := found_skeletons()
+	for node: Variant in _skeleton_modes.keys():
+		if not is_instance_valid(node):
+			_skeleton_modes.erase(node)
+		elif not skeletons_now.has(node):
+			_give_back(node as Node, _skeleton_modes)
+	for skeleton in skeletons_now:
+		if not _skeleton_modes.has(skeleton) and _claim(skeleton):
 			_skeleton_modes[skeleton] = skeleton.modifier_callback_mode_process
 			skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
-	if Engine.is_editor_hint():
-		return
-	for node in held:
+	_forget_freed()
+	var held_now: Array[Node] = []
+	if not Engine.is_editor_hint():
+		for node: Variant in held:
+			if is_instance_valid(node) and _holdable(node as Node) and not held_now.has(node):
+				held_now.append(node as Node)
+	for node: Variant in _local.keys():
+		if not is_instance_valid(node):
+			_forget_held(node)
+		elif not held_now.has(node):
+			_let_go(node as Node)
+			_forget_held(node)
+	for node in held_now:
 		_hold(node)
 
 
@@ -275,13 +318,12 @@ func _release() -> void:
 		return
 	_taken = false
 	set_process(false)
+	_follow_tree(false)
 	for node in _live(_mixer_modes):
-		if _unclaim(node):
-			(node as AnimationMixer).callback_mode_process = _mixer_modes[node]
+		_give_back(node, _mixer_modes)
 	_mixer_modes.clear()
 	for node in _live(_skeleton_modes):
-		if _unclaim(node):
-			(node as Skeleton3D).modifier_callback_mode_process = _skeleton_modes[node]
+		_give_back(node, _skeleton_modes)
 	_skeleton_modes.clear()
 	# A mixer or skeleton freed while it stepped it: forget it too.
 	for id in _stepper_ids.keys():
@@ -292,6 +334,49 @@ func _release() -> void:
 	_local.clear()
 	_top_level.clear()
 	_interpolation.clear()
+
+
+# Gives a mixer or a skeleton its own callback back and forgets it.
+func _give_back(node: Node, modes: Dictionary) -> void:
+	if _unclaim(node):
+		if node is AnimationMixer:
+			(node as AnimationMixer).callback_mode_process = modes[node]
+		else:
+			(node as Skeleton3D).modifier_callback_mode_process = modes[node]
+	modes.erase(node)
+
+
+# Mixers and skeletons added or taken away while it steps (a character spawned under its parent, a
+# modifier added): it looks again once the tree has settled.
+func _follow_tree(on: bool) -> void:
+	if on and _followed == null and is_inside_tree():
+		_followed = get_tree()
+		_followed.node_added.connect(_on_tree_changed)
+		_followed.node_removed.connect(_on_tree_changed)
+	elif not on and _followed != null:
+		_followed.node_added.disconnect(_on_tree_changed)
+		_followed.node_removed.disconnect(_on_tree_changed)
+		_followed = null
+
+
+func _on_tree_changed(node: Node) -> void:
+	if _sync_queued or not (node is AnimationMixer or node is Skeleton3D or node is SkeletonModifier3D):
+		return
+	_sync_queued = true
+	_sync_again.call_deferred()
+
+
+func _sync_again() -> void:
+	_sync_queued = false
+	if _taken:
+		_sync()
+
+
+# Its notes about mixers and skeletons that were freed while it stepped them.
+func _forget_freed() -> void:
+	for id in _stepper_ids.keys():
+		if _stepper_ids[id] == get_instance_id() and not is_instance_id_valid(id):
+			_stepper_ids.erase(id)
 
 
 # Notes `node` as stepped by this one; false when another Rotoscope steps it already.
@@ -340,6 +425,15 @@ func _let_go(node: Node) -> void:
 		(node as Node2D).top_level = _top_level[node]
 		(node as Node2D).transform = _local[node]
 	node.physics_interpolation_mode = _interpolation[node]
+	# Interpolated again: drawn where it is now, not sliding there from where it was held.
+	if node.is_physics_interpolated_and_enabled():
+		node.reset_physics_interpolation()
+
+
+func _forget_held(node: Variant) -> void:
+	_local.erase(node)
+	_top_level.erase(node)
+	_interpolation.erase(node)
 
 
 func _catch_up(node: Node) -> void:
@@ -347,7 +441,12 @@ func _catch_up(node: Node) -> void:
 		return
 	var parent := node.get_parent()
 	if node is Node3D and parent is Node3D:
-		(node as Node3D).global_transform = (parent as Node3D).global_transform * (_local[node] as Transform3D)
+		# Where the parent is drawn: with physics interpolation on, between its last two ticks.
+		var under := parent as Node3D
+		var base := under.global_transform
+		if under.is_physics_interpolated_and_enabled():
+			base = under.get_global_transform_interpolated()
+		(node as Node3D).global_transform = base * (_local[node] as Transform3D)
 	elif node is Node2D and parent is Node2D:
 		(node as Node2D).global_transform = (parent as Node2D).global_transform * (_local[node] as Transform2D)
 
@@ -417,12 +516,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 				+ " list them in mixers, or list visuals in held."
 			)
 		)
-	for node in held:
+	for node: Variant in held:
 		if node == null:
 			warnings.append("held has an empty slot.")
-		elif not _holdable(node):
+		elif is_instance_valid(node) and not _holdable(node as Node):
 			warnings.append(
-				"held: %s is not a Node3D under a Node3D, nor a Node2D under a Node2D; it moves as always." % node.name
+				(
+					"held: %s is not a Node3D under a Node3D, nor a Node2D under a Node2D; it moves as always."
+					% (node as Node).name
+				)
 			)
 	if root_motion_body != null:
 		var has_track := false

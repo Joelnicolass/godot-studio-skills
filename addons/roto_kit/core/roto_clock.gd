@@ -42,6 +42,7 @@ func _init(with_beat: RotoBeat = null, with_rng: RandomNumberGenerator = null) -
 ## Lets `delta` seconds go by. True when a step falls in them: then `moved_s` says how far to move
 ## on. However long the frame, it is one step at most; the beat goes on from there.
 func tick(delta: float) -> bool:
+	delta = maxf(delta, 0.0)
 	since_step_s += delta
 	_wait_s -= delta
 	if beat != null and _wait_s > EARLY_S and not _fresh:
@@ -66,13 +67,12 @@ func step() -> float:
 	return moved_s
 
 
-## Starts again: the next tick steps, the pattern from its first hold, `since_step_s` from zero.
+## Starts the beat again: the next tick steps, the pattern from its first hold. The time gone since
+## the last step is kept (that step moves on by it), so restarting never loses time.
 func restart() -> void:
 	_wait_s = 0.0
 	_fresh = true
 	_turn = 0
-	since_step_s = 0.0
-	moved_s = 0.0
 	steps_taken = 0
 
 
@@ -87,28 +87,28 @@ func next_hold() -> int:
 		var steps := maxi(beat.pattern[_turn % beat.pattern.size()], 1)
 		_turn += 1
 		return steps
-	if not _has_rng():
+	if beat.max_hold <= 1 or beat.hold_chance <= 0.0 or not _has_rng():
 		return 1
 	var steps := 1
-	while steps < beat.max_hold and beat.hold_chance > 0.0 and rng.randf() < beat.hold_chance:
+	while steps < beat.max_hold and rng.randf() < beat.hold_chance:
 		steps += 1
 	return steps
 
 
-## The seconds the next `count` poses hold, without moving this clock on: for a preview. With random
-## holds or jitter it draws from `with_rng` (a copy of this clock's, so the same as the next poses);
-## none: from a copy of this clock's `rng`.
+## The seconds the next `count` poses hold, without moving this clock on: for a preview. Random
+## holds and jitter draw from `with_rng` when given (it moves on); otherwise from this clock's `rng`,
+## whose state is put back after, so these are the very holds the next steps will take.
 func upcoming_holds_s(count: int, with_rng: RandomNumberGenerator = null) -> PackedFloat32Array:
-	var preview := RotoClock.new(beat, with_rng)
-	if preview.rng == null and rng != null:
-		preview.rng = RandomNumberGenerator.new()
-		preview.rng.seed = rng.seed
-		preview.rng.state = rng.state
+	var draws := with_rng if with_rng != null else rng
+	var state := rng.state if with_rng == null and rng != null else 0
+	var preview := RotoClock.new(beat, draws)
 	preview._turn = _turn
 	preview._warned_rng = true
 	var holds := PackedFloat32Array()
 	for i in count:
 		holds.append(preview._next_hold_s())
+	if with_rng == null and rng != null:
+		rng.state = state
 	return holds
 
 

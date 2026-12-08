@@ -3,17 +3,22 @@ extends EditorInspectorPlugin
 
 ## Editor only: on top of a Rotoscope's inspector, the poses of its beat over the next two seconds
 ## (editor/roto_beat_strip.gd), what it steps, and «Preview in steps», which plays in steps what the
-## animation panel plays, nothing saved. A RotoBeat (a preset, a .tres) gets the strip too. A random
-## beat gets «Another take».
+## animation panel plays on an AnimationPlayer, nothing saved. A RotoBeat opened on its own (a
+## preset, a .tres) gets the strip too; one unfolded inside a Rotoscope's inspector does not, the
+## Rotoscope's strip shows it already. A random beat gets «Another take».
 
 const STRIP := preload("res://addons/roto_kit/editor/roto_beat_strip.gd")
 const PREVIEW := "Preview in steps"
 const ANOTHER_TAKE := "Another take"
 const NOTE_COLOR := Color(0.7, 0.7, 0.7)
+## How often the lines over the strip look again at what the Rotoscope steps (s).
+const REFRESH_S := 0.5
 
 
 func _can_handle(object: Object) -> bool:
-	return object is Rotoscope or object is RotoBeat
+	if object is RotoBeat:
+		return EditorInterface.get_inspector().get_edited_object() == object
+	return object is Rotoscope
 
 
 func _parse_begin(object: Object) -> void:
@@ -43,20 +48,30 @@ func _parse_begin(object: Object) -> void:
 		)
 		preview.button_pressed = (object as Rotoscope).preview_in_editor
 		var rotoscope := object as Rotoscope
-		preview.toggled.connect(func(on: bool) -> void: rotoscope.preview_in_editor = on)
+		preview.toggled.connect(
+			func(on: bool) -> void:
+				if is_instance_valid(rotoscope):
+					rotoscope.preview_in_editor = on
+		)
 		row.add_child(preview)
 	row.add_child(another)
 	box.add_child(about)
 	box.add_child(strip)
 	box.add_child(row)
-	# The lines over the strip and the take button follow the beat as it changes.
+	# The lines over the strip and the take button follow the beat as it changes, and what it steps
+	# as mixers come and go.
 	var refresh := func() -> void:
-		if not is_instance_valid(about):
+		if not is_instance_valid(about) or not is_instance_valid(object):
 			return
 		var beat: RotoBeat = strip.call(&"shown_beat")
 		another.visible = beat != null and beat.is_random()
 		about.text = describe(object)
 	strip.draw.connect(refresh)
+	var timer := Timer.new()
+	timer.wait_time = REFRESH_S
+	timer.autostart = true
+	timer.timeout.connect(refresh)
+	box.add_child(timer)
 	add_custom_control(box)
 
 

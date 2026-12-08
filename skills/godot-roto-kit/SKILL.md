@@ -30,7 +30,7 @@ Si el addon no está:
 ./install.sh --addon /path/to/godot-project roto_kit
 ```
 
-Habilitá el plugin **RotoKit** (`Rotoscope` en Crear nodo, la tira de poses y **Preview in steps** en su inspector). Pedido acotado: `/add-rotoscope`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); timing y poses: [godot-animation](../godot-animation/SKILL.md) (principio 9, timing).
+Habilitá el plugin **RotoKit** (la tira de poses y **Preview in steps** en el inspector del Rotoscope; `Rotoscope` está en Crear nodo sin él). Pedido acotado: `/add-rotoscope`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); timing y poses: [godot-animation](../godot-animation/SKILL.md) (principio 9, timing).
 
 ## Reglas
 
@@ -39,6 +39,7 @@ Habilitá el plugin **RotoKit** (`Rotoscope` en Crear nodo, la tira de poses y *
 - **Un Rotoscope por ritmo.** Al lado del AnimationPlayer o del AnimationTree del personaje (encuentra cada mixer y cada esqueleto con un modificador bajo su padre). Varios personajes que posan juntos comparten un Rotoscope arriba de ellos; cada personaje con su propio ritmo tiene el suyo.
 - **Un ritmo, no números en el código.** Arrancá desde `presets/` (`on_ones`, `on_twos`, `on_threes`, `hand_drawn`, `stop_motion`); un ritmo propio del juego es un `.tres` del juego. Un dueño por número: el ritmo. Si lo comparten muchos, hacelo único antes de cambiar uno.
 - **Lo que mueven el código o la física va en `held`.** Una malla bajo un CharacterBody3D, un sprite en un proyectil: alcanzan a su padre solo en los pasos. El código que mueve a su padre en `_process` corre antes que el Rotoscope (un `process_priority` más bajo).
+- **Suave por un rato: `beat = null`.** Un paso por frame, para una cinemática o un momento en cámara lenta. No `enabled = false` y de vuelta: Godot hace empezar de nuevo a un AnimationTree cuando cambia su modo de callback.
 - **Root motion.** `root_motion_body` para un cuerpo que solo lo sigue; con colisiones, leé el root motion del mixer en `stepped` y mové el cuerpo a la manera del juego.
 - **El resto en los mismos pasos.** `stepped(moved_s)` para el tiempo de un material, una luz, partículas; `RotoClock` sin nodo para cualquier otra cosa.
 - **Los sonidos caen en los pasos.** Las pistas de métodos y de audio suenan hasta una duración tarde; una que tiene que caer en el frame va en un mixer que el Rotoscope no lleva a pasos.
@@ -68,7 +69,7 @@ Arrancá desde `addons/roto_kit/examples/minimal/minimal.tscn` (un títere y una
 
 ## Listo cuando
 
-- Ningún `Rotoscope` muestra avisos y su inspector nombra lo que lleva a pasos; **Preview in steps** muestra la animación a pasos en el editor.
+- Ningún `Rotoscope` muestra avisos y su inspector nombra lo que lleva a pasos; **Preview in steps** muestra a pasos en el editor la animación de un AnimationPlayer (un AnimationTree se ve suave).
 - Jugando, el personaje se mueve en poses al ritmo elegido, mantiene su velocidad (una caminata recorre lo mismo), y la cámara y el resto siguen suaves.
 - Apagado (`enabled = false`), todo vuelve a moverse suave.
 - `godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd` da `ROTOKIT TESTS PASS` (en el repo del kit).

@@ -19,12 +19,15 @@ var source: Object
 var take := 0:
 	set(value):
 		take = value
-		_signature = []
+		_stale = true
 
 var _holds_s := PackedFloat32Array()
 var _fps := 0.0
-var _signature: Array = []
+# What the strip was measured for, and whether the beat changed since.
 var _watched: RotoBeat
+var _measured_seed := 0
+var _measured_take := 0
+var _stale := true
 
 
 func _init() -> void:
@@ -33,16 +36,17 @@ func _init() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not is_instance_valid(source):
+		return
 	var beat := shown_beat()
 	if beat != _watched:
 		if _watched != null and _watched.changed.is_connected(_on_changed):
 			_watched.changed.disconnect(_on_changed)
 		_watched = beat
+		_stale = true
 		if beat != null:
 			beat.changed.connect(_on_changed)
-	var signature: Array = [beat, _seed(), take]
-	if signature != _signature:
-		_signature = signature
+	if _stale or _seed() != _measured_seed or take != _measured_take:
 		_measure()
 
 
@@ -77,7 +81,7 @@ func poses_shown() -> int:
 
 
 func _on_changed() -> void:
-	_signature = []
+	_stale = true
 
 
 func _seed() -> int:
@@ -87,6 +91,9 @@ func _seed() -> int:
 
 
 func _measure() -> void:
+	_stale = false
+	_measured_seed = _seed()
+	_measured_take = take
 	var beat := shown_beat()
 	_holds_s = PackedFloat32Array()
 	_fps = 0.0

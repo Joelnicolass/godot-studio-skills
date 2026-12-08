@@ -514,7 +514,7 @@ install_addon() {
     roto_kit)
       copy_one_addon "$project" "roto_kit"
       echo
-      echo "Habilitá el plugin RotoKit (sin autoload). Poné un Rotoscope al lado del AnimationPlayer o del AnimationTree de un personaje, elegí un ritmo de"
+      echo "Habilitá el plugin RotoKit para la tira de poses y Preview in steps (sin autoload). Poné un Rotoscope al lado del AnimationPlayer o del AnimationTree de un personaje, elegí un ritmo de"
       echo "addons/roto_kit/presets/ (en dos, en tres, dibujado a mano, stop motion) y probá Preview in steps. Arrancá desde addons/roto_kit/examples/minimal."
       ;;
     all)

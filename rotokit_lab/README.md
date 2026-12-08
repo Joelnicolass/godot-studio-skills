@@ -12,6 +12,6 @@
   - El plugin `editor_check` solo actúa con ese argumento; sin él, el lab abre normal.
   - Revisa que `Rotoscope` y `RotoBeat` sean clases con sus íconos, y abre `minimal.tscn`: sin avisos, nada tomado en el editor (el player conserva su modo, la bola sigue bajo su órbita).
   - Desde el inspector: sus campos, la tira de poses (24 en dos en 2 s) y lo que lleva a pasos; en tres elegido (16 poses) y deshecho con el atajo; un ritmo al azar muestra **Another take**, que sortea otras duraciones.
-  - **Preview in steps**: el player pasa a Manual, el baile que reproduce el editor cambia unas 12 veces por segundo, una copia guardada mientras tanto no tiene `callback_mode_process` ni nada de la vista previa, y al apagarlo el player recupera su modo.
-  - Un preset en el inspector dibuja su tira y no muestra vista previa.
+  - **Preview in steps**: el player pasa a Manual, el baile que reproduce el editor cambia unas 12 veces por segundo y solo en los pasos, una copia guardada mientras tanto no tiene `callback_mode_process` ni nada de la vista previa, un AnimationTree agregado mientras tanto conserva su modo, y al apagarlo el player recupera su modo.
+  - Un preset en el inspector dibuja su tira, muestra **Another take** y sus campos (sin `pattern` en un ritmo al azar), y no muestra vista previa.
   - Nunca guarda el ejemplo: guarda una copia en `editor_check/tmp`, la revisa y la borra. Al final revisa que el ejemplo en el disco no haya cambiado.
