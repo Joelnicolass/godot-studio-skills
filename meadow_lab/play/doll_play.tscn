@@ -75,6 +75,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0.14)
 [node name="Wax" parent="Krasue/HeartFlame/Model"]
 visible = false
 
+[node name="HairWind" parent="Krasue" node_paths=PackedStringArray("grass")]
+grass = NodePath("../../Meadow/GrassField3D")
+
 [node name="MistStirrer3D" parent="Krasue"]
 strength = 0.3
 

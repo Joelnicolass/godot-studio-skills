@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b8i22s3sg5vo7"
-path="res://.godot/imported/krasue.fbx-2bff77bda5a90f7b0949e0fa38216b34.scn"
+uid="uid://b2wnq8sb7sjbw"
+path="res://.godot/imported/krasue.blend-b619c3aee7851fdaccc7786905d72cb6.scn"
 
 [deps]
 
-source_file="res://cinematic/krasue/krasue.fbx"
-dest_files=["res://.godot/imported/krasue.fbx-2bff77bda5a90f7b0949e0fa38216b34.scn"]
+source_file="res://cinematic/krasue/krasue.blend"
+dest_files=["res://.godot/imported/krasue.blend-b619c3aee7851fdaccc7786905d72cb6.scn"]
 
 [params]
 
@@ -19,7 +19,7 @@ nodes/root_script=null
 mesh_library/use_node_names_as_mesh_names=false
 array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
-nodes/root_scale=100.0
+nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
@@ -32,7 +32,7 @@ meshes/force_disable_compression=false
 skins/use_named_skins=true
 animation/import=true
 animation/fps=30
-animation/trimming=true
+animation/trimming=false
 animation/remove_immutable_tracks=true
 animation/import_rest_as_RESET=false
 import_script/path=""
@@ -2099,14 +2099,41 @@ _subresources={
 }
 },
 "materials": {
+"hair_cards": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://cinematic/krasue/krasue_hair.tres",
+"use_external/path": "res://cinematic/krasue/krasue_hair.tres"
+},
 "krasue": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://cinematic/krasue/krasue.tres",
 "use_external/path": "res://cinematic/krasue/krasue.tres"
+},
+"krasue_scalp": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://cinematic/krasue/krasue_scalp.tres",
+"use_external/path": "res://cinematic/krasue/krasue_scalp.tres"
 }
 }
 }
-fbx/importer=0
-fbx/allow_geometry_helper_nodes=false
-fbx/embedded_image_handling=1
-fbx/naming_version=2
+blender/nodes/visible=0
+blender/nodes/active_collection_only=false
+blender/nodes/punctual_lights=true
+blender/nodes/cameras=true
+blender/nodes/custom_properties=true
+blender/nodes/modifiers=1
+blender/meshes/vertex_colors=1
+blender/meshes/uvs=true
+blender/meshes/normals=true
+blender/meshes/export_geometry_nodes_instances=false
+blender/meshes/gpu_instances=false
+blender/meshes/tangents=true
+blender/meshes/skins=2
+blender/meshes/export_bones_deforming_mesh_only=false
+blender/materials/unpack_enabled=true
+blender/materials/export_materials=1
+blender/animation/limit_playback=true
+blender/animation/always_sample=true
+blender/animation/group_tracks=true
+gltf/naming_version=2
+gltf/texture_map_mode=1
