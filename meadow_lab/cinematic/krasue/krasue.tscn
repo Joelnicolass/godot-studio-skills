@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://cinematic/doll/doll_crawl.gd" id="1_crawl"]
+[ext_resource type="PackedScene" path="res://cinematic/krasue/krasue.fbx" id="2_model"]
+[ext_resource type="Script" path="res://addons/roto_kit/nodes/rotoscope.gd" id="3_rotoscope"]
+[ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="4_stirrer"]
+[ext_resource type="Resource" path="res://cinematic/doll/doll_push.tres" id="5_push"]
+[ext_resource type="Script" path="res://cinematic/head_shake.gd" id="6_shake"]
+[ext_resource type="Resource" path="res://addons/roto_kit/presets/hand_drawn.tres" id="7_beat"]
+
+[node name="Krasue" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound", "laugh_shake", "glide")]
+editor_description = "The krasue, a floating head with long hair and its innards hanging below, in the doll's place while the doll is remade (krasue.fbx, its own Idle1 played as it moves). It floats ahead by itself (float_speed) on the Rotoscope's steps, and laughs by shaking its head (HeadShake)."
+script = ExtResource("1_crawl")
+animations = NodePath("Model/AnimationPlayer")
+skeleton = NodePath("Model/girlMain (merge)/girlMain/Skeleton3D")
+laugh_sound = NodePath("Laugh")
+crawl_animation = &"Idle1"
+laugh_animation = &"Idle1"
+head_bone = &"Bone01"
+face_at = Vector3(0, 1.45, 0.08)
+float_speed = 0.3
+laugh_shake = NodePath("Model/girlMain (merge)/girlMain/Skeleton3D/HeadShake")
+glide = NodePath("MistStirrer3D")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="HeadShake" type="SkeletonModifier3D" parent="Model/girlMain (merge)/girlMain/Skeleton3D" node_paths=PackedStringArray("body")]
+editor_description = "Its laugh: the head shakes while it laughs (DollCrawl.laugh)."
+script = ExtResource("6_shake")
+body = NodePath("../../../../..")
+head_bone = &"Bone01"
+
+[node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers")]
+script = ExtResource("3_rotoscope")
+beat = ExtResource("7_beat")
+mixers = [NodePath("../Model/AnimationPlayer")]
+
+[node name="MistStirrer3D" type="Node3D" parent="."]
+editor_description = "Its innards trail through the mist: it parts the mist where it floats, heaps it at its sides and leaves eddies behind (doll_push.tres)."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+script = ExtResource("4_stirrer")
+effect = ExtResource("5_push")
+min_speed = 0.05
+
+[node name="Laugh" type="AudioStreamPlayer3D" parent="."]
+editor_description = "Its laugh. Empty until the sound comes: give it a stream and it plays when it laughs."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.1)
+
+[connection signal="stepped" from="Rotoscope" to="." method="on_step"]
