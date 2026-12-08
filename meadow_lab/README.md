@@ -63,5 +63,5 @@
   - **Models and textures:** `tools/export_assets.py` (Blender 5.2, headless) turns the sources into `.glb`, `.obj` and WebP files. Its header has a table of jobs. It also makes the lighter near and far firs, takes the candleholders' painted flames off and marks where each flame stands, and cuts the wax out of the brass for its glow.
   - **Photo blades:** `tools/cut_blades.py` cuts them out of `Blades of Grass.png`.
 - **Assets:**
-  - From [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01`, `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`, `brass_candleholders`. The ground's textures are `leafy_grass` (the meadow's soil) and `forrest_ground_03` (the forest floor).
+  - From [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01` (at 4k: its face fills the screen in the horror beat), `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`, `brass_candleholders`. The ground's textures are `leafy_grass` (the meadow's soil) and `forrest_ground_03` (the forest floor).
   - A grass pack given for the lab: `grass variations.fbx` with `Blades of Grass.png`.
