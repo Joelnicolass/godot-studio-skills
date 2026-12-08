@@ -66,6 +66,8 @@ extends Node3D
 @export var thunder: AudioStreamPlayer
 ## The cut to black.
 @export var cut: AudioStreamPlayer
+## The picture back after the black, as the doll comes at the camera until it laughs.
+@export var approach: AudioStreamPlayer
 ## The last black.
 @export var end: AudioStreamPlayer
 
@@ -89,6 +91,7 @@ func _ready() -> void:
 	weather.struck.connect(_on_lightning)
 	shake.kicked.connect(_on_kick)
 	reveal.blacked_out.connect(_on_black)
+	reveal.revealed.connect(_play.bind(approach))
 	reveal.finished.connect(_on_end)
 	_play(ambience)
 
