@@ -1,16 +1,16 @@
 # Builds the first version of the doll of the horror beat, cinematic/doll/doll.blend, which Godot
 # imports as it is: from then on the .blend is the doll, edited by hand in Blender, and running this
-# again overwrites it. A baby doll crawling toward the
-# viewer, a white porcelain face with hollow black eyes and a small open mouth with teeth, long lank
-# hair falling to the ground round it, ragged clothes. It is made of stiff parts joined at the
-# shoulders, elbows, wrists, hips, knees and neck: a bone for each joint (the armature Rig), each part
-# wholly on its bone. Two animations, smooth, as NLA tracks: Crawl (two pulls of each arm, the Root
-# bone carrying the doll forward) and Laugh. The game plays them in steps (Rotoscope). Blender 5.2, headless, from the repo root:
+# again overwrites it. A baby doll crawling toward the viewer: a bald white porcelain head with
+# hollow black eyes and a small open mouth with teeth, ragged clothes. It is made of stiff parts
+# joined at the shoulders, elbows, wrists, hips, knees and neck: a bone for each joint (the armature
+# Rig), each part wholly on its bone. Two animations, smooth, as NLA tracks: Crawl (two pulls of
+# each arm, the Root bone carrying the doll forward) and Laugh. The game plays them in steps
+# (Rotoscope). Blender 5.2, headless, from the repo root:
 #   blender -b --factory-startup -P meadow_lab/tools/build_doll.py -- meadow_lab [preview.png]
 # With a picture's path it also renders a preview (Cycles), after saving: the preview's camera, lights
 # and floor stay out of the .blend.
 # "Col" (a colour attribute on each part) is how bright the porcelain is: black down the eyes and
-# the mouth, dark under the hair. The game's porcelain multiplies its white by it.
+# the mouth. The game's porcelain multiplies its white by it.
 # Blender: z up, the doll faces -y (glTF and Godot: +z). Metres.
 import math
 import os
@@ -52,7 +52,6 @@ PORCELAIN.node_tree.links.new(_col.outputs["Color"], _mul.inputs[0])
 PORCELAIN.node_tree.links.new(_mul.outputs["Vector"], _nodes["Principled BSDF"].inputs["Base Color"])
 TEETH = material("doll_teeth", (0.8, 0.77, 0.68), 0.35)
 CLOTH = material("doll_cloth", (0.35, 0.1, 0.08), 0.9)
-HAIR = material("doll_hair", (0.03, 0.025, 0.02), 0.5)
 
 
 def gauss(p: Vector, c: Vector, r: float) -> float:
@@ -150,12 +149,8 @@ for v in made["verts"]:
 	p -= n * 0.22 * g
 	hollow = max(hollow, smooth(0.25, 0.65, g))
 	v.co = p
-	# How bright the porcelain is (the vertex colour): black down the hollows, and dark under the
-	# hair, so the gaps between its strands are not white; the parting stays pale.
-	face = smooth(-0.25, -0.45, n.y) * smooth(0.48, 0.36, n.z)
-	scalp = smooth(-0.25, 0.0, n.z) * (1.0 - face)
-	part = smooth(0.06, 0.025, abs(n.x)) * smooth(0.2, 0.5, n.z)
-	bright = (1.0 - 0.9 * scalp * (1.0 - part)) * (1.0 - hollow)
+	# How bright the porcelain is (the vertex colour): black down the hollows.
+	bright = 1.0 - hollow
 	v[shade] = (bright, bright, bright, 1.0)
 skull = set(made["verts"])
 # Teeth: small and pointed, along the top and bottom of the mouth.
@@ -181,82 +176,6 @@ mod.levels = 1
 mod.render_levels = 1
 
 
-# --- the hair: long and lank, parted in the middle, fallen to the ground ---------------------------
-def scalp_points(count: int) -> list:
-	points = []
-	while len(points) < count:
-		n = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized()
-		# Above the ears and behind the brow, not on the face.
-		if n.z < -0.15 or (n.y < -0.35 and n.z < 0.42) or abs(n.x) < 0.04:
-			continue
-		points.append(n)
-	return points
-
-
-hair_curve = bpy.data.curves.new("Hair", "CURVE")
-hair_curve.dimensions = "3D"
-hair_curve.bevel_depth = 0.0011
-hair_curve.bevel_resolution = 0
-hair_curve.use_fill_caps = False
-HAIR_LIFT = 1.06
-head_place = Matrix.Translation(HEAD_AT) @ HEAD_TURN @ Matrix.Scale(HEAD_R * HAIR_LIFT, 4)
-for root in scalp_points(110):
-	side = 1.0 if root.x > 0 else -1.0
-	start = head_place @ root
-	# Out from the parting and over the side, then down to the ground and along it.
-	guide = [start]
-	length = random.uniform(0.36, 0.5)
-	step = 0.01
-	drift = Vector((random.uniform(-0.3, 0.3), random.uniform(-0.2, 0.4), 0.0))
-	away = head_place.to_3x3() @ Vector((side, 0.0, 0.0))
-	away.normalize()
-	direction = away
-	walked = 0.0
-	while walked < length:
-		local = guide[-1] - HEAD_AT
-		n = local.normalized()
-		if n.z > 0.02:
-			# On the skull: down its slope and away from the parting, lying on it.
-			pull = Vector((0.0, 0.0, -1.0)) + away * 0.8
-			slide = pull - n * pull.dot(n)
-			direction = slide.normalized() if slide.length > 1e-4 else away
-			p = HEAD_AT + (local + direction * step).normalized() * HEAD_R * HAIR_LIFT
-			guide.append(p)
-			walked += step
-			continue
-		down = Vector((0.0, 0.0, -1.0)) + drift * 0.5
-		direction = direction.lerp(down.normalized(), 0.3).normalized()
-		p = guide[-1] + direction * step
-		if p.z < 0.004:
-			p.z = 0.004
-			direction = Vector((direction.x + drift.x * 0.2, direction.y + drift.y * 0.2, 0.0)).normalized()
-		# Keep out of the skull.
-		local = p - HEAD_AT
-		if local.length < HEAD_R * HAIR_LIFT:
-			p = HEAD_AT + local.normalized() * HEAD_R * HAIR_LIFT
-		guide.append(p)
-		walked += step
-	# A lank clump of strands round the guide, thinning to the tips.
-	for _ in range(random.randint(5, 9)):
-		offset = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))) * 0.0035
-		spline = hair_curve.splines.new("POLY")
-		spline.points.add(len(guide) - 1)
-		for i, g in enumerate(guide):
-			t = i / (len(guide) - 1)
-			spread = 1.0 + 2.5 * t * t
-			q = g + offset * spread
-			q.z = max(q.z, 0.003)
-			spline.points[i].co = (*q, 1.0)
-			spline.points[i].radius = 1.0 - 0.6 * t
-hair = bpy.data.objects.new("Hair", hair_curve)
-bpy.context.scene.collection.objects.link(hair)
-hair_curve.materials.append(HAIR)
-bpy.context.view_layer.objects.active = hair
-hair.select_set(True)
-bpy.ops.object.convert(target="MESH")
-hair = bpy.context.view_layer.objects.active
-hair.name = "Hair"
-
 # --- the body: on its belly, the chest propped up --------------------------------------------------
 CHEST = Vector((0.0, -0.02, 0.12))
 bm = bmesh.new()
@@ -271,7 +190,7 @@ HIPS = [Vector((s * 0.055, 0.2, 0.09)) for s in (-1, 1)]
 KNEES = [Vector((s * 0.085, 0.37, 0.045)) for s in (-1, 1)]
 ANKLES = [Vector((s * 0.075, 0.54, 0.035)) for s in (-1, 1)]
 
-parts = [torso, head, hair]
+parts = [torso, head]
 for i, side in enumerate(("L", "R")):
 	s = -1.0 if side == "L" else 1.0
 	bm = bmesh.new()
@@ -290,8 +209,9 @@ for i, side in enumerate(("L", "R")):
 	ellipsoid(bm, palm, Vector((0.03, 0.036, 0.013)), 0, 16)
 	tube(bm, WRISTS[i] + Vector((0, 0.02, 0.005)), palm, 0.02, 0.024, 0, 10)
 	for f, spread in enumerate((-0.9, -0.35, 0.0, 0.35, 0.9)):
-		thumb = f == (0 if side == "R" else 4)
-		angle = spread * 0.6 + (s * -0.5 if thumb else 0.0)
+		# The thumb on the inner side, toward the other hand (the hands lie palm down).
+		thumb = f == 4
+		angle = spread * 0.6 + (0.5 if thumb else 0.0)
 		ahead = Vector((math.sin(angle) * s * -1.0, -math.cos(angle), 0.0))
 		base = palm + ahead * 0.028 + Vector((0, 0, 0.002))
 		knuckle = base + ahead * (0.022 if not thumb else 0.018) + Vector((0, 0, 0.008))
@@ -346,7 +266,7 @@ for i, side in enumerate(("L", "R")):
 	bone("Shin." + side, KNEES[i], ANKLES[i], "Thigh." + side, True)
 bpy.ops.object.mode_set(mode="OBJECT")
 
-BONE_OF = {"TorsoMesh": "Torso", "HeadMesh": "Head", "Hair": "Head"}
+BONE_OF = {"TorsoMesh": "Torso", "HeadMesh": "Head"}
 for side in ("L", "R"):
 	for name in ("UpperArm", "Forearm", "Hand", "Thigh", "Shin"):
 		BONE_OF[name + side] = name + "." + side

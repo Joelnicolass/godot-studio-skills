@@ -4160,11 +4160,6 @@ _subresources={
 "use_external/fallback_path": "res://cinematic/doll/materials/doll_cloth.tres",
 "use_external/path": "res://cinematic/doll/materials/doll_cloth.tres"
 },
-"doll_hair": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://cinematic/doll/materials/doll_hair.tres",
-"use_external/path": "res://cinematic/doll/materials/doll_hair.tres"
-},
 "doll_porcelain": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://cinematic/doll/materials/doll_porcelain.tres",
