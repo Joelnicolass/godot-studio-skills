@@ -13,17 +13,17 @@ shader_parameter/amount = 1.0
 [node name="DollPlay" type="Node3D" node_paths=PackedStringArray("grass")]
 script = ExtResource("5_play")
 grass = NodePath("Meadow/GrassField3D")
-editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, its grass shorter (DollPlay's grass_height), the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
+editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, its grass shorter, thicker and drawn less far (DollPlay's grass_height, grass_density, grass_reach), the mist lower and slower, the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
 
 [node name="Meadow" parent="." instance=ExtResource("1_meadow")]
 
 [node name="Camera" parent="Meadow" node_paths=PackedStringArray("target")]
 fov = 55.0
 target = NodePath("../../Doll")
-look_height_m = 0.25
-distance_m = 3.4
-pitch_deg = 26.0
-distance_range = Vector2(1.2, 10)
+look_height_m = 0.22
+distance_m = 1.7
+pitch_deg = 20.0
+distance_range = Vector2(0.8, 10)
 pitch_range = Vector2(-5, 60)
 target_follow = 6.0
 
@@ -43,6 +43,9 @@ visible = false
 visible = false
 
 [node name="MistField3D" parent="Meadow" node_paths=PackedStringArray("follow")]
+height = 0.5
+wind = Vector2(0.134, 0.377)
+evolve = 0.25
 follow = NodePath("../../Doll")
 
 [node name="Doll" parent="." node_paths=PackedStringArray("ground") groups=["grass_tramplers"] instance=ExtResource("2_doll")]
