@@ -8,6 +8,9 @@ extends Node
 ## The turn is laid on top of the camera's own aim each frame, so the camera must aim itself every
 ## frame (OrbitCamera does) and this must run after it: give this node a higher process_priority.
 
+## Each kick, as it lands (0 to 1): for what goes with a jolt (a flash, the lens).
+signal kicked(amount: float)
+
 @export var camera: Camera3D
 ## The most the camera turns at full trauma (°).
 @export_range(0.0, 20.0, 0.1, "suffix:°") var max_yaw_deg := 2.5
@@ -35,6 +38,7 @@ func _ready() -> void:
 ## A jolt: adds `amount` of trauma (0 to 1).
 func kick(amount: float) -> void:
 	trauma = clampf(trauma + amount, 0.0, 1.0)
+	kicked.emit(amount)
 
 
 func _process(delta: float) -> void:
