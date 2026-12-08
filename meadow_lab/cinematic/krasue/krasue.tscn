@@ -1,15 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://cinematic/doll/doll_crawl.gd" id="1_crawl"]
-[ext_resource type="PackedScene" path="res://cinematic/krasue/krasue.fbx" id="2_model"]
+[ext_resource type="PackedScene" uid="uid://b2wnq8sb7sjbw" path="res://cinematic/krasue/krasue.blend" id="2_model"]
 [ext_resource type="Script" path="res://addons/roto_kit/nodes/rotoscope.gd" id="3_rotoscope"]
 [ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="4_stirrer"]
 [ext_resource type="Resource" path="res://cinematic/doll/doll_push.tres" id="5_push"]
 [ext_resource type="Script" path="res://cinematic/head_shake.gd" id="6_shake"]
 [ext_resource type="Resource" path="res://addons/roto_kit/presets/hand_drawn.tres" id="7_beat"]
+[ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_locks_3d.gd" id="8_locks"]
+[ext_resource type="Script" path="res://cinematic/doll/hair_wind.gd" id="9_wind"]
 
 [node name="Krasue" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound", "laugh_shake", "glide")]
-editor_description = "The krasue, a floating head with long hair and its innards hanging below, in the doll's place while the doll is remade (krasue.fbx, its own Idle1 played as it moves). It floats ahead by itself (float_speed) on the Rotoscope's steps, and laughs by shaking its head (HeadShake)."
+editor_description = "The krasue, a floating head with long hair and its innards hanging below, in the doll's place while the doll is remade (krasue.blend, its own Idle1 played as it moves), with HairKit's hair in place of its own. It floats ahead by itself (float_speed) on the Rotoscope's steps, and laughs by shaking its head (HeadShake)."
 script = ExtResource("1_crawl")
 animations = NodePath("Model/AnimationPlayer")
 skeleton = NodePath("Model/girlMain (merge)/girlMain/Skeleton3D")
@@ -30,10 +32,26 @@ script = ExtResource("6_shake")
 body = NodePath("../../../../..")
 head_bone = &"Bone01"
 
+[node name="HairLocks" type="SpringBoneSimulator3D" parent="Model/girlMain (merge)/girlMain/Skeleton3D"]
+editor_description = "The hair's physics, HairKit's HairLocks3D: each of its 24 locks (the Hair bone chains under Bone01) swings on its own, lags behind the head and settles, keeps out of the skull (Head) and streams in the wind (HairWind). After HeadShake, so it swings with the laugh. A fixed seed, so each lock lands the same each run."
+script = ExtResource("8_locks")
+tip_direction = 2
+rng_seed = 7
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Model/girlMain (merge)/girlMain/Skeleton3D/HairLocks"]
+bone_name = "Bone01"
+position_offset = Vector3(0.115, 0.001, -0.003)
+radius = 0.08
+
 [node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers")]
 script = ExtResource("3_rotoscope")
 beat = ExtResource("7_beat")
 mixers = [NodePath("../Model/AnimationPlayer")]
+
+[node name="HairWind" type="Node" parent="." node_paths=PackedStringArray("hair")]
+editor_description = "The meadow's wind in the hair: give it the scene's grass where the krasue is placed."
+script = ExtResource("9_wind")
+hair = NodePath("../Model/girlMain (merge)/girlMain/Skeleton3D/HairLocks")
 
 [node name="MistStirrer3D" type="Node3D" parent="."]
 editor_description = "Its innards trail through the mist: it parts the mist where it floats, heaps it at its sides and leaves eddies behind (doll_push.tres)."
