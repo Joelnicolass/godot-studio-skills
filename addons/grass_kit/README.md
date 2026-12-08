@@ -222,7 +222,7 @@ Every value is a shader uniform: another look, or a changed value, rebuilds noth
 
 `look.meshes` mixes kinds of blade by `weight`: say 90 % the kit's blade, 8 % a tuft, 2 % a flower. Empty means the kit's blade alone.
 
-- **The mesh.** `mesh` is any mesh, such as a `.glb` from Blender: y up, the root at y 0. It is scaled to the look's blade height (times `size`) and turned at random. Its base grows along the ground's normal and its tip stays upright. The wind and trampling bend it more the higher a vertex is, or by its vertex colour's red with `bend_from_color`. Empty = the kit's blade, a cubic Bézier curve.
+- **The mesh.** `mesh` is any mesh, such as a `.glb` from Blender: y up, the root at y 0. It is scaled to the look's blade height (times `size`) and turned at random. Its base grows along the ground's normal and its tip stays upright. The wind and trampling bend it more the higher a vertex is, or by its vertex colour's red with `bend_from_color`. Empty = the kit's blade, a cubic Bézier curve. An imported mesh keeps its levels of detail, and the quality's `lod_bias` says how soon the cells take them.
 - **Material.**
   - `albedo_texture`, `normal_texture`, `orm_texture` (occlusion, roughness, metallic);
   - `tint`;
@@ -403,6 +403,7 @@ The plugin adds the missing ones to Project Settings each time the editor starts
 | `near_fade` | Blades this close to the lens shrink to the ground, so none fills the screen |
 | `cast_shadows` | Blades cast shadows |
 | `gi_mode` | How global illumination (SDFGI, VoxelGI, LightmapGI) takes the blades, as a `GeometryInstance3D`'s. Disabled (the default) keeps the cells out of it, and with SDFGI or a VoxelGI they still receive its light; Static lets SDFGI or a VoxelGI bake take cells that come and go with the camera; with a LightmapGI, Dynamic lights them from its probes |
+| `lod_bias` | How soon a kind's own mesh takes its coarser levels of detail, as a `GeometryInstance3D`'s: 1 (the default) is Godot's, lower takes them sooner, higher later. Godot picks the level by the mesh's own size, not the blade height the kit draws it at, so a mesh made taller than its blades keeps its detail too long; the blade height over the mesh's height gives what Godot picks for a mesh made at blade size. Each cell takes one level for all its blades of a kind and switches whole, with no blend. Only a mesh with levels of detail has any (**Generate LODs** on import, on by default); the kit's blade has none |
 
 In the inspector, the **Low**, **Medium** and **High** buttons set a preset (one undoable step), and the **cost** line under them says what a ring instances while you tune. From code: `preset(LOW | MEDIUM | HIGH)`, `apply_preset()`, `blades_in_ring()`, `describe()`.
 
@@ -455,7 +456,8 @@ What keeps it down:
 **What to tune:**
 - the cost scales with `density` and `radius`, so a preset is the first knob;
 - `cast_shadows` stays off, and `gi_mode` Disabled;
-- a kind of blade adds a draw per cell where it grows.
+- a kind of blade adds a draw per cell where it grows;
+- a kind's own mesh with levels of detail takes them sooner with a lower `lod_bias`.
 
 With a depth prepass (Forward+) every blade's vertex shader runs twice; a game with much grass can measure with `rendering/driver/depth_prepass/enable` off.
 
@@ -480,7 +482,7 @@ Ghost of Tsushima's grass talk (Eric Wohllaib, GDC 2021) and write-ups of it sha
 - Bézier blades with tilt and bend;
 - Voronoi clumps that set height, shade and lean;
 - one wind of scrolled noise, shared by everything, plus a per-blade bob;
-- blades that drop and widen with distance, and LOD vertices blended before a switch;
+- blades that drop and widen with distance, and the kit's blade's LOD vertices blended before a switch;
 - view-space thickening and rounded normals that tend to a common one far away;
 - distant ground that takes the grass's colour.
 

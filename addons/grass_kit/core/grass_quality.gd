@@ -75,9 +75,20 @@ const _PRESET_VALUES := [&"density", &"radius", &"near_radius", &"segments"]
 	set(value):
 		gi_mode = value
 		emit_changed()
+## How soon a kind's own mesh takes its coarser levels of detail, as a GeometryInstance3D's
+## lod_bias: 1 is Godot's, lower takes them sooner, higher later. Godot picks the level by the mesh's
+## own size, not the blade height the kit draws it at: the blade height over the mesh's height gives
+## what it picks for a mesh made at blade size. Each cell takes one level for all its blades of a
+## kind and switches whole, with no blend. Only a mesh with levels of detail has any (Generate LODs
+## on import, on by default); the kit's blade has none. Never below 0.
+@export_range(0.001, 128.0, 0.001, "exp") var lod_bias := 1.0:
+	set(value):
+		lod_bias = maxf(value, 0.0)
+		emit_changed()
 
 @export_group("Presets")
-## Sets every value above to the low preset (weak GPUs), as one step of the editor's history.
+## Sets density, radius, near radius and segments to the low preset (weak GPUs), as one step of
+## the editor's history.
 @export_tool_button("Low", "Remove") var low_button := _apply.bind(Level.LOW)
 @export_tool_button("Medium", "Node") var medium_button := _apply.bind(Level.MEDIUM)
 @export_tool_button("High", "Add") var high_button := _apply.bind(Level.HIGH)
