@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://cinematic/light_shafts.gd" id="9_shafts"]
 [ext_resource type="Shader" path="res://cinematic/light_shafts.gdshader" id="10_shafts"]
 [ext_resource type="AudioStream" uid="uid://twn7n44oswav" path="res://sounds/nature_loop.wav" id="12_nature"]
+[ext_resource type="AudioStream" uid="uid://ccjau7r6sux6r" path="res://sounds/piano_riser.mp3" id="13_approach"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shafts"]
 render_priority = 1
@@ -22,7 +23,7 @@ shader = ExtResource("10_shafts")
 resource_local_to_scene = true
 shader = ExtResource("7_film")
 
-[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "shake", "lens", "clock", "mist", "overlays", "ambience", "strike", "thunder", "cut", "end")]
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "shake", "lens", "clock", "mist", "overlays", "ambience", "strike", "thunder", "cut", "approach", "end")]
 script = ExtResource("1_dread_scene")
 day = NodePath("Meadow/SkyDayCycle")
 weather = NodePath("Meadow/SkyWeather")
@@ -37,6 +38,7 @@ ambience = NodePath("Sounds/Ambience")
 strike = NodePath("Sounds/Strike")
 thunder = NodePath("Sounds/Thunder")
 cut = NodePath("Sounds/Cut")
+approach = NodePath("Sounds/Approach")
 end = NodePath("Sounds/End")
 next_scene = "res://play/doll_play.tscn"
 
@@ -134,7 +136,7 @@ mouse_filter = 2
 editor_description = "Empty players for the cinematic's sounds: give each a stream and MeadowDread plays it at its moment (the doll's laugh is on the doll)."
 
 [node name="Nature" type="AudioStreamPlayer" parent="Sounds"]
-editor_description = "The sound of nature under the music, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import), through the Nature bus's delay and reverb."
+editor_description = "The sound of nature, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import), through the Nature bus's delay and reverb."
 stream = ExtResource("12_nature")
 autoplay = true
 bus = &"Nature"
@@ -146,5 +148,9 @@ bus = &"Nature"
 [node name="Thunder" type="AudioStreamPlayer" parent="Sounds"]
 
 [node name="Cut" type="AudioStreamPlayer" parent="Sounds"]
+
+[node name="Approach" type="AudioStreamPlayer" parent="Sounds"]
+editor_description = "A riser of piano strings played backwards (sounds/piano_riser.mp3), from the picture coming back until it peaks as the doll laughs."
+stream = ExtResource("13_approach")
 
 [node name="End" type="AudioStreamPlayer" parent="Sounds"]
