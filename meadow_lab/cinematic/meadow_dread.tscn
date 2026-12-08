@@ -37,6 +37,7 @@ strike = NodePath("Sounds/Strike")
 thunder = NodePath("Sounds/Thunder")
 cut = NodePath("Sounds/Cut")
 end = NodePath("Sounds/End")
+next_scene = "res://play/doll_play.tscn"
 
 [node name="Meadow" parent="." instance=ExtResource("2_meadow")]
 

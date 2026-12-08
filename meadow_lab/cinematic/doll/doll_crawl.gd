@@ -40,6 +40,9 @@ func stop() -> void:
 ## axes, not turned back by the root's rotation as Godot's recipe (and RotoKit's
 ## root_motion_body) does.
 func step_root_motion(_moved_s := 0.0) -> void:
+	# Paused, the player keeps its last root motion: it would carry the doll on.
+	if not animations.is_playing():
+		return
 	global_position += global_basis * animations.get_root_motion_position()
 	quaternion = (quaternion * animations.get_root_motion_rotation()).normalized()
 

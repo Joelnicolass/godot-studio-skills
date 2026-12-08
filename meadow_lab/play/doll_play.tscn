@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://meadow.tscn" id="1_meadow"]
+[ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="2_doll"]
+[ext_resource type="Script" path="res://play/doll_player.gd" id="3_player"]
+[ext_resource type="Shader" path="res://cinematic/film.gdshader" id="4_film"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
+shader = ExtResource("4_film")
+shader_parameter/amount = 1.0
+
+[node name="DollPlay" type="Node3D"]
+editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
+
+[node name="Meadow" parent="." instance=ExtResource("1_meadow")]
+
+[node name="Camera" parent="Meadow" node_paths=PackedStringArray("target")]
+fov = 55.0
+target = NodePath("../../Doll")
+look_height_m = 0.25
+distance_m = 3.4
+pitch_deg = 26.0
+distance_range = Vector2(1.2, 10)
+pitch_range = Vector2(-5, 60)
+target_follow = 6.0
+
+[node name="GrassField3D" parent="Meadow"]
+trample_group = &"grass_tramplers"
+trample_radius = 0.9
+trample_recover = 8.0
+
+[node name="SkyDayCycle" parent="Meadow"]
+hour = 16.0
+day_length = 1440.0
+
+[node name="GrandfatherClock" parent="Meadow"]
+visible = false
+
+[node name="Candles" parent="Meadow"]
+visible = false
+
+[node name="MistField3D" parent="Meadow" node_paths=PackedStringArray("follow")]
+follow = NodePath("../../Doll")
+
+[node name="Doll" parent="." node_paths=PackedStringArray("ground") groups=["grass_tramplers"] instance=ExtResource("2_doll")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.5)
+ground = NodePath("../Meadow/Ground")
+
+[node name="DollPlayer" type="Node" parent="." node_paths=PackedStringArray("doll", "rotoscope", "camera", "woods")]
+script = ExtResource("3_player")
+doll = NodePath("../Doll")
+rotoscope = NodePath("../Doll/Rotoscope")
+camera = NodePath("../Meadow/Camera")
+woods = [NodePath("../Meadow/Woods/FirB"), NodePath("../Meadow/Woods/FirC"), NodePath("../Meadow/Woods/YoungFirA"), NodePath("../Meadow/Woods/YoungFirB"), NodePath("../Meadow/Woods/YoungFirC")]
+
+[node name="Film" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="Screen" type="ColorRect" parent="Film"]
+editor_description = "Over the whole picture, the cinematic's old film (film.gdshader): black and white, grain, flicker, vignette."
+material = SubResource("ShaderMaterial_film")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Controls" type="CanvasLayer" parent="."]
+layer = 60
+
+[node name="Label" type="Label" parent="Controls"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 36.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "WASD / stick: crawl   Shift: faster   Drag: look   Wheel: closer"

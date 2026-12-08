@@ -6,8 +6,9 @@ extends Node3D
 ## next hour (drawing back, swinging, bouncing; the minute hand stays at twelve), and the sun and
 ## the sky go with it. The mist starts low and climbs and thickens all along, faster as the strikes
 ## come sooner. Every jolt of the camera comes with a jolt of the lens and a lightning strike. After
-## the last strike the reveal plays, then it all plays again. The help and the settings panel are
-## hidden. Each sound is a player with no stream yet: it plays at its moment once it has one.
+## the last strike the reveal plays, then the game (`next_scene`) begins, or it all plays again. The
+## help and the settings panel are hidden. Each sound is a player with no stream yet: it plays at
+## its moment once it has one.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
@@ -47,8 +48,12 @@ extends Node3D
 ## The volumetric fog's cells across the screen and in depth (Godot's own: 64): the backlight's
 ## beams through its branches need finer ones to show as shafts.
 @export_range(32, 256, 8) var fog_cells := 160
-## After the last black it plays again from the start, this much later (s). R plays it again at once.
+## After the last black, this much later (s), it goes on to `next_scene`, or plays again from the
+## start if there is none. R plays it again at once.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 1.0
+## The scene it goes on to after the last black: the doll as a character to play. Empty: it plays
+## again, over and over.
+@export_file("*.tscn") var next_scene := ""
 
 @export_group("Sounds")
 ## Under everything, from the start.
@@ -151,7 +156,14 @@ func _on_black() -> void:
 
 func _on_end() -> void:
 	_play(end)
-	get_tree().create_timer(again_after_s).timeout.connect(get_tree().reload_current_scene)
+	get_tree().create_timer(again_after_s).timeout.connect(_go_on)
+
+
+func _go_on() -> void:
+	if next_scene.is_empty():
+		get_tree().reload_current_scene()
+	else:
+		get_tree().change_scene_to_file(next_scene)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
