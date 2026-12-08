@@ -4,13 +4,16 @@
 [ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="2_doll"]
 [ext_resource type="Script" path="res://play/doll_player.gd" id="3_player"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="4_film"]
+[ext_resource type="Script" path="res://play/doll_play.gd" id="5_play"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("4_film")
 shader_parameter/amount = 1.0
 
-[node name="DollPlay" type="Node3D"]
-editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
+[node name="DollPlay" type="Node3D" node_paths=PackedStringArray("grass")]
+script = ExtResource("5_play")
+grass = NodePath("Meadow/GrassField3D")
+editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, its grass shorter (DollPlay's grass_height), the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
 
 [node name="Meadow" parent="." instance=ExtResource("1_meadow")]
 
