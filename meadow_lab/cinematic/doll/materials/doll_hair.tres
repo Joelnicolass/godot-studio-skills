@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://cinematic/doll/hair_cards.gdshader" id="1_hair"]
+[ext_resource type="Texture2D" path="res://cinematic/doll/hair_cards.png" id="2_strands"]
+
+[resource]
+resource_name = "doll_hair"
+shader = ExtResource("1_hair")
+shader_parameter/strands = ExtResource("2_strands")

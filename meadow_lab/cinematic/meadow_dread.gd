@@ -22,9 +22,9 @@ extends Node3D
 @export var mist: MistField3D
 ## How much the mist has climbed by the last strike: its height (m) and its density, over its own.
 @export var mist_rise := Vector2(1.65, 0.65)
-## The mist once the picture is back, set in the dark: low round the doll, which parts it as it
-## crawls (height m, density).
-@export var mist_after := Vector2(0.35, 0.75)
+## The mist once the picture is back, set in the dark: low as at the start, under the grass round
+## the doll, which parts it as it crawls (height m, density).
+@export var mist_after := Vector2(0.15, 0.7)
 ## Hidden while it plays.
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
@@ -44,6 +44,9 @@ extends Node3D
 ## How many times it swings back and forth while settling.
 @export_range(0.5, 6.0, 0.5) var bounces := 2.5
 @export_group("")
+## The volumetric fog's cells across the screen and in depth (Godot's own: 64): the backlight's
+## beams through its branches need finer ones to show as shafts.
+@export_range(32, 256, 8) var fog_cells := 160
 ## After the last black it plays again from the start, this much later (s). R plays it again at once.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 1.0
 
@@ -70,6 +73,7 @@ var _mist_climbs := true
 func _ready() -> void:
 	day.running = false
 	clock.hours_only = true
+	RenderingServer.environment_set_volumetric_fog_volume_size(fog_cells, fog_cells)
 	_mist_from = Vector2(mist.height, mist.density)
 	_hour = start_hour
 	day.hour = start_hour

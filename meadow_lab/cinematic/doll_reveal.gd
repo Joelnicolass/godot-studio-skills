@@ -3,8 +3,10 @@ extends Node
 
 ## The horror beat's end: a while after the last strike the picture cuts to black; in the dark the
 ## clock is gone, its clearing has spread into a bare round and the doll lies where the clock stood.
-## The picture comes back in black and white film, from low on the ground with a lamp on. The doll
-## crawls toward the camera; near it, it stops and laughs, and the picture cuts to black again.
+## The picture comes back in black and white film, from low on the ground, with what `show` holds
+## lit in the dark (the camera's lamp, a light behind the doll, its haze). The doll
+## crawls toward the camera, and the nearer it comes the wider the view grows and the more the lens
+## bends; near it, it stops and laughs, and the picture cuts to black again.
 ## It aims the camera at the doll each frame, before the shake turns it: give it a lower
 ## process_priority than the CameraShake.
 
@@ -29,8 +31,8 @@ signal finished
 @export var clearing_m := Vector2(3.4, 1.2)
 ## The film over the picture (film.gdshader on a full-screen rect).
 @export var film: CanvasItem
-## The camera's own light, on from the reveal.
-@export var lamp: Light3D
+## Hidden until the black, then shown with the doll: lights and haze for the reveal.
+@export var show: Array[Node3D] = []
 ## From `play` to the black (s).
 @export_range(0.0, 20.0, 0.1, "suffix:s") var black_after_s := 3.0
 ## How long the black lasts (s).
@@ -38,6 +40,12 @@ signal finished
 ## Where the camera waits, from the clock, in the clock's axes (m): low on the ground.
 @export var camera_at := Vector3(0.0, 0.45, 2.4)
 @export_range(10.0, 90.0, 0.5, "suffix:°") var view_fov := 40.0
+## The field of view once the doll is near, widening as it comes (°): a wide lens up close bends
+## its face.
+@export_range(10.0, 120.0, 0.5, "suffix:°") var near_fov := 80.0
+## The lens that bends as the doll comes, and how far it bends once the doll is near (0 to 1).
+@export var lens: LensJolt
+@export_range(0.0, 1.0, 0.01) var near_bend := 0.6
 ## How near the doll's face comes to the camera before it laughs (m).
 @export_range(0.1, 3.0, 0.05, "suffix:m") var near_m := 0.6
 ## How long it laughs before the last black (s).
@@ -50,13 +58,14 @@ enum Stage { IDLE, WAITING, BLACK, CRAWLING, LAUGHING, DONE }
 var _stage := Stage.IDLE
 var _clock_s := 0.0
 var _aim := Vector3.ZERO
+var _from_m := 0.0
 
 
 func _ready() -> void:
 	if doll != null:
 		doll.visible = false
-	if lamp != null:
-		lamp.visible = false
+	for node in show:
+		node.visible = false
 	# The picture as it is: no film, no black (also after the scene reloads).
 	_set_film(0.0, 0.0)
 
@@ -78,8 +87,7 @@ func _process(delta: float) -> void:
 				_reveal()
 		Stage.CRAWLING:
 			_follow(delta)
-			var face: Vector3 = doll.face_position()
-			if Vector2(face.x, face.z).distance_to(Vector2(camera.global_position.x, camera.global_position.z)) <= near_m:
+			if _distance() <= near_m:
 				_laugh()
 		Stage.LAUGHING:
 			_follow(delta)
@@ -112,8 +120,8 @@ func _black() -> void:
 	doll.global_position = clock.global_position
 	doll.look_at(Vector3(at.x, clock.global_position.y, at.z), Vector3.UP, true)
 	doll.visible = true
-	if lamp != null:
-		lamp.visible = true
+	for node in show:
+		node.visible = true
 	_aim = doll.face_position()
 	_follow(0.0)
 
@@ -122,6 +130,7 @@ func _reveal() -> void:
 	_stage = Stage.CRAWLING
 	_clock_s = 0.0
 	_set_film(1.0, 0.0)
+	_from_m = _distance()
 	doll.crawl()
 	revealed.emit()
 
@@ -140,6 +149,20 @@ func _follow(delta: float) -> void:
 	_aim = _aim.lerp(doll.face_position(), 1.0 - exp(-5.0 * delta)) if delta > 0.0 else _aim
 	camera.look_at(_aim)
 	camera.focus(camera.global_position.distance_to(_aim))
+	# How near it has come, 0 as it starts to 1 at `near_m`; faster at the end.
+	var near := 0.0
+	if _from_m > near_m:
+		near = clampf((_from_m - _distance()) / (_from_m - near_m), 0.0, 1.0)
+	near = near * near
+	camera.fov = lerpf(view_fov, near_fov, near)
+	if lens != null:
+		lens.hold = near_bend * near
+
+
+# Across the ground from the camera to the doll's face (m).
+func _distance() -> float:
+	var face: Vector3 = doll.face_position()
+	return Vector2(face.x, face.z).distance_to(Vector2(camera.global_position.x, camera.global_position.z))
 
 
 func _set_film(amount: float, black: float) -> void:

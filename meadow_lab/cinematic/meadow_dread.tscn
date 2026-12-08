@@ -8,6 +8,14 @@
 [ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="6_doll"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="7_film"]
 [ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="8_lens"]
+[ext_resource type="Script" path="res://cinematic/light_shafts.gd" id="9_shafts"]
+[ext_resource type="Shader" path="res://cinematic/light_shafts.gdshader" id="10_shafts"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shafts"]
+render_priority = 1
+shader = ExtResource("10_shafts")
+
+[sub_resource type="QuadMesh" id="QuadMesh_shafts"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 resource_local_to_scene = true
@@ -53,15 +61,39 @@ camera = NodePath("../Meadow/Camera")
 [node name="Lamp" type="SpotLight3D" parent="Meadow/Camera"]
 editor_description = "The camera's own light, from DollReveal's reveal on: the doll is seen by it at midnight."
 light_energy = 1.5
+light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 spot_range = 8.0
 spot_angle = 32.0
 spot_angle_attenuation = 0.6
 
+[node name="Backlight" type="SpotLight3D" parent="Meadow/GrandfatherClock"]
+editor_description = "Far behind the doll, behind the firs, low over the horizon, shining toward the camera: the doll's edges and hair glow against it, and the fog glows round it. Its god rays are LightShafts'. Shown at DollReveal's black."
+transform = Transform3D(-0.9934, 0.01375, -0.114, 0, 0.9928, 0.1197, 0.1148, 0.1189, -0.9862, -4, 4.5, -34)
+visible = false
+light_color = Color(0.85, 0.9, 1, 1)
+light_energy = 13.0
+light_volumetric_fog_energy = 3.0
+shadow_enabled = true
+shadow_blur = 0.5
+spot_range = 50.0
+spot_angle = 10.0
+spot_angle_attenuation = 0.8
+
+[node name="LightShafts" type="MeshInstance3D" parent="Meadow/Camera" node_paths=PackedStringArray("light")]
+editor_description = "God rays from the backlight behind the trees: they stream out between the trunks, the branches and the doll toward the camera (light_shafts.gdshader; its look: intensity, glow size, reach, decay). Shown at DollReveal's black."
+visible = false
+extra_cull_margin = 16384.0
+cast_shadow = 0
+mesh = SubResource("QuadMesh_shafts")
+material_override = SubResource("ShaderMaterial_shafts")
+script = ExtResource("9_shafts")
+light = NodePath("../../GrandfatherClock/Backlight")
+
 [node name="Doll" parent="." node_paths=PackedStringArray("ground") instance=ExtResource("6_doll")]
 ground = NodePath("../Meadow/Ground")
 
-[node name="DollReveal" type="Node" parent="." node_paths=PackedStringArray("camera", "shake", "doll", "clock", "hide", "clearing", "grass", "film", "lamp")]
+[node name="DollReveal" type="Node" parent="." node_paths=PackedStringArray("camera", "shake", "doll", "clock", "hide", "clearing", "grass", "film", "show", "lens")]
 process_priority = -5
 script = ExtResource("5_reveal")
 camera = NodePath("../Meadow/Camera")
@@ -72,7 +104,8 @@ hide = [NodePath("../Meadow/GrandfatherClock/Model"), NodePath("../Meadow/Grandf
 clearing = NodePath("../Meadow/GrandfatherClock/GrassClear3D")
 grass = NodePath("../Meadow/GrassField3D")
 film = NodePath("../Film/Screen")
-lamp = NodePath("../Meadow/Camera/Lamp")
+show = [NodePath("../Meadow/Camera/Lamp"), NodePath("../Meadow/GrandfatherClock/Backlight"), NodePath("../Meadow/Camera/LightShafts")]
+lens = NodePath("../LensJolt")
 
 [node name="LensJolt" type="Node" parent="." node_paths=PackedStringArray("screen")]
 script = ExtResource("8_lens")

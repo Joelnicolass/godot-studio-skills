@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://cinematic/rotoscope.gd" id="3_rotoscope"]
 [ext_resource type="Script" path="res://addons/mist_kit/nodes/mist_stirrer_3d.gd" id="4_stirrer"]
 [ext_resource type="Resource" path="res://cinematic/doll/doll_push.tres" id="5_push"]
+[ext_resource type="Script" path="res://cinematic/doll/hair_springs.gd" id="6_springs"]
 
 [node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound")]
 script = ExtResource("1_crawl")
@@ -16,6 +17,15 @@ laugh_sound = NodePath("Laugh")
 
 [node name="AnimationPlayer" parent="Model" index="1"]
 root_motion_track = NodePath("Rig/Skeleton3D:Root")
+
+[node name="HairSprings" type="SpringBoneSimulator3D" parent="Model/Rig/Skeleton3D"]
+editor_description = "The hair's physics: each lock of the hair (the Hair bone chains) swings on its own, lags behind the head and settles, and keeps out of the head (Head). Its numbers: stiffness, loose tip, drag, gravity, variation."
+script = ExtResource("6_springs")
+
+[node name="Head" type="SpringBoneCollisionSphere3D" parent="Model/Rig/Skeleton3D/HairSprings"]
+bone_name = "Head"
+position_offset = Vector3(0, 0.126, 0.024)
+radius = 0.095
 
 [node name="Rotoscope" type="Node" parent="." node_paths=PackedStringArray("mixers", "root_motion_body")]
 script = ExtResource("3_rotoscope")

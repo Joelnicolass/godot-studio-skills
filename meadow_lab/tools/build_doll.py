@@ -1,16 +1,18 @@
 # Builds the first version of the doll of the horror beat, cinematic/doll/doll.blend, which Godot
 # imports as it is: from then on the .blend is the doll, edited by hand in Blender, and running this
 # again overwrites it. A baby doll crawling toward the viewer: a bald white porcelain head with
-# hollow black eyes and a small open mouth with teeth, ragged clothes. It is made of stiff parts
-# joined at the shoulders, elbows, wrists, hips, knees and neck: a bone for each joint (the armature
-# Rig), each part wholly on its bone. Two animations, smooth, as NLA tracks: Crawl (two pulls of
-# each arm, the Root bone carrying the doll forward) and Laugh. The game plays them in steps
-# (Rotoscope). Blender 5.2, headless, from the repo root:
+# hollow black eyes and a small open mouth with teeth, long lank hair, ragged clothes. It is made of
+# stiff parts joined at the shoulders, elbows, wrists, hips, knees and neck: a bone for each joint
+# (the armature Rig), each part wholly on its bone. The hair is cards, as games draw it, with their
+# texture (cinematic/doll/hair_cards.png, written here too), on the Head bone over the skull and on
+# 24 locks below it (chains of bones the game swings, each on its own). Two animations, smooth, as
+# NLA tracks: Crawl (two pulls of each arm, the Root bone carrying the doll forward) and Laugh. The
+# game plays them in steps (Rotoscope). Blender 5.2, headless, from the repo root:
 #   blender -b --factory-startup -P meadow_lab/tools/build_doll.py -- meadow_lab [preview.png]
 # With a picture's path it also renders a preview (Cycles), after saving: the preview's camera, lights
-# and floor stay out of the .blend.
+# and floor stay out of the .blend, and so does the hair's texture (Godot's own material draws it).
 # "Col" (a colour attribute on each part) is how bright the porcelain is: black down the eyes and
-# the mouth. The game's porcelain multiplies its white by it.
+# the mouth, dark under the hair. The game's porcelain multiplies its white by it.
 # Blender: z up, the doll faces -y (glTF and Godot: +z). Metres.
 import math
 import os
@@ -52,6 +54,7 @@ PORCELAIN.node_tree.links.new(_col.outputs["Color"], _mul.inputs[0])
 PORCELAIN.node_tree.links.new(_mul.outputs["Vector"], _nodes["Principled BSDF"].inputs["Base Color"])
 TEETH = material("doll_teeth", (0.8, 0.77, 0.68), 0.35)
 CLOTH = material("doll_cloth", (0.35, 0.1, 0.08), 0.9)
+HAIR = material("doll_hair", (0.03, 0.025, 0.02), 0.5)
 
 
 def gauss(p: Vector, c: Vector, r: float) -> float:
@@ -149,8 +152,12 @@ for v in made["verts"]:
 	p -= n * 0.22 * g
 	hollow = max(hollow, smooth(0.25, 0.65, g))
 	v.co = p
-	# How bright the porcelain is (the vertex colour): black down the hollows.
-	bright = 1.0 - hollow
+	# How bright the porcelain is (the vertex colour): black down the hollows, and dark under the
+	# hair, so the gaps between its strands are not white; the parting stays pale.
+	face = smooth(-0.25, -0.45, n.y) * smooth(0.48, 0.36, n.z)
+	scalp = smooth(-0.25, 0.0, n.z) * (1.0 - face)
+	part = smooth(0.06, 0.025, abs(n.x)) * smooth(0.2, 0.5, n.z)
+	bright = (1.0 - 0.9 * scalp * (1.0 - part)) * (1.0 - hollow)
 	v[shade] = (bright, bright, bright, 1.0)
 skull = set(made["verts"])
 # Teeth: small and pointed, along the top and bottom of the mouth.
@@ -175,6 +182,233 @@ mod = head.modifiers.new("Smooth", "SUBSURF")
 mod.levels = 1
 mod.render_levels = 1
 
+
+# --- the hair: cards, as games draw it (Resident Evil 7 and on) -----------------------------------
+# Not one tube per strand: a few hundred ribbons ("cards") laid in layers from the scalp out, each
+# painted with many strands by a texture whose alpha the game dithers (TAA or FSR 2 smooths it). The
+# texture, cinematic/doll/hair_cards.png, is an atlas of four columns: dense, medium, clumped at the
+# tips (lank, wet), and a few flyaways. R: how much strand covers the pixel; G: which strand (a
+# random value, for its shade and its sheen); B: how far in front that strand is. Down a card its
+# v runs from the root (0) to the tip (1) and its u across one column. "Col" on the cards: R a
+# random value per card, G how far out its layer is (0.35 next to the scalp, 1 on top).
+HAIR_TEX = os.path.join(LAB, "cinematic/doll/hair_cards.png")
+COLUMNS = 4
+
+
+def hair_atlas(path: str, width: int = 128, height: int = 1024) -> None:
+	import numpy as np
+
+	rng = np.random.default_rng(20261208)
+	img = np.zeros((height, width * COLUMNS, 4), np.float32)
+	img[..., 3] = 1.0
+	# Blender's rows run from the bottom: the root (v 0) is the picture's top row.
+	along = 1.0 - (np.arange(height, dtype=np.float32) + 0.5) / height
+	px = np.arange(width, dtype=np.float32) + 0.5
+	# count, clumps, how far they clump at the tip, shortest share of the card, width (px), wave
+	kinds = [(70, 3, 0.35, 0.85, 2.0, 0.004), (45, 3, 0.5, 0.75, 1.8, 0.006), (40, 2, 0.85, 0.8, 1.9, 0.004), (14, 0, 0.0, 0.4, 1.3, 0.03)]
+	for column, (count, clumps, clump, shortest, thick, wave) in enumerate(kinds):
+		centres = rng.uniform(0.3, 0.7, max(clumps, 1))
+		alpha = np.zeros((height, width), np.float32)
+		ident = np.zeros((height, width), np.float32)
+		depth = np.zeros((height, width), np.float32)
+		strands = [(rng.uniform(0.4, 1.0), k) for k in range(count)]
+		for front, _ in sorted(strands):
+			x0 = rng.uniform(0.1, 0.9)
+			to = centres[rng.integers(len(centres))] + rng.normal(0.0, 0.03)
+			length = rng.uniform(shortest, 1.0)
+			w = thick * rng.uniform(0.75, 1.25)
+			phase = rng.uniform(0.0, math.tau)
+			pull = clump * np.clip((along - 0.2) / 0.8, 0.0, 1.0) ** 1.5 if clumps else 0.0
+			x = (x0 + (to - x0) * pull + wave * np.sin(along * rng.uniform(6.0, 14.0) + phase)) * width
+			t = np.clip(along / length, 0.0, 1.0)
+			half = (w * (1.0 - 0.6 * t * t)) * 0.5
+			ends = np.clip((length - along) / (0.12 * length), 0.0, 1.0)
+			cover = np.clip(half[:, None] + 0.5 - np.abs(px[None, :] - x[:, None]), 0.0, 1.0) * ends[:, None]
+			# Over what is behind it.
+			alpha = alpha + cover * (1.0 - alpha)
+			ident = ident * (1.0 - cover) + rng.uniform(0.0, 1.0) * cover
+			depth = depth * (1.0 - cover) + front * cover
+		img[:, column * width : (column + 1) * width, 0] = alpha
+		img[:, column * width : (column + 1) * width, 1] = ident
+		img[:, column * width : (column + 1) * width, 2] = depth
+	image = bpy.data.images.new("hair_cards", width * COLUMNS, height, alpha=True)
+	image.colorspace_settings.name = "Non-Color"
+	image.pixels.foreach_set(img.ravel())
+	image.filepath_raw = path
+	image.file_format = "PNG"
+	image.save()
+	bpy.data.images.remove(image)
+
+
+hair_atlas(HAIR_TEX)
+
+
+def scalp_points(count: int) -> list:
+	points = []
+	while len(points) < count:
+		n = Vector((random.gauss(0, 1), random.gauss(0, 1), random.gauss(0, 1))).normalized()
+		# Above the ears and behind the brow, not on the face.
+		if n.z < -0.15 or (n.y < -0.35 and n.z < 0.42) or abs(n.x) < 0.04:
+			continue
+		points.append(n)
+	return points
+
+
+HEAD_BACK = HEAD_TURN.inverted()
+HEAD_RADII = Vector((0.92, 0.98, 1.02)) * HEAD_R
+# What the hair rests on below the head: the chest, the shoulders and the neck, as the body below.
+BODY_BALLS = [(Vector((0.0, -0.02, 0.12)), 0.08), (Vector((0.085, -0.07, 0.15)), 0.045), (Vector((-0.085, -0.07, 0.15)), 0.045), (Vector((0.0, -0.12, 0.17)), 0.045)]
+
+
+def on_head(n: Vector, lift: float) -> Vector:
+	# The point of the head (an egg a little bigger than the skull) in direction n, in the head's axes.
+	return HEAD_AT + HEAD_TURN @ Vector((n.x * HEAD_RADII.x, n.y * HEAD_RADII.y, n.z * HEAD_RADII.z)) * lift
+
+
+def head_depth(p: Vector, lift: float) -> float:
+	# Under 1: inside the head egg.
+	local = HEAD_BACK @ (p - HEAD_AT)
+	return Vector((local.x / HEAD_RADII.x, local.y / HEAD_RADII.y, local.z / HEAD_RADII.z)).length / lift
+
+
+def hair_guide(root: Vector, lift: float, length: float, drift: Vector) -> tuple:
+	# A strand laid as hair lies, then let fall: it grows from its root along the scalp, away from
+	# the parting; gravity pulls it, it keeps its length and some stiffness (no kinks), and it rests
+	# on the head, the body and the ground. Also the point where it leaves the head.
+	start = on_head(root, lift)
+	n = (HEAD_TURN @ root).normalized()
+	away = (HEAD_TURN @ Vector((1.0 if root.x > 0 else -1.0, 0.0, 0.0))).normalized()
+	pull = Vector((0.0, 0.0, -1.0)) + away * 0.8
+	grow = (pull - n * pull.dot(n)).normalized()
+	count = max(4, round(length / 0.02))
+	seg = length / count
+	points = [start + grow * seg * k for k in range(count + 1)]
+	floor = 0.008 + 0.006 * (lift - 1.0) / 0.075
+	for _ in range(140):
+		for k in range(1, count + 1):
+			points[k] += Vector((drift.x * 0.0008, drift.y * 0.0008, -0.004))
+		# The root lies along the scalp.
+		points[1] = points[0] + (points[1] - points[0]).normalized().lerp(grow, 0.8).normalized() * seg
+		for k in range(1, count):
+			points[k] = points[k].lerp((points[k - 1] + points[k + 1]) * 0.5, 0.3)
+		for k in range(1, count + 1):
+			points[k] = points[k - 1] + (points[k] - points[k - 1]).normalized() * seg
+			depth = head_depth(points[k], lift)
+			if depth < 1.0:
+				points[k] = HEAD_AT + (points[k] - HEAD_AT) / depth
+			for centre, radius in BODY_BALLS:
+				out = points[k] - centre
+				if out.length < radius * lift:
+					points[k] = centre + out.normalized() * radius * lift
+			points[k].z = max(points[k].z, floor)
+	leaves = next((k for k in range(1, count + 1) if head_depth(points[k], lift) > 1.06), count)
+	return points, max(leaves - 1, 0)
+
+
+# The locks that swing: chains of bones hanging from the Head bone (HairNN.0 to HairNN.3, made with
+# the rig), a ring of them round the back and the sides. The game swings each on its own (Godot's
+# SpringBoneSimulator3D); each card follows the two locks nearest to where it leaves the skull,
+# rigid on the skull and freer down to its tip.
+LOCK_BONES = 4
+LOCKS = []
+for k in range(24):
+	side = -1.0 if k % 2 else 1.0
+	turn = math.radians(6.0 + 10.0 * (k // 2))
+	n = Vector((side * math.sin(turn) * math.cos(0.45), math.cos(turn) * math.cos(0.45), math.sin(0.45)))
+	guide, leaves = hair_guide(n, 1.05, 0.34, Vector())
+	hanging = guide[leaves:]
+	if len(hanging) < 3:
+		continue
+	marks = [0.0]
+	for a, b in zip(hanging, hanging[1:]):
+		marks.append(marks[-1] + (b - a).length)
+	points = []
+	for j in range(LOCK_BONES + 1):
+		at = marks[-1] * j / LOCK_BONES
+		i = min(max(next((i for i, m in enumerate(marks) if m >= at), len(marks) - 1), 1), len(marks) - 1)
+		f = (at - marks[i - 1]) / max(marks[i] - marks[i - 1], 1e-6)
+		points.append(hanging[i - 1].lerp(hanging[i], min(max(f, 0.0), 1.0)))
+	LOCKS.append({"exit": hanging[0], "points": points, "bone_m": marks[-1] / LOCK_BONES, "name": "Hair%02d" % len(LOCKS)})
+
+
+def lock_weights(exit_at: Vector, hung: float) -> dict:
+	# Rigid on the skull (the Head bone), then the two nearest locks, bone by bone down the card.
+	if hung <= 0.0:
+		return {"Head": 1.0}
+	near = sorted(LOCKS, key=lambda lock: (lock["exit"] - exit_at).length)[:2]
+	pulls = [1.0 / ((lock["exit"] - exit_at).length + 0.01) ** 2 for lock in near]
+	free = smooth(0.0, 0.04, hung)
+	weights = {"Head": 1.0 - free}
+	for lock, pull in zip(near, pulls):
+		share = free * pull / sum(pulls)
+		u = max(hung / lock["bone_m"] - 0.5, 0.0)
+		b0 = min(int(u), LOCK_BONES - 1)
+		b1 = min(b0 + 1, LOCK_BONES - 1)
+		f = min(u - int(u), 1.0) if b0 < LOCK_BONES - 1 else 0.0
+		for b, w in ((b0, 1.0 - f), (b1, f)):
+			name = "%s.%d" % (lock["name"], b)
+			weights[name] = weights.get(name, 0.0) + share * w
+	top = sorted(weights.items(), key=lambda item: -item[1])[:4]
+	total = sum(w for _, w in top)
+	return {name: w / total for name, w in top if w > 0.0}
+
+
+bm = bmesh.new()
+card_col = bm.verts.layers.float_color.new("Col")
+card_uv = bm.loops.layers.uv.new("UVMap")
+# Each vertex's bones and weights, in the order the vertices are made.
+card_weights = []
+# Layers from the scalp out: cards, how far out (× the head's radius), width (m), atlas columns,
+# length (m), how far the hanging part strays, the layer's "Col" G.
+LAYERS = [(40, 1.025, 0.05, (0,), (0.22, 0.3), 0.2, 0.35), (60, 1.05, 0.04, (0, 1, 2), (0.26, 0.36), 0.3, 0.7), (32, 1.075, 0.028, (2, 3), (0.24, 0.36), 0.45, 1.0)]
+for count, lift, width, columns, lengths, stray, out in LAYERS:
+	for root in scalp_points(count):
+		drift = Vector((random.uniform(-stray, stray), random.uniform(-stray * 0.6, stray * 1.2), 0.0))
+		guide, leaves = hair_guide(root, lift, random.uniform(*lengths), drift)
+		if len(guide) < 3:
+			continue
+		column = random.choice(columns)
+		shade_of_card = random.random()
+		twist = math.radians(random.uniform(-20.0, 20.0))
+		total = sum((guide[i + 1] - guide[i]).length for i in range(len(guide) - 1))
+		walked = 0.0
+		pairs = []
+		last_side = Vector((1.0, 0.0, 0.0))
+		for i, g in enumerate(guide):
+			if i > 0:
+				walked += (g - guide[i - 1]).length
+			ahead = guide[min(i + 1, len(guide) - 1)] - guide[max(i - 1, 0)]
+			ahead.normalize()
+			# Flat on the head: across the card is round the head (round its upright axis below it), so
+			# the card faces out of it; never turning over from one point to the next.
+			outward = g - HEAD_AT
+			if outward.z < 0.0:
+				outward.z *= 0.2
+			side = ahead.cross(outward)
+			if side.length < 1e-5:
+				side = last_side
+			side = Matrix.Rotation(twist, 3, ahead) @ side.normalized()
+			if pairs and side.dot(last_side) < 0.0:
+				side = -side
+			last_side = side
+			t = walked / total
+			half = 0.5 * width * (0.8 + 0.4 * math.sin(math.pi * t)) * (1.0 - 0.3 * t)
+			a = bm.verts.new(g - side * half)
+			b = bm.verts.new(g + side * half)
+			hung = sum((guide[j + 1] - guide[j]).length for j in range(leaves, i)) if i > leaves else 0.0
+			card_weights += [lock_weights(guide[leaves], hung)] * 2
+			for v in (a, b):
+				v[card_col] = (shade_of_card, out, 1.0, 1.0)
+			pairs.append((a, b, t))
+		for (a0, b0, t0), (a1, b1, t1) in zip(pairs, pairs[1:]):
+			face = bm.faces.new((a0, b0, b1, a1))
+			# u across its column (a hair's width in from the edges), v from the root down.
+			u0 = (column + 0.01) / COLUMNS
+			u1 = (column + 0.99) / COLUMNS
+			for loop, uv in zip(face.loops, ((u0, 1.0 - t0), (u1, 1.0 - t0), (u1, 1.0 - t1), (u0, 1.0 - t1))):
+				loop[card_uv].uv = uv
+hair = new_object("Hair", bm, [HAIR])
+hair.data.name = "HairMesh"
 
 # --- the body: on its belly, the chest propped up --------------------------------------------------
 CHEST = Vector((0.0, -0.02, 0.12))
@@ -264,12 +498,26 @@ for i, side in enumerate(("L", "R")):
 	bone("Hand." + side, WRISTS[i], WRISTS[i] + Vector((0.0, -0.07, -0.015)), "Forearm." + side, True)
 	bone("Thigh." + side, HIPS[i], KNEES[i], "Torso")
 	bone("Shin." + side, KNEES[i], ANKLES[i], "Thigh." + side, True)
+for lock in LOCKS:
+	parent = "Head"
+	for b in range(LOCK_BONES):
+		name = "%s.%d" % (lock["name"], b)
+		bone(name, lock["points"][b], lock["points"][b + 1], parent, b > 0)
+		parent = name
 bpy.ops.object.mode_set(mode="OBJECT")
 
 BONE_OF = {"TorsoMesh": "Torso", "HeadMesh": "Head"}
 for side in ("L", "R"):
 	for name in ("UpperArm", "Forearm", "Hand", "Thigh", "Shin"):
 		BONE_OF[name + side] = name + "." + side
+# The hair: on the Head bone over the skull, on the locks below it.
+for i, weights in enumerate(card_weights):
+	for name, w in weights.items():
+		group = hair.vertex_groups.get(name) or hair.vertex_groups.new(name=name)
+		group.add([i], w, "REPLACE")
+mod = hair.modifiers.new("Rig", "ARMATURE")
+mod.object = rig
+hair.parent = rig
 for ob in parts:
 	group = ob.vertex_groups.new(name=BONE_OF[ob.name])
 	group.add(range(len(ob.data.vertices)), 1.0, "REPLACE")
@@ -429,11 +677,18 @@ parts = parts + [rig]
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=OUT, compress=True)
-tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts if o.type == "MESH")
+tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts + [hair] if o.type == "MESH")
 print("DOLL", OUT, os.path.getsize(OUT), "tris", tris)
 
 if PREVIEW:
 	rig.animation_data.nla_tracks["Laugh"].mute = True
+	_nodes = HAIR.node_tree.nodes
+	_tex = _nodes.new("ShaderNodeTexImage")
+	_tex.image = bpy.data.images.load(HAIR_TEX)
+	_tex.image.colorspace_settings.name = "Non-Color"
+	_split = _nodes.new("ShaderNodeSeparateColor")
+	HAIR.node_tree.links.new(_tex.outputs["Color"], _split.inputs["Color"])
+	HAIR.node_tree.links.new(_split.outputs["Red"], _nodes["Principled BSDF"].inputs["Alpha"])
 	bpy.context.scene.frame_set(14)
 	cam_data = bpy.data.cameras.new("Cam")
 	cam_data.lens = 50
