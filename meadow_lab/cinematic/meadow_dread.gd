@@ -2,8 +2,8 @@ extends Node3D
 
 ## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
 ## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
-## `start_hour`, and each strike moves it on by an hour, on the hour: the minute hand sweeps a whole
-## turn and the hour hand a twelfth, fast, and the sun and the sky race along with them. The last
+## `start_hour`, and each strike moves it on by an hour, on the hour: the hour hand glides to the
+## next hour (the minute hand stays at twelve), and the sun and the sky go with it. The last
 ## strike brings a lightning strike, then the reveal plays, then it all plays again. The help and
 ## the settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment
 ## once it has one.
@@ -12,12 +12,14 @@ extends Node3D
 @export var weather: SkyWeather
 @export var dread: HourDread
 @export var reveal: DollReveal
+## Its minute hand is held at twelve.
+@export var clock: ClockHands
 ## Hidden while it plays.
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
 @export_range(0.0, 24.0, 1.0, "suffix:h") var start_hour := 17.0
-## How long each strike's hour takes to go by (s): the hands spin round in it.
-@export_range(0.0, 3.0, 0.05, "suffix:s") var sweep_s := 0.6
+## How long the hour hand takes to reach the next hour (s).
+@export_range(0.0, 3.0, 0.05, "suffix:s") var sweep_s := 0.8
 ## After the last black it plays again from the start, this much later (s). R plays it again at once.
 @export_range(0.0, 30.0, 0.5, "suffix:s") var again_after_s := 4.0
 
@@ -41,6 +43,7 @@ var _sweep: Tween
 
 func _ready() -> void:
 	day.running = false
+	clock.hours_only = true
 	_hour = start_hour
 	day.hour = start_hour
 	for overlay in overlays:
@@ -60,7 +63,7 @@ func _on_struck(count: int, strikes: int) -> void:
 	if _sweep != null:
 		_sweep.kill()
 	_sweep = create_tween()
-	_sweep.tween_method(_set_hour, from, _hour, sweep_s).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_sweep.tween_method(_set_hour, from, _hour, sweep_s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if strike != null:
 		strike.pitch_scale = lerpf(strike_pitch.x, strike_pitch.y, float(count - 1) / maxf(strikes - 1, 1))
 	_play(strike)

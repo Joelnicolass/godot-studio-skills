@@ -11,12 +11,13 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_film"]
 shader = ExtResource("7_film")
 
-[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "overlays", "ambience", "strike", "thunder", "cut", "end")]
+[node name="MeadowDread" type="Node3D" node_paths=PackedStringArray("day", "weather", "dread", "reveal", "clock", "overlays", "ambience", "strike", "thunder", "cut", "end")]
 script = ExtResource("1_dread_scene")
 day = NodePath("Meadow/SkyDayCycle")
 weather = NodePath("Meadow/SkyWeather")
 dread = NodePath("HourDread")
 reveal = NodePath("DollReveal")
+clock = NodePath("Meadow/GrandfatherClock")
 overlays = [NodePath("Meadow/Hud"), NodePath("Meadow/TuningPanel")]
 ambience = NodePath("Sounds/Ambience")
 strike = NodePath("Sounds/Strike")
