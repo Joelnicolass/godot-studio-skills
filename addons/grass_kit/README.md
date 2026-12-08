@@ -222,7 +222,7 @@ Cada valor es un uniform del shader: otro look, o un valor cambiado, no reconstr
 
 `look.meshes` mezcla tipos de hoja por `weight`: por ejemplo 90 % la hoja del kit, 8 % una mata, 2 % una flor. Vacío es solo la hoja del kit.
 
-- **La malla.** `mesh` es cualquier malla, como un `.glb` de Blender: y hacia arriba, la raíz en y 0. Se escala a la altura de hoja del look (por `size`) y se gira al azar. Su base crece por la normal del suelo y su punta queda derecha. El viento y el pisoteo la doblan más cuanto más alto está un vértice, o según el rojo de su color de vértice con `bend_from_color`. Vacío = la hoja del kit, una curva de Bézier cúbica.
+- **La malla.** `mesh` es cualquier malla, como un `.glb` de Blender: y hacia arriba, la raíz en y 0. Se escala a la altura de hoja del look (por `size`) y se gira al azar. Su base crece por la normal del suelo y su punta queda derecha. El viento y el pisoteo la doblan más cuanto más alto está un vértice, o según el rojo de su color de vértice con `bend_from_color`. Vacío = la hoja del kit, una curva de Bézier cúbica. Una malla importada conserva sus niveles de detalle, y el `lod_bias` de la calidad dice qué tan pronto los toman las celdas.
 - **Material.**
   - `albedo_texture`, `normal_texture`, `orm_texture` (oclusión, rugosidad, metálico);
   - `tint`;
@@ -403,6 +403,7 @@ El plugin agrega los que falten a Project Settings cada vez que arranca el edito
 | `near_fade` | Las hojas así de cerca del lente se achican hasta el suelo, así ninguna llena la pantalla |
 | `cast_shadows` | Las hojas proyectan sombra |
 | `gi_mode` | Cómo toma las hojas la iluminación global (SDFGI, VoxelGI, LightmapGI), como el de un `GeometryInstance3D`. Disabled (por defecto) deja las celdas afuera, y con SDFGI o un VoxelGI igual reciben su luz; Static deja que SDFGI o el horneado de un VoxelGI tome celdas que aparecen y desaparecen con la cámara; con un LightmapGI, Dynamic las ilumina con sus sondas |
+| `lod_bias` | Qué tan pronto pasa la malla propia de un tipo a sus niveles de detalle más gruesos, como el de un `GeometryInstance3D`: 1 (por defecto) es el de Godot, más bajo pasa antes, más alto después. Godot elige el nivel por el tamaño propio de la malla, no por la altura de hoja a la que la dibuja el kit, así que una malla hecha más alta que sus hojas mantiene el detalle demasiado lejos; la altura de hoja dividida por la altura de la malla da lo que Godot elige para una malla hecha del tamaño de la hoja. Cada celda toma un nivel para todas sus hojas de un tipo y cambia entera, sin mezcla. Solo una malla con niveles de detalle tiene alguno (**Generate LODs** al importar, prendido por defecto); la hoja del kit no tiene |
 
 En el inspector, los botones **Low**, **Medium** y **High** ponen un preset (un paso que se deshace), y la línea **cost** debajo dice cuánto instancia un anillo mientras ajustás. Desde código: `preset(LOW | MEDIUM | HIGH)`, `apply_preset()`, `blades_in_ring()`, `describe()`.
 
@@ -455,7 +456,8 @@ Lo que lo mantiene bajo:
 **Qué ajustar:**
 - el costo escala con `density` y `radius`, así que un preset es la primera perilla;
 - `cast_shadows` queda apagado, y `gi_mode` en Disabled;
-- un tipo de hoja suma una draw por celda donde crece.
+- un tipo de hoja suma una draw por celda donde crece;
+- la malla propia de un tipo con niveles de detalle pasa antes a ellos con un `lod_bias` más bajo.
 
 Con un depth prepass (Forward+) el shader de vértices de cada hoja corre dos veces; un juego con mucho pasto puede medir con `rendering/driver/depth_prepass/enable` apagado.
 
@@ -480,7 +482,7 @@ La charla del pasto de Ghost of Tsushima (Eric Wohllaib, GDC 2021) y sus anális
 - hojas Bézier con inclinación y curva;
 - matas de Voronoi que ponen altura, tono e inclinación;
 - un solo viento de ruido desplazado, compartido por todo, más un vaivén por hoja;
-- hojas que caen y se ensanchan con la distancia, y vértices de LOD mezclados antes de un cambio;
+- hojas que caen y se ensanchan con la distancia, y vértices de LOD de la hoja del kit mezclados antes de un cambio;
 - engrosado en espacio de vista y normales redondeadas que tienden a una común a lo lejos;
 - suelo lejano que toma el color del pasto.
 

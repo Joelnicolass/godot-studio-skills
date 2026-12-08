@@ -367,10 +367,20 @@ func _run() -> void:
 	)
 	fresh.queue_free()
 	var density := field.quality.density
+	var bias := field.quality.lod_bias
+	var gi := field.quality.gi_mode
+	field.quality.lod_bias = 0.25
+	field.quality.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	field.quality.low_button.call()
 	_check(field.quality.density == GrassQuality.preset(GrassQuality.Level.LOW).density, "the quality's Low button")
+	_check(
+		field.quality.lod_bias == 0.25 and field.quality.gi_mode == GeometryInstance3D.GI_MODE_STATIC,
+		"the Low button leaves the level of detail bias and the GI mode as they were"
+	)
 	await _editor_undo()
 	_check(field.quality.density == density, "Ctrl+Z: the quality as it was")
+	field.quality.lod_bias = bias
+	field.quality.gi_mode = gi
 	await _crown(root)
 	await _crown_models(root)
 	GrassField3D.draw_anywhere = false

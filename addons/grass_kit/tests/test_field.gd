@@ -399,3 +399,27 @@ func test_cells_take_the_global_illumination_mode() -> void:
 		"a change reaches every cell, those made later too: %s" % [modes.keys()]
 	)
 	_after()
+
+
+func test_cells_take_the_level_of_detail_bias() -> void:
+	var field := _field()
+	await _frames()
+	var biases := {}
+	for cell in _cells(field):
+		for kind in cell.get_children():
+			biases[(kind as GeometryInstance3D).lod_bias] = true
+	check(biases.keys() == [1.0], "every cell with Godot's bias: %s" % [biases.keys()])
+	field.quality.lod_bias = 0.25
+	await _frames()
+	_aim(Vector3(500, 0, 0))
+	await _frames()
+	biases.clear()
+	var cells := _cells(field)
+	for cell in cells:
+		for kind in cell.get_children():
+			biases[(kind as GeometryInstance3D).lod_bias] = true
+	check(
+		not cells.is_empty() and biases.keys() == [0.25],
+		"a change reaches every cell, those made later too: %s" % [biases.keys()]
+	)
+	_after()

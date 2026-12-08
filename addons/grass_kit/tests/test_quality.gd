@@ -52,3 +52,16 @@ func test_global_illumination_mode() -> void:
 	check(changed[0] == 1, "a change is announced")
 	quality.apply_preset(GrassQuality.Level.HIGH)
 	check(quality.gi_mode == GeometryInstance3D.GI_MODE_STATIC, "a preset keeps it")
+
+
+func test_level_of_detail_bias() -> void:
+	var quality := GrassQuality.new()
+	check(quality.lod_bias == 1.0, "Godot's own bias by default")
+	var changed := [0]
+	quality.changed.connect(func() -> void: changed[0] += 1)
+	quality.lod_bias = 0.1
+	check(changed[0] == 1, "a change is announced")
+	quality.apply_preset(GrassQuality.Level.LOW)
+	check(is_equal_approx(quality.lod_bias, 0.1), "a preset keeps it")
+	quality.lod_bias = -1.0
+	check(quality.lod_bias == 0.0, "never negative (Godot refuses it)")
