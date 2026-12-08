@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://addons/roto_kit/presets/hand_drawn.tres" id="7_beat"]
 [ext_resource type="Script" path="res://addons/hair_kit/nodes/hair_locks_3d.gd" id="8_locks"]
 [ext_resource type="Script" path="res://cinematic/doll/hair_wind.gd" id="9_wind"]
+[ext_resource type="AudioStream" uid="uid://dbqiyof5k4rdt" path="res://sounds/krasue_laugh.mp3" id="10_laugh"]
 
 [node name="Krasue" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound", "laugh_shake", "glide")]
 editor_description = "The krasue, a floating head with long hair and its innards hanging below, in the doll's place while the doll is remade (krasue.blend, its own Idle1 played as it moves), with HairKit's hair in place of its own. It floats ahead by itself (float_speed) on the Rotoscope's steps, and laughs by shaking its head (HeadShake)."
@@ -61,7 +62,8 @@ effect = ExtResource("5_push")
 min_speed = 0.05
 
 [node name="Laugh" type="AudioStreamPlayer3D" parent="."]
-editor_description = "Its laugh. Empty until the sound comes: give it a stream and it plays when it laughs."
+editor_description = "Its laugh, an alien cackle (sounds/krasue_laugh.mp3), from its mouth when it laughs."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0.1)
+stream = ExtResource("10_laugh")
 
 [connection signal="stepped" from="Rotoscope" to="." method="on_step"]
