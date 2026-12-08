@@ -28,6 +28,9 @@
   - C: the firs' crowns on and off (with them off, each card is lit on its own). P: the settings panel (below). H: hides the help.
   - The help shows the frames per second.
   - The picture is always drawn at 1600 × 900: a bigger or full-screen window stretches it (with black bands on a screen that is not 16:9), so it costs the same.
+- **The horror beat:** `cinematic/meadow_dread.tscn` plays as soon as it opens (F6 on it in the editor, or `godot --path meadow_lab res://cinematic/meadow_dread.tscn`). meadow.tscn is left as it is.
+  - From 17:00 the hour strikes seven times, each strike sooner, to midnight. With each one the hands, the sun and the sky jump an hour, the camera lunges closer to the clock (10 m down to 0.8 m, the eye rising to the face) and the picture jolts. A tremor stays between strikes and grows. At midnight, lightning.
+  - `HourDread` holds its numbers (strikes, gaps, start and end views, jolts and tremor), `CameraShake` the shake's. `meadow_dread.gd` joins them to the meadow: it moves the hour on each strike and calls the lightning.
 - **Settings:** P opens a panel over the meadow that turns its parts on and off while it runs, with the frame time beside them:
   - V-Sync and FSR 2's resolution.
   - Godot's SDFGI (with how the grass, the mist, the firs and the candleholders take part in it), SSAO and SSIL, and PostKit's AO, each with its quality and strength. SSAO shows nothing while the depth prepass is off (below).

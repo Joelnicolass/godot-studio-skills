@@ -52,6 +52,15 @@ func set_view(yaw: float, pitch: float, distance: float, view_fov: float) -> voi
 	_idle = 0.0
 
 
+## Puts the camera on a view at once, with no smoothing: a cut. It is placed when it next processes.
+func cut_to_view(yaw: float, pitch: float, distance: float, view_fov: float) -> void:
+	_goal = Vector3(yaw, pitch, distance)
+	_now = _goal
+	_goal_fov = view_fov
+	fov = view_fov
+	_idle = 0.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion != null and motion.button_mask & (MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT):
