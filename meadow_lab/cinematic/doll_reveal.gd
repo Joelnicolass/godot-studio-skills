@@ -57,6 +57,8 @@ func _ready() -> void:
 		doll.visible = false
 	if lamp != null:
 		lamp.visible = false
+	# The picture as it is: no film, no black (also after the scene reloads).
+	_set_film(0.0, 0.0)
 
 
 ## Plays it: the black comes `black_after_s` later.
