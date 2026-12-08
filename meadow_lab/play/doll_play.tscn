@@ -49,8 +49,12 @@ follow = NodePath("../../Doll")
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.5)
 ground = NodePath("../Meadow/Ground")
 
+[node name="MistStirrer3D" parent="Doll"]
+strength = 0.3
+
 [node name="DollPlayer" type="Node" parent="." node_paths=PackedStringArray("doll", "rotoscope", "camera", "woods")]
 script = ExtResource("3_player")
+crawl_speed = 2.0
 doll = NodePath("../Doll")
 rotoscope = NodePath("../Doll/Rotoscope")
 camera = NodePath("../Meadow/Camera")
