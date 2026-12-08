@@ -67,7 +67,12 @@ func _on_pose(moved_s: float) -> void:
 - **What it finds.** With `mixers` empty, every AnimationMixer under its parent, but not those under another Rotoscope's parent (a character scene with its own Rotoscope keeps its own). With `skeletons` empty, every Skeleton3D under its parent that has a `SkeletonModifier3D`. A mixer or skeleton added there later (a weapon, a spawned part) is found too. A Rotoscope moved to another parent takes what is under the new one.
 - **Skeletons.** Their `modifier_callback_mode_process` is Manual too and they `advance(moved_s)` on the steps, after the mixers: a look-at, an IK or spring bones move in steps over the stepped pose, by a whole step's time at once. Godot also runs the modifiers, with no time, whenever a bone pose changes: if code or a mixer the Rotoscope does not step writes bones every frame, an IK or a look-at follows them every frame.
 - **Held nodes.** Each leaves its parent's motion (`top_level`, physics interpolation off) and, on each step, goes back where it sat under its parent; with physics interpolation on, where the parent is drawn. Off, it is back under its parent as it was. A Node3D under a Node3D, or a Node2D under a Node2D. While held it is `top_level`: an animation track or code that writes its own transform writes global coordinates then.
-- **Root motion.** On each step, the first mixer with a `root_motion_track` moves `root_motion_body` by its root motion, as Godot's docs do it: the body turns first, then moves along its turned axes (along the body's own axes with the mixer's `root_motion_local`), before the skeletons and the held nodes. Godot drops the root motion of the advance that crosses the end of a clip that does not loop; in steps, that can be a whole step's walk.
+- **Root motion.** On each step, the first mixer with a `root_motion_track` turns `root_motion_body` as the root turned and moves it as the root moved, before the skeletons and the held nodes: the root keeps its place under the body, and the body walks the clip's own path. Godot gives the root's rotation as keyed, its rest rotation in it, and its motion in the axes of the root's parent; two settings say how to read them:
+  - `root_motion_rest`: **Rest** (the default) measures the turn from the rotation the root lies at, which root motion leaves alone: a bone's pose (its rest, unless code posed it) or a node's own rotation. Rigs exported from a 3D app and rigs made in Godot have one, also a root bone that lies turned at rest. **None** takes the keys as the motion alone.
+  - `root_motion_axes`: **Parent** (the default) reads the motion in the axes of the root's skeleton (or parent bone, or parent node), turned, scaled or mirrored under the body as they are. The body must be above the root, as it is when the model is under it; a warning says when it is not, or when the track's node is not found. **Body** reads it in the body's own axes.
+  - None and Body together are the formula of Godot's docs: right for a root keyed with no rest rotation that only turns round the body's up, and off its path otherwise (a crawl forward comes out as a climb).
+  - `root_motion_mover`: a Callable that gets the body, its turn (in its own axes) and its motion (in the world) on each step instead, to move it the game's way (a body that collides). It needs `root_motion_body`. The motion is along the axes as they are once the body has turned, so apply the turn as given. If its object is freed, the body is no longer moved, and a warning says so.
+  - The mixer's `root_motion_local` is read too. Turn it on for an AnimationTree that blends clips keyed turned from each other, or for a looping clip that turns: without it, Godot's blended motion comes out short (two clips 90° apart, half and half: 0.71 of the speed) and a turning loop drifts a little at each wrap. Godot drops the root motion of the advance that crosses the end of a clip that does not loop; in steps, that can be a whole step's walk.
 - **Order.** It steps in its own `_process`. Physics runs before it each frame, so a body moved in `_physics_process` is caught up the same frame; code that moves a held node's parent in `_process` should run first (a lower `process_priority` than the Rotoscope's). Tweens run after every `_process`: a held node's parent moved by a Tween is caught up a frame late, unless the Tween runs on physics (`set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)`).
 - **In the editor** it takes nothing until **Preview in steps**: then what the Animation panel plays on an AnimationPlayer moves in steps, with the skeletons' modifiers (not `held` nor the root motion). An AnimationTree previews smooth: the editor plays it through a player of its own. Before a save it gives each mixer its own mode back and takes them again after; off, it gives everything back. Nothing of the preview is saved; turn it off before you duplicate a mixer or save a branch with one as a scene, which would copy its Manual mode.
 
@@ -96,6 +101,9 @@ The defaults are on twos. A change shows from the next pose, also while it runs;
 | `skeletons: Array[Skeleton3D]` | The skeletons whose modifiers it steps; empty: every one with a `SkeletonModifier3D` under its parent |
 | `held: Array[Node]` | Visuals that keep their place between steps (Node3D or Node2D) |
 | `root_motion_body: Node3D` | Moved by the root motion of the first mixer with a `root_motion_track`; empty: the root motion is the game's |
+| `root_motion_rest: RootRest` | `REST` (default: measured from the rotation the root lies at) or `NONE` (its keys alone) |
+| `root_motion_axes: RootAxes` | `PARENT` (default: the root's skeleton or parent node, as it lies under the body) or `BODY` (the body's own) |
+| `root_motion_mover: Callable` | `func(body, turn: Quaternion, motion: Vector3)` on each step instead of the Rotoscope turning (in the body's axes) and moving (in the world) the body; needs `root_motion_body` |
 | `rng_seed: int`, `rng: RandomNumberGenerator` | Its own randomness from `rng_seed` (0: a seed of its own each run), or the game's in `rng` (`rng_seed` then leaves it alone; null: its own again) |
 | `clock: RotoClock` | The core: `moved_s`, `since_step_s`, `steps_taken`, `upcoming_holds_s()`, `restart()` (the next frame steps, the time kept). Read it; step with the node's `step()` |
 | `signal stepped(moved_s)` | A step: everything moved on by `moved_s` |
@@ -104,7 +112,7 @@ The defaults are on twos. A change shows from the next pose, also while it runs;
 | `is_stepping() -> bool` | In a tree, on, and running (or previewing) |
 | `static stepper_of(node) -> Rotoscope` | The Rotoscope that steps a mixer or skeleton now, or null |
 | `preview_in_editor: bool` | Editor only: **Preview in steps** (not saved) |
-| Editor | Strip of the poses of the next two seconds and what it steps (in the inspector); **Another take** for a random beat; warnings: no beat, nothing to step, a held node it cannot hold, a body with no root motion track |
+| Editor | Strip of the poses of the next two seconds and what it steps (in the inspector); **Another take** for a random beat; warnings: no beat, nothing to step, a held node it cannot hold, a body with no root motion track, a root motion track whose node is not found, a body not above the root |
 
 ### `RotoBeat` (Resource)
 
@@ -127,7 +135,9 @@ The defaults are on twos. A change shows from the next pose, also while it runs;
 | The head turns to the player in steps too | The `LookAtModifier3D` on its skeleton: found with the skeleton |
 | A mesh under a body that physics moves | `held = [Model]` |
 | A walk by root motion | `root_motion_track` on the mixer, `root_motion_body = the body` |
-| Root motion through collisions | Leave `root_motion_body` empty; in `stepped`, read `get_root_motion_position()` and `move_and_collide` |
+| Root motion through collisions | `root_motion_mover = func(body, turn, motion): body.quaternion *= turn; body.move_and_collide(motion)` |
+| Root motion keyed as Godot's docs expect (no rest rotation, a turn round the body's up only) | `root_motion_rest = NONE`, `root_motion_axes = BODY` |
+| Root motion of a blend of clips, or of a looping clip that turns | `root_motion_local = true` on the mixer |
 | A material, a light or particles in the same steps | `stepped.connect(...)` and move them on by `moved_s` |
 | A shader's time in steps with no Rotoscope | `RotoClock.new(beat, rng)`; `if clock.tick(delta): time += clock.moved_s` |
 | Faster action on ones, slower on twos | Change `beat` in the game (on ones while it attacks) |
@@ -151,4 +161,4 @@ godot --headless --path rotokit_lab --import
 godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd
 ```
 
-`ROTOKIT TESTS PASS (44)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (42)`). With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).
+`ROTOKIT TESTS PASS (54)`. In the real editor: `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` (`ROTOKIT EDITOR CHECK PASS (44)`). With a window: `godot --path rotokit_lab --script res://probe/steps.gd -- <folder>` watches the example's picture for two seconds (the puppet changes on its steps only, the windmill every frame).
