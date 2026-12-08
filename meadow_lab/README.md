@@ -63,5 +63,5 @@
   - **Modelos y texturas:** `tools/export_assets.py` (Blender 5.2, sin ventana) convierte las fuentes en archivos `.glb`, `.obj` y WebP. Su encabezado tiene una tabla de trabajos. También hace los abetos más livianos, de cerca y de lejos, les saca a los candelabros las llamas pintadas y marca dónde va cada llama, y recorta la cera del bronce para su brillo.
   - **Hojas de foto:** `tools/cut_blades.py` las recorta de `Blades of Grass.png`.
 - **Assets:**
-  - De [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01`, `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`, `brass_candleholders`. Las texturas del suelo son `leafy_grass` (la tierra de la pradera) y `forrest_ground_03` (el suelo del bosque).
+  - De [Poly Haven](https://polyhaven.com) (CC0): `vintage_grandfather_clock_01` (en 4k: su esfera llena la pantalla en la escena de terror), `fir_tree_01`, `fir_sapling_medium`, `grass_bermuda_01`, `grass_medium_01`, `brass_candleholders`. Las texturas del suelo son `leafy_grass` (la tierra de la pradera) y `forrest_ground_03` (el suelo del bosque).
   - Un paquete de pasto dado para el lab: `grass variations.fbx` con `Blades of Grass.png`.

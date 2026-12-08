@@ -8,7 +8,7 @@
 #
 # | Job           | Opens                                               | Writes                                        |
 # |---------------|-----------------------------------------------------|-----------------------------------------------|
-# | clock         | vintage_grandfather_clock_01_1k.blend (Poly Haven)  | clock/grandfather_clock.glb, textures         |
+# | clock         | vintage_grandfather_clock_01_4k.blend (Poly Haven)  | clock/grandfather_clock.glb, textures         |
 # | fir_tree      | fir_tree_01_1k.blend (Poly Haven)                   | trees/fir_tree_b/c.glb and _far.glb, textures |
 # | fir_sapling   | fir_sapling_medium_1k.blend (Poly Haven)            | trees/fir_sapling_a/b/c.glb and _far.glb      |
 # | grass_bermuda | grass_bermuda_01_1k.blend (Poly Haven)              | grass/meshes/bermuda_*.obj, textures          |
@@ -17,7 +17,8 @@
 # | candles       | brass_candleholders_1k.blend (Poly Haven)           | candles/candleholder_01/02/03.glb, textures   |
 #
 # Every model is moved so its foot is at the origin (GrassSway bends from there, and a GrassMesh
-# grows from y 0). Textures are 1024 px WebP at quality 90; Godot compresses them for the GPU.
+# grows from y 0). Textures are 1024 px WebP at quality 90, the clock's at its source's size (its
+# face fills the screen in the horror beat); Godot compresses them for the GPU.
 # The photo blades the kit's own blade wears come from tools/cut_blades.py.
 import bpy
 import os
@@ -59,25 +60,25 @@ def _save(px: np.ndarray, path: str, size: int = 1024) -> None:
 	print("TEX", os.path.relpath(path, LAB), os.path.getsize(path))
 
 
-def albedo(diff: str, out: str, alpha: str = "") -> None:
+def albedo(diff: str, out: str, alpha: str = "", size: int = 1024) -> None:
 	px = _load(diff)
 	if alpha:
 		px[..., 3] = _load(alpha)[..., 0]
-	_save(px, out)
+	_save(px, out, size)
 
 
-def normal(nor: str, out: str) -> None:
+def normal(nor: str, out: str, size: int = 1024) -> None:
 	px = _load(nor)
 	px[..., 3] = 1.0
-	_save(px, out)
+	_save(px, out, size)
 
 
-def orm(rough: str, out: str, metal: str = "") -> None:
+def orm(rough: str, out: str, metal: str = "", size: int = 1024) -> None:
 	r = _load(rough)
 	px = np.ones_like(r)
 	px[..., 1] = r[..., 0]
 	px[..., 2] = _load(metal)[..., 0] if metal else 0.0
-	_save(px, out)
+	_save(px, out, size)
 
 
 def glow(diff: str, metal: str, out: str) -> None:
@@ -292,10 +293,14 @@ if JOB == "clock":
 		parts.append(ob)
 	glb(parts, "clock/grandfather_clock.glb")
 	tex = os.path.join(LAB, "clock/textures")
-	albedo("vintage_grandfather_clock_01_diff_1k.jpg", tex + "/clock_albedo.webp")
-	normal("vintage_grandfather_clock_01_nor_gl_1k.exr", tex + "/clock_normal.webp")
-	orm("vintage_grandfather_clock_01_rough_1k.exr", tex + "/clock_orm.webp", metal="vintage_grandfather_clock_01_metal_1k.exr")
-	albedo("vintage_grandfather_clock_01_diff_1k.jpg", tex + "/clock_glass.webp", alpha="vintage_grandfather_clock_01_alpha_1k.png")
+	# Poly Haven names a source by its resolution (_1k, _4k): its textures are kept at that size.
+	res = os.path.splitext(os.path.basename(SOURCE))[0].rsplit("_", 1)[1]
+	size = int(res[:-1]) * 1024
+	name = "vintage_grandfather_clock_01_%s_" + res
+	albedo(name % "diff" + ".jpg", tex + "/clock_albedo.webp", size=size)
+	normal(name % "nor_gl" + ".exr", tex + "/clock_normal.webp", size=size)
+	orm(name % "rough" + ".exr", tex + "/clock_orm.webp", metal=name % "metal" + ".exr", size=size)
+	albedo(name % "diff" + ".jpg", tex + "/clock_glass.webp", alpha=name % "alpha" + ".png", size=size)
 
 elif JOB == "fir_tree":
 	# Near: Poly Haven's LOD2 with a lighter trunk and branches. Far (seen beyond some 60 m): a
