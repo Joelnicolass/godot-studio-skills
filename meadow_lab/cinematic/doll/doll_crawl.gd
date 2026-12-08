@@ -2,8 +2,10 @@ class_name DollCrawl
 extends Node3D
 
 ## The doll of the horror beat: plays doll.blend's own animations, Crawl and Laugh, made in Blender
-## (a Rotoscope beside it plays them in steps). Crawl's root motion carries it forward; this keeps it
-## on the ground and says where its face is. Its hair swings on its own (HairSprings).
+## (a Rotoscope beside it plays them in steps). Crawl's root motion carries it forward, on the
+## Rotoscope's steps (connect its `stepped` to `step_root_motion`); this keeps it on the ground and
+## says where its face is. Its hair swings on its own (HairSprings), in the
+## Rotoscope's steps like the rest of it.
 
 ## The doll's animations, from doll.blend.
 @export var animations: AnimationPlayer
@@ -31,6 +33,15 @@ func crawl() -> void:
 ## Freezes where it is.
 func stop() -> void:
 	animations.pause()
+
+
+## Moves it by the root motion the animations made since the last call, along its own facing. Its
+## root bone comes from Blender turned over (-90°, 180°), so the motion is taken in the doll's own
+## axes, not turned back by the root's rotation as Godot's recipe (and RotoKit's
+## root_motion_body) does.
+func step_root_motion(_moved_s := 0.0) -> void:
+	global_position += global_basis * animations.get_root_motion_position()
+	quaternion = (quaternion * animations.get_root_motion_rotation()).normalized()
 
 
 ## Laughs, and the laugh plays.
