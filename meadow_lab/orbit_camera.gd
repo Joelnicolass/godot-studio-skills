@@ -23,6 +23,9 @@ extends Camera3D
 @export var idle_s := 6.0
 ## Smoothing toward where the mouse or a view put it (higher: quicker).
 @export var follow := 4.0
+## How quickly the point it looks at catches up with the target as the target moves (higher:
+## quicker; 0: it stays on the target). For a target that moves in jumps, as a rotoscoped one does.
+@export_range(0.0, 30.0, 0.1) var target_follow := 0.0
 @export_group("Focus")
 ## Sharp from this far in front of the target to this far behind it (m).
 @export var sharp_before_m := 2.0
@@ -35,6 +38,7 @@ var _goal := Vector3.ZERO  # yaw, pitch, distance
 var _now := Vector3.ZERO
 var _idle := 0.0
 var _goal_fov := 0.0
+var _center := Vector3.INF
 
 
 func _ready() -> void:
@@ -84,6 +88,10 @@ func _process(delta: float) -> void:
 	var blend := 1.0 - exp(-follow * delta)
 	_now = _now.lerp(_goal, blend)
 	fov = lerpf(fov, _goal_fov, blend)
+	if target != null:
+		var goal := target.global_position + Vector3.UP * look_height_m
+		var catch := 1.0 if target_follow <= 0.0 or _center == Vector3.INF else 1.0 - exp(-target_follow * delta)
+		_center = _center.lerp(goal, catch) if catch < 1.0 else goal
 	_place()
 
 
@@ -91,6 +99,8 @@ func _place() -> void:
 	if target == null:
 		return
 	var center := target.global_position + Vector3.UP * look_height_m
+	if target_follow > 0.0 and _center != Vector3.INF:
+		center = _center
 	var turn := Basis.from_euler(Vector3(deg_to_rad(-_now.y), deg_to_rad(_now.x), 0.0))
 	var at := center + turn * Vector3(0.0, 0.0, _now.z)
 	if ground != null:

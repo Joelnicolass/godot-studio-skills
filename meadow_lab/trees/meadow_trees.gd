@@ -72,6 +72,9 @@ extends Node3D
 		gi_mode = value
 		for cell in _built:
 			cell.gi_mode = value
+## The trunk's radius at its foot, in the model's own size (each tree's scale grows it): what walks
+## among the trees keeps out of it (`trunks()`).
+@export_range(0.0, 2.0, 0.01, "suffix:m") var trunk_radius_m := 0.12
 
 const CARD_SHADER := preload("res://trees/fir_impostor.gdshader")
 # What the card takes from the tree's leaves.
@@ -82,6 +85,15 @@ const FROM_LEAVES: Array[StringName] = [
 ]
 
 var _built: Array[MultiMeshInstance3D] = []
+
+
+## Each tree's trunk in the world: its foot (x, z) and its radius (`trunk_radius_m` by its scale).
+func trunks() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for tree in trees:
+		var at := global_transform * tree
+		out.append(Vector3(at.origin.x, at.origin.z, trunk_radius_m * at.basis.x.length()))
+	return out
 
 
 func _ready() -> void:
