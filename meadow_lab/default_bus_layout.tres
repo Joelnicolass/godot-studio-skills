@@ -17,6 +17,27 @@ damping = 0.6
 wet = 0.45
 dry = 0.9
 
+[sub_resource type="AudioEffectDelay" id="AudioEffectDelay_nature"]
+resource_name = "Delay"
+tap1_delay_ms = 420.0
+tap1_level_db = -10.0
+tap1_pan = -0.3
+tap2_delay_ms = 840.0
+tap2_level_db = -17.0
+tap2_pan = 0.3
+feedback_active = true
+feedback_delay_ms = 1260.0
+feedback_level_db = -20.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_nature"]
+resource_name = "Reverb"
+predelay_msec = 60.0
+room_size = 0.9
+damping = 0.5
+spread = 1.0
+wet = 0.4
+dry = 0.85
+
 [resource]
 bus/1/name = &"ClockTick"
 bus/1/solo = false
@@ -28,3 +49,13 @@ bus/1/effect/0/effect = SubResource("AudioEffectDelay_tick")
 bus/1/effect/0/enabled = true
 bus/1/effect/1/effect = SubResource("AudioEffectReverb_tick")
 bus/1/effect/1/enabled = true
+bus/2/name = &"Nature"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("AudioEffectDelay_nature")
+bus/2/effect/0/enabled = true
+bus/2/effect/1/effect = SubResource("AudioEffectReverb_nature")
+bus/2/effect/1/enabled = true

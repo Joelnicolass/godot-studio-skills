@@ -111,9 +111,10 @@ volume_db = -6.0
 autoplay = true
 
 [node name="Nature" type="AudioStreamPlayer" parent="."]
-editor_description = "The sound of nature under the music, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import)."
+editor_description = "The sound of nature under the music, in a loop (sounds/nature_loop.wav, its end faded into its start so the loop does not jump, looped on import), through the Nature bus's delay and reverb."
 stream = ExtResource("13_nature")
 autoplay = true
+bus = &"Nature"
 
 [node name="Film" type="CanvasLayer" parent="."]
 layer = 50
