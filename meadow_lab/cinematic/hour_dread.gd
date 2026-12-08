@@ -6,7 +6,8 @@ extends Node
 ## strikes and grows with them. Each strike brings the camera the same share closer (the distance
 ## shrinks by the same ratio), and the eye rises from the clock's body to its face as it nears.
 ## It moves the camera and the shake only: `struck` tells the scene, which moves the hour. It aims
-## the camera before the camera places itself: give this node a lower process_priority than it.
+## the camera while it lunges, before the camera places itself: give this node a lower
+## process_priority than it. Between lunges the camera holds where it was put.
 
 ## Each strike, from 1 up to `strikes`.
 signal struck(strike: int, strikes: int)
@@ -50,6 +51,7 @@ var _to_look := 0.0
 var _view := Vector4.ZERO
 var _look := 0.0
 var _settling := 0.0
+var _landed := true
 
 
 func _ready() -> void:
@@ -69,11 +71,18 @@ func play() -> void:
 	_from_look = look_m.x
 	_to_look = look_m.x
 	_lunge = lunge_s
+	_landed = true
 	if shake != null:
 		shake.hold = 0.0
 	if camera != null:
 		camera.set_process_unhandled_input(false)
 		_aim(start_view, look_m.x)
+
+
+## Stops where it is: the camera stays where it was put, without the mouse, and the shake as it is,
+## for whatever comes next.
+func stop() -> void:
+	_playing = false
 
 
 func _process(delta: float) -> void:
@@ -83,8 +92,10 @@ func _process(delta: float) -> void:
 	if _strike < strikes and _clock >= _next:
 		_hit()
 	_lunge += delta
-	var t := 1.0 if lunge_s <= 0.0 else ease(clampf(_lunge / lunge_s, 0.0, 1.0), 0.2)
-	_aim(_from.lerp(_to, t), lerpf(_from_look, _to_look, t))
+	if not _landed:
+		var t := 1.0 if lunge_s <= 0.0 else ease(clampf(_lunge / lunge_s, 0.0, 1.0), 0.2)
+		_aim(_from.lerp(_to, t), lerpf(_from_look, _to_look, t))
+		_landed = t >= 1.0
 	if _strike == strikes:
 		_settling += delta
 		if shake != null:
@@ -107,6 +118,7 @@ func _hit() -> void:
 	# The eye rises late, as the face comes near.
 	_to_look = lerpf(look_m.x, look_m.y, share * share)
 	_lunge = 0.0
+	_landed = false
 	_next += first_gap_s * pow(gap_shrink, _strike - 1)
 	if shake != null:
 		shake.kick(lerpf(strike_kick.x, strike_kick.y, share))

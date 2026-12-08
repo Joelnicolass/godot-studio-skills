@@ -1,17 +1,34 @@
 extends Node3D
 
-## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens.
-## This script joins them, as meadow.gd joins the meadow: the day stands still at `start_hour`, each
-## strike moves it on by an hour, on the hour (the hands, the sun and the sky jump with it), and the
-## last strike brings a lightning strike. The help and the settings panel are hidden.
+## The meadow as a horror beat: meadow.tscn with HourDread playing over it as soon as the scene opens,
+## then DollReveal. This script joins them, as meadow.gd joins the meadow: the day stands still at
+## `start_hour`, each strike moves it on by an hour, on the hour (the hands, the sun and the sky jump
+## with it), the last strike brings a lightning strike, and then the reveal plays. The help and the
+## settings panel are hidden. Each sound is a player with no stream yet: it plays at its moment once
+## it has one.
 
 @export var day: SkyDayCycle
 @export var weather: SkyWeather
 @export var dread: HourDread
+@export var reveal: DollReveal
 ## Hidden while it plays.
 @export var overlays: Array[CanvasLayer] = []
 ## The hour it begins at: with HourDread's 7 strikes, 17:00 ends at midnight.
 @export_range(0.0, 24.0, 1.0, "suffix:h") var start_hour := 17.0
+
+@export_group("Sounds")
+## Under everything, from the start.
+@export var ambience: AudioStreamPlayer
+## Each strike of the hour.
+@export var strike: AudioStreamPlayer
+## Its pitch at the first strike and at the last: lower and lower.
+@export var strike_pitch := Vector2(1.0, 0.7)
+## After each lightning, as late as the lightning is far.
+@export var thunder: AudioStreamPlayer
+## The cut to black.
+@export var cut: AudioStreamPlayer
+## The last black.
+@export var end: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -21,11 +38,34 @@ func _ready() -> void:
 		overlay.visible = false
 	dread.struck.connect(_on_struck)
 	dread.finished.connect(_on_finished)
+	weather.struck.connect(_on_lightning)
+	reveal.blacked_out.connect(_on_black)
+	reveal.finished.connect(_play.bind(end))
+	_play(ambience)
 
 
-func _on_struck(_strike: int, _strikes: int) -> void:
+func _on_struck(count: int, strikes: int) -> void:
 	day.hour = fposmod(roundf(day.hour) + 1.0, 24.0)
+	if strike != null:
+		strike.pitch_scale = lerpf(strike_pitch.x, strike_pitch.y, float(count - 1) / maxf(strikes - 1, 1))
+	_play(strike)
 
 
 func _on_finished() -> void:
 	weather.strike()
+	reveal.play()
+
+
+func _on_lightning(_toward: Vector3, _distance: float, thunder_in: float) -> void:
+	if thunder != null and thunder.stream != null:
+		get_tree().create_timer(thunder_in).timeout.connect(thunder.play)
+
+
+func _on_black() -> void:
+	dread.stop()
+	_play(cut)
+
+
+func _play(player: AudioStreamPlayer) -> void:
+	if player != null and player.stream != null:
+		player.play()
