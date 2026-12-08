@@ -22,7 +22,21 @@ extends Node3D
 ## The bone that carries the face, and the middle of the face at rest, in the doll's space (m).
 @export var head_bone := &"Head"
 @export var face_at := Vector3(0.0, 0.27, 0.29)
+## Its MistStirrer3D: it glides after the doll instead of going in the Rotoscope's jumps, so the mist
+## takes the doll's own speed. A jump is a jolt of metres a second in one frame, which heaps the mist
+## up into a wall in front of it. A jump of more than a metre (the doll put somewhere) it takes at once.
+@export var glide: Node3D
+## How quickly it catches up with the doll (higher: quicker).
+@export_range(1.0, 60.0, 0.5) var glide_follow := 4.0
 var _on_ground := Vector2.INF
+var _glide_offset := Transform3D()
+
+
+func _ready() -> void:
+	if glide != null:
+		_glide_offset = glide.transform
+		glide.top_level = true
+		glide.global_transform = global_transform * _glide_offset
 
 
 ## Starts crawling ahead (its +z).
@@ -63,7 +77,13 @@ func face_position() -> Vector3:
 	return skeleton.global_transform * (turned * face_at)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if glide != null:
+		var goal := global_transform * _glide_offset
+		if glide.global_position.distance_to(goal.origin) > 1.0:
+			glide.global_transform = goal
+		else:
+			glide.global_transform = glide.global_transform.interpolate_with(goal, 1.0 - exp(-glide_follow * delta))
 	var at := Vector2(global_position.x, global_position.z)
 	if ground == null or at == _on_ground:
 		return

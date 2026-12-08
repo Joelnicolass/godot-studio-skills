@@ -8,11 +8,12 @@
 [ext_resource type="Script" path="res://cinematic/doll/hair_springs.gd" id="6_springs"]
 [ext_resource type="Resource" path="res://addons/roto_kit/presets/hand_drawn.tres" id="7_beat"]
 
-[node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound")]
+[node name="Doll" type="Node3D" node_paths=PackedStringArray("animations", "skeleton", "laugh_sound", "glide")]
 script = ExtResource("1_crawl")
 animations = NodePath("Model/AnimationPlayer")
 skeleton = NodePath("Model/Rig/Skeleton3D")
 laugh_sound = NodePath("Laugh")
+glide = NodePath("MistStirrer3D")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 
