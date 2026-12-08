@@ -21,7 +21,7 @@ extends Node3D
 ## It climbs as HourDread goes on.
 @export var mist: MistField3D
 ## How much the mist has climbed by the last strike: its height (m) and its density, over its own.
-@export var mist_rise := Vector2(0.9, 0.5)
+@export var mist_rise := Vector2(1.65, 0.65)
 ## The mist once the picture is back, set in the dark: low round the doll, which parts it as it
 ## crawls (height m, density).
 @export var mist_after := Vector2(0.35, 0.75)

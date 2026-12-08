@@ -32,8 +32,9 @@ end = NodePath("Sounds/End")
 [node name="Meadow" parent="." instance=ExtResource("2_meadow")]
 
 [node name="MistField3D" parent="Meadow"]
-editor_description = "The meadow's mist, at its own height but thicker and more even: MeadowDread makes it climb as the strikes go on."
-density = 0.85
+editor_description = "The meadow's mist, low at first, thicker and more even: MeadowDread makes it climb as the strikes go on."
+height = 0.45
+density = 0.7
 coverage = 0.9
 breakup = 0.35
 
