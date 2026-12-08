@@ -1,13 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://meadow.tscn" id="1_meadow"]
-[ext_resource type="PackedScene" path="res://cinematic/doll/doll.tscn" id="2_doll"]
+[ext_resource type="PackedScene" path="res://cinematic/krasue/krasue.tscn" id="2_doll"]
 [ext_resource type="Script" path="res://play/doll_player.gd" id="3_player"]
 [ext_resource type="Shader" path="res://cinematic/film.gdshader" id="4_film"]
 [ext_resource type="Script" path="res://play/doll_play.gd" id="5_play"]
 [ext_resource type="Script" path="res://cinematic/lens_jolt.gd" id="7_lens"]
 [ext_resource type="Script" path="res://play/crawl_jolts.gd" id="8_jolts"]
-[ext_resource type="Script" path="res://play/keep_upright.gd" id="9_upright"]
 [ext_resource type="PackedScene" path="res://play/hand_candle.tscn" id="10_candle"]
 [ext_resource type="Script" path="res://play/idle_head.gd" id="11_head"]
 
@@ -22,7 +21,7 @@ shader_parameter/colour_fringe = 1.0
 [node name="DollPlay" type="Node3D" node_paths=PackedStringArray("grass", "candle")]
 script = ExtResource("5_play")
 grass = NodePath("Meadow/GrassField3D")
-candle = NodePath("Doll/Model/Rig/Skeleton3D/CandleHand/Upright/HandCandle")
+candle = NodePath("Krasue/HeartFlame")
 editor_description = "The doll as a character to play, in the cinematic's black and white film: the meadow without its clock and candles, its grass shorter, thicker and drawn less far (DollPlay's grass_height, grass_density, grass_reach), the mist lower and slower, the day slower (from 16:00, an hour a minute), the mist following the doll, the grass trampled where it crawls and standing up again behind it, the camera behind it (DollPlayer)."
 
 [node name="Meadow" parent="." instance=ExtResource("1_meadow")]
@@ -30,10 +29,10 @@ editor_description = "The doll as a character to play, in the cinematic's black 
 [node name="Camera" parent="Meadow" node_paths=PackedStringArray("target")]
 process_priority = 5
 fov = 55.0
-target = NodePath("../../Doll")
-look_height_m = 0.22
-distance_m = 1.7
-pitch_deg = 20.0
+target = NodePath("../../Krasue")
+look_height_m = 1.3
+distance_m = 2.8
+pitch_deg = 12.0
 distance_range = Vector2(0.8, 10)
 pitch_range = Vector2(-5, 60)
 
@@ -56,39 +55,34 @@ visible = false
 height = 0.5
 wind = Vector2(0.134, 0.377)
 evolve = 0.25
-follow = NodePath("../../Doll")
+follow = NodePath("../../Krasue")
 
-[node name="Doll" parent="." node_paths=PackedStringArray("ground") groups=["grass_tramplers"] instance=ExtResource("2_doll")]
+[node name="Krasue" parent="." node_paths=PackedStringArray("ground") groups=["grass_tramplers"] instance=ExtResource("2_doll")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.5)
 ground = NodePath("../Meadow/Ground")
 
-[node name="IdleHead" type="SkeletonModifier3D" parent="Doll/Model/Rig/Skeleton3D" node_paths=PackedStringArray("animations", "body") index="0"]
-editor_description = "While the doll holds still only its head moves: it looks aside, tilts, nods, holds the look, now and then jerks to the next. Before HairSprings, so the hair goes with it."
+[node name="IdleHead" type="SkeletonModifier3D" parent="Krasue/Model/girlMain (merge)/girlMain/Skeleton3D" node_paths=PackedStringArray("animations", "body") index="0"]
+editor_description = "While it holds still only its head moves: it looks aside, tilts, nods, holds the look, now and then jerks to the next."
 script = ExtResource("11_head")
-animations = NodePath("../../../AnimationPlayer")
-body = NodePath("../../../..")
+animations = NodePath("../../../../AnimationPlayer")
+body = NodePath("../../../../..")
+head_bone = &"Bone01"
 
-[node name="CandleHand" type="BoneAttachment3D" parent="Doll/Model/Rig/Skeleton3D"]
-bone_name = "Hand.R"
+[node name="HeartFlame" parent="Krasue" instance=ExtResource("10_candle")]
+editor_description = "A flame floating at its heart, under the head, without its candle: the light it is seen by in the dark."
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0.14)
 
-[node name="Upright" type="Node3D" parent="Doll/Model/Rig/Skeleton3D/CandleHand"]
-editor_description = "The candle in the doll's right fist, kept upright as the hand turns."
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-script = ExtResource("9_upright")
+[node name="Wax" parent="Krasue/HeartFlame/Model"]
+visible = false
 
-[node name="HandCandle" parent="Doll/Model/Rig/Skeleton3D/CandleHand/Upright" instance=ExtResource("10_candle")]
-
-[node name="HairWind" parent="Doll" node_paths=PackedStringArray("grass")]
-grass = NodePath("../../Meadow/GrassField3D")
-
-[node name="MistStirrer3D" parent="Doll"]
+[node name="MistStirrer3D" parent="Krasue"]
 strength = 0.3
 
 [node name="DollPlayer" type="Node" parent="." node_paths=PackedStringArray("doll", "rotoscope", "camera", "woods")]
 script = ExtResource("3_player")
 crawl_speed = 2.0
-doll = NodePath("../Doll")
-rotoscope = NodePath("../Doll/Rotoscope")
+doll = NodePath("../Krasue")
+rotoscope = NodePath("../Krasue/Rotoscope")
 camera = NodePath("../Meadow/Camera")
 woods = [NodePath("../Meadow/Woods/FirB"), NodePath("../Meadow/Woods/FirC"), NodePath("../Meadow/Woods/YoungFirA"), NodePath("../Meadow/Woods/YoungFirB"), NodePath("../Meadow/Woods/YoungFirC")]
 
@@ -101,7 +95,7 @@ editor_description = "The camera moves in the doll's steps while it crawls: a sm
 process_priority = 10
 script = ExtResource("8_jolts")
 player = NodePath("../DollPlayer")
-rotoscope = NodePath("../Doll/Rotoscope")
+rotoscope = NodePath("../Krasue/Rotoscope")
 camera = NodePath("../Meadow/Camera")
 lens = NodePath("../LensJolt")
 

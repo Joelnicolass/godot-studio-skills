@@ -54,6 +54,6 @@ min_speed = 0.05
 editor_description = "The doll's laugh. Empty until the sound comes: give it a stream and it plays when the doll laughs."
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.2)
 
-[connection signal="stepped" from="Rotoscope" to="." method="keep_on_ground"]
+[connection signal="stepped" from="Rotoscope" to="." method="on_step"]
 
 [editable path="Model"]
