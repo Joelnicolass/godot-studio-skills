@@ -6,8 +6,8 @@ extends Node
 ## the left stick) crawl it the way the camera looks; `hurry` (Shift, the right trigger) crawls it
 ## faster. It moves only by its Crawl's root motion (DollCrawl.step_root_motion) and turns on the
 ## Rotoscope's steps, so all of it goes in the doll's jumps; let go, it holds its pose. It keeps out
-## of the trees' trunks and within `roam_radius_m` of where it starts. Give the camera a
-## `target_follow`, so the view glides after the jumps.
+## of the trees' trunks and within `roam_radius_m` of where it starts. The camera follows it as it
+## is, jump by jump.
 
 @export var doll: DollCrawl
 ## The doll's: it turns and keeps out of the trunks on its steps.
