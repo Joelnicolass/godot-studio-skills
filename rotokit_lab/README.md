@@ -1,0 +1,17 @@
+# rotokit_lab
+
+- **Qué es:** un proyecto Godot chico que corre el ejemplo, los tests, el chequeo del editor y la sonda con ventana de RotoKit sin ningún juego.
+- **Qué no es:** un juego. `addons/roto_kit` es un symlink a la copia canónica del kit. Usa el renderer Compatibility, el que recibe un build web.
+- **Quién habla con quién:** nadie más. Los tests arman sus propias figuras, AnimationPlayers, esqueletos y Rotoscopes y corren frames de un largo exacto, así los pasos caen en frames conocidos, sin pantalla.
+- **Verificar:** `godot --headless --path rotokit_lab --script res://addons/roto_kit/tests/roto_test_runner.gd` → `ROTOKIT TESTS PASS (n)`. La primera vez, importá una vez antes (`godot --headless --path rotokit_lab --import`). El proyecto tiene prendidos los avisos estrictos de GDScript (`untyped_declaration` y `unsafe_*`). Dos líneas del log son esperadas: el error de un ritmo al azar sin rng y el aviso de un mixer que quieren dos Rotoscopes (los tests que los causan los revisan).
+- **Instalar en un proyecto vacío:** creá una carpeta con un `project.godot` mínimo, corré `./install.sh --addon-only <carpeta> roto_kit` desde la raíz del repo, importá (`godot --headless --path <carpeta> --import`) y corré ahí los tests del kit (`--script res://addons/roto_kit/tests/roto_test_runner.gd`). Tiene que dar el mismo `PASS`.
+- **Jugar:** abrí el proyecto y apretá F5: el títere baila y la bola gira a su alrededor a pasos, el molino gira suave; Espacio apaga y prende el Rotoscope, del 1 al 5 eligen su ritmo.
+- **Mirarlo:** `godot --path rotokit_lab --script res://probe/steps.gd -- <carpeta>` abre el ejemplo en una ventana de 960 × 540 y mira la imagen durante dos segundos: en cuántos frames cambió la parte del títere (sus pasos) y la del molino (en cada frame). Imprime `ROTO STEPS ...` y `ROTO PROBE PASS` o `FAIL`, y guarda dos frames. Sumá `--rendering-method forward_plus --rendering-driver metal` (o `mobile`) antes de `--path` para Forward+ (o Mobile). Dejá la ventana al frente: en macOS una ventana tapada no dibuja nada. Probado en una Mac a 120 Hz: 24 pasos en 2 s en dos, el molino en cada frame, en Compatibility, Forward+ y Mobile.
+- **En la web:** exportá el ejemplo con un preset Web (Compatibility), servilo y abrilo en un navegador. Probado en WebGL 2: 12 poses por segundo en dos, dibujara el navegador los frames que dibujara (de 33 a 68 por segundo), y la figura cambió solo en esas poses.
+- **Chequeo del editor:** `godot --headless --editor --path rotokit_lab -- --rotokit-editor-check` → `ROTOKIT EDITOR CHECK PASS (n)`.
+  - El plugin `editor_check` solo actúa con ese argumento; sin él, el lab abre normal.
+  - Revisa que `Rotoscope` y `RotoBeat` sean clases con sus íconos, y abre `minimal.tscn`: sin avisos, nada tomado en el editor (el player conserva su modo, la bola sigue bajo su órbita).
+  - Desde el inspector: sus campos, la tira de poses (24 en dos en 2 s) y lo que lleva a pasos; en tres elegido (16 poses) y deshecho con el atajo; un ritmo al azar muestra **Another take**, que sortea otras duraciones.
+  - **Preview in steps**: el player pasa a Manual, el baile que reproduce el editor cambia unas 12 veces por segundo, una copia guardada mientras tanto no tiene `callback_mode_process` ni nada de la vista previa, y al apagarlo el player recupera su modo.
+  - Un preset en el inspector dibuja su tira y no muestra vista previa.
+  - Nunca guarda el ejemplo: guarda una copia en `editor_check/tmp`, la revisa y la borra. Al final revisa que el ejemplo en el disco no haya cambiado.

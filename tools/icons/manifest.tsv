@@ -14,6 +14,7 @@ perception_kit	PerceptionKit	emblem			addons/perception_kit/icons/perception_kit
 plat_kit	PlatKit	emblem			addons/plat_kit/icons/plat_kit.svg	plat_kit	
 post_kit	PostKit	emblem			addons/post_kit/icons/post_kit.svg	post_kit	
 prop_kit	PropKit	emblem			addons/prop_kit/icons/prop_kit.svg	prop_kit	
+roto_kit	RotoKit	emblem			addons/roto_kit/icons/roto_kit.svg	roto_kit	
 rts_kit	RtsKit	emblem			addons/rts_kit/icons/rts_kit.svg	rts_kit	
 sky_kit	SkyKit	emblem			addons/sky_kit/icons/sky_kit.svg	sky_kit	
 spill_kit	SpillKit	emblem			addons/spill_kit/icons/spill_kit.svg	spill_kit	
@@ -129,6 +130,8 @@ prop_kit	PropScatter2D	node	Node2D	addons/prop_kit/scatter/prop_scatter_2d.gd	ad
 prop_kit	PropScatter3D	node	Node3D	addons/prop_kit/scatter/prop_scatter_3d.gd	addons/prop_kit/icons/prop_scatter_3d.svg	scatter	3d
 prop_kit	PropScatterRules	resource	Resource	addons/prop_kit/core/prop_scatter_rules.gd	addons/prop_kit/icons/prop_scatter_rules.svg	clusters	
 prop_kit	PropVariant	resource	Resource	addons/prop_kit/core/prop_variant.gd	addons/prop_kit/icons/prop_variant.svg	pine_rock	
+roto_kit	RotoBeat	resource	Resource	addons/roto_kit/core/roto_beat.gd	addons/roto_kit/icons/roto_beat.svg	stair_steps	
+roto_kit	Rotoscope	node	Node	addons/roto_kit/nodes/rotoscope.gd	addons/roto_kit/icons/rotoscope.svg	film_strip	
 rts_kit	RtsArcFormation	resource	RtsFormation	addons/rts_kit/orders/formations/rts_arc_formation.gd	addons/rts_kit/icons/rts_arc_formation.svg	formation_arc	
 rts_kit	RtsArmedCommand	node	Node	addons/rts_kit/input/rts_armed_command.gd	addons/rts_kit/icons/rts_armed_command.svg	crosshair	
 rts_kit	RtsArmedPreview	node	Node	addons/rts_kit/input/rts_armed_preview.gd	addons/rts_kit/icons/rts_armed_preview.svg	reticle_dashed	
