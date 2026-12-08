@@ -47,6 +47,8 @@ func test_no_other_kit() -> void:
 			for kit in [
 				"mp_kit", "fsm_kit", "rts_kit", "prop_kit", "grass_kit", "plat_kit", "spill_kit", "bot_kit", "grid_kit",
 				"turn_kit", "wallet_kit", "command_kit", "unlock_kit", "stat_kit", "deck_kit", "dice_kit", "gesture_kit",
-				"warmup_kit", "jiggle_kit", "post_kit", "sky_kit", "MpKit", "FsmMachine", "FsmState", "Jiggle3D", "PostStack", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
+				"warmup_kit", "jiggle_kit", "post_kit", "sky_kit", "MpKit", "FsmMachine", "FsmState", "Jiggle3D",
+				"PostStack", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
+				"roto_kit", "Rotoscope", "RotoBeat",
 			]:
 				check(not code.contains(kit), "%s names no other kit (%s)" % [file, kit])

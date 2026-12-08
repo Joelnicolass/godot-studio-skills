@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RotoBeat" format=3]
+
+[ext_resource type="Script" path="res://addons/roto_kit/core/roto_beat.gd" id="1_beat"]
+
+[resource]
+script = ExtResource("1_beat")
+fps = 12.0
+holds = 0
+hold_chance = 0.2
+jitter = 0.15
