@@ -4,7 +4,7 @@ extends Node
 ## The doll as a character to play among the meadow's firs, seen from behind by the meadow's
 ## OrbitCamera (drag to look around, the wheel to come closer). The move actions (WASD, the arrows,
 ## the left stick) crawl it the way the camera looks; `hurry` (Shift, the right trigger) crawls it
-## faster. It moves only by its Crawl's root motion (DollCrawl.step_root_motion) and turns on the
+## faster. It moves only by its Crawl's root motion (the Rotoscope's root_motion_body) and turns on the
 ## Rotoscope's steps, so all of it goes in the doll's jumps; let go, it holds its pose. It keeps out
 ## of the trees' trunks and within `roam_radius_m` of where it starts. The camera follows it as it
 ## is, jump by jump.

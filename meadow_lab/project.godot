@@ -30,7 +30,7 @@ window/stretch/mode="viewport"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/grass_kit/plugin.cfg", "res://addons/sky_kit/plugin.cfg", "res://addons/post_kit/plugin.cfg", "res://addons/mist_kit/plugin.cfg", "res://addons/roto_kit/plugin.cfg")
+enabled=PackedStringArray("res://addons/grass_kit/plugin.cfg", "res://addons/sky_kit/plugin.cfg", "res://addons/post_kit/plugin.cfg", "res://addons/mist_kit/plugin.cfg", "res://addons/roto_kit/plugin.cfg", "res://addons/hair_kit/plugin.cfg")
 
 [input]
 
