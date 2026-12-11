@@ -54,7 +54,7 @@ Follow [godot-command-kit](../skills/godot-command-kit/SKILL.md) and `addons/com
 - The functions on the game's node (or on a rules `RefCounted` with `CommandLog.new(self)` and `use_log` in the scene). `seat` first; typed state, no loose dictionaries.
 - `can_<name>` returns `""` or the reason and changes nothing; the common check goes in `can_run(seat, command, args)`.
 - `undo_<name>` with the same parameters, or one more if it needs what `do_<name>` returned.
-- The screen runs moves with `commands.run(...)` and listens to `rejected` to say why not; `done` and `undone` to refresh.
+- The screen runs moves with `commands.run(...)` and listens to `rejected` to say why not; `done` and `undone` to refresh. What a move did (events to animate, a roll) is what `do_<name>` returns: `commands.last_returned()` after `run` or in `done`.
 - Replay: `history()`, `clear()`, the state back to the start (the same seed) and `replay(history)`; listeners that answer check `is_replaying()` in the handler.
 - Save the history with `var_to_str` or `var_to_bytes`. Over the network, `mp_sv_command(command, args)` runs `commands.run(net.sender_slot(), command, args)`.
 - Tell the person where to see the moves it found: `found_commands` in the node's inspector.

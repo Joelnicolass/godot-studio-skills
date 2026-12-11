@@ -70,6 +70,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 - **Arguments.** `run(seat, &"place", [cell])` checks them against the signature of `do_place`: how many (the ones with a default value may be missing) and their types. An `int` goes where a `float` is asked, `String` and `StringName` are interchangeable, a plain `Array` goes where an `Array[Vector2i]` is asked if its items are `Vector2i` (same for `Dictionary[K, V]`). If they do not match: `bad_arguments`, nothing is called and there are no script errors, even if a client sends garbage.
 - **Checks, in this order:** the move exists, the arguments match, the general `can_run(seat, command, args)` if there is one, and `can_<name>(seat, args…)` if there is one. The first non-empty reason rejects. `can_` functions return a `String` or a `StringName`, and do not change the state. An untyped `can_` that returns `true` or nothing lets it run; `false` rejects with `not_allowed`; any other type is an error (it is reported) and also rejects with `not_allowed`.
 - **Doing it.** `do_<name>(seat, args…)` is called. Then it goes in the history and only then `done` is emitted. A `done` listener may run another move (a bot that answers): it lands after it in the history.
+- **What it did.** If `do_<name>` returns something (the events to show or send, a roll, the id of a new unit), `last_returned()` gives it, right after `run` or in a `done` listener, also in a `replay`. After a rejection it is null; `undo()` leaves it and `clear()` lets it go. In a `done` listener, read it before that listener runs another move: a move run from there has its own, and the listeners connected after that one read that one. It is the same value `undo_<name>` gets, not a copy, and it is not in `history()`.
 - **History.** `history()` returns a **deep copy** with one `{name, seat, args}` per accepted move, oldest first. `args` are copied before `do_` is called: if `do_` changes an array it was given, the history does not change.
 - **Undo.** `undo()` takes the last move out of the history and calls `undo_<name>(seat, args…)`. Only the last one: if it has no `undo_`, `can_undo()` is false and the earlier ones cannot be undone either. If `undo_<name>` declares **one parameter more** than `do_<name>`, it gets at the end what `do_<name>` returned (the captured piece, for example). That data lives in memory only: it is not in `history()`.
 - **Replay.** `replay(history)` runs every entry. It returns `""` when all of them ran, or the reason of the first that did not (the ones before it already ran). The replayed ones are added at the end of the history: on an empty history (`clear()` first) a full replay leaves it equal to the original.
@@ -88,6 +89,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 | `game` | The object with the `do_` / `can_` / `undo_` functions. Changing it reads the moves again and keeps the history |
 | `keep_history` | Off: moves still run and emit, but nothing is kept (no undo, no history) |
 | `run(seat, name, args = []) -> String` | Runs a valid move. `""` = it ran; else the reason |
+| `last_returned() -> Variant` | What `do_<name>` returned in the last `run`; null when it was rejected or returns nothing |
 | `can_run(seat, name, args = []) -> String` | The same without running: changes nothing and emits nothing |
 | `can_undo()`, `undo() -> bool` | Takes the last one back |
 | `history() -> Array[Dictionary]` | A copy of the history: `{name, seat, args}` |
@@ -102,7 +104,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 ### `GameCommands` (Node)
 
 - **Inspector:** `game` (the node with the functions; empty = the parent), `keep_history` and `found_commands` (read only: the moves it found, `place (can, undo), pass`; not saved in the scene).
-- **Methods:** those of `CommandLog`: `run`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` and `has_command`.
+- **Methods:** those of `CommandLog`: `run`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` and `has_command`.
 - **Log:** `command_log` is the `CommandLog` it shows. `use_log(log)` shows your rules' one, `use_own_log()` goes back to its own (empty) and `owns_log()` says which one it is.
 - **Signals:** `done`, `rejected` and `undone`, plus `rebuilt` when it shows another log (`use_log` or `use_own_log`): read it again.
 - **Editor warnings:** no game, the game has no script, no `do_*`, a `do_x` with no parameters (the `seat` is missing), a `can_x` or `undo_x` with no `do_x` (almost surely a typo), a `can_x` or `undo_x` with another number of parameters than `do_x`, and a `can_x` that does not return a `String`. Your game does not need to be `@tool`.
@@ -125,6 +127,21 @@ func _on_done(seat: int, _name: StringName, _args: Array) -> void:
   The check goes in the handler itself, before any `call_deferred` or `await`: a deferred answer would read it once the replay is over and send it anyway.
 
 - **Saving to a file.** `JSON.stringify` turns a `Vector2i` into the text `"(1, 2)"` and the move no longer matches the signature. Save the history with `var_to_str` / `str_to_var`, `var_to_bytes` / `bytes_to_var`, or `JSON.from_native` / `JSON.to_native`.
+- **What a move did.** Let `do_<name>` return what happened instead of keeping it in a variable of your rules for the screen or the network to read:
+
+```gdscript
+func do_attack(seat: int, target: int) -> Array[Hit]:
+	...
+	return hits
+
+
+# the screen, or the server before it sends them
+if commands.run(seat, &"attack", [target]) == "":
+	show_hits(commands.last_returned())
+```
+
+  `undo_attack` can take back the same hits (one parameter more), so do not change that array after reading it. A replay gives each move's again in its `done`.
+
 - **Rejection reasons.** Short texts (`"not_your_turn"`) that the screen translates with `tr()`.
 - **Network.** The kit sends nothing. With MpKit, **the seat never travels**: the client sends the name and the arguments, and the server puts the seat of whoever sent it (`sender_slot()`).
 
@@ -173,8 +190,8 @@ godot --headless --path commandkit_lab --script res://addons/command_kit/tests/c
 It prints `COMMANDKIT TESTS PASS (n)`. The tests cover:
 
 - Running and rejecting with a reason, the general check before the own one, unknown moves (native methods like `free` and `queue_free` included), arguments that are too many, too few, of another type, with a default value, and typed collections.
-- The history (deep copy, format, `var_to_str` round trip), undo with and without a returned value, `keep_history`, replaying on a seeded state, stopping at the first bad one, replaying with a listener that answers and with malformed entries, re-entry (`busy`), a `can_` that does not return text and a game that is gone.
+- The history (deep copy, format, `var_to_str` round trip), undo with and without a returned value, `last_returned()` (after `run`, in a `done` listener, in a replay), `keep_history`, replaying on a seeded state, stopping at the first bad one, replaying with a listener that answers and with malformed entries, re-entry (`busy`), a `can_` that does not return text and a game that is gone.
 - A `Node` game, a `RefCounted` game and changing the game.
-- The node: empty `game` = the parent, `use_log`, `rebuilt`, the signals, the editor warnings and `found_commands`.
+- The node: empty `game` = the parent, `last_returned`, `use_log`, `rebuilt`, the signals, the editor warnings and `found_commands`.
 - The example played with its buttons.
 - That the addon names no other kit.

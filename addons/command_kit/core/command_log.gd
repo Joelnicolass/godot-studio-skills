@@ -43,6 +43,7 @@ var _scanned: Script
 var _replaying := false
 var _inside := ""
 var _done: Array[_Entry] = []
+var _returned: Variant = null
 
 
 func _init(game_object: Object = null) -> void:
@@ -72,6 +73,7 @@ func can_run(seat: int, command_name: StringName, args: Array = []) -> String:
 func run(seat: int, command_name: StringName, args: Array = []) -> String:
 	if _inside != "":
 		return _busy("run")
+	_returned = null
 	var ready: Array = []
 	var reason := _check(seat, command_name, args, ready)
 	if reason != "":
@@ -79,6 +81,7 @@ func run(seat: int, command_name: StringName, args: Array = []) -> String:
 		return reason
 	var kept := args.duplicate(true)
 	var result: Variant = _call(&"do_%s" % command_name, ready)
+	_returned = result
 	if keep_history:
 		var entry := _Entry.new()
 		entry.name = command_name
@@ -87,7 +90,18 @@ func run(seat: int, command_name: StringName, args: Array = []) -> String:
 		entry.returned = result
 		_done.append(entry)
 	done.emit(seat, command_name, kept.duplicate(true))
+	# A listener may have run another move: right after `run` it is this one's again.
+	_returned = result
 	return ""
+
+
+## What `do_<name>` returned in the last `run` (what happened: events to show or send, a roll, a new id); null when
+## that `run` was rejected, `do_` returns nothing or after `clear()`; `undo()` leaves it. Read it right after `run`, or
+## in a `done` listener before that listener runs another move: `done` comes after it is set, so in a `replay` it is
+## each command's in turn, but a move run from a listener has its own, and the listeners after that one read it. The
+## same value `undo_<name>` gets, not a copy: do not change it.
+func last_returned() -> Variant:
+	return _returned
 
 
 ## True when the last command of the history has an `undo_<name>`.
@@ -141,6 +155,7 @@ func replay(entries: Array) -> String:
 	for entry: Variant in entries:
 		var problem := _entry_problem(entry)
 		if problem != "":
+			_returned = null
 			result = problem
 			break
 		var line := entry as Dictionary
@@ -161,9 +176,10 @@ func size() -> int:
 	return _done.size()
 
 
-## Empties the history (the commands stay).
+## Empties the history (the commands stay) and lets go of `last_returned()`.
 func clear() -> void:
 	_done.clear()
+	_returned = null
 
 
 func _index() -> Scan:

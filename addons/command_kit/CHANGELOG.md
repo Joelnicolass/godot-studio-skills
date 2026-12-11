@@ -1,5 +1,11 @@
 # CommandKit changes
 
+## 0.3.0
+
+- **What a move did:** `last_returned()` on `CommandLog` and on `GameCommands` gives what `do_<name>` returned in the last `run` (the events to show or send, a roll, the id of a new unit); null when it was rejected. `done` comes after it is set, so a `done` listener reads its own move's, also in a `replay`, until it runs another move. `clear()` lets it go. The signals keep their parameters.
+
+Nothing to update in your project. A buffer of your own for what the last `do_` did can go: read `last_returned()`.
+
 ## 0.2.1
 
 - **Its own icons in the editor:** every node and resource of the kit has one, in the kit's colour: they show in the scene tree, in "Add Node" and in the FileSystem.
