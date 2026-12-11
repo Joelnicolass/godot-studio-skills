@@ -1,5 +1,11 @@
 # Cambios de CommandKit
 
+## 0.3.0
+
+- **Lo que hizo una jugada:** `last_returned()` en `CommandLog` y en `GameCommands` da lo que devolvió `do_<nombre>` en el último `run` (los eventos a mostrar o mandar, una tirada, el id de una unidad nueva); null si fue rechazado. `done` llega después de guardarlo, así que un listener de `done` lee el de su propia jugada, también en un `replay`, hasta que corre otra jugada. `clear()` lo suelta. Las señales conservan sus parámetros.
+
+Nada que actualizar en tu proyecto. Un buffer propio con lo que hizo el último `do_` puede irse: leé `last_returned()`.
+
 ## 0.2.1
 
 - **Iconos propios en el editor:** cada nodo y recurso del kit tiene el suyo, del color del kit: se ven en el árbol de escena, en «Agregar nodo» y en el FileSystem.

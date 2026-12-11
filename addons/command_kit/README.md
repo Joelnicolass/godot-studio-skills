@@ -70,6 +70,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 - **Argumentos.** `run(seat, &"place", [cell])` los valida contra la firma de `do_place`: cantidad (los que tienen valor por defecto pueden faltar) y tipo. Un `int` vale donde va un `float`, `String` y `StringName` son intercambiables, un `Array` plano vale donde va un `Array[Vector2i]` si sus elementos lo son (igual con `Dictionary[K, V]`). Si no coinciden: `bad_arguments`, sin llamar a nada y sin errores de script, aunque el cliente mande basura.
 - **Chequeos, en este orden:** la jugada existe, los argumentos coinciden, `can_run(seat, command, args)` general si existe, y `can_<nombre>(seat, args…)` si existe. El primer motivo no vacío rechaza. Las `can_` devuelven `String` o `StringName`, y no cambian el estado. Una `can_` sin tipar que devuelve `true` o nada deja pasar; `false` rechaza con `not_allowed`; cualquier otro tipo es un error (se avisa) y también rechaza con `not_allowed`.
 - **Hacerla.** Se llama `do_<nombre>(seat, args…)`. Después entra al historial y recién entonces se emite `done`. Un listener de `done` puede correr otra jugada (un bot que responde): queda después en el historial.
+- **Lo que hizo.** Si `do_<nombre>` devuelve algo (los eventos a mostrar o mandar, una tirada, el id de una unidad nueva), `last_returned()` lo da, justo después de `run` o en un listener de `done`, también en un `replay`. Después de un rechazo es null; `undo()` lo deja y `clear()` lo suelta. En un listener de `done`, leelo antes de que ese listener corra otra jugada: una jugada corrida desde ahí tiene el suyo, y los listeners conectados después de ese leen ese. Es el mismo valor que recibe `undo_<nombre>`, no una copia, y no está en `history()`.
 - **Historial.** `history()` devuelve una **copia profunda** con un `{name, seat, args}` por jugada aceptada, de la más vieja a la más nueva. Los `args` se copian antes de llamar a `do_`: si `do_` cambia un array que le pasaron, el historial no cambia.
 - **Deshacer.** `undo()` saca la última jugada y llama a `undo_<nombre>(seat, args…)`. Solo la última: si no tiene `undo_`, `can_undo()` es false y las anteriores tampoco se pueden deshacer. Si `undo_<nombre>` declara **un parámetro más** que `do_<nombre>`, recibe al final lo que devolvió `do_<nombre>` (por ejemplo la pieza capturada). Ese dato vive solo en memoria: no está en `history()`.
 - **Repetir.** `replay(history)` corre cada entrada. Devuelve `""` si todas corrieron, o el motivo de la primera que no (las anteriores ya corrieron). Las repetidas se agregan al final del historial: sobre un historial vacío (`clear()` antes) una repetición completa lo deja igual al original.
@@ -88,6 +89,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 | `game` | El objeto con las funciones `do_` / `can_` / `undo_`. Cambiarlo vuelve a leer las jugadas y no vacía el historial |
 | `keep_history` | Apagado: las jugadas corren y emiten, pero no se guardan (sin deshacer ni historial) |
 | `run(seat, name, args = []) -> String` | Corre una jugada válida. `""` = corrió; si no, el motivo |
+| `last_returned() -> Variant` | Lo que devolvió `do_<nombre>` en el último `run`; null si fue rechazado o no devuelve nada |
 | `can_run(seat, name, args = []) -> String` | Lo mismo sin correr: no cambia nada ni emite |
 | `can_undo()`, `undo() -> bool` | Deshace la última |
 | `history() -> Array[Dictionary]` | Copia del historial: `{name, seat, args}` |
@@ -102,7 +104,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 ### `GameCommands` (Node)
 
 - **Inspector:** `game` (el nodo con las funciones; vacío = el padre), `keep_history` y `found_commands` (solo lectura: las jugadas que encontró, `place (can, undo), pass`; no se guarda en la escena).
-- **Métodos:** los de `CommandLog`: `run`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` y `has_command`.
+- **Métodos:** los de `CommandLog`: `run`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` y `has_command`.
 - **Registro:** `command_log` es el `CommandLog` que muestra. `use_log(log)` muestra el de tus reglas, `use_own_log()` vuelve al propio (vacío) y `owns_log()` dice cuál es.
 - **Señales:** `done`, `rejected` y `undone`, más `rebuilt` cuando pasa a mostrar otro log (`use_log` o `use_own_log`): volvé a leerlo.
 - **Avisos del editor:** sin juego, el juego no tiene script, ningún `do_*`, un `do_x` sin parámetros (falta `seat`), un `can_x` o `undo_x` sin su `do_x` (casi seguro un typo), un `can_x` o `undo_x` con otra cantidad de parámetros que `do_x`, y un `can_x` que no devuelve `String`. No hace falta que tu juego sea `@tool`.
@@ -125,6 +127,21 @@ func _on_done(seat: int, _name: StringName, _args: Array) -> void:
   El chequeo va en el handler mismo, antes de cualquier `call_deferred` o `await`: una respuesta diferida lo leería con la repetición ya terminada y la mandaría igual.
 
 - **Guardar en un archivo.** `JSON.stringify` convierte un `Vector2i` en el texto `"(1, 2)"` y la jugada ya no coincide con la firma. Guardá el historial con `var_to_str` / `str_to_var`, `var_to_bytes` / `bytes_to_var`, o `JSON.from_native` / `JSON.to_native`.
+- **Lo que hizo una jugada.** Que `do_<nombre>` devuelva lo que pasó, en vez de guardarlo en una variable de tus reglas para que la pantalla o la red lo lean:
+
+```gdscript
+func do_attack(seat: int, target: int) -> Array[Hit]:
+	...
+	return hits
+
+
+# la pantalla, o el servidor antes de mandarlos
+if commands.run(seat, &"attack", [target]) == "":
+	show_hits(commands.last_returned())
+```
+
+  `undo_attack` puede deshacer esos mismos golpes (un parámetro más), así que no cambies ese array después de leerlo. Una repetición (`replay`) vuelve a dar los de cada jugada en su `done`.
+
 - **Motivos de rechazo.** Textos cortos (`"not_your_turn"`) que la pantalla traduce con `tr()`.
 - **Red.** El kit no manda nada. Con MpKit, **el asiento nunca viaja**: el cliente manda el nombre y los argumentos, y el servidor pone el asiento de quien mandó (`sender_slot()`).
 
@@ -173,8 +190,8 @@ godot --headless --path commandkit_lab --script res://addons/command_kit/tests/c
 Sale `COMMANDKIT TESTS PASS (n)`. Los tests cubren:
 
 - Correr y rechazar con motivo, el chequeo general antes que el propio, las jugadas desconocidas (incluidos métodos nativos como `free` y `queue_free`), los argumentos de más, de menos, de otro tipo, con valor por defecto y las colecciones tipadas.
-- El historial (copia profunda, formato, ida y vuelta con `var_to_str`), deshacer con y sin dato devuelto, `keep_history`, repetir sobre un estado con semilla, cortar en la primera mala, repetir con un listener que responde y sobre entradas mal formadas, la reentrada (`busy`), una `can_` que no devuelve texto y un juego que ya no existe.
+- El historial (copia profunda, formato, ida y vuelta con `var_to_str`), deshacer con y sin dato devuelto, `last_returned()` (después de `run`, en un listener de `done`, en una repetición), `keep_history`, repetir sobre un estado con semilla, cortar en la primera mala, repetir con un listener que responde y sobre entradas mal formadas, la reentrada (`busy`), una `can_` que no devuelve texto y un juego que ya no existe.
 - Un juego `Node`, un juego `RefCounted` y cambiar de juego.
-- El nodo: `game` vacío = el padre, `use_log`, `rebuilt`, las señales, los avisos del editor y `found_commands`.
+- El nodo: `game` vacío = el padre, `last_returned`, `use_log`, `rebuilt`, las señales, los avisos del editor y `found_commands`.
 - El ejemplo jugado con sus botones.
 - Que el addon no nombre a ningún otro kit.

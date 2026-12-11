@@ -3,6 +3,7 @@ extends "res://addons/command_kit/tests/command_test.gd"
 ## The history of a CommandLog: its copy and format, undo, replay (seeded, stopping, with listeners) and re-entry.
 
 const GAME := preload("res://addons/command_kit/tests/fixture_game.gd")
+const CARDS := preload("res://addons/command_kit/tests/fixture_cards.gd")
 
 
 func test_history_is_a_deep_copy() -> void:
@@ -57,6 +58,76 @@ func test_undo_and_what_do_returned() -> void:
 	check(commands.undo() and game.total == 10, "and the one before (4)")
 	check(commands.history() == [{"name": &"add", "seat": 0, "args": [10]}], "the history is back to the first add")
 	check(not (commands.history()[0] as Dictionary).has("returned"), "what do_ returned is not in the history")
+	game.free()
+
+
+func test_what_the_last_run_returned() -> void:
+	var game := GAME.new()
+	var commands := CommandLog.new(game)
+	check(commands.last_returned() == null, "null before anything ran")
+	game.total = 10
+	check(commands.run(0, &"take", [4]) == "" and commands.last_returned() == 4, "what do_take returned")
+	check(commands.run(0, &"add", [2]) == "" and commands.last_returned() == null, "null when do_ returns nothing")
+	commands.run(0, &"take", [3])
+	check(commands.run(0, &"add", [0]) == "bad_amount" and commands.last_returned() == null, "null after a rejection")
+	commands.run(0, &"take", [100])
+	check(commands.last_returned() == 5, "the second take only took 5")
+	check(commands.undo() and commands.last_returned() == 5, "undo leaves it: it is the last run's")
+	commands.keep_history = false
+	check(commands.run(0, &"take", [1]) == "" and commands.last_returned() == 1, "with keep_history off too")
+	commands.clear()
+	check(commands.last_returned() == null, "clear() lets it go")
+	commands.keep_history = true
+	commands.run(0, &"take", [1])
+	check(commands.replay([5]) == CommandLog.UNKNOWN_COMMAND and commands.last_returned() == null, "a bad replay entry")
+	game.free()
+
+
+func test_a_listener_that_answers_does_not_change_what_run_gave() -> void:
+	var game := GAME.new()
+	game.total = 20
+	var commands := CommandLog.new(game)
+	var answered: Array = []
+	var answer := func(seat: int, _name: StringName, _args: Array) -> void:
+		if seat == 0:
+			commands.run(1, &"take", [3])
+			answered.append(commands.last_returned())
+	commands.done.connect(answer)
+	check(commands.run(0, &"take", [5]) == "" and commands.last_returned() == 5, "the caller reads its own move's")
+	check(answered == [3], "the listener reads its answer's right after running it: %s" % [answered])
+	commands.done.disconnect(answer)  # the listener holds the log: let both go
+	game.free()
+
+
+func test_last_returned_is_what_undo_gets() -> void:
+	var cards := CARDS.new()
+	var commands := CommandLog.new(cards)
+	commands.run(0, &"deal", [3])
+	var dealt: Variant = commands.last_returned()
+	check(dealt is Array and (dealt as Array).size() == 3 and cards.total == 3, "the array do_deal returned")
+	cards.log_of_the_game = commands
+	check(commands.undo() and is_same(cards.last_dealt, dealt) and cards.total == 0, "undo_deal got that same array")
+	check(is_same(commands.last_returned(), dealt), "a run tried from undo_deal (busy) leaves it")
+	cards.log_of_the_game = null
+
+
+func test_a_done_listener_reads_what_its_command_returned() -> void:
+	var game := GAME.new()
+	game.total = 20
+	var commands := CommandLog.new(game)
+	var seen: Array = []
+	var listen := func(_seat: int, _name: StringName, _args: Array) -> void: seen.append(commands.last_returned())
+	commands.done.connect(listen)
+	commands.run(0, &"take", [5])
+	commands.run(0, &"add", [1])
+	commands.run(0, &"take", [2])
+	check(seen == [5, null, 2], "each done comes after its value is set: %s" % [seen])
+	var saved := commands.history()
+	game.total = 20
+	commands.clear()
+	seen.clear()
+	check(commands.replay(saved) == "" and seen == [5, null, 2], "in a replay, each command's in turn: %s" % [seen])
+	commands.done.disconnect(listen)  # the listener holds the log: let both go
 	game.free()
 
 
