@@ -56,7 +56,7 @@ Follow [godot-command-kit](../skills/godot-command-kit/SKILL.md) and `addons/com
 - `undo_<name>` with the same parameters, or one more if it needs what `do_<name>` returned.
 - The screen runs moves with `commands.run(...)` and listens to `rejected` to say why not; `done` and `undone` to refresh. What a move did (events to animate, a roll) is what `do_<name>` returns: `commands.last_returned()` after `run` or in `done`.
 - Replay: `history()`, `clear()`, the state back to the start (the same seed) and `replay(history)`; listeners that answer check `is_replaying()` in the handler.
-- Save the history with `var_to_str` or `var_to_bytes`. Over the network, `mp_sv_command(command, args)` runs `commands.run(net.sender_slot(), command, args)`.
+- Save the history with `var_to_str` or `var_to_bytes`. Over the network, `mp_sv_command(command, args)` runs `commands.run(net.sender_slot(), command, args)`; moves that come as plain JSON go through `commands.args_from_json(command, args)` first.
 - Tell the person where to see the moves it found: `found_commands` in the node's inspector.
 
 ## 4. Done when

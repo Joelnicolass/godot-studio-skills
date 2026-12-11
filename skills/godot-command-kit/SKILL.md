@@ -82,6 +82,7 @@ Start from `addons/command_kit/examples/minimal/minimal.tscn` (stones on a board
 | What | How |
 | --- | --- |
 | Run | `commands.run(seat, &"place", [cell]) -> String` (`""` = it ran) |
+| A move that came as JSON | `commands.run(seat, name, commands.args_from_json(name, args))`: numbers, vectors and colours back to the types of `do_<name>` |
 | What it did | `commands.last_returned()` after `run`, or in `done` before running another move: what `do_<name>` returned (events, a roll); null after a rejection |
 | Ask without running | `commands.can_run(seat, &"place", [cell]) -> String` |
 | Undo | `commands.can_undo()`, `commands.undo()` |

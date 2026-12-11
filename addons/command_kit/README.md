@@ -67,7 +67,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 ## How it works
 
 - **Moves.** They are the `do_<name>` functions of your object's script (a `Node`, or the `RefCounted` of your rules), base scripts included. Nothing else can run: `run(0, &"queue_free")` is rejected with `unknown_command`, because there is no `do_queue_free`. That closed list is what makes the network safe.
-- **Arguments.** `run(seat, &"place", [cell])` checks them against the signature of `do_place`: how many (the ones with a default value may be missing) and their types. An `int` goes where a `float` is asked, `String` and `StringName` are interchangeable, a plain `Array` goes where an `Array[Vector2i]` is asked if its items are `Vector2i` (same for `Dictionary[K, V]`). If they do not match: `bad_arguments`, nothing is called and there are no script errors, even if a client sends garbage.
+- **Arguments.** `run(seat, &"place", [cell])` checks them against the signature of `do_place`: how many (the ones with a default value may be missing) and their types. An `int` goes where a `float` is asked, `String` and `StringName` are interchangeable, a plain `Array` goes where an `Array[Vector2i]` is asked if its items are `Vector2i` (same for `Dictionary[K, V]`). If they do not match: `bad_arguments`, nothing is called and there are no script errors, even if a client sends garbage. Moves that come as plain JSON (numbers as floats, vectors as arrays) go through `args_from_json(name, args)` first: it turns them into the types `do_<name>` declares.
 - **Checks, in this order:** the move exists, the arguments match, the general `can_run(seat, command, args)` if there is one, and `can_<name>(seat, args…)` if there is one. The first non-empty reason rejects. `can_` functions return a `String` or a `StringName`, and do not change the state. An untyped `can_` that returns `true` or nothing lets it run; `false` rejects with `not_allowed`; any other type is an error (it is reported) and also rejects with `not_allowed`.
 - **Doing it.** `do_<name>(seat, args…)` is called. Then it goes in the history and only then `done` is emitted. A `done` listener may run another move (a bot that answers): it lands after it in the history.
 - **What it did.** If `do_<name>` returns something (the events to show or send, a roll, the id of a new unit), `last_returned()` gives it, right after `run` or in a `done` listener, also in a `replay`. After a rejection it is null; `undo()` leaves it and `clear()` lets it go. In a `done` listener, read it before that listener runs another move: a move run from there has its own, and the listeners connected after that one read that one. It is the same value `undo_<name>` gets, not a copy, and it is not in `history()`.
@@ -89,6 +89,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 | `game` | The object with the `do_` / `can_` / `undo_` functions. Changing it reads the moves again and keeps the history |
 | `keep_history` | Off: moves still run and emit, but nothing is kept (no undo, no history) |
 | `run(seat, name, args = []) -> String` | Runs a valid move. `""` = it ran; else the reason |
+| `args_from_json(name, args) -> Array` | The arguments as plain JSON gives them, turned into the types `do_<name>` declares (whole numbers, vectors, colours, typed collections); what does not fit stays, for `run` to reject |
 | `last_returned() -> Variant` | What `do_<name>` returned in the last `run`; null when it was rejected or returns nothing |
 | `can_run(seat, name, args = []) -> String` | The same without running: changes nothing and emits nothing |
 | `can_undo()`, `undo() -> bool` | Takes the last one back |
@@ -104,7 +105,7 @@ Minimal          # minimal.gd (Control): only the screen: board buttons, Undo, R
 ### `GameCommands` (Node)
 
 - **Inspector:** `game` (the node with the functions; empty = the parent), `keep_history` and `found_commands` (read only: the moves it found, `place (can, undo), pass`; not saved in the scene).
-- **Methods:** those of `CommandLog`: `run`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` and `has_command`.
+- **Methods:** those of `CommandLog`: `run`, `args_from_json`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` and `has_command`.
 - **Log:** `command_log` is the `CommandLog` it shows. `use_log(log)` shows your rules' one, `use_own_log()` goes back to its own (empty) and `owns_log()` says which one it is.
 - **Signals:** `done`, `rejected` and `undone`, plus `rebuilt` when it shows another log (`use_log` or `use_own_log`): read it again.
 - **Editor warnings:** no game, the game has no script, no `do_*`, a `do_x` with no parameters (the `seat` is missing), a `can_x` or `undo_x` with no `do_x` (almost surely a typo), a `can_x` or `undo_x` with another number of parameters than `do_x`, and a `can_x` that does not return a `String`. Your game does not need to be `@tool`.
@@ -155,6 +156,21 @@ func mp_sv_command(command: StringName, args: Array) -> void:
 	commands.run(net.sender_slot(), command, args)
 ```
 
+  Moves that come as plain JSON (a web client, a server of your own, a tool call) lose their types: every number is a `float` and a `Vector2i` is `[1, 2]` or `{"x": 1, "y": 2}`. Turn them back with the signature before running:
+
+```gdscript
+var json := JSON.new()
+if json.parse(text) != OK or not json.data is Dictionary:
+	return  # not JSON or not an object: nothing runs
+var move: Dictionary = json.data
+if not move.get("name") is String or not move.get("args") is Array:
+	return  # not a move: nothing runs
+var command := StringName(move["name"])
+commands.run(seat, command, commands.args_from_json(command, move["args"]))
+```
+
+  It turns a whole number into an `int`; `[x, y]` or `{"x": x, "y": y}` into a `Vector2` or `Vector2i` (and the 3 and 4 kinds); `[r, g, b]`, `[r, g, b, a]` or `"#rrggbb"` into a `Color`; and the items of a typed `Array` and the keys and values of a typed `Dictionary` (`"3"` into 3). What does not fit (`2.5` for an `int`, three numbers for a `Vector2i`, a number past 2^53 for an `int` or past 32 bits for a `Vector2i`) stays as it was and `run` rejects it with `bad_arguments`; untyped parameters and `...rest` are left alone. It does not turn a `Packed*Array`, a `Rect2` or a `Color` written `{"r": …}`: for those, take an `Array` or the numbers and build them in `do_`. A text that is not a move (not JSON, not an object, no `name`, `args` that is not a list) never reaches `run`, and `JSON.new().parse` does not write an error to the log for each one (`JSON.parse_string` does). If the sender writes with `JSON.from_native`, read with `JSON.to_native` instead: the types come back without it.
+
   It is safe because only the `do_*` functions can run (a move that does not exist is rejected on its own, running nothing), the arguments are checked against the signature (a malformed move is rejected with no errors) and the seat comes from the server, not the client. The reasons `run` returns are what you tell the client.
 
 ## Migrating from 0.1
@@ -189,6 +205,7 @@ godot --headless --path commandkit_lab --script res://addons/command_kit/tests/c
 
 It prints `COMMANDKIT TESTS PASS (n)`. The tests cover:
 
+- Moves as plain JSON (`args_from_json`): vectors of every kind from arrays and objects, colours, whole numbers, typed arrays and dictionaries (`int`, `float` and `StringName` keys), what does not fit staying as it was (2^53, 32 bits, keys too long or that become the same one, a `#` that is not a colour), untyped parameters, `...rest` and unknown moves left alone, the snippet above with texts that are not moves, and through the node.
 - Running and rejecting with a reason, the general check before the own one, unknown moves (native methods like `free` and `queue_free` included), arguments that are too many, too few, of another type, with a default value, and typed collections.
 - The history (deep copy, format, `var_to_str` round trip), undo with and without a returned value, `last_returned()` (after `run`, in a `done` listener, in a replay), `keep_history`, replaying on a seeded state, stopping at the first bad one, replaying with a listener that answers and with malformed entries, re-entry (`busy`), a `can_` that does not return text and a game that is gone.
 - A `Node` game, a `RefCounted` game and changing the game.
