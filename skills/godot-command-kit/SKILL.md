@@ -83,6 +83,7 @@ Arrancá desde `addons/command_kit/examples/minimal/minimal.tscn` (fichas en un 
 | Qué | Cómo |
 | --- | --- |
 | Correr | `commands.run(seat, &"place", [cell]) -> String` (`""` = corrió) |
+| Una jugada que llegó como JSON | `commands.run(seat, name, commands.args_from_json(name, args))`: números, vectores y colores de vuelta a los tipos de `do_<nombre>` |
 | Lo que hizo | `commands.last_returned()` después de `run`, o en `done` antes de correr otra jugada: lo que devolvió `do_<nombre>` (eventos, una tirada); null después de un rechazo |
 | Preguntar sin correr | `commands.can_run(seat, &"place", [cell]) -> String` |
 | Deshacer | `commands.can_undo()`, `commands.undo()` |

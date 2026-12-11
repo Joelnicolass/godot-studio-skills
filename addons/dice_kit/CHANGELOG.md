@@ -1,5 +1,11 @@
 # Cambios de DiceKit
 
+## 0.2.0
+
+- **Dados escritos como texto:** `DiceNotation.parse("2d6+1")` lee la notación de siempre (`2d6`, `d20`, `d%`, grupos y un bono unidos por `+` y `-`) en dados numerados (`pool`) y un `bonus`; `text()` la vuelve a escribir, y `DiceNotation.of(dice, bonus)` escribe unos dados (el `pool()` de un roller). Un texto que no puede leer da `problem` (`""` = se leyó), y nunca lee más de `MAX_LENGTH` caracteres ni pide más de `MAX_DICE` dados, `MAX_SIDES` caras (un d100) ni `MAX_BONUS`.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.1.0
 
 Primera versión:

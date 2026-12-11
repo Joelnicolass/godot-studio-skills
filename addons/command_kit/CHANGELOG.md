@@ -3,8 +3,9 @@
 ## 0.3.0
 
 - **Lo que hizo una jugada:** `last_returned()` en `CommandLog` y en `GameCommands` da lo que devolvió `do_<nombre>` en el último `run` (los eventos a mostrar o mandar, una tirada, el id de una unidad nueva); null si fue rechazado. `done` llega después de guardarlo, así que un listener de `done` lee el de su propia jugada, también en un `replay`, hasta que corre otra jugada. `clear()` lo suelta. Las señales conservan sus parámetros.
+- **Jugadas como JSON plano:** `args_from_json(name, args)` en `CommandLog` y en `GameCommands` lleva los argumentos de una jugada que llegó como JSON (un cliente web, la llamada a una tool) a los tipos que declara `do_<nombre>`: números enteros a `int`, `[x, y]` o `{"x", "y"}` a vectores, `[r, g, b(, a)]` o `"#rrggbb"` a `Color`, arrays y diccionarios tipados elemento por elemento. Lo que no entra queda igual, para que `run` lo rechace con `bad_arguments`.
 
-Nada que actualizar en tu proyecto. Un buffer propio con lo que hizo el último `do_` puede irse: leé `last_returned()`.
+Nada que actualizar en tu proyecto. Un buffer propio con lo que hizo el último `do_` puede irse (leé `last_returned()`), y también convertir a mano los argumentos de un JSON (`args_from_json`).
 
 ## 0.2.1
 

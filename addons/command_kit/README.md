@@ -67,7 +67,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 ## Cómo funciona
 
 - **Jugadas.** Son las funciones `do_<nombre>` del script de tu objeto (un `Node`, o el `RefCounted` de tus reglas), incluidas las de sus scripts base. Nada más se puede correr: `run(0, &"queue_free")` se rechaza con `unknown_command`, porque no hay un `do_queue_free`. Esa lista cerrada es lo que hace segura a la red.
-- **Argumentos.** `run(seat, &"place", [cell])` los valida contra la firma de `do_place`: cantidad (los que tienen valor por defecto pueden faltar) y tipo. Un `int` vale donde va un `float`, `String` y `StringName` son intercambiables, un `Array` plano vale donde va un `Array[Vector2i]` si sus elementos lo son (igual con `Dictionary[K, V]`). Si no coinciden: `bad_arguments`, sin llamar a nada y sin errores de script, aunque el cliente mande basura.
+- **Argumentos.** `run(seat, &"place", [cell])` los valida contra la firma de `do_place`: cantidad (los que tienen valor por defecto pueden faltar) y tipo. Un `int` vale donde va un `float`, `String` y `StringName` son intercambiables, un `Array` plano vale donde va un `Array[Vector2i]` si sus elementos lo son (igual con `Dictionary[K, V]`). Si no coinciden: `bad_arguments`, sin llamar a nada y sin errores de script, aunque el cliente mande basura. Las jugadas que llegan como JSON plano (los números como floats, los vectores como arrays) pasan antes por `args_from_json(name, args)`: las lleva a los tipos que declara `do_<nombre>`.
 - **Chequeos, en este orden:** la jugada existe, los argumentos coinciden, `can_run(seat, command, args)` general si existe, y `can_<nombre>(seat, args…)` si existe. El primer motivo no vacío rechaza. Las `can_` devuelven `String` o `StringName`, y no cambian el estado. Una `can_` sin tipar que devuelve `true` o nada deja pasar; `false` rechaza con `not_allowed`; cualquier otro tipo es un error (se avisa) y también rechaza con `not_allowed`.
 - **Hacerla.** Se llama `do_<nombre>(seat, args…)`. Después entra al historial y recién entonces se emite `done`. Un listener de `done` puede correr otra jugada (un bot que responde): queda después en el historial.
 - **Lo que hizo.** Si `do_<nombre>` devuelve algo (los eventos a mostrar o mandar, una tirada, el id de una unidad nueva), `last_returned()` lo da, justo después de `run` o en un listener de `done`, también en un `replay`. Después de un rechazo es null; `undo()` lo deja y `clear()` lo suelta. En un listener de `done`, leelo antes de que ese listener corra otra jugada: una jugada corrida desde ahí tiene el suyo, y los listeners conectados después de ese leen ese. Es el mismo valor que recibe `undo_<nombre>`, no una copia, y no está en `history()`.
@@ -89,6 +89,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 | `game` | El objeto con las funciones `do_` / `can_` / `undo_`. Cambiarlo vuelve a leer las jugadas y no vacía el historial |
 | `keep_history` | Apagado: las jugadas corren y emiten, pero no se guardan (sin deshacer ni historial) |
 | `run(seat, name, args = []) -> String` | Corre una jugada válida. `""` = corrió; si no, el motivo |
+| `args_from_json(name, args) -> Array` | Los argumentos como los da el JSON plano, llevados a los tipos que declara `do_<nombre>` (números enteros, vectores, colores, colecciones tipadas); lo que no entra queda igual, para que `run` lo rechace |
 | `last_returned() -> Variant` | Lo que devolvió `do_<nombre>` en el último `run`; null si fue rechazado o no devuelve nada |
 | `can_run(seat, name, args = []) -> String` | Lo mismo sin correr: no cambia nada ni emite |
 | `can_undo()`, `undo() -> bool` | Deshace la última |
@@ -104,7 +105,7 @@ Minimal          # minimal.gd (Control): solo la pantalla: botones del tablero, 
 ### `GameCommands` (Node)
 
 - **Inspector:** `game` (el nodo con las funciones; vacío = el padre), `keep_history` y `found_commands` (solo lectura: las jugadas que encontró, `place (can, undo), pass`; no se guarda en la escena).
-- **Métodos:** los de `CommandLog`: `run`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` y `has_command`.
+- **Métodos:** los de `CommandLog`: `run`, `args_from_json`, `last_returned`, `can_run`, `undo`, `can_undo`, `history`, `replay`, `is_replaying`, `size`, `clear`, `commands` y `has_command`.
 - **Registro:** `command_log` es el `CommandLog` que muestra. `use_log(log)` muestra el de tus reglas, `use_own_log()` vuelve al propio (vacío) y `owns_log()` dice cuál es.
 - **Señales:** `done`, `rejected` y `undone`, más `rebuilt` cuando pasa a mostrar otro log (`use_log` o `use_own_log`): volvé a leerlo.
 - **Avisos del editor:** sin juego, el juego no tiene script, ningún `do_*`, un `do_x` sin parámetros (falta `seat`), un `can_x` o `undo_x` sin su `do_x` (casi seguro un typo), un `can_x` o `undo_x` con otra cantidad de parámetros que `do_x`, y un `can_x` que no devuelve `String`. No hace falta que tu juego sea `@tool`.
@@ -155,6 +156,21 @@ func mp_sv_command(command: StringName, args: Array) -> void:
 	commands.run(net.sender_slot(), command, args)
 ```
 
+  Las jugadas que llegan como JSON plano (un cliente web, un servidor propio, la llamada a una tool) pierden sus tipos: todo número es un `float` y un `Vector2i` es `[1, 2]` o `{"x": 1, "y": 2}`. Devolvéselos con la firma antes de correrlas:
+
+```gdscript
+var json := JSON.new()
+if json.parse(text) != OK or not json.data is Dictionary:
+	return  # no es JSON o no es un objeto: no corre nada
+var move: Dictionary = json.data
+if not move.get("name") is String or not move.get("args") is Array:
+	return  # no es una jugada: no corre nada
+var command := StringName(move["name"])
+commands.run(seat, command, commands.args_from_json(command, move["args"]))
+```
+
+  Lleva un número entero a `int`; `[x, y]` o `{"x": x, "y": y}` a `Vector2` o `Vector2i` (y los de 3 y 4); `[r, g, b]`, `[r, g, b, a]` o `"#rrggbb"` a `Color`; y los elementos de un `Array` tipado y las claves y valores de un `Dictionary` tipado (`"3"` a 3). Lo que no entra (`2.5` para un `int`, tres números para un `Vector2i`, un número que pasa de 2^53 para un `int` o de 32 bits para un `Vector2i`) queda igual y `run` lo rechaza con `bad_arguments`; los parámetros sin tipo y `...rest` no se tocan. No convierte un `Packed*Array`, un `Rect2` ni un `Color` escrito `{"r": …}`: para esos, recibí un `Array` o los números y armalos en `do_`. Un texto que no es una jugada (no es JSON, no es un objeto, no tiene `name`, `args` no es una lista) nunca llega a `run`, y `JSON.new().parse` no escribe un error en el log por cada uno (`JSON.parse_string` sí). Si el que manda escribe con `JSON.from_native`, leé con `JSON.to_native`: los tipos vuelven sin esto.
+
   Es seguro porque solo corren las funciones `do_*` (una jugada que no existe se rechaza sola, sin correr nada), los argumentos se validan contra la firma (una jugada mal armada se rechaza sin errores) y el asiento lo pone el servidor, no el cliente. Los motivos que devuelve `run` sirven para avisarle al cliente por qué no.
 
 ## Migrar desde 0.1
@@ -189,6 +205,7 @@ godot --headless --path commandkit_lab --script res://addons/command_kit/tests/c
 
 Sale `COMMANDKIT TESTS PASS (n)`. Los tests cubren:
 
+- Jugadas como JSON plano (`args_from_json`): vectores de todos los tipos desde arrays y objetos, colores, números enteros, arrays y diccionarios tipados (claves `int`, `float` y `StringName`), lo que no entra queda igual (2^53, 32 bits, claves demasiado largas o que quedan iguales, un `#` que no es un color), los parámetros sin tipo, `...rest` y las jugadas desconocidas no se tocan, el fragmento de arriba con textos que no son jugadas, y desde el nodo.
 - Correr y rechazar con motivo, el chequeo general antes que el propio, las jugadas desconocidas (incluidos métodos nativos como `free` y `queue_free`), los argumentos de más, de menos, de otro tipo, con valor por defecto y las colecciones tipadas.
 - El historial (copia profunda, formato, ida y vuelta con `var_to_str`), deshacer con y sin dato devuelto, `last_returned()` (después de `run`, en un listener de `done`, en una repetición), `keep_history`, repetir sobre un estado con semilla, cortar en la primera mala, repetir con un listener que responde y sobre entradas mal formadas, la reentrada (`busy`), una `can_` que no devuelve texto y un juego que ya no existe.
 - Un juego `Node`, un juego `RefCounted` y cambiar de juego.

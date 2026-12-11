@@ -56,7 +56,7 @@ Seguí [godot-command-kit](../skills/godot-command-kit/SKILL.md) y `addons/comma
 - `undo_<nombre>` con los mismos parámetros, o uno más si necesita lo que devolvió `do_<nombre>`.
 - La pantalla corre las jugadas con `commands.run(...)` y escucha `rejected` para decir por qué no; `done` y `undone` para refrescar. Lo que hizo una jugada (eventos a animar, una tirada) es lo que devuelve `do_<nombre>`: `commands.last_returned()` después de `run` o en `done`.
 - Repetir: `history()`, `clear()`, el estado de vuelta al inicio (la misma semilla) y `replay(history)`; los listeners que responden chequean `is_replaying()` en el handler.
-- Guardar el historial con `var_to_str` o `var_to_bytes`. En red, `mp_sv_command(command, args)` corre `commands.run(net.sender_slot(), command, args)`.
+- Guardar el historial con `var_to_str` o `var_to_bytes`. En red, `mp_sv_command(command, args)` corre `commands.run(net.sender_slot(), command, args)`; las jugadas que llegan como JSON plano pasan antes por `commands.args_from_json(command, args)`.
 - Decile a la persona dónde ver las jugadas que encontró: `found_commands` en el inspector del nodo.
 
 ## 4. Listo cuando
