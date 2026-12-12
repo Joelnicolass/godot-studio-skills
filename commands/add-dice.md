@@ -53,7 +53,7 @@ Follow [godot-dice-kit](../skills/godot-dice-kit/SKILL.md) and `addons/dice_kit/
 
 - One `.tres` per die of your own; repeated faces go twice in `faces`.
 - `die`, `count`, `extra_dice` and `rng_seed` in the `DiceRoller`'s inspector; with a match rng, `roller.rng = match_rng`.
-- The rules read the roll `roll()` returns (or `rolled`); without nodes, `die.roll(n, rng)` and `DiceRoll.of(pool, rng)` for mixed dice. Rolling again: `roll.rerolled(roll.slots_with(&"blank"), rng)`.
+- The rules read the roll `roll()` returns (or `rolled`); without nodes, `die.roll(n, rng)` and `DiceRoll.of(pool, rng)` for mixed dice; damage kept as text (`2d6+1`) with `DiceNotation.parse(text)` (`pool` and `bonus`). Rolling again: `roll.rerolled(roll.slots_with(&"blank"), rng)`.
 - The HUD shows the result on `tray.settled`, when the dice landed.
 - Save with `to_dict()` / `DiceRoll.from_dict(roller.pool(), data)`. Over the network, the server rolls and sends indices.
 - Tell the person how to see it: **Roll** in the `DiceRoller`'s inspector, and the tray's dice in the 3D view.

@@ -1,5 +1,11 @@
 # DiceKit changes
 
+## 0.2.0
+
+- **Dice written as text:** `DiceNotation.parse("2d6+1")` reads the usual notation (`2d6`, `d20`, `d%`, groups and a bonus joined by `+` and `-`) into numbered dice (`pool`) and a `bonus`; `text()` writes it back, and `DiceNotation.of(dice, bonus)` writes some dice (a roller's `pool()`). Text it cannot read gives `problem` (`""` = read), and it never reads more than `MAX_LENGTH` characters or asks for more than `MAX_DICE` dice, `MAX_SIDES` sides (a d100) or `MAX_BONUS`.
+
+Nothing to update in your project.
+
 ## 0.1.0
 
 First version:

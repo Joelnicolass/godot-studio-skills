@@ -82,6 +82,8 @@ Start from `addons/command_kit/examples/minimal/minimal.tscn` (stones on a board
 | What | How |
 | --- | --- |
 | Run | `commands.run(seat, &"place", [cell]) -> String` (`""` = it ran) |
+| A move that came as JSON | `commands.run(seat, name, commands.args_from_json(name, args))`: numbers, vectors and colours back to the types of `do_<name>` |
+| What it did | `commands.last_returned()` after `run`, or in `done` before running another move: what `do_<name>` returned (events, a roll); null after a rejection |
 | Ask without running | `commands.can_run(seat, &"place", [cell]) -> String` |
 | Undo | `commands.can_undo()`, `commands.undo()` |
 | Save and replay | `commands.history()`, `commands.clear()`, `commands.replay(history) -> String` |
@@ -104,3 +106,4 @@ Start from `addons/command_kit/examples/minimal/minimal.tscn` (stones on a board
 - Leaving randomness outside the state (a global `randi()`): the replay does not give the same result.
 - A `.tres` or an autoload for the history: it is a node in the scene or a `CommandLog` in the rules.
 - Having a `done` listener send moves of its own without checking `is_replaying()`: the history duplicates them.
+- A variable of the rules that `do_` fills for the screen or the network to read afterwards: return it from `do_` and read `last_returned()`.

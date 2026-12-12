@@ -62,6 +62,18 @@ func run(seat: int, command_name: StringName, args: Array = []) -> String:
 	return command_log.run(seat, command_name, args)
 
 
+## The arguments of `name` as plain JSON gives them, turned into the types `do_<name>` declares. See
+## `CommandLog.args_from_json`.
+func args_from_json(command_name: StringName, args: Array) -> Array:
+	return command_log.args_from_json(command_name, args)
+
+
+## What `do_<name>` returned in the last `run`; null when it was rejected or returns nothing. See
+## `CommandLog.last_returned`.
+func last_returned() -> Variant:
+	return command_log.last_returned()
+
+
 func can_undo() -> bool:
 	return command_log.can_undo()
 

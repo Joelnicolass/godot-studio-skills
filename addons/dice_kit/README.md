@@ -101,6 +101,29 @@ Minimal          # minimal.gd: connects the buttons and reads the roll on settle
 | `to_dict()` / `DiceRoll.from_dict(pool, data)` | `{"indices": [..]}` to save or send; on the other side, with the same dice, the same roll. JSON numbers work |
 | `DiceRoll.from_indices(pool, indices)` | The roll those indices give (a log, a fixed roll for a tutorial). It draws nothing |
 
+### `DiceNotation` (RefCounted)
+
+Dice written as text, as games and books write them: damage kept as text in your resources, files or messages.
+
+| Member | What it does |
+| --- | --- |
+| `DiceNotation.parse(text)` | Reads `2d6+1`, `d20` (one die), `d%` (a d100), `1d8+2d6-1` or `3` (a bonus, no dice). Capitals and the spaces around the signs do not matter; a space inside a group or a number (`2 d6`, `1 000`) is a `problem` |
+| `pool: Array[DieData]` | The dice, in the order written, numbered 1 to their sides; the dice with the same sides are one `DieData` |
+| `bonus: int` | What to add to the sum (negative takes away) |
+| `problem: String` | `""` when it was read; else what is wrong (then `pool` is empty and `bonus` 0) |
+| `text() -> String`, `str(notation)` | The text back: groups in order, then the bonus (`2d6+1`, `1d20`, `3`) |
+| `DiceNotation.of(dice, bonus = 0)` | The notation of some dice (a roller's `pool()`): every die numbered 1 to its sides, else `problem` |
+| `MAX_DICE`, `MAX_SIDES`, `MAX_BONUS`, `MAX_LENGTH` | 100 dice, 100 sides (a d100), a bonus of 1000000 and 200 characters at most: text from a file, the network or a chat cannot ask for millions of anything |
+
+```gdscript
+var damage := DiceNotation.parse(weapon.damage)  # "2d6+1"
+if damage.problem != "":
+	push_warning(damage.problem)
+var total := DiceRoll.of(damage.pool, rng).sum() + damage.bonus
+```
+
+Dice cannot be taken away (`1d6-1d4` is a `problem`); numbers can. `text()` writes `d20` as `1d20` and joins dice next to each other (`1d6+1d6` is `2d6`).
+
 ### `DiceRoller` (Node)
 
 - **Inspector:** `die`, `count` (how many of `die` per roll), `extra_dice` (one more of each in every roll: a d8 here and `count` 2 of a d6 roll 2d6 + 1d8; without `die`, only these) and `rng_seed` (0: random). In the **Try it** group, the **Roll** button rolls with those values, in the editor too, and `last_result` (read only) shows what came up. Each Roll continues the sequence; to start over, type the seed again.
@@ -140,6 +163,8 @@ Minimal          # minimal.gd: connects the buttons and reads the roll on settle
 | The same rolls in every match | An `rng_seed` other than 0 in the inspector |
 | The dice to use the match's rng | `roller.rng = match_rng` |
 | Roll from the rules, no nodes | `die.roll(3, rng)` |
+| Roll what a text says (`2d6+1`) | `var d := DiceNotation.parse("2d6+1")`, then `DiceRoll.of(d.pool, rng).sum() + d.bonus` |
+| Write some dice as text | `DiceNotation.of(roller.pool(), 1).text()` (`2d6+1`) |
 | Show the result when they land | `tray.settled.connect(_show_result)` |
 | No animation | `tray.tumble_time = 0` |
 | A d8 that looks like a d8, among other dice too | Your d8 mesh in its `DieData`'s `mesh` |
@@ -167,6 +192,7 @@ It prints `DICEKIT TESTS PASS (n)`. The tests cover:
 
 - The faces and their symbols (a face saved with the old `tag` too), numbered dice, the ready dice in `dice/`, rolling errors, that a die with an empty slot does not roll or draw numbers, and live changes.
 - The roll: sum, counts with several symbols per face, `slots_with`, the highest and the lowest, `rerolled` (with its fixed sequence), that it cannot be changed, `describe`, mixed dice, the same seed on several seeds, a fixed sequence (a d6 with seed 12345 and a d20 with 2026), one number from the rng per die, `to_dict` through JSON and the errors.
+- The notation: groups, `d20` and `d%`, a bonus with either sign, capitals, spaces around the signs and leading zeros, the text back (joined groups, `1d20`, `d%` as `1d100`, a negative number alone), `of()` with ready dice and with a die of its own, a die that is not numbered put in `pool`, rolling it with a seed, and what it cannot read (signs with nothing around them, a space inside a group or a number, dice taken away, no dice or no sides, decimals, each limit exactly and one past it, a bonus that adds up past its limit, a text that is too long).
 - The node: `count`, `rolled` and `last_roll`, `extra_dice` and `pool()`, `rng_seed`, two rollers at seed 0 that do not repeat each other, an assigned rng that `rng_seed` does not touch, `dice_changed`, the Roll button with `last_result` and the warnings.
 - The tray: the dice at rest, tumbling and landing on the face that came up, what is drawn on top, that the same roll tumbles the same way without drawing any random number, rows, one mesh for all and one per die, following the roller without asking every frame, size and spacing.
 - The example played with its buttons, the same seed twice too.

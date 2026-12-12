@@ -1,5 +1,12 @@
 # CommandKit changes
 
+## 0.3.0
+
+- **What a move did:** `last_returned()` on `CommandLog` and on `GameCommands` gives what `do_<name>` returned in the last `run` (the events to show or send, a roll, the id of a new unit); null when it was rejected. `done` comes after it is set, so a `done` listener reads its own move's, also in a `replay`, until it runs another move. `clear()` lets it go. The signals keep their parameters.
+- **Moves as plain JSON:** `args_from_json(name, args)` on `CommandLog` and on `GameCommands` turns the arguments of a move that came as JSON (a web client, a tool call) into the types `do_<name>` declares: whole numbers into `int`, `[x, y]` or `{"x", "y"}` into vectors, `[r, g, b(, a)]` or `"#rrggbb"` into `Color`, typed arrays and dictionaries item by item. What does not fit stays, for `run` to reject with `bad_arguments`.
+
+Nothing to update in your project. A buffer of your own for what the last `do_` did can go (read `last_returned()`), and so can converting JSON arguments by hand (`args_from_json`).
+
 ## 0.2.1
 
 - **Its own icons in the editor:** every node and resource of the kit has one, in the kit's colour: they show in the scene tree, in "Add Node" and in the FileSystem.
