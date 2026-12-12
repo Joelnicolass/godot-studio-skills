@@ -1,5 +1,15 @@
 # Cambios de GridKit
 
+## 0.9.0
+
+Caminos y paredes.
+
+- **`GridPathCursor`** (hijo de un `GridView3D`): `show_path(cells)` muestra un camino en orden, como lo devuelve `find_path`: un paso en cada casilla, girado hacia la siguiente, y un final en la última. Por defecto una flecha plana y una casilla plana de `color`; `step` y `end` toman tus escenas, y `mark_created(index, cell, mark)` te da cada marca. Sigue al tablero y sus alturas. Lo pidió un juego.
+- **`GridOutline`** (hijo de un `GridView3D`): dibuja `tile` en cada casilla de `board.outline(rings)`: las paredes de una habitación, un cerco, una costa. Sigue al tablero también en el editor (pintás una casilla y las paredes se mueven), conserva las losetas que quedan y no las guarda en la escena. `tile_created(cell, tile)` te deja girar cada pieza. Lo pidió un juego.
+- **Ejemplo:** `squares_3d` muestra la ruta con flechas y tiene paredes alrededor del tablero; la cámara se alejó para mostrarlas.
+
+Qué actualizar: nada.
+
 ## 0.8.0
 
 Niebla de guerra por jugador.

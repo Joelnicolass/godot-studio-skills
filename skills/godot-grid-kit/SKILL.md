@@ -6,7 +6,9 @@ description: >-
   valores por casilla, vecinos, distancia, rango, caminos con costo y flood), el
   mapa como un recurso que se guarda (GridLayout), un GridBoard que lo muestra,
   un GridView3D que dibuja una escena por casilla y reporta clics y hover sin
-  colliders, GridCursor para marcar casillas, niebla de guerra por jugador
+  colliders, GridCursor para marcar casillas, GridPathCursor para mostrar un
+  camino con flechas, GridOutline para dibujar paredes o un cerco alrededor del
+  tablero, niebla de guerra por jugador
   (CellFog y GridFog: oculta, explorada, visible) y un pincel en la vista 3D
   del editor para pintar el terreno, subir y bajar la altura de cada casilla y
   agregar o quitar casillas con deshacer. Usar
@@ -39,7 +41,8 @@ Habilitá el plugin **GridKit** (la barra del pincel en la vista 3D; los nodos a
 - **Los valores por casilla son claves.** `board.set_value(cell, &"terrain", &"forest")`; qué loseta se dibuja la elige `value_key` de la vista. Otras claves (dueño, costo) las lee el juego.
 - **Caminos y rangos.** `find_path(from, to, cost)` con `cost` como `func(from, to) -> float` (`INF` es intransitable); `cells_in_range`, `flood`. Todo en orden fijo (fila, después columna): el mismo resultado en cada corrida.
 - **Clics sin colliders.** `GridView3D.cell_clicked` / `cell_right_clicked` / `cell_hovered` (elegir con el izquierdo, ordenar con el derecho); un arrastre de cámara no es un clic (`click_max_drag_px`).
-- **Un cursor por significado.** Un `GridCursor` para los movimientos válidos, otro para la selección, otro para el hover.
+- **Un cursor por significado.** Un `GridCursor` para los movimientos válidos, otro para la selección, otro para el hover. Una ruta en orden (por dónde va a caminar una unidad) es un `GridPathCursor`: `route.show_path(board.find_path(from, to))`.
+- **Paredes alrededor del tablero.** Un `GridOutline` con la escena de pared en `tile`: sigue al tablero mientras se pinta. Las casillas del tablero siguen siendo el piso.
 - **La niebla es de las reglas.** El estado guarda un `CellFog` (oculta, explorada, visible por asiento) y lo recalcula después de cada orden con `fog.see(seat, grid.cells_near(own_cells, radius))`, o con `grid.cells_visible_from(center, radius, blocks)` si el terreno tapa la vista; la escena lo dibuja con un `GridFog` hijo del `GridView3D` (`use_fog(state.fog)`, `shown_observer` = el asiento de esta máquina, `fade_time` para que cambie de a poco). Las unidades del juego se muestran con `fog.sees(seat, cell)`, y los clics sobre casillas ocultas se filtran igual. En red, a cada cliente solo lo suyo: `fog.observer_to_dict(seat)`.
 - **Ningún kit depende de otro.** GridKit no tiene reglas, unidades, turnos ni red: el juego conecta.
 
@@ -52,10 +55,12 @@ Level
     └── View (GridView3D)          # tiles = {plain, forest, water}; value_key = terrain
         ├── Moves (GridCursor)     # los movimientos válidos
         ├── Hover (GridCursor)     # la casilla bajo el puntero
+        ├── Route (GridPathCursor) # opcional: el camino que va a recorrer una unidad
+        ├── Walls (GridOutline)    # opcional: una escena de pared en cada casilla alrededor del tablero
         └── Fog (GridFog)          # opcional: la niebla del jugador de esta máquina
 ```
 
-Arrancá desde `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexágonos, mapa en un `GridLayout`), `squares_3d` (cuadrados 8 × 8, rango y camino) o `fog_3d` (niebla de dos jugadores).
+Arrancá desde `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexágonos, mapa en un `GridLayout`), `squares_3d` (cuadrados 8 × 8, rango, un camino con flechas y paredes) o `fog_3d` (niebla de dos jugadores).
 
 ## Qué va dónde
 
@@ -64,7 +69,7 @@ Arrancá desde `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexágonos
 | La grilla: casillas, valores, vecinos, distancia, rango, caminos, flood | Qué significa cada valor (terreno, dueño, costo) y las reglas que los usan |
 | `GridLayout`: el mapa guardado, y el pincel que lo pinta | Qué mapas hay y cuál se carga; el estado de la partida |
 | Una escena por casilla y la señal de clic y de hover | Las escenas de las losetas, las unidades sobre el tablero, qué hace un clic |
-| Marcar casillas (`GridCursor`) | Cuáles marcar y cuándo |
+| Marcar casillas (`GridCursor`), un camino (`GridPathCursor`), lo que rodea al tablero (`GridOutline`) | Cuáles marcar y cuándo; qué camino; las escenas de pared |
 | Qué sabe cada jugador de cada casilla (`CellFog`) y la niebla dibujada (`GridFog`) | Qué ve cada unidad (alcance, lo que tapa), cuándo se recalcula, qué piezas del juego se esconden |
 
 ## API esencial
@@ -91,6 +96,8 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 | `GridBoard` | `layout`, `shape`, `diagonals`, `columns`, `rows`, `radius`, `cell_size`, `height_key`, `height_scale`; `use_grid(grid)`, `paint(key, {cell: value})`, `set_cells(add, remove)`, `cell_to_position` (con la altura en Y), `cell_height`, `position_to_cell` (solo X y Z); `cell_changed`, `rebuilt` |
 | `GridView3D` | `tiles`, `default_tile`, `value_key`; `cell_clicked`, `cell_right_clicked`, `cell_hovered`, `tile_created`, `drawn`, `tile_at`, `cell_at_screen`, `cell_at_ray` |
 | `GridCursor` | `highlight(cells)`, `clear()`, `highlighted()`; `marker`, `color`, `lift`, `fill` |
+| `GridPathCursor` | `show_path(cells)`, `clear()`, `path()`; `step`, `end`, `color`, `lift`, `fill`; `mark_created(index, cell, mark)` |
+| `GridOutline` | `tile`, `rings`; `redraw()`, `tile_at(cell)`, `cells()`; `tile_created(cell, tile)`, `drawn` |
 | `CellFog` | `state(observer, cell)` (`HIDDEN`, `EXPLORED`, `VISIBLE`), `sees`, `knows`, `see(observer, cells)`, `reveal`, `explore`, `clear_visible`, `clear()`, `clear_observer`, `visible_cells`, `explored_cells`, `to_dict` / `CellFog.from_dict`, `observer_to_dict` / `set_observer_from_dict`; `revealed`, `faded`, `explored`, `cleared` |
 | `GridFog` | `shown_observer`, `hidden_color`, `explored_color`, `fade_time`; `use_fog(fog)`, `see_around(observer, cells, radius, blocks)` y lo de `CellFog`; `tile_shown`; **Preview** en el inspector |
 

@@ -10,7 +10,7 @@ extends Node
 ##   Players      MpSlotSpawner: one player per seat, on every peer, a seat that comes back included
 ##   State        MpState: score, timer, round (`Mp.state()`)
 ##   Match        MpMatch: waits for every seat, players leaving and coming back, finish (`Mp.finish()`)
-##   Hud/Leave    MpLeaveButton (turn off Leave Button to skip it)
+##   Hud/Leave    MpLeaveButton: its Text is yours to change or translate (turn off Leave Button to skip it)
 ##   Hud/Invite   MpInviteLabel: in a private match of this PC, what friends type to join
 ##   Hud/Start    MpStartButton: on a listen host whose match waits for seats, start with the players already in
 ##   Hud/Waiting  MpWaitingLabel: while the match waits for its seats, "Waiting for players (1/4)" on every peer
@@ -106,6 +106,7 @@ static func build(world: MpWorld, scene_root: Node, is_3d: bool) -> void:
 		var leave := Button.new()
 		leave.set_script(load(LEAVE))
 		leave.name = "Leave"
+		leave.text = "Leave"
 		leave.position = Vector2(16, 16)
 		_own(hud, leave, scene_root)
 	if world.invite_label and hud.get_node_or_null("Invite") == null:

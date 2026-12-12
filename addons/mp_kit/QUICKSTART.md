@@ -41,7 +41,7 @@ Escena con raíz `Node2D` o `Node3D` (tu nivel) y un nodo **MpWorld** con **Play
 | `Players` | un jugador por asiento, en todos, también para el que vuelve |
 | `State` | puntaje, reloj, ronda: lo ven todos (`Mp.state()`) |
 | `Match` | espera a que carguen todos, quién se va y quién vuelve, el final (`Mp.finish()`) |
-| `Hud/Leave` | botón para salir de la partida |
+| `Hud/Leave` | botón para salir de la partida (su Text es tuyo: cambialo en el inspector, o traducí «Leave») |
 | `Hud/Invite` | en una partida privada de esta PC, lo que escriben los amigos para entrar |
 | `Hud/Start` | en Host LAN, mientras la partida espera asientos: arrancar con los jugadores que ya entraron |
 | `Hud/Waiting` | mientras la partida espera sus asientos: «Waiting for players (1/4)» |

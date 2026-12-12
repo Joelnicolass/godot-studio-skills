@@ -8,7 +8,8 @@ Tableros de hexágonos **o de cuadrados** para juegos de estrategia, tácticos, 
 - **Nodos para verlo y pintarlo**:
   - `GridBoard` arma o muestra una grilla, desde el inspector o desde un `GridLayout`.
   - `GridView3D` la dibuja con una escena por casilla y reporta clics y hover.
-  - `GridCursor` marca casillas.
+  - `GridCursor` marca casillas. `GridPathCursor` muestra un camino en orden: una flecha en cada paso hacia la casilla siguiente y una marca en el final.
+  - `GridOutline` dibuja una escena en cada casilla alrededor del tablero: las paredes de una habitación, un cerco, una costa.
   - `GridFog` dibuja la niebla de un jugador: oculta las losetas que no conoce y oscurece las que vio antes.
   - Un **pincel en la vista 3D del editor** pinta los valores de las casillas, sube y baja sus alturas y agrega o quita casillas.
 
@@ -20,7 +21,7 @@ GridKit **no tiene** reglas de juego, unidades ni red, y no tiene autoload. La n
 ./install.sh --addon /path/to/godot-project grid_kit
 ```
 
-Habilitá el plugin **GridKit** (tipos `GridBoard`, `GridView3D`, `GridCursor` y `GridFog` en Create Node, y la barra del pincel en la vista 3D).
+Habilitá el plugin **GridKit** (tipos `GridBoard`, `GridView3D`, `GridCursor`, `GridPathCursor`, `GridOutline` y `GridFog` en Create Node, y la barra del pincel en la vista 3D).
 
 ## En 3 pasos
 
@@ -156,7 +157,17 @@ Minimal3D                 # minimal_3d.gd: solo conecta las señales; sus @expor
         └── Hover         # GridCursor blanco
 ```
 
-- `examples/squares_3d/squares_3d.tscn` (F6): un tablero de cuadrados de 8 × 8 con dos losetas. Un clic marca las casillas a 2 pasos (`cells_in_range`) y el camino desde el clic anterior (`find_path`).
+- `examples/squares_3d/squares_3d.tscn` (F6): un tablero de cuadrados de 8 × 8 con dos losetas y paredes alrededor (`GridOutline`). Un clic marca las casillas a 2 pasos (`cells_in_range`) y muestra con flechas el camino desde el clic anterior (`find_path` en un `GridPathCursor`).
+
+```
+Squares3D                 # squares_3d.gd: sus @export (board, view, reach, route) apuntan a los nodos de abajo
+├── Camera, Sun
+└── Board                 # GridBoard: cuadrados, 8 × 8
+    └── View              # GridView3D: tiles = {light, dark}
+        ├── Reach         # GridCursor: las casillas a 2 pasos
+        ├── Route         # GridPathCursor: flechas desde el clic anterior hasta este
+        └── Walls         # GridOutline: tile = wall.tscn
+```
 - `examples/fog_3d/fog_3d.tscn` (F6): el mapa de `minimal_3d` con dos jugadores, cada uno con una exploradora. Cada jugador ve `sight` casillas alrededor de la suya; lo que vio antes queda oscurecido y el resto, tapado. Un clic en una casilla que ves mueve tu exploradora. **Switch player** dibuja la niebla del otro jugador, y la exploradora rival se ve solo donde la ves.
 
 ```
@@ -284,6 +295,30 @@ Fog3D                     # fog_3d.gd: sight = 2 y las casillas de inicio, en el
 - En un tablero con alturas, cada marca queda `lift` por encima de su casilla y la sigue cuando cambia de altura.
 - Usá un cursor por significado: movimientos válidos, selección, hover.
 
+### `GridPathCursor` (Node3D, hijo de un `GridView3D`)
+
+- **Inspector:**
+  - `step`: la escena en cada casilla menos la última, girada para que su frente (-Z) mire a la casilla siguiente. Si está vacío, una flecha plana de `color`.
+  - `end`: la escena en la última casilla. Si está vacío, un hexágono o un cuadrado plano de `color`.
+  - `color`, `lift` y `fill`, como en `GridCursor`.
+- **Métodos:** `show_path(cells)` (las casillas en orden, como las devuelve `find_path`; reemplaza el camino anterior), `clear()` y `path()`.
+- **Señal:** `mark_created(index, cell, mark)`: cada marca antes de entrar al árbol, para numerarla o pintarla.
+- Un camino de una casilla muestra solo el final. Cuando el tablero cambia o cambia una altura, o el cursor pasa a otro tablero, las marcas se mueven a sus casillas. Un `step` o un `end` cuya raíz no es un `Node3D` no muestra nada (con un error).
+
+```gdscript
+@export var route: GridPathCursor
+
+func _show_route(from: Vector2i, to: Vector2i) -> void:
+	route.show_path(board.find_path(from, to))
+```
+
+### `GridOutline` (Node3D, hijo de un `GridView3D`)
+
+- **Inspector:** `tile` (la escena en cada casilla alrededor del tablero; vacío: no se dibuja nada) y `rings` (cuántas casillas de grosor; 1 son las casillas que tocan el tablero, en cuadrados alcanza con una esquina).
+- **Métodos:** `redraw()`, `tile_at(cell)` y `cells()`.
+- **Señales:** `tile_created(cell, tile)` (antes de entrar al árbol: girala hacia la habitación o cambiá la pieza; `board.neighbors(cell)` lista las casillas del tablero que tiene al lado) y `drawn`.
+- Sigue al tablero, también en el editor: pintá o sacá casillas y el borde se dibuja de nuevo, conservando las losetas que quedan. Sus losetas no se guardan en la escena, y una copia del nodo (Ctrl+D) dibuja las suyas. Un `tile` cuya raíz no es un `Node3D` no dibuja nada y avisa. Las casillas del borde están fuera del tablero, así que quedan a altura 0.
+
 ### `CellFog` (RefCounted): lo que sabe cada jugador
 
 | Miembro | Qué hace |
@@ -366,6 +401,7 @@ Sale `GRIDKIT TESTS PASS (n)`. Los tests cubren:
 - `CellGrid`: `from_dict` elige la clase y lee el formato de 0.2, `add_cells` emite una vez, `erase_value`.
 - `GridLayout`: `make_grid`, `read_grid`, `from_grid`, `changed` y guardar y cargar un `.tres`.
 - Los nodos: forma desde el inspector, `radius` en cuadrados, el layout manda, rearmado agrupado, `paint` y `set_cells` (con y sin layout), `position_to_any_cell`, losetas por casilla, `tile_created` y `drawn`, redibujo, `use_grid`, `cell_at_ray`, clic izquierdo y derecho, arrastre y avisos del editor.
+- `GridPathCursor`: flechas giradas hacia la casilla siguiente en cuadrados y hexágonos, la marca del final, un camino de una casilla, `mark_created`, `clear`, y marcas que siguen un cambio de altura. `GridPathCursor` y `GridOutline` además: una copia del nodo, una escena cuya raíz no es un `Node3D`, y (el cursor) otro tablero, su tamaño de casilla y `lift`. `GridOutline`: las losetas alrededor de un tablero y `rings`, losetas conservadas al agregar casillas, `tile_created`, un `tile` vacío y los avisos.
 - `GridCursor`: los mismos nodos tras 1000 `add_cell`, que solo se libera la marca de la casilla quitada, `cell_size` mueve sin recrear, marcador cuadrado.
 - Las alturas: `cell_to_position` con y sin `height_key`, con int y float, un valor que no es número; que la loseta y la marca se mueven sin recrearse; que `height_scale` y `height_key` reubican todo; la vista previa de un layout; los clics sobre una casilla alta que tapa a una baja y sobre una baja descubierta, en hexágonos y en cuadrados, con la vista movida, girada y escalada, fuera del tablero y después de cada cambio; y que sin `height_key` nada cambia.
 - El trazo del pincel (sin editor): pintar, repetir, borrar, agregar y quitar casillas con sus valores, subir, bajar y fijar alturas, crear el layout y la clave de altura, y que el resultado deshace todo.
@@ -374,6 +410,6 @@ Sale `GRIDKIT TESTS PASS (n)`. Los tests cubren:
 - Los tres ejemplos jugados con eventos de mouse.
 - Que el addon no nombre a ningún otro kit.
 
-El chequeo del editor (`godot --headless --editor --path gridkit_lab -- --gridkit-editor-check`) pasa por el editor real: la barra, los trazos de losetas y de alturas con el deshacer del editor, elegir una casilla alta desde la cámara de la vista 3D, lo que queda guardado en disco y la niebla (no tapa el mapa en el editor, **Preview** la muestra y devuelve las losetas, y nada de eso se guarda).
+El chequeo del editor (`godot --headless --editor --path gridkit_lab -- --gridkit-editor-check`) pasa por el editor real: la barra, los trazos de losetas y de alturas con el deshacer del editor, elegir una casilla alta desde la cámara de la vista 3D, lo que queda guardado en disco, la niebla (no tapa el mapa en el editor, **Preview** la muestra y devuelve las losetas, y nada de eso se guarda) y el borde (se dibuja en el editor, no se guarda, sigue a una casilla pintada, se deshace con ella y se copia con Ctrl+D).
 
 Lo que **no** cubre ninguno de los dos (necesita una ventana y un mouse de verdad): cómo se ve la barra, el arrastre real y el marcador del pincel sobre una casilla alta.

@@ -1,5 +1,13 @@
 # Cambios de TurnKit
 
+## 0.4.0
+
+- **Asientos que comparten un turno:** `set_shared_turns([[0, 1, 2]])` en un `TurnCycle`, o el mismo número de `shared_turn` en varios `TurnSeat`, hace que esos asientos jueguen un turno juntos (el grupo de jugadores contra el dungeon master). Cada asiento tiene sus propias acciones (`spend_action(n, seat)`, `actions_left_of(seat)`) y pasa cuando termina (`pass_turn(seat)`, señal `seat_passed`); el turno se cierra después de que pasa el último. `turn_seats()`, `is_playing(seat)` y `has_passed(seat)` dicen quién juega ahora. El turno llega cuando jugaría el primer asiento del grupo; los demás se suman. Lo pidió un juego.
+- **`TurnClock`:** reenvía `spend_action(amount, seat)` y `pass_turn(seat)`, emite `seat_passed`, y le da a cada asiento de un turno compartido su `turn_started`, `passed` y `turn_ended`. `TurnSeat.is_current()` es verdadero para cada uno. Un aviso nuevo para un número de `shared_turn` que tiene un solo asiento.
+- **`to_dict` / `from_dict`** guardan un turno compartido a medio pasar; los de 0.3 y 0.2 se siguen cargando.
+
+Qué actualizar: nada. Sin turnos compartidos cada llamada y cada señal anda como en 0.3; `pass_turn(current_seat)` es lo mismo que `end_turn()`.
+
 ## 0.3.1
 
 - **Iconos propios en el editor:** cada nodo y recurso del kit tiene el suyo, del color del kit: se ven en el árbol de escena, en «Agregar nodo» y en el FileSystem.

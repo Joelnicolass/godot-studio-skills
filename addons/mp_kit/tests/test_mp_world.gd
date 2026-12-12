@@ -17,6 +17,7 @@ func test_builds_every_piece_once() -> void:
 	check(world.get_node("Players") is MpSlotSpawner and world.get_node("Players").spawn_path == ^"../Actors", "the spawner puts players in Actors")
 	check(world.get_node_or_null("State/MpSync") != null, "the state has its synchronizer")
 	check(world.get_node_or_null("Hud/Leave") is MpLeaveButton, "a Leave button")
+	check((world.get_node("Hud/Leave") as Button).text == "Leave", "its text is in the inspector, to change or translate")
 	check(world.get_node_or_null("Hud/Invite") is MpInviteLabel, "an invite line for private matches")
 	check(world.get_node_or_null("Hud/Start") is MpStartButton, "a Start now button for a listen host")
 	check(world.get_node_or_null("Hud/Waiting") is MpWaitingLabel, "a line that says the match waits for players")
@@ -58,3 +59,31 @@ func test_packs_and_loads_back() -> void:
 	var again := packed.instantiate()
 	check(again.get_node_or_null("MpWorld/Players") is MpSlotSpawner and again.get_node_or_null("MpWorld/Match") is MpMatch, "the pieces come back from the saved scene")
 	again.free()
+
+
+func test_the_hud_texts_go_through_your_translations() -> void:
+	var fake := Node.new()
+	var script := GDScript.new()
+	script.source_code = (
+		"extends Node\nfunc invite_text() -> String:\n\treturn \"10.0.0.2:7801#K7P2QX\"\n"
+		+ "func is_ready() -> bool:\n\treturn true\n"
+	)
+	script.reload()
+	fake.set_script(script)
+	fake.add_to_group(MpInviteLabel.SERVER_GROUP)
+	var spanish := Translation.new()
+	spanish.locale = "es"
+	spanish.add_message("Friends join with %s", "Tus amigos entran con %s")
+	TranslationServer.add_translation(spanish)
+	var locale_before := TranslationServer.get_locale()
+	TranslationServer.set_locale("es")
+	var label := MpInviteLabel.new()
+	tree.root.add_child(fake)
+	tree.root.add_child(label)
+	await tree.process_frame
+	await tree.process_frame
+	check(label.visible and label.text == "Tus amigos entran con 10.0.0.2:7801#K7P2QX", "translated (%s)" % label.text)
+	TranslationServer.set_locale(locale_before)
+	TranslationServer.remove_translation(spanish)
+	label.free()
+	fake.free()

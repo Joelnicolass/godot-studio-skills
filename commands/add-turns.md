@@ -1,11 +1,11 @@
 ---
-description: "Turnos (addon TurnKit): de quién es el turno, acciones, fases, tiempo por turno, rondas, ciclos, jugador inicial que rota e iniciativa; un TurnClock con un TurnSeat por jugador, o un TurnCycle en las reglas."
+description: "Turnos (addon TurnKit): de quién es el turno, acciones, fases, tiempo por turno, rondas, ciclos, jugador inicial que rota, iniciativa y asientos que comparten un turno; un TurnClock con un TurnSeat por jugador, o un TurnCycle en las reglas."
 ---
 
 Agregá **turnos** al **proyecto Godot del juego** con el addon TurnKit:
 - un `TurnClock` con un `TurnSeat` por jugador, o un `TurnCycle` en las reglas del juego mostrado con `use_cycle`;
 - acciones por turno, rondas, ciclos y el fin de la partida;
-- si hace falta, fases dentro del turno, tiempo por turno, un jugador inicial que rota o un orden de ronda propio (iniciativa).
+- si hace falta, fases dentro del turno, tiempo por turno, un jugador inicial que rota, un orden de ronda propio (iniciativa) o asientos que comparten un turno y pasan cada uno (el grupo contra el dungeon master).
 
 Después la persona ve los avisos del reloj en el inspector y juega el flujo con los botones del juego; el agente arma y explica.
 
@@ -25,7 +25,7 @@ Habilitá **TurnKit**. Si `godot-studio-workflow` está cargado: orquestador →
 
 Si falta, preguntá en una sola tanda:
 
-1. Cuántos jugadores hay, cuáles son bots y quién abre; si cada ronda la abre el mismo o rota.
+1. Cuántos jugadores hay, cuáles son bots y quién abre; si cada ronda la abre el mismo o rota; si algunos juegan un turno juntos (un grupo) y pasa cada uno cuando termina.
 2. Cuántas acciones tiene un turno (o ninguna: sin límite) y si el turno tiene fases (cuáles, en qué orden).
 3. Si hay tiempo por turno (cuántos segundos) y qué pasa al agotarse: pasa solo o solo avisa.
 4. Si el orden de la ronda es fijo o lo decide el juego (iniciativa, quién juega primero según una tirada o un puntaje).
@@ -54,6 +54,7 @@ Seguí [godot-turn-kit](../skills/godot-turn-kit/SKILL.md) y `addons/turn_kit/RE
 - Con reglas propias: un `TurnCycle` en el estado del juego, mostrado con `clock.use_cycle(...)`; nunca lo reinicies.
 - El juego escucha `turn_started`, `phase_started`, `turn_timed_out`, `round_ended`, `cycle_ended` y `finished`.
 - `next_phase()` y `end_turn()` desde los botones o las reglas; los bots cierran su turno con `end_turn.call_deferred()`.
+- Turnos compartidos: el mismo `shared_turn` en esos `TurnSeat`; cada uno mueve con `spend_action(n, seat)` mientras `is_playing(seat)` y pasa con `pass_turn(seat)`.
 - Iniciativa: `set_round_order(...)` en `round_ended`.
 - En red: el servidor hace `tick` y manda `to_dict()`; los clientes apagan `advance_time`.
 - Decile a la persona qué ve en el inspector (avisos, grupos) y cómo probar los turnos con F6.

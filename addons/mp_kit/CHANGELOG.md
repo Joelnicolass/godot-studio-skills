@@ -2,6 +2,16 @@
 
 Las versiones anteriores a 0.19.0 están en el historial de git del repo del kit (los commits «MpKit 0.x.y: …»).
 
+## 0.30.0
+
+- **`MpOrders.publish(name, args)`:** el servidor agrega lo que no mandó ningún asiento (los dados que tiró, lo que hizo un monstruo, el resultado de una jugada). Sin juez: todos lo reciben en orden como `applied(seq, 0, name, args)` (el slot 0 es el servidor), queda en el historial para el que carga tarde o vuelve, y `state_hash` lo controla como a cualquier jugada. Lo pidió un juego.
+- **`MpOrders.server_only`:** prendido, solo el servidor le agrega cosas (`publish`, `submit_as`): un registro de hechos aparte de las jugadas de los asientos. El `submit` de un asiento, también el del host, vuelve como `rejected` con `MpOrders.SERVER_ONLY` y nunca llega al juez.
+- **Lo que se pide mientras se aplica una jugada la espera:** `publish`, `submit_as` y `begin` llamados desde tu `applied` o desde tu juez corren cuando esa jugada ya salió a todos, en el orden en que se pidieron. Antes, un `submit_as` desde `applied` salía antes que la jugada que lo causó, y un cliente pedía todas las jugadas de nuevo. Un handler que siempre pide otra se corta después de `MpOrders.CHAIN_MAX` (1000) seguidas, con un error.
+- **Los textos del HUD se traducen:** `MpStartButton`, `MpWaitingLabel` y `MpInviteLabel` pasan su `text_format` por tus traducciones (`atr`), y `MpWorld` escribe «Leave» en el Text del botón, donde lo podés cambiar en el inspector (Godot lo traduce como el de cualquier Button).
+- **Ejemplo:** `turns_2d` publica el final de cada partida desde su propio `applied` y lleva el marcador con eso; el marcador viaja con el `begin` de la próxima partida. `mpkit_lab/run/turns.sh` controla que en el cliente el final llegue justo después de la última jugada, sin resync.
+
+Qué actualizar: nada en tu proyecto. Si publicabas hechos con un segundo `MpOrders` y un juez que solo los aceptaba mientras una bandera tuya estaba prendida, usá `publish` en un `MpOrders` con `server_only`. Un `MpWorld` que ya está en tus escenas conserva su botón Leave con el Text vacío («Leave» al jugar): escribí ahí tu texto si querés otro. `MpKit.VERSION` pasa a 0.30.0, así que servidor y clientes tienen que correr el mismo build.
+
 ## 0.29.0
 
 - **Un cliente que manda de más no pierde nada:** pasado `custom_limit` (30 por segundo, 60 de golpe), `send_custom` guarda sus mensajes en el cliente y los manda en orden apenas puede. Antes el servidor los descartaba sin avisar, y con `MpOrders` una jugada descartada dejaba al cliente esperando para siempre (ni `applied` ni `rejected`). Lo encontró Albores con bots en los clientes.
