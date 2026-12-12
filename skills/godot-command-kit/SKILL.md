@@ -83,6 +83,8 @@ Arrancá desde `addons/command_kit/examples/minimal/minimal.tscn` (fichas en un 
 | Qué | Cómo |
 | --- | --- |
 | Correr | `commands.run(seat, &"place", [cell]) -> String` (`""` = corrió) |
+| Una jugada que llegó como JSON | `commands.run(seat, name, commands.args_from_json(name, args))`: números, vectores y colores de vuelta a los tipos de `do_<nombre>` |
+| Lo que hizo | `commands.last_returned()` después de `run`, o en `done` antes de correr otra jugada: lo que devolvió `do_<nombre>` (eventos, una tirada); null después de un rechazo |
 | Preguntar sin correr | `commands.can_run(seat, &"place", [cell]) -> String` |
 | Deshacer | `commands.can_undo()`, `commands.undo()` |
 | Guardar y repetir | `commands.history()`, `commands.clear()`, `commands.replay(history) -> String` |
@@ -105,3 +107,4 @@ Arrancá desde `addons/command_kit/examples/minimal/minimal.tscn` (fichas en un 
 - Dejar el azar fuera del estado (`randi()` global): la repetición no da lo mismo.
 - Un `.tres` o un autoload para el historial: es un nodo en la escena o un `CommandLog` en las reglas.
 - Dispararle jugadas propias a un listener de `done` sin chequear `is_replaying()`: el historial las duplica.
+- Una variable de las reglas que `do_` llena para que la pantalla o la red la lean después: devolvela desde `do_` y leé `last_returned()`.

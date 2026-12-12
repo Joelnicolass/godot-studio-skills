@@ -101,6 +101,29 @@ Minimal          # minimal.gd: conecta los botones y lee la tirada en settled
 | `to_dict()` / `DiceRoll.from_dict(pool, data)` | `{"indices": [..]}` para guardar o mandar; del otro lado, con los mismos dados, la misma tirada. Los números de JSON sirven |
 | `DiceRoll.from_indices(pool, indices)` | La tirada que dan esos índices (un registro, una tirada fija para un tutorial). No saca números |
 
+### `DiceNotation` (RefCounted)
+
+Dados escritos como texto, como los escriben los juegos y los libros: el daño guardado como texto en tus recursos, archivos o mensajes.
+
+| Miembro | Qué hace |
+| --- | --- |
+| `DiceNotation.parse(text)` | Lee `2d6+1`, `d20` (un dado), `d%` (un d100), `1d8+2d6-1` o `3` (un bono, sin dados). Las mayúsculas y los espacios alrededor de los signos no importan; un espacio adentro de un grupo o de un número (`2 d6`, `1 000`) es un `problem` |
+| `pool: Array[DieData]` | Los dados, en el orden escrito, numerados de 1 a sus caras; los dados con las mismas caras son un solo `DieData` |
+| `bonus: int` | Lo que se suma a la suma (negativo resta) |
+| `problem: String` | `""` si se pudo leer; si no, qué está mal (entonces `pool` queda vacío y `bonus` en 0) |
+| `text() -> String`, `str(notation)` | El texto de vuelta: los grupos en orden y después el bono (`2d6+1`, `1d20`, `3`) |
+| `DiceNotation.of(dice, bonus = 0)` | La notación de unos dados (el `pool()` de un roller): cada dado numerado de 1 a sus caras; si no, `problem` |
+| `MAX_DICE`, `MAX_SIDES`, `MAX_BONUS`, `MAX_LENGTH` | 100 dados, 100 caras (un d100), un bono de 1000000 y 200 caracteres como máximo: un texto de un archivo, de la red o de un chat no puede pedir millones de nada |
+
+```gdscript
+var damage := DiceNotation.parse(weapon.damage)  # "2d6+1"
+if damage.problem != "":
+	push_warning(damage.problem)
+var total := DiceRoll.of(damage.pool, rng).sum() + damage.bonus
+```
+
+Los dados no se pueden restar (`1d6-1d4` es un `problem`); los números sí. `text()` escribe `d20` como `1d20` y junta los dados que quedan uno al lado del otro (`1d6+1d6` es `2d6`).
+
 ### `DiceRoller` (Node)
 
 - **Inspector:** `die`, `count` (cuántos de `die` por tirada), `extra_dice` (uno de cada uno más en cada tirada: un d8 acá y `count` 2 de un d6 tiran 2d6 + 1d8; sin `die`, solo estos) y `rng_seed` (0: al azar). En el grupo **Try it**, el botón **Roll** tira con esos valores, también en el editor, y `last_result` (solo lectura) muestra lo que salió. Cada Roll sigue la secuencia; para empezar de nuevo, escribí la semilla otra vez.
@@ -140,6 +163,8 @@ Minimal          # minimal.gd: conecta los botones y lee la tirada en settled
 | Las mismas tiradas en cada partida | `rng_seed` distinto de 0 en el inspector |
 | Que los dados usen el rng de la partida | `roller.rng = match_rng` |
 | Tirar desde las reglas, sin nodos | `die.roll(3, rng)` |
+| Tirar lo que dice un texto (`2d6+1`) | `var d := DiceNotation.parse("2d6+1")`, y después `DiceRoll.of(d.pool, rng).sum() + d.bonus` |
+| Escribir unos dados como texto | `DiceNotation.of(roller.pool(), 1).text()` (`2d6+1`) |
 | Mostrar el resultado cuando caen | `tray.settled.connect(_show_result)` |
 | Sin animación | `tray.tumble_time = 0` |
 | Que un d8 se vea como un d8, también entre otros dados | Tu malla de d8 en el `mesh` de su `DieData` |
@@ -167,6 +192,7 @@ Sale `DICEKIT TESTS PASS (n)`. Los tests cubren:
 
 - Las caras y sus símbolos (también una cara guardada con el `tag` de antes), los dados con números, los dados listos de `dice/`, los errores al tirar, que un dado con un lugar vacío no tire ni saque números, y los cambios en vivo.
 - La tirada: suma, conteos con varios símbolos por cara, `slots_with`, los más altos y los más bajos, `rerolled` (con su secuencia fija), que no se pueda cambiar, `describe`, dados mezclados, la misma semilla en varias semillas, una secuencia fija (d6 con semilla 12345 y d20 con 2026), un número del rng por dado, `to_dict` por JSON y los errores.
+- La notación: grupos, `d20` y `d%`, un bono con cualquier signo, mayúsculas, espacios alrededor de los signos y ceros adelante, el texto de vuelta (grupos juntos, `1d20`, `d%` como `1d100`, un número negativo solo), `of()` con dados listos y con un dado propio, un dado no numerado metido en `pool`, tirarla con una semilla, y lo que no puede leer (signos sin nada alrededor, un espacio adentro de un grupo o de un número, dados restados, sin dados o sin caras, decimales, cada límite justo y uno más, un bono que suma más que su límite, un texto demasiado largo).
 - El nodo: `count`, `rolled` y `last_roll`, `extra_dice` y `pool()`, `rng_seed`, dos rollers con semilla 0 que no repiten, un rng asignado que `rng_seed` no toca, `dice_changed`, el botón Roll con `last_result` y los avisos.
 - La bandeja: los dados en reposo, girar y caer con la cara que salió, qué se dibuja arriba, que la misma tirada gire igual sin sacar ningún número al azar, las filas, una malla para todos y una por dado, seguir al roller sin preguntar en cada cuadro, el tamaño y la separación.
 - El ejemplo jugado con los botones, también con la misma semilla dos veces.

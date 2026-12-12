@@ -76,6 +76,20 @@ func test_signals_are_forwarded() -> void:
 	(scene[0] as Node).free()
 
 
+func test_what_the_last_run_returned_through_the_node() -> void:
+	var scene := _scene()
+	var game: Node = scene[0]
+	var commands: GameCommands = scene[1]
+	game.total = 7
+	check(commands.run(0, &"take", [3]) == "" and commands.last_returned() == 3, "the node gives what do_ returned")
+	check(commands.run(0, &"add", [0]) == "bad_amount" and commands.last_returned() == null, "null after a rejection")
+	commands.run(0, &"take", [1])
+	var rules := RULES.new()
+	commands.use_log(rules.commands)
+	check(commands.last_returned() == null, "with use_log it reads the log it shows")
+	game.free()
+
+
 func test_replay_and_clear_through_the_node() -> void:
 	var scene := _scene()
 	var game: Node = scene[0]

@@ -53,7 +53,7 @@ Seguí [godot-dice-kit](../skills/godot-dice-kit/SKILL.md) y `addons/dice_kit/RE
 
 - Un `.tres` por dado propio; las caras repetidas van dos veces en `faces`.
 - `die`, `count`, `extra_dice` y `rng_seed` en el inspector del `DiceRoller`; con un rng de la partida, `roller.rng = match_rng`.
-- Las reglas leen la tirada que devuelve `roll()` (o `rolled`); sin nodos, `die.roll(n, rng)` y `DiceRoll.of(pool, rng)` para dados mezclados. Volver a tirar: `roll.rerolled(roll.slots_with(&"blank"), rng)`.
+- Las reglas leen la tirada que devuelve `roll()` (o `rolled`); sin nodos, `die.roll(n, rng)` y `DiceRoll.of(pool, rng)` para dados mezclados; el daño guardado como texto (`2d6+1`) con `DiceNotation.parse(text)` (`pool` y `bonus`). Volver a tirar: `roll.rerolled(roll.slots_with(&"blank"), rng)`.
 - El HUD muestra el resultado en `tray.settled`, cuando los dados cayeron.
 - Guardar con `to_dict()` / `DiceRoll.from_dict(roller.pool(), data)`. En red, el servidor tira y manda índices.
 - Decile a la persona cómo verlo: **Roll** en el inspector del `DiceRoller`, y los dados de la bandeja en la vista 3D.
