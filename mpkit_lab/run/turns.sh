@@ -3,7 +3,8 @@
 # listen host and a client play a game to the end. Each sends one move that is never legal and gets the refusal alone;
 # the client leaves after its second move and joins again, gets every move back and plays on. Both end with the same
 # board, hash and number of moves. The client also sends 80 moves at once (more than the tunnel's 30 a second): every one
-# reaches the judge and comes back refused, none is lost; back after the rejoin it gets caught_up once.
+# reaches the judge and comes back refused, none is lost; back after the rejoin it gets caught_up once. The server
+# publishes the end of the game from its applied: on the client it comes right after the last move, with no resync.
 # Two Godot processes.
 # Prints PASS / FAIL lines and MPKIT TURNS PASS / FAIL (exit 0 / 1).
 . "$(dirname "$0")/lib.sh"

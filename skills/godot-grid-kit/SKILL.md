@@ -6,7 +6,8 @@ description: >-
   cell, neighbors, distance, range, paths with cost and flood fills), the map as
   a resource you save (GridLayout), a GridBoard that shows it, a GridView3D that
   draws one scene per cell and reports clicks and hover with no colliders,
-  GridCursor to mark cells, fog of war per player (CellFog and GridFog:
+  GridCursor to mark cells, GridPathCursor to show a path with arrows,
+  GridOutline to draw walls or a fence around the board, fog of war per player (CellFog and GridFog:
   hidden, explored, visible), and a brush in the editor's 3D view to paint the
   terrain, raise and lower the height of each cell and add or remove cells
   with undo. Use when the user wants a board, a
@@ -38,7 +39,8 @@ Enable the **GridKit** plugin (the brush bar in the 3D view; the nodes work with
 - **Values per cell are keys.** `board.set_value(cell, &"terrain", &"forest")`; which tile is drawn is chosen by the view's `value_key`. Other keys (owner, cost) are read by the game.
 - **Paths and ranges.** `find_path(from, to, cost)` with `cost` as `func(from, to) -> float` (`INF` is impassable); `cells_in_range`, `flood`. All in a fixed order (row, then column): the same result every run.
 - **Clicks without colliders.** `GridView3D.cell_clicked` / `cell_right_clicked` / `cell_hovered` (pick with the left button, order with the right); a camera drag is not a click (`click_max_drag_px`).
-- **One cursor per meaning.** One `GridCursor` for valid moves, another for the selection, another for hover.
+- **One cursor per meaning.** One `GridCursor` for valid moves, another for the selection, another for hover. A route in order (where a unit will walk) is a `GridPathCursor`: `route.show_path(board.find_path(from, to))`.
+- **Walls around the board.** A `GridOutline` with the wall scene in `tile`: it follows the board as it is painted. The board's cells stay the floor.
 - **The fog belongs to the rules.** The state keeps a `CellFog` (hidden, explored, visible per seat) and works it out again after every order with `fog.see(seat, grid.cells_near(own_cells, radius))`, or with `grid.cells_visible_from(center, radius, blocks)` when the terrain blocks the view; the scene draws it with a `GridFog` child of the `GridView3D` (`use_fog(state.fog)`, `shown_observer` = this machine's seat, `fade_time` to change little by little). The game's units show with `fog.sees(seat, cell)`, and clicks on hidden cells are filtered the same way. On the network, each client gets only theirs: `fog.observer_to_dict(seat)`.
 - **No kit depends on another.** GridKit has no rules, units, turns or network: the game connects.
 
@@ -51,10 +53,12 @@ Level
     └── View (GridView3D)          # tiles = {plain, forest, water}; value_key = terrain
         ├── Moves (GridCursor)     # the valid moves
         ├── Hover (GridCursor)     # the cell under the pointer
+        ├── Route (GridPathCursor) # optional: the path a unit will walk
+        ├── Walls (GridOutline)    # optional: a wall scene on every cell around the board
         └── Fog (GridFog)          # optional: the fog of this machine's player
 ```
 
-Start from `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexagons, map in a `GridLayout`) `squares_3d` (8 × 8 squares, range and path) or `fog_3d` (two players' fog).
+Start from `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexagons, map in a `GridLayout`) `squares_3d` (8 × 8 squares, range, a path with arrows and walls) or `fog_3d` (two players' fog).
 
 ## What goes where
 
@@ -63,7 +67,7 @@ Start from `addons/grid_kit/examples/minimal_3d/minimal_3d.tscn` (hexagons, map 
 | The grid: cells, values, neighbors, distance, range, paths, flood | What each value means (terrain, owner, cost) and the rules that use them |
 | `GridLayout`: the saved map, and the brush that paints it | Which maps exist and which one loads; the match state |
 | One scene per cell and the click and hover signals | The tile scenes, the units on the board, what a click does |
-| Marking cells (`GridCursor`) | Which ones to mark and when |
+| Marking cells (`GridCursor`), a path (`GridPathCursor`), what surrounds the board (`GridOutline`) | Which ones to mark and when; which path; the wall scenes |
 | What each player knows of each cell (`CellFog`) and the drawn fog (`GridFog`) | What each unit sees (range, what blocks it), when it is worked out, which game pieces hide |
 
 ## Essential API
@@ -90,6 +94,8 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 | `GridBoard` | `layout`, `shape`, `diagonals`, `columns`, `rows`, `radius`, `cell_size`, `height_key`, `height_scale`; `use_grid(grid)`, `paint(key, {cell: value})`, `set_cells(add, remove)`, `cell_to_position` (with the height in Y), `cell_height`, `position_to_cell` (X and Z only); `cell_changed`, `rebuilt` |
 | `GridView3D` | `tiles`, `default_tile`, `value_key`; `cell_clicked`, `cell_right_clicked`, `cell_hovered`, `tile_created`, `drawn`, `tile_at`, `cell_at_screen`, `cell_at_ray` |
 | `GridCursor` | `highlight(cells)`, `clear()`, `highlighted()`; `marker`, `color`, `lift`, `fill` |
+| `GridPathCursor` | `show_path(cells)`, `clear()`, `path()`; `step`, `end`, `color`, `lift`, `fill`; `mark_created(index, cell, mark)` |
+| `GridOutline` | `tile`, `rings`; `redraw()`, `tile_at(cell)`, `cells()`; `tile_created(cell, tile)`, `drawn` |
 | `CellFog` | `state(observer, cell)` (`HIDDEN`, `EXPLORED`, `VISIBLE`), `sees`, `knows`, `see(observer, cells)`, `reveal`, `explore`, `clear_visible`, `clear()`, `clear_observer`, `visible_cells`, `explored_cells`, `to_dict` / `CellFog.from_dict`, `observer_to_dict` / `set_observer_from_dict`; `revealed`, `faded`, `explored`, `cleared` |
 | `GridFog` | `shown_observer`, `hidden_color`, `explored_color`, `fade_time`; `use_fog(fog)`, `see_around(observer, cells, radius, blocks)` and those of `CellFog`; `tile_shown`; **Preview** in the inspector |
 

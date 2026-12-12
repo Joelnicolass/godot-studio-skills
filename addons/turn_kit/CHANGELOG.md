@@ -1,5 +1,13 @@
 # TurnKit changes
 
+## 0.4.0
+
+- **Seats that share a turn:** `set_shared_turns([[0, 1, 2]])` on a `TurnCycle`, or the same `shared_turn` number on several `TurnSeat`s, makes those seats play one turn together (the players' party against the dungeon master). Each seat has its own actions (`spend_action(n, seat)`, `actions_left_of(seat)`) and passes when done (`pass_turn(seat)`, signal `seat_passed`); the turn ends after the last one passes. `turn_seats()`, `is_playing(seat)` and `has_passed(seat)` say who plays now. The turn comes when the group's first seat would play; the others join it. A game asked for it.
+- **`TurnClock`:** forwards `spend_action(amount, seat)` and `pass_turn(seat)`, emits `seat_passed`, and gives every seat of a shared turn its `turn_started`, `passed` and `turn_ended`. `TurnSeat.is_current()` is true for each of them. A new warning for a `shared_turn` number only one seat has.
+- **`to_dict` / `from_dict`** keep a shared turn half passed; 0.3 and 0.2 dicts still load.
+
+What to update: nothing. Without shared turns every call and signal works as in 0.3; `pass_turn(current_seat)` is the same as `end_turn()`.
+
 ## 0.3.1
 
 - **Its own icons in the editor:** every node and resource of the kit has one, in the kit's colour: they show in the scene tree, in "Add Node" and in the FileSystem.

@@ -8,7 +8,8 @@ Boards of hexagons **or squares** for strategy, tactics, board games or puzzles,
 - **Nodes to show it and paint it:**
   - `GridBoard` builds or shows a grid, from the inspector or from a `GridLayout`.
   - `GridView3D` draws it with one scene per cell and reports clicks and hover.
-  - `GridCursor` marks cells.
+  - `GridCursor` marks cells. `GridPathCursor` shows a path in order: an arrow on each step toward the next cell and a mark on the end.
+  - `GridOutline` draws a scene on every cell around the board: walls around a room, a fence, a coast.
   - `GridFog` draws one player's fog: it hides the tiles they do not know and darkens those they saw before.
   - A **brush in the editor's 3D view** paints the values of the cells, raises and lowers their heights and adds or removes cells.
 
@@ -20,7 +21,7 @@ GridKit has **no** game rules, no units, no network and no autoload. The fog kno
 ./install.sh --addon /path/to/godot-project grid_kit
 ```
 
-Enable the **GridKit** plugin (types `GridBoard`, `GridView3D`, `GridCursor` and `GridFog` in Create Node, and the brush bar in the 3D view).
+Enable the **GridKit** plugin (types `GridBoard`, `GridView3D`, `GridCursor`, `GridPathCursor`, `GridOutline` and `GridFog` in Create Node, and the brush bar in the 3D view).
 
 ## In 3 steps
 
@@ -156,7 +157,17 @@ Minimal3D                 # minimal_3d.gd: only connects the signals; its @expor
         └── Hover         # white GridCursor
 ```
 
-- `examples/squares_3d/squares_3d.tscn` (F6): an 8 × 8 board of squares with two tiles. A click marks the cells within 2 steps (`cells_in_range`) and the path from the previous click (`find_path`).
+- `examples/squares_3d/squares_3d.tscn` (F6): an 8 × 8 board of squares with two tiles and walls around it (`GridOutline`). A click marks the cells within 2 steps (`cells_in_range`) and shows the path from the previous click with arrows (`find_path` in a `GridPathCursor`).
+
+```
+Squares3D                 # squares_3d.gd: its @export (board, view, reach, route) point at the nodes below
+├── Camera, Sun
+└── Board                 # GridBoard: squares, 8 × 8
+    └── View              # GridView3D: tiles = {light, dark}
+        ├── Reach         # GridCursor: the cells within 2 steps
+        ├── Route         # GridPathCursor: arrows from the previous click to this one
+        └── Walls         # GridOutline: tile = wall.tscn
+```
 - `examples/fog_3d/fog_3d.tscn` (F6): the map of `minimal_3d` with two players, each with a scout. Each player sees `sight` cells around theirs; what they saw before stays darkened and the rest covered. A click on a cell you see moves your scout. **Switch player** draws the other player's fog, and the rival scout shows only where you see it.
 
 ```
@@ -284,6 +295,30 @@ Fog3D                     # fog_3d.gd: sight = 2 and the start cells, in the ins
 - On a board with heights, each mark floats `lift` above its cell and follows it when its height changes.
 - Use one cursor per meaning: valid moves, selection, hover.
 
+### `GridPathCursor` (Node3D, child of a `GridView3D`)
+
+- **Inspector:**
+  - `step`: the scene on each cell but the last, turned so its forward (-Z) faces the next cell. If empty, a flat arrow in `color`.
+  - `end`: the scene on the last cell. If empty, a flat hexagon or square in `color`.
+  - `color`, `lift` and `fill`, as on `GridCursor`.
+- **Methods:** `show_path(cells)` (the cells in order, as `find_path` returns them; it replaces the previous path), `clear()` and `path()`.
+- **Signal:** `mark_created(index, cell, mark)`: each mark before it enters the tree, to number it or color it.
+- A path of one cell shows only the end. When the board changes or a height changes, or the cursor moves to another board, the marks move to their cells. A `step` or `end` whose root is not a `Node3D` shows nothing (with an error).
+
+```gdscript
+@export var route: GridPathCursor
+
+func _show_route(from: Vector2i, to: Vector2i) -> void:
+	route.show_path(board.find_path(from, to))
+```
+
+### `GridOutline` (Node3D, child of a `GridView3D`)
+
+- **Inspector:** `tile` (the scene on each cell around the board; empty: nothing is drawn) and `rings` (how many cells thick; 1 is the cells that touch the board, on squares a corner is enough).
+- **Methods:** `redraw()`, `tile_at(cell)` and `cells()`.
+- **Signals:** `tile_created(cell, tile)` (before it enters the tree: turn it toward the room or swap the piece; `board.neighbors(cell)` lists the board cells next to it) and `drawn`.
+- It follows the board, in the editor too: paint or remove cells and the outline is drawn again, keeping the tiles that stay. Its tiles are not saved in the scene, and a copy of the node (Ctrl+D) draws its own. A `tile` whose root is not a `Node3D` draws nothing and warns. The outline cells are off the board, so they stand at height 0.
+
 ### `CellFog` (RefCounted): what each player knows
 
 | Member | What it does |
@@ -366,6 +401,7 @@ It prints `GRIDKIT TESTS PASS (n)`. The tests cover:
 - `CellGrid`: `from_dict` picks the class and reads the 0.2 format, `add_cells` emits once, `erase_value`.
 - `GridLayout`: `make_grid`, `read_grid`, `from_grid`, `changed` and saving and loading a `.tres`.
 - The nodes: shape from the inspector, `radius` on squares, the layout rules, grouped rebuild, `paint` and `set_cells` (with and without a layout), `position_to_any_cell`, tiles per cell, `tile_created` and `drawn`, redraw, `use_grid`, `cell_at_ray`, left and right click, drag and editor warnings.
+- `GridPathCursor`: arrows turned toward the next cell on squares and hexagons, the end mark, a path of one cell, `mark_created`, `clear`, and marks that follow a height change. `GridPathCursor` and `GridOutline` also: a copy of the node, a scene whose root is not a `Node3D`, and (the cursor) another board, its cell size and `lift`. `GridOutline`: the tiles around a board and `rings`, tiles kept when cells are added, `tile_created`, an empty `tile` and the warnings.
 - `GridCursor`: the same nodes after 1000 `add_cell`, only the mark of a removed cell is freed, `cell_size` moves without recreating, square marker.
 - Heights: `cell_to_position` with and without a `height_key`, with int and float, a value that is not a number; the tile and the mark move without being made again; `height_scale` and `height_key` place everything again; the preview of a layout; clicks on a tall cell that hides a low one and on a low one in the open, on hexagons and on squares, with the view moved, turned and scaled, off the board and after each change; and that nothing changes without a `height_key`.
 - The brush stroke (no editor): paint, repeat, erase, add and remove cells with their values, raise, lower and set heights, making the layout and the height key, and that its result undoes everything.
@@ -374,6 +410,6 @@ It prints `GRIDKIT TESTS PASS (n)`. The tests cover:
 - The three examples played with mouse events.
 - That the addon names no other kit.
 
-The editor check (`godot --headless --editor --path gridkit_lab -- --gridkit-editor-check`) goes through the real editor: the bar, tile and height strokes with the editor's undo, picking a tall cell from the 3D view's camera, what is saved on disk, and the fog (it does not cover the map in the editor, **Preview** shows it and gives the tiles back, and none of it is saved).
+The editor check (`godot --headless --editor --path gridkit_lab -- --gridkit-editor-check`) goes through the real editor: the bar, tile and height strokes with the editor's undo, picking a tall cell from the 3D view's camera, what is saved on disk, the fog (it does not cover the map in the editor, **Preview** shows it and gives the tiles back, and none of it is saved), and the outline (drawn in the editor, not saved, following a painted cell, undone with it, and copied with Ctrl+D).
 
 What neither of them covers (it needs a real window and mouse): how the bar looks, the real drag and the brush marker on a tall cell.

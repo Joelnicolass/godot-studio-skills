@@ -4,6 +4,8 @@ extends Button
 
 ## Drop one in a HUD: it leaves the match (back to the lobby for an online match, to the boot menu otherwise).
 ## Solo, host or client, the same button. Not: ending the match for everyone (MpMatch.finish).
+## Its text is the button's Text in the inspector ("Leave" when empty), translated like any Button's: your
+## translations translate "Leave", or write your own text there.
 
 
 func _ready() -> void:
