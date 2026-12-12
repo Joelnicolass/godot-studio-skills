@@ -180,10 +180,19 @@ func test_turns_2d_solo_plays_a_game() -> void:
 			world.call(&"play", cell)
 	check(int(rules.get(&"winner")) != 0, "the game ended (%d)" % int(rules.get(&"winner")))
 	check(orders.last_seq() == orders.moves().size() and orders.last_seq() >= 5, "every move kept (%d)" % orders.last_seq())
+	var winner := int(rules.get(&"winner"))
+	var last: Dictionary = orders.moves()[-1]
+	var published: bool = last["slot"] == 0 and last["name"] == &"over" and last["args"] == [winner]
+	check(published, "the server published the end (%s)" % [last])
+	var score: Array = world.get(&"score")
+	var points := 1 if winner > 0 else 0
+	var counted: bool = score[maxi(winner, 0)] == points and score[0] + score[1] + score[2] == points
+	check(counted, "the score counts it (%s)" % [score])
 	var again := world.get_node(^"%Again") as Button
 	check(again.visible, "Again shows when it is over")
 	again.pressed.emit()
 	check(orders.last_seq() == 0 and int(rules.get(&"winner")) == 0, "Again: a new game")
+	check(orders.start()["score"] == score, "the score travels with the next start (%s)" % [orders.start()])
 	world.free()
 
 

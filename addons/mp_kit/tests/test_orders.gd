@@ -2,7 +2,8 @@ extends "res://addons/mp_kit/tests/mp_test.gd"
 
 ## MpOrders on this machine (solo: the server and the only seat): moves judged, numbered and applied, refused with the
 ## judge's reason, moves for another seat (a bot), a new match, a hash that differs from the server's, the history a
-## client gets (caught_up when it has it all) and a move the tunnel did not take (rejected with its reason).
+## client gets (caught_up when it has it all), a move the tunnel did not take (rejected with its reason), facts the
+## server publishes, a log only the server adds to, and what is asked while a move is being applied (it goes after it).
 
 
 func _orders() -> MpOrders:
@@ -106,4 +107,134 @@ func test_a_move_the_tunnel_did_not_take_comes_back_rejected() -> void:
 	orders._on_refused(&"other_channel", sent, MpKit.CUSTOM_RATE_LIMITED)
 	orders._on_refused(&"mp_orders", {}, MpKit.CUSTOM_TOO_BIG)
 	check(seen == [[&"place", [5], "rate_limited"]], "only its own channel's move, with the reason (%s)" % [seen])
+	orders.free()
+
+
+func test_the_server_publishes_facts_no_seat_sent() -> void:
+	var orders := _orders()
+	var log: Array = []
+	orders.applied.connect(
+		func(seq: int, slot: int, move: StringName, args: Array) -> void:
+			log.append("%d %d %s %s" % [seq, slot, move, args])
+	)
+	orders.judge = func(_slot: int, _move: StringName, _args: Array) -> String: return "no moves today"
+	var args := [6, 2]
+	orders.publish(&"rolled", args)
+	args.append(9)
+	orders.submit(&"place", [1])
+	check(
+		log == ["1 0 rolled [6, 2]"], "no judge, slot 0, the args as they were; a seat's move still judged (%s)" % [log]
+	)
+	check(
+		orders.moves() == [{"slot": 0, "name": &"rolled", "args": [6, 2]}],
+		"kept in the history (%s)" % [orders.moves()]
+	)
+	orders.free()
+
+
+func test_server_only_takes_nothing_from_the_seats() -> void:
+	var orders := _orders()
+	orders.server_only = true
+	var judged: Array[int] = [0]
+	orders.judge = func(_slot: int, _move: StringName, _args: Array) -> String:
+		judged[0] += 1
+		return ""
+	var seen: Array = []
+	orders.rejected.connect(func(move: StringName, _args: Array, reason: String) -> void: seen.append([move, reason]))
+	orders.applied.connect(
+		func(seq: int, slot: int, move: StringName, _args: Array) -> void: seen.append([seq, slot, move])
+	)
+	orders.submit(&"place", [1])
+	orders.submit_as(2, &"timeout")
+	orders.publish(&"night")
+	var want := [[&"place", MpOrders.SERVER_ONLY], [1, 2, &"timeout"], [2, 0, &"night"]]
+	check(seen == want, "a seat's submit refused; submit_as and publish taken (%s)" % [seen])
+	check(judged[0] == 1, "only submit_as reached the judge (%d)" % judged[0])
+	# A seat's move that reaches the server anyway (a client whose MpOrders has server_only off).
+	orders._on_custom(&"mp_orders", {"k": "submit", "n": "place", "a": [1]}, 1)
+	check(seen[-1] == [&"place", MpOrders.SERVER_ONLY] and judged[0] == 1, "refused there too (%s)" % [seen])
+	orders.free()
+
+
+func test_what_is_asked_inside_a_move_goes_after_it() -> void:
+	var orders := _orders()
+	var state: Array[int] = [0]
+	orders.state_hash = func() -> int: return state[0]
+	var log: Array = []
+	orders.applied.connect(
+		func(seq: int, slot: int, move: StringName, _args: Array) -> void:
+			state[0] += 1
+			log.append("%d %d %s" % [seq, slot, move])
+			if move == &"attack":
+				orders.publish(&"hit")
+				orders.submit_as(2, &"counter")
+				log.append("asked")
+	)
+	orders.judge = func(_slot: int, move: StringName, _args: Array) -> String:
+		if move == &"counter":
+			orders.publish(&"judged")
+		return ""
+	orders.submit(&"attack")
+	var want := ["1 1 attack", "asked", "2 0 hit", "3 2 counter", "4 0 judged"]
+	check(log == want, "each one after the move that asked for it, in the order asked (%s)" % [log])
+	var hashes: Array = []
+	for row: Array in orders._moves:
+		hashes.append(row[3])
+	check(hashes == [1, 2, 3, 4], "each hash is the state right after its own move (%s)" % [hashes])
+	orders.free()
+
+
+func test_a_seat_move_and_a_fact_asked_inside_go_after_too() -> void:
+	var orders := _orders()
+	var log: Array = []
+	orders.began.connect(
+		func(_start: Dictionary) -> void:
+			log.append("began")
+			orders.publish(&"setup")
+	)
+	orders.applied.connect(
+		func(seq: int, slot: int, move: StringName, _args: Array) -> void:
+			log.append("%d %d %s" % [seq, slot, move])
+			if move == &"draw":
+				orders.submit(&"play")
+				log.append("asked")
+	)
+	orders.begin({})
+	orders.submit(&"draw")
+	var want := ["began", "1 0 setup", "2 1 draw", "asked", "3 1 play"]
+	check(log == want, "a fact from began and the host's own submit from applied wait their turn (%s)" % [log])
+	orders.free()
+
+
+func test_a_handler_that_always_asks_again_stops() -> void:
+	var orders := _orders()
+	var count: Array[int] = [0]
+	var always := func(_seq: int, _slot: int, _move: StringName, _args: Array) -> void:
+		count[0] += 1
+		orders.publish(&"again")  # also for its own fact: it would never end
+	orders.applied.connect(always)
+	orders.submit(&"start")
+	check(count[0] == MpOrders.CHAIN_MAX, "it stops after CHAIN_MAX moves (%d)" % count[0])
+	check(orders.last_seq() == MpOrders.CHAIN_MAX, "every move it took is in the history")
+	orders.applied.disconnect(always)
+	orders.submit(&"later")
+	check(orders.last_seq() == MpOrders.CHAIN_MAX + 1, "the next submit is taken at once: nothing is left stuck")
+	orders.free()
+
+
+func test_a_new_match_asked_inside_a_move_starts_after_it() -> void:
+	var orders := _orders()
+	var log: Array = []
+	orders.began.connect(func(start: Dictionary) -> void: log.append("began %s" % start.get("seed")))
+	orders.applied.connect(
+		func(seq: int, slot: int, move: StringName, _args: Array) -> void:
+			log.append("%d %d %s" % [seq, slot, move])
+			if move == &"win":
+				orders.begin({"seed": 2})
+				orders.publish(&"deal")
+	)
+	orders.begin({"seed": 1})
+	orders.submit(&"win")
+	check(log == ["began 1", "1 1 win", "began 2", "1 0 deal"], "the move first, then the new match (%s)" % [log])
+	check(orders.last_seq() == 1 and orders.start() == {"seed": 2}, "the new match has the fact asked after it")
 	orders.free()

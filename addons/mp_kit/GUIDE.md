@@ -1143,7 +1143,7 @@ func _ready() -> void:
 	orders.applied.connect(_on_applied)
 	orders.rejected.connect(_on_rejected)      # solo en la máquina del asiento que la mandó
 	if MpKit.is_authority():
-		orders.begin({"first": randi_range(1, 2)})
+		orders.begin({"first": randi_range(1, 2), "score": score})
 
 
 func play(cell: int) -> void:                  # un clic de esta pantalla
@@ -1156,15 +1156,26 @@ func _judge(slot: int, move: StringName, args: Array) -> String:
 
 func _on_began(start: Dictionary) -> void:
 	rules.reset(start["first"])
+	score = start["score"].duplicate()          # el que vuelve arranca del mismo marcador
 
 
-func _on_applied(_seq: int, slot: int, _move: StringName, args: Array) -> void:
-	rules.place(slot, args[0])
+func _on_applied(_seq: int, slot: int, move: StringName, args: Array) -> void:
+	match move:
+		&"place":                               # la jugada de un asiento
+			rules.place(slot, args[0])
+			if rules.winner != 0 and MpKit.is_authority():
+				orders.publish(&"over", [rules.winner])  # el hecho del servidor: sale justo después de esta jugada
+		&"over":                                # slot 0: lo publicó el servidor
+			if int(args[0]) > 0:                # 0 o menos: un empate
+				score[args[0]] += 1
 ```
 
 - **El que carga tarde, vuelve o se desincronizó** recibe `began(start)` y todas las jugadas otra vez. Mientras tanto, `is_replaying()` es verdadero: salteá sonidos y animaciones. Cuando las tiene todas recibe **`caught_up(seq)`** (`seq` es `last_seq()`, 0 si todavía no hubo jugadas) e `is_replaying()` vuelve a ser falso: buen momento para mostrar el tablero o dejar jugar a un bot de esa máquina. Un cliente lo recibe cada vez que carga; el servidor y el modo solo nunca esperan uno.
 - **Cada `submit` termina en `applied` o en `rejected`.** Además de los motivos de tu juez, `rejected` trae los del túnel, para una jugada que nunca llegó al juez: `MpKit.CUSTOM_RATE_LIMITED`, `CUSTOM_TOO_BIG`, `CUSTOM_NO_SEAT` ([7.11](#711-el-túnel-mensajes-de-la-partida-sin-un-nodo)). Un bot en un cliente puede mandar sus jugadas tan rápido como quiera: el kit las espacia.
 - **Solo y en el host** `submit` corre al toque, con las mismas señales. Un bot o un reloj que termina un turno juega desde el servidor con `submit_as(slot, name, args)`.
+- **Lo que no manda ningún asiento lo publica el servidor:** `orders.publish(&"rolled", [6, 2])` (los dados que tiró el servidor, lo que hizo un monstruo, el resultado de una jugada). Sin juez: todos lo reciben como `applied(seq, 0, name, args)`, con el slot 0 para el servidor, y queda en el historial como cualquier jugada. El ejemplo turns_2d publica el final de cada partida y lleva el marcador con eso.
+- **Lo que se pide mientras se aplica una jugada** (en tu `applied` o en tu juez): `publish`, `submit_as` y `begin` esperan a que esa jugada salga y después corren en el orden en que se pidieron. Publicar las consecuencias de una jugada desde su propio `applied` es seguro. Mirá primero el nombre de la jugada: un handler que publica para cualquier jugada también publica para su propio hecho, y se corta con un error después de `MpOrders.CHAIN_MAX` (1000) seguidas.
+- **Un registro solo de hechos:** un segundo `MpOrders` (en su propio `channel`) con **`server_only`** prendido acepta solo `publish` y `submit_as`; el `submit` de un asiento vuelve como `rejected` con `MpOrders.SERVER_ONLY` y nunca llega al juez. Sirve para lo que resuelve el servidor y todas las pantallas reproducen (eventos, un registro de combate), aparte de las órdenes de los asientos.
 - **`state_hash`**: el servidor manda su hash con cada jugada y cada peer compara el suyo. Si no coincide, emite `desynced(seq)`, y `resync()` pide todas las jugadas de nuevo.
 - **`moves()`** son todas las jugadas desde `begin`, para guardar la partida o repetirla.
 - **Usa el túnel** en el canal `mp_orders`: si tu juego lista `custom_channels`, agregalo. Los argumentos son tipos planos (números, textos, arrays, diccionarios, vectores), nunca un `Object` ni un `Resource`.

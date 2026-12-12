@@ -7,7 +7,7 @@ extends Label
 ## it hosts an online room (MpOnline), the room's code. Hidden everywhere else (a LAN host, a client, a room server's
 ## match). Not: the codes themselves (MpLocalServer.codes).
 
-## `%s` is the invite (one per free seat, separated by commas).
+## `%s` is the invite (one per free seat, separated by commas). Your translations translate it (this text is the key).
 @export var text_format: String = "Friends join with %s"
 
 const CHECK_S := 0.25
@@ -37,4 +37,4 @@ func _process(delta: float) -> void:
 	var invite: String = server.call(&"invite_text") if server and server.call(&"is_ready") else ""
 	visible = not invite.is_empty()
 	if visible:
-		text = text_format % invite
+		text = atr(text_format) % invite

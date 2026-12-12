@@ -1363,6 +1363,9 @@ func _play_turns() -> void:
 	var orders := world.get_node(^"%Orders") as MpOrders
 	var refused: Array[String] = []
 	orders.rejected.connect(func(_m: StringName, _a: Array, reason: String) -> void: refused.append(reason))
+	## A move that arrives out of order makes the client ask for every move again: began comes again.
+	var restarts: Array[int] = [0]
+	orders.began.connect(func(_s: Dictionary) -> void: restarts[0] += 1)
 	var moved := 0
 	var tried_wrong := false
 	var rejoined := false
@@ -1414,6 +1417,7 @@ func _play_turns() -> void:
 				world = get_tree().current_scene
 				orders = world.get_node(^"%Orders") as MpOrders
 				orders.rejected.connect(func(_m: StringName, _a: Array, reason: String) -> void: refused.append(reason))
+				orders.began.connect(func(_s: Dictionary) -> void: restarts[0] += 1)
 				await _until(func() -> bool: return orders.last_seq() >= seq_before, "back: every move came again")
 				_check(
 					caught.size() == 1 and caught[0] >= seq_before,
@@ -1427,6 +1431,16 @@ func _play_turns() -> void:
 		await get_tree().process_frame
 	var rules_end: Object = world.get(&"rules")
 	_check(int(rules_end.get(&"winner")) != 0, "the game ended")
+	## The server publishes the end from inside its own `applied` (MpOrders.publish): it comes right after the last move.
+	var has_end := func() -> bool: return not orders.moves().is_empty() and orders.moves()[-1]["slot"] == 0
+	await _until(has_end, "the server's end")
+	var last: Dictionary = orders.moves()[-1] if not orders.moves().is_empty() else {}
+	var winner := int(rules_end.get(&"winner"))
+	_check(
+		last.get("slot") == 0 and last.get("name") == &"over" and last.get("args") == [winner],
+		"the server's fact came last, with the winner (%s)" % [last]
+	)
+	_check(restarts[0] == 0, "no move came out of order (began again %d times)" % restarts[0])
 	_check(refused.size() == 1 + burst, "only this seat's own refusals reached it (%d)" % refused.size())
 	_check(orders.moves().size() == orders.last_seq(), "every move kept here (%d)" % orders.last_seq())
 	_echo("TURNS BOARD %s %d %d" % [rules_end.get(&"cells"), rules_end.call(&"hash_value"), orders.last_seq()])

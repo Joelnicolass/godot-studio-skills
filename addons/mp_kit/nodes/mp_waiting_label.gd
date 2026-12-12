@@ -6,7 +6,7 @@ extends Label
 ## says so on every peer: "Waiting for players (1/4)". Hidden once the match runs, and solo. Not: starting it (MpStartButton,
 ## or the gate by itself once load_timeout_s passed).
 
-## `%d` / `%d`: seats loaded / seats the match waits for.
+## `%d` / `%d`: seats loaded / seats the match waits for. Your translations translate it (this text is the key).
 @export var text_format: String = "Waiting for players (%d/%d)"
 
 const CHECK_S := 0.25
@@ -28,4 +28,4 @@ func _process(delta: float) -> void:
 	var gate := MpKit.gate
 	visible = gate != null and MpKit.is_networked() and gate.is_waiting()
 	if visible:
-		text = text_format % [gate.loaded_count(), gate.expected_count()]
+		text = atr(text_format) % [gate.loaded_count(), gate.expected_count()]

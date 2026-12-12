@@ -12,17 +12,20 @@ extends Node
 ## 3. It keeps every move since `begin(start)` and sends them to a peer that loads the world late or comes back:
 ##    that peer gets `began(start)` and every `applied` again (`is_replaying()`), so it rebuilds the match, and
 ##    `caught_up(seq)` when it has them all.
+## The server adds what no seat asked for with `publish(name, args)` (the dice it rolled, what a monster did): no
+## judge, the same numbers, the same history. With `server_only` on, only the server adds to it: a log of facts.
 ## With `state_hash`, each move carries the server's hash after it; a peer whose own differs gets `desynced(seq)`.
 ## Its messages go through the custom tunnel on `channel` (add it to custom_channels if your game lists them).
 
 ## The match starts from scratch with `start` (your seed, the seats' choices): a new match, or a peer that loaded
 ## late, came back or asked for `resync()` and is about to get every move again.
 signal began(start: Dictionary)
-## A move the server took, in order (seq 1, 2, 3…), on every peer and on the server: apply it to your game.
+## A move the server took, in order (seq 1, 2, 3…), on every peer and on the server: apply it to your game. `slot` 0:
+## the server published it (`publish`).
 signal applied(seq: int, slot: int, name: StringName, args: Array)
 ## Only on the machine of the seat that sent it: the server refused it, with your judge's reason. Or the move never
-## reached your judge: MpKit.CUSTOM_RATE_LIMITED (more moves a second than MpKit.custom_limit), CUSTOM_TOO_BIG or
-## CUSTOM_NO_SEAT. A submit always ends in `applied` or `rejected`.
+## reached your judge: MpKit.CUSTOM_RATE_LIMITED (more moves a second than MpKit.custom_limit), CUSTOM_TOO_BIG,
+## CUSTOM_NO_SEAT, or SERVER_ONLY (`server_only` is on). A submit always ends in `applied` or `rejected`.
 signal rejected(name: StringName, args: Array, reason: String)
 ## This peer's `state_hash` differs from the server's after move `seq`. `resync()` gets every move again.
 signal desynced(seq: int)
@@ -34,9 +37,17 @@ signal caught_up(seq: int)
 const GROUP := &"mp_orders"
 ## Moves per history message to a peer that loads late (each message stays well under the relay's 256 KB).
 const HISTORY_CHUNK := 200
+## The reason a seat's `submit` gets when `server_only` is on.
+const SERVER_ONLY := "server_only"
+## Moves one call may chain on the server (each asked for inside `applied` or the judge of the one before); past it the
+## rest are dropped with an error: a handler that always asks for another would never end.
+const CHAIN_MAX := 1000
 
 ## Its channel in the custom tunnel. Two MpOrders in one world need two channels.
 @export var channel := &"mp_orders"
+## On: only the server adds to it (`publish`, `submit_as`), a log of the match's facts. A seat's `submit`, the
+## host's too, is rejected with SERVER_ONLY and never reaches your judge.
+@export var server_only := false
 
 ## Server: `(slot: int, name: StringName, args: Array) -> String`, your game's rules: "" takes the move, any other
 ## text refuses it and is the reason its seat gets. Empty: every move is taken.
@@ -50,6 +61,9 @@ var _start: Dictionary = {}
 var _moves: Array = []
 var _replaying := false
 var _desynced_at := 0
+## Server: what was asked while a move was being applied, run in order once that move went out.
+var _queued: Array[Callable] = []
+var _busy := false
 
 
 ## The MpOrders of the current scene (the one on `on_channel`, if there are several), or null.
@@ -86,10 +100,14 @@ func submit(move_name: StringName, args: Array = []) -> void:
 	if MpKit.is_dedicated():
 		push_error("MpOrders.submit: a dedicated server has no seat; use submit_as(slot, name, args).")
 		return
+	if server_only:
+		rejected.emit(move_name, args, SERVER_ONLY)
+		return
 	MpKit.send_custom(channel, {"k": "submit", "n": String(move_name), "a": args})
 
 
-## Server: a move for `slot` (a bot, a timer that ends a turn), judged like any other.
+## Server: a move for `slot` (a bot, a timer that ends a turn), judged like any other. Called while a move is being
+## applied (in `applied` or in your judge), it runs once that move went out to every peer.
 func submit_as(slot: int, move_name: StringName, args: Array = []) -> void:
 	if not MpKit.is_authority():
 		push_error("MpOrders.submit_as: only the server moves for a seat.")
@@ -97,18 +115,23 @@ func submit_as(slot: int, move_name: StringName, args: Array = []) -> void:
 	_take(slot, move_name, args, 0)
 
 
+## Server: a fact of the match that no seat sent (the dice the server rolled, what a monster did, the result of a
+## move). No judge: every peer gets it in order as `applied(seq, 0, name, args)` and it stays in the history. Called
+## while a move is being applied (in `applied` or in your judge), it goes out right after that move.
+func publish(fact_name: StringName, args: Array = []) -> void:
+	if not MpKit.is_authority():
+		push_error("MpOrders.publish: only the server publishes.")
+		return
+	_run(_add.bind(0, fact_name, args.duplicate(true)))
+
+
 ## Server: a new match from scratch with `start` (a seed, the seats' choices): every peer gets `began(start)` and
-## the moves start again at 1.
+## the moves start again at 1. Called while a move is being applied, it starts once that move went out.
 func begin(start: Dictionary = {}) -> void:
 	if not MpKit.is_authority():
 		push_error("MpOrders.begin: only the server starts a match.")
 		return
-	_start = start.duplicate(true)
-	_moves.clear()
-	_desynced_at = 0
-	began.emit(_start.duplicate(true))
-	if MpKit.is_server():
-		MpKit.broadcast_custom(channel, {"k": "begin", "start": _start}, true)
+	_run(_begin_now.bind(start.duplicate(true)))
 
 
 ## Client: asks the server for every move again (after `desynced`). It comes as `began` and every `applied`.
@@ -156,6 +179,9 @@ func _on_custom(on_channel: StringName, data: Dictionary, from_peer: int) -> voi
 					or not args is Array
 				):
 					return
+				if server_only:
+					_refuse(StringName(move_name), args, SERVER_ONLY, from_peer)
+					return
 				_take(MpKit.slot_of_sender(from_peer), StringName(move_name), args, from_peer)
 			"want":
 				if from_peer != 1:
@@ -198,28 +224,70 @@ func _on_refused(on_channel: StringName, data: Dictionary, reason: String) -> vo
 				MpKit.after_real(0.5, resync)
 
 
-## Server: judges a move and, taken, applies it here and sends it to every peer with the world loaded.
+## Server: a seat's move, judged once the move being applied (if any) went out.
 func _take(slot: int, move_name: StringName, args: Array, from_peer: int) -> void:
 	if slot <= 0:
 		return
+	_run(_judge_and_add.bind(slot, move_name, args.duplicate(true), from_peer))
+
+
+## Server: runs `job` now or, while another one runs (a move asked for inside `applied` or the judge), after it and
+## the ones asked before it. Each move is sent before the next one starts, so peers get them in order.
+func _run(job: Callable) -> void:
+	_queued.append(job)
+	if _busy:
+		return
+	_busy = true
+	var done := 0
+	while not _queued.is_empty():
+		if done >= CHAIN_MAX:
+			var chain := "MpOrders: %d moves asked inside applied or the judge in a row" % done
+			push_error(chain + "; the rest were dropped. A handler that always asks for another never ends.")
+			_queued.clear()
+			break
+		var next: Callable = _queued.pop_front()
+		next.call()
+		done += 1
+	_busy = false
+
+
+func _judge_and_add(slot: int, move_name: StringName, args: Array, from_peer: int) -> void:
 	var reason := ""
 	if judge.is_valid():
 		reason = str(judge.call(slot, move_name, args))
 	if not reason.is_empty():
-		var local := from_peer == 0 or from_peer == 1 or not MpKit.is_server()
-		if local:
-			rejected.emit(move_name, args, reason)
-		else:
-			MpKit.push_custom_to(from_peer, channel, {"k": "rejected", "n": String(move_name), "a": args, "r": reason})
+		_refuse(move_name, args, reason, from_peer)
 		return
+	_add(slot, move_name, args)
+
+
+## Server: the refusal goes to the seat that sent the move (here, for the host's seat, solo and `submit_as`).
+func _refuse(move_name: StringName, args: Array, reason: String, from_peer: int) -> void:
+	if from_peer == 0 or from_peer == 1 or not MpKit.is_server():
+		rejected.emit(move_name, args, reason)
+	else:
+		MpKit.push_custom_to(from_peer, channel, {"k": "rejected", "n": String(move_name), "a": args, "r": reason})
+
+
+## Server: numbers a move, applies it here and sends it to every peer with the world loaded.
+func _add(slot: int, move_name: StringName, args: Array) -> void:
 	var seq := _moves.size() + 1
-	_moves.append([slot, String(move_name), args.duplicate(true), null])
+	var row := [slot, String(move_name), args, null]
+	_moves.append(row)
 	applied.emit(seq, slot, move_name, args.duplicate(true))
-	var hash_value: Variant = int(state_hash.call()) if state_hash.is_valid() else null
-	_moves[seq - 1][3] = hash_value
+	row[3] = int(state_hash.call()) if state_hash.is_valid() else null
 	if MpKit.is_server():
-		var message := {"k": "applied", "s": seq, "p": slot, "n": String(move_name), "a": args, "h": hash_value}
+		var message := {"k": "applied", "s": seq, "p": slot, "n": String(move_name), "a": args, "h": row[3]}
 		MpKit.broadcast_custom(channel, message, true)
+
+
+func _begin_now(start: Dictionary) -> void:
+	_start = start
+	_moves.clear()
+	_desynced_at = 0
+	began.emit(_start.duplicate(true))
+	if MpKit.is_server():
+		MpKit.broadcast_custom(channel, {"k": "begin", "start": _start}, true)
 
 
 func _start_over(start: Dictionary) -> void:

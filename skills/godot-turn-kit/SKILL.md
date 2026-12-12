@@ -4,7 +4,9 @@ description: >-
   Turnos para un juego Godot 4 con el addon TurnKit: de quién es el turno, cuántas
   acciones le quedan, fases dentro del turno (robar, jugar, descartar), tiempo por
   turno, rondas, ciclos (eras, años), el fin de la partida, un jugador inicial que
-  rota, un orden de ronda propio (iniciativa) y asientos que se saltean. Un
+  rota, un orden de ronda propio (iniciativa), asientos que se saltean y
+  asientos que comparten un turno y pasan cada uno (el grupo contra el dungeon
+  master). Un
   TurnCycle en datos puros que las reglas usan directo y un TurnClock en la
   escena con un TurnSeat por jugador. Usar cuando el usuario quiere turnos,
   rondas, fases de turno, un límite de tiempo por turno, iniciativa, estrategia
@@ -32,6 +34,7 @@ Habilitá el plugin **TurnKit** (tipos `TurnClock` y `TurnSeat` en Create Node).
 - **Todo lo nuevo es opcional.** Fases, tiempo, jugador inicial que rota y orden propio vienen apagados. No los prendas si el juego no los pide.
 - **Fases del turno.** `phases` en el inspector; `next_phase()` pasa a la siguiente y en la última cierra el turno. `end_turn()` cierra desde cualquier fase. Las acciones son del turno, no de la fase.
 - **El tiempo entra por `tick(delta)`.** El núcleo no lee el reloj: el `TurnClock` hace `tick` cada cuadro (`advance_time`), nunca en el editor. En un juego en red, los clientes apagan `advance_time` y el servidor manda `to_dict()`.
+- **Turnos compartidos.** El mismo número de `shared_turn` en varios `TurnSeat` (o `set_shared_turns([[0, 1, 2]])` en las reglas): juegan un turno juntos, cada uno con sus acciones (`spend_action(n, seat)`), y el turno se cierra cuando el último llama a `pass_turn(seat)`. Preguntá `is_playing(seat)` antes de que un asiento mueva. `end_turn()` lo sigue cerrando para todos.
 - **Iniciativa.** En `round_ended`, `set_round_order([...])` con el orden que calculan las reglas: vale para la ronda que está por empezar.
 - **Señales en pasado, en orden fijo.** Al cerrar un turno: `phase_ended` → `turn_ended` → `round_ended` / `cycle_ended` / `finished` → `turn_started` → `phase_started`. El tiempo agotado: `turn_timed_out` y recién después se cierra el turno.
 - **Un bot que pasa solo** cierra su turno con `end_turn.call_deferred()`.
@@ -64,9 +67,10 @@ Arrancá desde `addons/turn_kit/examples/minimal/minimal.tscn`: tres asientos, f
 ## API esencial
 
 - `TurnCycle.new(seats, actions_per_turn := 1, rounds_per_cycle := 0, cycles := 0)`; `phases`, `turn_seconds`, `timeout_ends_turn`, `first_seat`, `first_seat_rotates`.
-- `start()`, `spend_action(n)`, `next_phase()`, `end_turn()`, `tick(delta)`, `set_round_order(order)`, `set_seat_active(seat, active)`.
+- `start()`, `spend_action(n, seat := -1)`, `pass_turn(seat)`, `next_phase()`, `end_turn()`, `tick(delta)`, `set_round_order(order)`, `set_seat_active(seat, active)`, `set_shared_turns(groups)`.
+- Turno compartido: `turn_seats()`, `is_playing(seat)`, `has_passed(seat)`, `actions_left_of(seat)`.
 - Estado: `current_seat`, `actions_left`, `current_phase`, `time_left`, `round_number`, `cycle_number`, `round_first_seat`, `is_finished`.
-- Señales: `turn_started`, `phase_started`, `phase_ended`, `action_spent`, `turn_timed_out`, `turn_ended`, `round_ended`, `cycle_ended`, `finished`.
+- Señales: `turn_started`, `phase_started`, `phase_ended`, `action_spent`, `seat_passed`, `turn_timed_out`, `turn_ended`, `round_ended`, `cycle_ended`, `finished`.
 - `TurnClock`: lo mismo con el inspector (grupos Turn, Round, Phases, Time), `use_cycle(cycle)`, `use_own_cycle()`, `rebuilt`.
 
 ## Listo cuando

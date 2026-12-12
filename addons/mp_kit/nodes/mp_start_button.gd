@@ -7,7 +7,7 @@ extends Button
 ## match on its own PC (private or online, MpLocalServer: the server checks it). Hidden everywhere else (another client, a dedicated, solo, a running match).
 ## Not: who may sit or when the match starts by itself (MpMatchGate: start_seats, load_timeout_s, start_on_timeout).
 
-## `%d` / `%d`: clients loaded / clients the match waits for.
+## `%d` / `%d`: clients loaded / clients the match waits for. Your translations translate it (this text is the key).
 @export var text_format: String = "Start now (%d/%d)"
 
 const CHECK_S := 0.25
@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	var gate := MpKit.gate
 	visible = gate != null and gate.can_start_now()
 	if visible:
-		text = text_format % [gate.loaded_count(), gate.expected_count()]
+		text = atr(text_format) % [gate.loaded_count(), gate.expected_count()]
 
 
 func _start() -> void:

@@ -1,11 +1,12 @@
 ---
-description: "Tableros de hexágonos o de cuadrados (addon GridKit): la grilla como datos, el mapa guardado como un GridLayout que se pinta en la vista 3D del editor, una escena por casilla con clic y hover, y cursores que marcan casillas."
+description: "Tableros de hexágonos o de cuadrados (addon GridKit): la grilla como datos, el mapa guardado como un GridLayout que se pinta en la vista 3D del editor, una escena por casilla con clic y hover, cursores que marcan casillas o un camino, y paredes alrededor del tablero."
 ---
 
 Agregá un **tablero de hexágonos o de cuadrados** en el **proyecto Godot del juego** con el addon GridKit:
 - un `GridBoard` con la forma del tablero (hexágonos o cuadrados, tamaño o radio) o con un `GridLayout` guardado;
 - un `GridView3D` hijo con una escena por casilla (`tiles`);
-- un `GridCursor` por cada cosa que se marca (movimientos válidos, selección, hover);
+- un `GridCursor` por cada cosa que se marca (movimientos válidos, selección, hover), y un `GridPathCursor` si el juego muestra una ruta;
+- si el tablero tiene paredes o un cerco alrededor, un `GridOutline` con esa escena;
 - si el juego tiene niebla de guerra, un `GridFog` hijo del `GridView3D` (y un `CellFog` en las reglas);
 - la grilla del juego (`CellGrid`) para las reglas, si el juego tiene reglas sobre las casillas.
 
@@ -49,7 +50,7 @@ Mostrá el árbol de archivos antes de tocar el juego (`[+]` nuevo, `[~]` cambia
 [~] game/rules.gd                        # usa un CellGrid: find_path con el costo del terreno
 ```
 
-Arrancá desde `addons/grid_kit/examples/minimal_3d` (hexágonos, mapa en un `GridLayout`) o `squares_3d` (cuadrados, rango y camino).
+Arrancá desde `addons/grid_kit/examples/minimal_3d` (hexágonos, mapa en un `GridLayout`) o `squares_3d` (cuadrados, rango, un camino con flechas y paredes).
 
 ## 3. Implementar
 
@@ -58,7 +59,8 @@ Seguí [godot-grid-kit](../skills/godot-grid-kit/SKILL.md) y `addons/grid_kit/RE
 - El `GridBoard` con su forma o con `layout`; el `GridView3D` con `tiles`, `default_tile` y `value_key`.
 - Las losetas son escenas con un `Node3D` de raíz; `cell_size` es el ancho de lado a lado (hexágonos) o el lado (cuadrados).
 - Las reglas usan un `CellGrid` (`board.grid`, o el del estado de la partida con `board.use_grid`), no los nodos: `neighbors`, `distance`, `cells_in_range`, `find_path(from, to, cost)`, `flood`.
-- Un `GridCursor` por significado, con `highlight(cells)` y `clear()`.
+- Un `GridCursor` por significado, con `highlight(cells)` y `clear()`. Una ruta: `GridPathCursor.show_path(board.find_path(from, to))`.
+- Paredes alrededor del tablero: un `GridOutline` hijo del `GridView3D` con la escena de pared en `tile` (`rings` para más grosor); girá las piezas en `tile_created` si hace falta.
 - Si hay niebla: el estado guarda un `CellFog` y lo recalcula después de cada orden con `see(seat, grid.cells_near(own_cells, radius))` (o `cells_visible_from` si el terreno tapa la vista); la escena pone un `GridFog` hijo del `GridView3D` con `use_fog(state.fog)` y `shown_observer` en el asiento de esta máquina. Las piezas del juego y los clics sobre casillas ocultas se filtran con `fog.sees(seat, cell)`. En red, cada cliente recibe solo `fog.observer_to_dict(seat)`.
 - Si las casillas tienen alturas: `height_key` (por ejemplo `height`) y `height_scale` en el `GridBoard`; todo lo que va sobre el tablero se ubica con `board.cell_to_position(cell)`, que ya trae la altura. Las losetas, macizas hacia abajo.
 - Decile a la persona cómo pintar: seleccionar el `GridBoard` muestra la barra **GridKit** (una loseta, **Erase**, **Add cells**, **Remove cells**, y **Raise**, **Lower** y **Set height** para las alturas); un trazo se deshace con Ctrl+Z; lo pintado queda en el `layout`.
