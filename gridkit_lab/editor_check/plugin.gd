@@ -75,7 +75,13 @@ func _prepare() -> void:
 	second.owner = root
 	second.layout = other
 	_save_scene(root, TMP + "/with_layout.tscn")
-	_save_scene(_make_level(null), TMP + "/no_layout.tscn")
+	var walled := _make_level(null)
+	var outline := GridOutline.new()
+	outline.name = "Walls"
+	walled.get_node(^"Board/View").add_child(outline)
+	outline.owner = walled
+	outline.tile = WATER
+	_save_scene(walled, TMP + "/no_layout.tscn")
 	_save_scene(_make_level(null), TMP + "/heights.tscn")
 
 
@@ -193,8 +199,12 @@ func _check_scene_without_layout() -> void:
 	var root := await _open(TMP + "/no_layout.tscn")
 	var board := root.get_node(^"Board") as GridBoard
 	var view := root.get_node(^"Board/View") as GridView3D
+	var outline := root.get_node(^"Board/View/Walls") as GridOutline
 	_select(board)
 	await _frames(10)
+	_check(
+		"n: the outline is drawn in the editor", outline.cells() == board.outline(1) and not outline.cells().is_empty()
+	)
 	var bar := _bar()
 	var hit := _point(board, view, true)
 	if hit.is_empty():
@@ -211,6 +221,11 @@ func _check_scene_without_layout() -> void:
 	_check(
 		"f: the scene on disk has the painted value",
 		FileAccess.get_file_as_string(TMP + "/no_layout.tscn").contains("water")
+	)
+	var saved := FileAccess.get_file_as_string(TMP + "/no_layout.tscn")
+	_check(
+		"n: its tiles are not saved in the scene",
+		saved.contains("Walls") and not saved.contains('parent="Board/View/Walls"')
 	)
 	await _editor_undo()
 	await _frames(2)
@@ -238,16 +253,67 @@ func _check_scene_without_layout() -> void:
 		_check("h: a point beside the board", false)
 		return
 	var new_cell: Vector2i = outside["cell"]
+	var walls_before := outline.cells()
 	await _paint_stroke(bar, "Add cells", outside["at"])
 	_check("h: Add cells added a cell", board.has_cell(new_cell))
+	await _frames(2)
+	_check(
+		"n: the outline follows the new cell",
+		outline.tile_at(new_cell) == null and outline.cells() == board.outline(1) and outline.cells() != walls_before
+	)
 	await _editor_undo()
 	await _frames(2)
 	_check("h: undo took it out", not board.has_cell(new_cell))
+	_check("n: and undo puts the outline back as it was", outline.cells() == walls_before)
 	await _paint_stroke(bar, "Remove cells", hit["at"])
 	_check("h: Remove cells removed a cell", not board.has_cell(cell))
 	await _editor_undo()
 	await _frames(2)
 	_check("h: undo put it back", board.has_cell(cell))
+	await _check_outline_copy(outline)
+
+
+# Ctrl+D on the outline in the Scene dock: the copy draws the outline once, saves none of it, and undo takes it away.
+func _check_outline_copy(outline: GridOutline) -> void:
+	var docks := EditorInterface.get_base_control().find_children("*", "SceneTreeDock", true, false)
+	var trees: Array[Node] = docks[0].find_children("*", "Tree", true, false) if not docks.is_empty() else []
+	if trees.is_empty():
+		_check("n: the Scene dock to copy the outline in", false)
+		return
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(outline)
+	await _frames(2)
+	(trees[0] as Control).grab_focus()
+	var key := InputEventKey.new()
+	key.keycode = KEY_D
+	key.command_or_control_autoremap = true
+	key.pressed = true
+	await _send(key)
+	var up := key.duplicate() as InputEventKey
+	up.pressed = false
+	await _send(up)
+	await _frames(10)
+	var copies := outline.get_parent().get_children().filter(
+		func(node: Node) -> bool: return node is GridOutline and node != outline
+	)
+	if copies.is_empty():
+		_check("n: Ctrl+D copied the outline", false)
+		return
+	var copy := copies[0] as GridOutline
+	_check(
+		"n: the copy draws the outline once",
+		copy.cells() == outline.cells() and copy.get_child_count() == copy.cells().size()
+	)
+	_save_edited_scene()
+	await _frames(10)
+	var saved := FileAccess.get_file_as_string(TMP + "/no_layout.tscn")
+	_check(
+		"n: and saves none of its tiles",
+		saved.contains('name="%s"' % copy.name) and not saved.contains('parent="Board/View/%s"' % copy.name)
+	)
+	await _editor_undo()
+	await _frames(2)
+	_check("n: undo takes the copy away", not is_instance_valid(copy) or not copy.is_inside_tree())
 
 
 # The height brushes on a board with no layout and no height key: the stroke, its undo, picking a raised cell by its

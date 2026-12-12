@@ -1,5 +1,15 @@
 # GridKit changes
 
+## 0.9.0
+
+Paths and walls.
+
+- **`GridPathCursor`** (child of a `GridView3D`): `show_path(cells)` shows a path in order, as `find_path` returns it: a step on each cell turned toward the next one, and an end on the last. By default a flat arrow and a flat cell in `color`; `step` and `end` take your scenes, and `mark_created(index, cell, mark)` hands you each mark. It follows the board and its heights. A game asked for it.
+- **`GridOutline`** (child of a `GridView3D`): draws `tile` on every cell of `board.outline(rings)`: walls around a room, a fence, a coast. It follows the board in the editor too (paint a cell and the walls move), keeps the tiles that stay, and does not save them in the scene. `tile_created(cell, tile)` lets you turn each piece. A game asked for it.
+- **Example:** `squares_3d` shows the route with arrows and has walls around the board; the camera moved back to show them.
+
+What to update: nothing.
+
 ## 0.8.0
 
 Fog of war per player.

@@ -48,17 +48,20 @@ func test_squares_3d_runs() -> void:
 	var board := scene.get_node(^"Board") as GridBoard
 	var view := scene.get_node(^"Board/View") as GridView3D
 	var reach := scene.get_node(^"Board/View/Reach") as GridCursor
-	var route := scene.get_node(^"Board/View/Route") as GridCursor
+	var route := scene.get_node(^"Board/View/Route") as GridPathCursor
+	var walls := scene.get_node(^"Board/View/Walls") as GridOutline
 	var camera := scene.get_node(^"Camera") as Camera3D
 	check(board.grid is SquareGrid and board.cells().size() == 64, "an 8 x 8 board of squares")
 	check(view.tile_at(Vector2i(0, 0)).scene_file_path.ends_with("light.tscn"), "a light tile at (0, 0)")
 	check(view.tile_at(Vector2i(1, 0)).scene_file_path.ends_with("dark.tscn"), "a dark tile next to it")
+	check(walls.cells().size() == 36 and walls.tile_at(Vector2i(-1, -1)) != null, "a wall around the 8 x 8 board")
 	_click(view, camera.unproject_position(board.cell_to_position(Vector2i(3, 3))))
 	check(reach.highlighted().size() == 13, "a click lights the cells within 2 steps: %d" % reach.highlighted().size())
-	check(route.highlighted().is_empty(), "no path with only one click")
+	check(route.path().is_empty(), "no path with only one click")
 	_click(view, camera.unproject_position(board.cell_to_position(Vector2i(6, 5))))
-	check(route.highlighted().size() == 6, "the second click draws the path: %d cells" % route.highlighted().size())
-	check(route.highlighted().has(Vector2i(3, 3)) and route.highlighted().has(Vector2i(6, 5)), "from the first click")
+	var path := route.path()
+	check(path.size() == 6 and route.get_child_count() == 6, "the second click draws the path: %d cells" % path.size())
+	check(path.front() == Vector2i(3, 3) and path.back() == Vector2i(6, 5), "from the first click to this one")
 	scene.queue_free()
 	await tree.process_frame
 

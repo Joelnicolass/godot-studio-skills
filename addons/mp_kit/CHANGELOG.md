@@ -2,6 +2,16 @@
 
 Versions before 0.19.0 are in the kit repo's git history (the "MpKit 0.x.y: …" commits).
 
+## 0.30.0
+
+- **`MpOrders.publish(name, args)`:** the server adds what no seat sent (the dice it threw, what a monster did, the result of a move). No judge: every peer gets it in order as `applied(seq, 0, name, args)` (slot 0 is the server), it stays in the history for a peer that loads late or comes back, and `state_hash` checks it like any move. A game asked for it.
+- **`MpOrders.server_only`:** on, only the server adds to it (`publish`, `submit_as`): a log of facts apart from the seats' moves. A seat's `submit`, the host's too, comes back as `rejected` with `MpOrders.SERVER_ONLY` and never reaches the judge.
+- **What is asked while a move is being applied waits for it:** `publish`, `submit_as` and `begin` called from your `applied` handler or your judge run once that move went out to every peer, in the order they were asked. Before, a `submit_as` from `applied` went out before the move that caused it, and a client asked for every move again. A handler that always asks for another stops after `MpOrders.CHAIN_MAX` (1000) in a row, with an error.
+- **The HUD's texts translate:** `MpStartButton`, `MpWaitingLabel` and `MpInviteLabel` pass their `text_format` through your translations (`atr`), and `MpWorld` writes "Leave" in the button's Text, where you can change it in the inspector (Godot translates it like any Button's).
+- **Example:** `turns_2d` publishes the end of each game from its own `applied` and keeps the score with it; the score travels with the next game's `begin`. `mpkit_lab/run/turns.sh` checks that the end comes right after the last move on the client, with no resync.
+
+What to update: nothing in your project. If you published facts with a second `MpOrders` and a judge that only took them while a flag of yours was on, use `publish` on an `MpOrders` with `server_only`. An `MpWorld` already in your scenes keeps its Leave button with empty Text ("Leave" at run time): write your text there if you want another. `MpKit.VERSION` moves to 0.30.0, so server and clients must run the same build.
+
 ## 0.29.0
 
 - **A client that sends too fast loses nothing:** past `custom_limit` (30 a second, 60 at once), `send_custom` keeps its messages on the client and sends them in order as soon as it may. Before, the server dropped them without a word, and with `MpOrders` a dropped move left the client waiting for ever (neither `applied` nor `rejected`). Albores found it with bots on clients.

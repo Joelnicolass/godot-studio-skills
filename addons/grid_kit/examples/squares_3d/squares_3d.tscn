@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://addons/grid_kit/examples/squares_3d/squares_3d.gd" id="1_main"]
 [ext_resource type="Script" path="res://addons/grid_kit/nodes/grid_board.gd" id="2_board"]
@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://addons/grid_kit/nodes/grid_cursor.gd" id="4_cursor"]
 [ext_resource type="PackedScene" path="res://addons/grid_kit/examples/squares_3d/tiles/light.tscn" id="5_light"]
 [ext_resource type="PackedScene" path="res://addons/grid_kit/examples/squares_3d/tiles/dark.tscn" id="6_dark"]
+[ext_resource type="Script" path="res://addons/grid_kit/nodes/grid_path_cursor.gd" id="7_path"]
+[ext_resource type="Script" path="res://addons/grid_kit/nodes/grid_outline.gd" id="8_outline"]
+[ext_resource type="PackedScene" path="res://addons/grid_kit/examples/squares_3d/tiles/wall.tscn" id="9_wall"]
 
 [node name="Squares3D" type="Node3D" node_paths=PackedStringArray("board", "view", "reach", "route")]
 script = ExtResource("1_main")
@@ -15,7 +18,7 @@ reach = NodePath("Board/View/Reach")
 route = NodePath("Board/View/Route")
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 3.5, 8.5, 11)
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 3.5, 9.5, 12.5)
 current = true
 fov = 50.0
 
@@ -42,6 +45,10 @@ color = Color(1, 1, 1, 0.35)
 lift = 0.03
 
 [node name="Route" type="Node3D" parent="Board/View"]
-script = ExtResource("4_cursor")
-color = Color(1, 0.89, 0.48, 0.7)
+script = ExtResource("7_path")
+color = Color(1, 0.89, 0.48, 0.85)
 lift = 0.05
+
+[node name="Walls" type="Node3D" parent="Board/View"]
+script = ExtResource("8_outline")
+tile = ExtResource("9_wall")

@@ -1,11 +1,12 @@
 ---
-description: "Boards of hexagons or squares (GridKit addon): the grid as data, the saved map as a GridLayout painted in the editor's 3D view, one scene per cell with click and hover, and cursors that mark cells."
+description: "Boards of hexagons or squares (GridKit addon): the grid as data, the saved map as a GridLayout painted in the editor's 3D view, one scene per cell with click and hover, cursors that mark cells or a path, and walls around the board."
 ---
 
 Add a **board of hexagons or squares** to the **game's Godot project** with the GridKit addon:
 - a `GridBoard` with the board's shape (hexagons or squares, size or radius) or with a saved `GridLayout`;
 - a `GridView3D` child with one scene per cell (`tiles`);
-- a `GridCursor` for each thing that gets marked (valid moves, selection, hover);
+- a `GridCursor` for each thing that gets marked (valid moves, selection, hover), and a `GridPathCursor` if the game shows a route;
+- if the board has walls or a fence around it, a `GridOutline` with that scene;
 - if the game has fog of war, a `GridFog` child of the `GridView3D` (and a `CellFog` in the rules);
 - the game's grid (`CellGrid`) for the rules, if the game has rules about cells.
 
@@ -49,7 +50,7 @@ Show the file tree before touching the game (`[+]` new, `[~]` changed, `[-]` del
 [~] game/rules.gd                        # uses a CellGrid: find_path with the terrain's cost
 ```
 
-Start from `addons/grid_kit/examples/minimal_3d` (hexagons, map in a `GridLayout`) or `squares_3d` (squares, range and path).
+Start from `addons/grid_kit/examples/minimal_3d` (hexagons, map in a `GridLayout`) or `squares_3d` (squares, range, a path with arrows and walls).
 
 ## 3. Implement
 
@@ -58,7 +59,8 @@ Follow [godot-grid-kit](../skills/godot-grid-kit/SKILL.md) and `addons/grid_kit/
 - The `GridBoard` with its shape or with `layout`; the `GridView3D` with `tiles`, `default_tile` and `value_key`.
 - Tiles are scenes with a `Node3D` root; `cell_size` is the width, side to side (hexagons), or the side (squares).
 - Rules use a `CellGrid` (`board.grid`, or the match state's with `board.use_grid`), not the nodes: `neighbors`, `distance`, `cells_in_range`, `find_path(from, to, cost)`, `flood`.
-- One `GridCursor` per meaning, with `highlight(cells)` and `clear()`.
+- One `GridCursor` per meaning, with `highlight(cells)` and `clear()`. A route: `GridPathCursor.show_path(board.find_path(from, to))`.
+- Walls around the board: a `GridOutline` child of the `GridView3D` with the wall scene in `tile` (`rings` for thicker); turn pieces in `tile_created` if they need it.
 - If there is fog: the state keeps a `CellFog` and works it out again after every order with `see(seat, grid.cells_near(own_cells, radius))` (or `cells_visible_from` when the terrain blocks the view); the scene puts a `GridFog` child of the `GridView3D` with `use_fog(state.fog)` and `shown_observer` on this machine's seat. The game's pieces and clicks on hidden cells are filtered with `fog.sees(seat, cell)`. On the network, each client gets only `fog.observer_to_dict(seat)`.
 - If the cells have heights: `height_key` (for example `height`) and `height_scale` on the `GridBoard`; everything that stands on the board is placed with `board.cell_to_position(cell)`, which already carries the height. Tiles are solid downward.
 - Tell the person how to paint: selecting the `GridBoard` shows the **GridKit** bar (a tile, **Erase**, **Add cells**, **Remove cells**, and **Raise**, **Lower** and **Set height** for heights); a stroke undoes with Ctrl+Z; what is painted is stored in the `layout`.

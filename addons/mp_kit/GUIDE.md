@@ -1143,7 +1143,7 @@ func _ready() -> void:
 	orders.applied.connect(_on_applied)
 	orders.rejected.connect(_on_rejected)      # only on the machine of the seat that sent it
 	if MpKit.is_authority():
-		orders.begin({"first": randi_range(1, 2)})
+		orders.begin({"first": randi_range(1, 2), "score": score})
 
 
 func play(cell: int) -> void:                  # a click on this screen
@@ -1156,15 +1156,26 @@ func _judge(slot: int, move: StringName, args: Array) -> String:
 
 func _on_began(start: Dictionary) -> void:
 	rules.reset(start["first"])
+	score = start["score"].duplicate()          # a peer that comes back starts from the same score
 
 
-func _on_applied(_seq: int, slot: int, _move: StringName, args: Array) -> void:
-	rules.place(slot, args[0])
+func _on_applied(_seq: int, slot: int, move: StringName, args: Array) -> void:
+	match move:
+		&"place":                               # a seat's move
+			rules.place(slot, args[0])
+			if rules.winner != 0 and MpKit.is_authority():
+				orders.publish(&"over", [rules.winner])  # the server's fact: goes out right after this move
+		&"over":                                # slot 0: the server published it
+			if int(args[0]) > 0:                # 0 or less: a draw
+				score[args[0]] += 1
 ```
 
 - **A peer that loads late, comes back or drifted apart** gets `began(start)` and every move again. Meanwhile `is_replaying()` is true: skip sounds and animations. When it has them all it gets **`caught_up(seq)`** (`seq` is `last_seq()`, 0 with no move yet) and `is_replaying()` is false again: a good moment to show the board or let a bot of that machine move. A client gets it every time it loads; the server and solo never wait for one.
 - **Every `submit` ends in `applied` or `rejected`.** Besides your judge's reasons, `rejected` brings the ones of the tunnel, for a move that never reached the judge: `MpKit.CUSTOM_RATE_LIMITED`, `CUSTOM_TOO_BIG`, `CUSTOM_NO_SEAT` ([7.11](#711-the-tunnel-the-matchs-messages-with-no-node)). A bot on a client can send its moves as fast as it wants: the kit spaces them out.
 - **Solo and on the host** `submit` runs at once, with the same signals. A bot or a timer that ends a turn moves from the server with `submit_as(slot, name, args)`.
+- **What no seat sends, the server publishes:** `orders.publish(&"rolled", [6, 2])` (the dice the server threw, what a monster did, the result of a move). No judge: every peer gets it as `applied(seq, 0, name, args)`, slot 0 being the server, and it stays in the history like any move. The turns_2d example publishes the end of each game and keeps the score with it.
+- **Asked while a move is being applied** (in your `applied` handler or your judge), `publish`, `submit_as` and `begin` wait for that move to go out and then run in the order they were asked: publishing the consequences of a move right from its `applied` is safe. Check the move's name first: a handler that publishes for every move also publishes for its own fact, and stops with an error after `MpOrders.CHAIN_MAX` (1000) in a row.
+- **A log of facts only:** a second `MpOrders` (on its own `channel`) with **`server_only`** on takes only `publish` and `submit_as`; a seat's `submit` comes back as `rejected` with `MpOrders.SERVER_ONLY` and never reaches the judge. Good for what the server resolves and every screen plays back (events, a combat log), apart from the seats' orders.
 - **`state_hash`**: the server sends its hash with each move and every peer compares its own. If it differs, it emits `desynced(seq)`, and `resync()` asks for every move again.
 - **`moves()`** are every move since `begin`, to save the match or replay it.
 - **It uses the tunnel** on the `mp_orders` channel: if your game lists `custom_channels`, add it. The arguments are plain types (numbers, text, arrays, dictionaries, vectors), never an `Object` or a `Resource`.
