@@ -79,7 +79,7 @@ Select the PostStack and press **Fire a kick** in the inspector: the kick plays 
 - **Stencil.** With `shade_skip_stencil` at a value (1 to 255), the shade pass skips the pixels whose stencil holds it: the game marks what it wants left out (grass whose shader shades itself, a character's face) with that value, in a `StandardMaterial3D` (`stencil_mode` Custom, flags Write, compare Always, the value as reference) or a shader (`stencil_mode write, compare_always, 128;`). The stack builds a copy of the shade shader with the test (`stencil_mode read, compare_not_equal, N;` in place of the line `//postkit:stencil`), once per value. Checked in every renderer and in WebGL 2.
 - **The camera.** `camera` places the sun, the vanishing point and `fire()`'s point on the screen; empty, the viewport's camera. In the editor, the 3D view's camera. The passes go into that camera's world (a camera in a SubViewport with a world of its own too, or one set at runtime), and their box moves with the camera, so they draw however far from the origin. `layers` are the visual layers the passes are drawn on: another camera of the same world (a minimap, a mirror) whose cull mask leaves them out gets no post-process, and neither does a ReflectionProbe near the camera.
 - **Compatibility's colour.** Compatibility tonemaps and encodes what a spatial shader writes, and its screen copy has already been through that. Each frame the stack reads the camera's `Environment` (else the world's, else its fallback): the tonemapper, its white and contrast, the exposure, and whether glow, SSAO, adjustments, a canvas background or a 3D scale move the tonemapper after the scene. The pass undoes it, adds its light in linear and solves what to write back. Checked in the lab: with every tonemapper, glow, adjustments, a 3D scale, HDR 2D and MSAA, the pass writes back the same pixel as an SDR screen shows it (`checks/display_check.tscn`: 0 or 1 / 255, with a window and in WebGL 2), and the god rays add the same light as in Forward+ (`checks/light_check.tscn`). Forward+ and Mobile keep the screen in linear light, and the pass writes linear light.
-- **Glare** streaks the pixels over `glare_threshold` (linear, before tone mapping) where the screen keeps any light: Forward+, HDR 2D, and Compatibility when glow moves the tonemapper after the scene. Where the screen caps the light (Compatibility's tonemapped screen, its screen when only SSAO, adjustments, a canvas background or a 3D scale move the tonemapper after the scene, and Mobile, which keeps light up to 2 unless HDR 2D is on), it streaks the pixels whose weakest channel is over `glare_threshold_display` of the cap: white light, not a sunlit wall. The stack tells the pass which, each frame.
+- **Glare** streaks the pixels over `glare_threshold` (linear, before tone mapping) where the screen keeps any light: Forward+, HDR 2D, and Compatibility when glow moves the tonemapper after the scene. Where the screen caps the light (Compatibility's tonemapped screen, its screen when only SSAO, adjustments, a canvas background or a 3D scale move the tonemapper after the scene, and Mobile, which keeps light up to 2 unless HDR 2D is on), it streaks the pixels whose weakest channel is over `glare_threshold_display` of the cap: white light, not a sunlit wall. The stack tells the pass which, each frame. Each tap of a streak is moved per pixel along the arm and across it, so the copies of a light grow wider and softer the farther they are from it (`glare_blur`), the streak is one piece and not a row of copies, and it fades to nothing at its end. `glare_taps` sets how many taps an arm takes: more, a smoother streak at a higher cost.
 
 ## The numbers (the look)
 
@@ -93,6 +93,8 @@ Select the PostStack and press **Fire a kick** in the inspector: the kick plays 
 | Glare | `glare_threshold`, `glare_threshold_display` | 1.9, 0.96 | How bright a pixel must be to streak (above) |
 | | `glare_strength`, `glare_length_px`, `glare_vertical_ratio` | 0.5, 64, 0.3 | How strong and long the streaks are, and the short vertical arm |
 | | `glare_tint` | warm white | Their colour |
+| | `glare_blur` | 0.25 | How much a copy of the light spreads across the streak, as a share of its distance from the light (0: copies as sharp and as tall as the light) |
+| | `glare_taps` | 8 | Taps on each side of the horizontal arm (the vertical one takes fewer): more, a smoother streak; a long one from a small light wants 12 to 16 |
 | Shockwaves | `ring_width_ratio`, `ring_min_width` | 0.35, 0.03 | How wide a ring is |
 | | `ring_chroma` | 0.45 | How far the colours split inside a ring |
 | God rays | `rays_strength`, `rays_length`, `rays_decay`, `rays_reach` | 0.8, 0.5, 0.95, 0.7 | How bright and long the shafts are, and how far from the sun the sky counts |
@@ -118,18 +120,22 @@ A kick (`PostKick`): `ring_radius` (screen heights), `ring_bend`, `ring_s`, `rin
 
 ## What each effect costs
 
-What an effect reads per pixel, where it runs: depth of field 8 colour and 8 depth taps (where it blurs), speed blur 8 colour taps (at speed), glare up to 20 colour taps, shockwaves 3 (while a kick plays), god rays 16 depth taps, lens none. The main pass itself reads the screen four times and its depth once. In Compatibility, every pixel it changes also goes through the tonemapper and back. The shade pass reads the depth once (and the screen where it shades), plus 6 depth taps for ambient occlusion, 4 for a sharper normal where it shades with a sun, and one per step for contact shadows (`contact_steps`, within `contact_max_distance_m`). In Forward+ and Mobile it is lit: every pixel reads the sun's shadow (as a lit material does) and goes through the scene's other lights.
+What an effect reads per pixel, where it runs: depth of field 8 colour and 8 depth taps (where it blurs), speed blur 8 colour taps (at speed), glare 2 colour taps per `glare_taps` on the horizontal arm and fewer on the vertical one (26 at the look's 8), shockwaves 3 (while a kick plays), god rays 16 depth taps, lens none. The main pass itself reads the screen four times and its depth once. In Compatibility, every pixel it changes also goes through the tonemapper and back. The shade pass reads the depth once (and the screen where it shades), plus 6 depth taps for ambient occlusion, 4 for a sharper normal where it shades with a sun, and one per step for contact shadows (`contact_steps`, within `contact_max_distance_m`). In Forward+ and Mobile it is lit: every pixel reads the sun's shadow (as a lit material does) and goes through the scene's other lights.
 
-Measured on an Apple M4 at 1600 × 900, the example's view, over the main pass with only the lens (`probe/cost.gd`, Vulkan for the GPU times):
+Measured on an Apple M4 at 1600 × 900, the example's view, over the main pass with only the lens (`probe/cost.gd`, Vulkan for the GPU times). One run: a row can move by 0.3 ms from one run to the next, so compare rows of the same run, not of different tables. Not measured in Compatibility nor on a phone (no GPU times there):
 
 | | Forward+ | Mobile |
 |---|---|---|
-| Contact shadows, 8 steps | +0.75 ms | +0.46 ms |
-| Contact shadows, 6 steps | +0.70 ms | +0.45 ms |
-| Contact shadows unlit (as Compatibility draws them) | +0.42 ms | +0.32 ms |
-| Ambient occlusion | +0.73 ms | +0.45 ms |
-| Ambient occlusion and contact shadows | +1.11 ms | +0.69 ms |
-| Everything (`high`) | +2.6 ms | +1.6 ms |
+| Contact shadows, 8 steps | +0.63 ms | +0.47 ms |
+| Contact shadows, 6 steps | +0.66 ms | +0.43 ms |
+| Contact shadows unlit (as Compatibility draws them) | +0.25 ms | +0.29 ms |
+| Ambient occlusion | +0.57 ms | +0.45 ms |
+| Ambient occlusion and contact shadows | +0.84 ms | +0.66 ms |
+| Glare, 5 taps | +0.52 ms | +0.45 ms |
+| Glare, 8 taps (the look's) | +0.81 ms | +0.65 ms |
+| Glare, 12 taps | +1.19 ms | +0.86 ms |
+| Glare, 16 taps | +1.48 ms | +1.11 ms |
+| Everything (`high`) | +2.4 ms | +1.9 ms |
 
 | Preset | Runs |
 |---|---|
@@ -194,6 +200,7 @@ The cost grows with the pixels: on a phone or a big screen, lower `scaling_3d_sc
 | A hit on the HUD | `fire_on_screen(pixel, 1.0, HIT)` |
 | Shafts from the sun | `sun` = the DirectionalLight3D; `rays_scale` from a day cycle |
 | Stronger glare, a softer vignette | The look's numbers (a copy of the look per level) |
+| Softer glare streaks, or sharper ones | A higher `glare_blur` (and `glare_taps` for a long streak), or 0 |
 | A look value from the game (a day cycle, a settings menu) | `set_look_value(&"glare_strength", 0.8)` |
 | One level with no god rays | Its own preset, or `set_effect(PostStack.Effect.GOD_RAYS, false)` |
 | Things that sit on the ground, not float | `sun` set and contact shadows on (medium or high) |
@@ -214,6 +221,7 @@ The cost grows with the pixels: on a phone or a big screen, lower `scaling_3d_sc
 - **Compatibility and a sun with shadows.** Compatibility adds a light with shadows in a pass of its own, in sRGB: where there is ambient light too, the ground is brighter than in Forward+ (measured in 4.7: twice as bright, with a low sun and a blue sky's ambient). Godot's docs say to lower the light's energy there. The shade pass follows it.
 - **Contact shadows without TAA** show the steps' per-pixel jitter at their soft end; TAA or FSR 2 smooth it.
 - **Glare needs light over the threshold.** An emissive material (`emission_energy_multiplier` over 2) or the sun's disk in the sky. An unshaded material has no emission.
+- **A small light with a long streak is grainy** at the look's 8 taps (a streak more than about ten times as long as the light is wide, as a spark's): raise `glare_taps` to 12 or 16, or shorten the streak. Each tap costs about as much as the next (see the costs). TAA or FSR 2 smooth the grain too.
 - **Mobile without HDR 2D** keeps light only up to 2, and Compatibility with a 3D scale (or SSAO or adjustments) and no glow keeps it only up to 1: glare uses `glare_threshold_display` there.
 - **The first frame** draws both passes with every switch they have on (the shade pass lit when the stack has a sun, in Forward+ and Mobile); a game that warms its shaders behind a loading screen should have the stack in the scene then, with its `sun`.
 - **A dedicated server** draws nothing: the stack does nothing without a display.

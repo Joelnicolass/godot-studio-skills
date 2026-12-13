@@ -265,7 +265,7 @@ dicekit_lab/                   # DiceKit tests and example, no game
 gesturekit_lab/                # GestureKit tests and example, no game
 warmupkit_lab/                 # WarmupKit tests, example and hitch probe, no game
 jigglekit_lab/                 # JiggleKit tests, example, editor check and screenshot probe, no game
-postkit_lab/                   # PostKit tests, example, editor check, colour, light and contact checks, screenshot and cost probes, no game
+postkit_lab/                   # PostKit tests, example, editor check, colour, light, contact and glare checks, screenshot and cost probes, no game
 skykit_lab/                    # SkyKit tests, examples, editor check, recipe generators and screenshot probes, no game
 mistkit_lab/                   # MistKit tests, examples, editor check and screenshot probe, no game
 rotokit_lab/                   # RotoKit tests, example, editor check and window probe, no game
