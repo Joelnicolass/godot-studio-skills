@@ -265,7 +265,7 @@ dicekit_lab/                   # tests y ejemplo de DiceKit, sin juego
 gesturekit_lab/                # tests y ejemplo de GestureKit, sin juego
 warmupkit_lab/                 # tests, ejemplo y sonda del tirón de WarmupKit, sin juego
 jigglekit_lab/                 # tests, ejemplo, chequeo del editor y sonda de capturas de JiggleKit, sin juego
-postkit_lab/                   # tests, ejemplo, chequeo del editor, chequeos del color, la luz y el contacto, sondas de capturas y de costo de PostKit, sin juego
+postkit_lab/                   # tests, ejemplo, chequeo del editor, chequeos del color, la luz, el contacto y el encandilamiento, sondas de capturas y de costo de PostKit, sin juego
 skykit_lab/                    # tests, ejemplos, chequeo del editor, generadores de recetas y sondas de capturas de SkyKit, sin juego
 mistkit_lab/                   # tests, ejemplos, chequeo del editor y sonda de capturas de MistKit, sin juego
 rotokit_lab/                   # tests, ejemplo, chequeo del editor y sonda con ventana de RotoKit, sin juego

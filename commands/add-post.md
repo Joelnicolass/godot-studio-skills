@@ -53,7 +53,7 @@ Seguí [godot-post-kit](../skills/godot-post-kit/SKILL.md) y `addons/post_kit/RE
 
 - Un `PostStack` por nivel: `camera`, `sun`, un preset (high en una computadora, medium o low en un teléfono o en la web). En Forward+, el SSAO y la profundidad de campo propios de Godot se ven mejor que los de PostKit (la oclusión ambiental de PostKit cuesta menos); las sombras de contacto de PostKit quedan (Godot no tiene). La `light_cull_mask` del sol incluye las `layers` del stack; las lámparas con sombra las dejan afuera.
 - Lo que se sombrea solo (pasto con su propio sombreado) escribe un valor de stencil, y `shade_skip_stencil` es ese valor.
-- Un look: el de por defecto, o una copia para el nivel, ajustada en el inspector mientras la vista 3D la muestra. En el juego (un ciclo de día, un menú de opciones), `set_look_value()`.
+- Un look: el de por defecto, o una copia para el nivel, ajustada en el inspector mientras la vista 3D la muestra. En el juego (un ciclo de día, un menú de opciones), `set_look_value()`. Encandilamiento: `glare_blur` suaviza las copias de una luz en la estela, `glare_taps` suaviza una estela larga (y cuesta más).
 - La rapidez del jugador → `speed_amount` (0 a 1) y su velocidad → `speed_heading`.
 - Cada explosión o golpe → `fire(punto, strength, kick)` (los golpes del kit o un `PostKick` propio del juego); un golpe en el HUD → `fire_on_screen`; un corte o un menú → `clear()`.
 - Una cámara de minimapa deja las `layers` del stack fuera de su cull mask.

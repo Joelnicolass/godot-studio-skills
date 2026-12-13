@@ -79,7 +79,7 @@ Seleccioná el PostStack y apretá **Fire a kick** en el inspector: el golpe se 
 - **Stencil.** Con `shade_skip_stencil` en un valor (1 a 255), la pasada de sombra se saltea los píxeles cuyo stencil lo tiene: el juego marca con ese valor lo que quiere dejar afuera (pasto cuyo shader se sombrea solo, la cara de un personaje), en un `StandardMaterial3D` (`stencil_mode` Custom, flags Write, compare Always, el valor como referencia) o en un shader (`stencil_mode write, compare_always, 128;`). El stack arma una copia del shader de sombra con la prueba (`stencil_mode read, compare_not_equal, N;` en lugar de la línea `//postkit:stencil`), una vez por valor. Probado en todos los renderers y en WebGL 2.
 - **La cámara.** `camera` ubica en la pantalla el sol, el punto de fuga y el punto de `fire()`; vacío, la cámara del viewport. En el editor, la cámara de la vista 3D. Las pasadas van al mundo de esa cámara (también una cámara en un SubViewport con un mundo propio, o una que se pone en el juego), y su caja se mueve con la cámara, así dibujan a cualquier distancia del origen. `layers` son las capas visuales donde se dibujan las pasadas: otra cámara del mismo mundo (un minimapa, un espejo) cuya cull mask las deja afuera no recibe postproceso, y tampoco un ReflectionProbe cerca de la cámara.
 - **El color de Compatibility.** Compatibility pasa por el tonemapper y codifica lo que escribe un shader spatial, y su copia de la pantalla ya pasó por eso. En cada frame el stack lee el `Environment` de la cámara (si no, el del mundo, si no, su respaldo): el tonemapper, su blanco y su contraste, la exposición, y si glow, SSAO, ajustes, un fondo de canvas o una escala 3D mueven el tonemapper después de la escena. La pasada lo deshace, suma su luz en lineal y resuelve qué devolver. Probado en el lab: con cada tonemapper, glow, ajustes, una escala 3D, HDR 2D y MSAA, la pasada devuelve el mismo píxel tal como lo muestra una pantalla SDR (`checks/display_check.tscn`: 0 o 1 / 255, con ventana y en WebGL 2), y los rayos de sol suman la misma luz que en Forward+ (`checks/light_check.tscn`). Forward+ y Mobile guardan la pantalla en luz lineal, y la pasada escribe luz lineal.
-- **El encandilamiento** estira los píxeles que pasan `glare_threshold` (lineal, antes del tonemapper) donde la pantalla guarda cualquier luz: Forward+, HDR 2D, y Compatibility cuando el glow mueve el tonemapper después de la escena. Donde la pantalla le pone un tope a la luz (la pantalla de Compatibility con tonemapper, su pantalla cuando solo SSAO, ajustes, un fondo de canvas o una escala 3D mueven el tonemapper después de la escena, y Mobile, que guarda luz hasta 2 salvo que HDR 2D esté prendido), estira los píxeles cuyo canal más débil pasa `glare_threshold_display` del tope: luz blanca, no una pared al sol. El stack le dice a la pasada cuál, en cada frame.
+- **El encandilamiento** estira los píxeles que pasan `glare_threshold` (lineal, antes del tonemapper) donde la pantalla guarda cualquier luz: Forward+, HDR 2D, y Compatibility cuando el glow mueve el tonemapper después de la escena. Donde la pantalla le pone un tope a la luz (la pantalla de Compatibility con tonemapper, su pantalla cuando solo SSAO, ajustes, un fondo de canvas o una escala 3D mueven el tonemapper después de la escena, y Mobile, que guarda luz hasta 2 salvo que HDR 2D esté prendido), estira los píxeles cuyo canal más débil pasa `glare_threshold_display` del tope: luz blanca, no una pared al sol. El stack le dice a la pasada cuál, en cada frame. Cada lectura de una estela se corre por píxel a lo largo del brazo y a lo ancho, así las copias de una luz se ensanchan y se suavizan cuanto más lejos están de ella (`glare_blur`), la estela es una sola pieza y no una fila de copias, y se apaga del todo en su punta. `glare_taps` dice cuántas lecturas toma un brazo: más, una estela más suave y más cara.
 
 ## Los números (el look)
 
@@ -93,6 +93,8 @@ Seleccioná el PostStack y apretá **Fire a kick** en el inspector: el golpe se 
 | Encandilamiento | `glare_threshold`, `glare_threshold_display` | 1.9, 0.96 | Qué tan brillante tiene que ser un píxel para estirarse (arriba) |
 | | `glare_strength`, `glare_length_px`, `glare_vertical_ratio` | 0.5, 64, 0.3 | Qué tan fuertes y largas son las estelas, y el brazo vertical corto |
 | | `glare_tint` | blanco cálido | Su color |
+| | `glare_blur` | 0.25 | Cuánto se abre una copia de la luz a lo ancho de la estela, como parte de su distancia a la luz (0: copias tan nítidas y tan altas como la luz) |
+| | `glare_taps` | 8 | Lecturas de cada lado del brazo horizontal (el vertical toma menos): más, una estela más suave; una larga de una luz chica quiere de 12 a 16 |
 | Ondas de choque | `ring_width_ratio`, `ring_min_width` | 0.35, 0.03 | Qué tan ancho es un anillo |
 | | `ring_chroma` | 0.45 | Cuánto se separan los colores dentro de un anillo |
 | Rayos de sol | `rays_strength`, `rays_length`, `rays_decay`, `rays_reach` | 0.8, 0.5, 0.95, 0.7 | Qué tan brillantes y largos son los haces, y hasta dónde cuenta el cielo desde el sol |
@@ -118,18 +120,22 @@ Un golpe (`PostKick`): `ring_radius` (altos de pantalla), `ring_bend`, `ring_s`,
 
 ## Cuánto cuesta cada efecto
 
-Lo que lee un efecto por píxel, donde corre: profundidad de campo 8 lecturas de color y 8 de profundidad (donde desenfoca), desenfoque de velocidad 8 de color (a velocidad), encandilamiento hasta 20 de color, ondas de choque 3 (mientras hay un golpe), rayos de sol 16 de profundidad, lente ninguna. La pasada principal misma lee la pantalla cuatro veces y su profundidad una. En Compatibility, cada píxel que cambia también pasa por el tonemapper y vuelve. La pasada de sombra lee la profundidad una vez (y la pantalla donde sombrea), más 6 lecturas de profundidad para la oclusión ambiental, 4 para una normal más nítida donde sombrea con un sol, y una por paso para las sombras de contacto (`contact_steps`, dentro de `contact_max_distance_m`). En Forward+ y Mobile está iluminada: cada píxel lee la sombra del sol (como un material iluminado) y pasa por las otras luces de la escena.
+Lo que lee un efecto por píxel, donde corre: profundidad de campo 8 lecturas de color y 8 de profundidad (donde desenfoca), desenfoque de velocidad 8 de color (a velocidad), encandilamiento 2 de color por cada `glare_taps` en el brazo horizontal y menos en el vertical (26 con los 8 del look), ondas de choque 3 (mientras hay un golpe), rayos de sol 16 de profundidad, lente ninguna. La pasada principal misma lee la pantalla cuatro veces y su profundidad una. En Compatibility, cada píxel que cambia también pasa por el tonemapper y vuelve. La pasada de sombra lee la profundidad una vez (y la pantalla donde sombrea), más 6 lecturas de profundidad para la oclusión ambiental, 4 para una normal más nítida donde sombrea con un sol, y una por paso para las sombras de contacto (`contact_steps`, dentro de `contact_max_distance_m`). En Forward+ y Mobile está iluminada: cada píxel lee la sombra del sol (como un material iluminado) y pasa por las otras luces de la escena.
 
-Medido en un Apple M4 a 1600 × 900, la vista del ejemplo, sobre la pasada principal con solo la lente (`probe/cost.gd`, Vulkan para los tiempos de GPU):
+Medido en un Apple M4 a 1600 × 900, la vista del ejemplo, sobre la pasada principal con solo la lente (`probe/cost.gd`, Vulkan para los tiempos de GPU). Una sola corrida: una fila puede moverse 0,3 ms de una corrida a otra, así que compará filas de la misma corrida, no de tablas distintas. Sin medir en Compatibility ni en un teléfono (ahí no hay tiempos de GPU):
 
 | | Forward+ | Mobile |
 |---|---|---|
-| Sombras de contacto, 8 pasos | +0,75 ms | +0,46 ms |
-| Sombras de contacto, 6 pasos | +0,70 ms | +0,45 ms |
-| Sombras de contacto sin iluminar (como las dibuja Compatibility) | +0,42 ms | +0,32 ms |
-| Oclusión ambiental | +0,73 ms | +0,45 ms |
-| Oclusión ambiental y sombras de contacto | +1,11 ms | +0,69 ms |
-| Todo (`high`) | +2,6 ms | +1,6 ms |
+| Sombras de contacto, 8 pasos | +0,63 ms | +0,47 ms |
+| Sombras de contacto, 6 pasos | +0,66 ms | +0,43 ms |
+| Sombras de contacto sin iluminar (como las dibuja Compatibility) | +0,25 ms | +0,29 ms |
+| Oclusión ambiental | +0,57 ms | +0,45 ms |
+| Oclusión ambiental y sombras de contacto | +0,84 ms | +0,66 ms |
+| Encandilamiento, 5 lecturas | +0,52 ms | +0,45 ms |
+| Encandilamiento, 8 lecturas (las del look) | +0,81 ms | +0,65 ms |
+| Encandilamiento, 12 lecturas | +1,19 ms | +0,86 ms |
+| Encandilamiento, 16 lecturas | +1,48 ms | +1,11 ms |
+| Todo (`high`) | +2,4 ms | +1,9 ms |
 
 | Preset | Corre |
 |---|---|
@@ -194,6 +200,7 @@ El costo crece con los píxeles: en un teléfono o una pantalla grande, bajá `s
 | Un golpe en el HUD | `fire_on_screen(píxel, 1.0, HIT)` |
 | Haces desde el sol | `sun` = la DirectionalLight3D; `rays_scale` desde un ciclo de día |
 | Más encandilamiento, una viñeta más suave | Los números del look (una copia del look por nivel) |
+| Estelas de encandilamiento más suaves, o más nítidas | Más `glare_blur` (y `glare_taps` para una estela larga), o 0 |
 | Un valor del look desde el juego (un ciclo de día, un menú de opciones) | `set_look_value(&"glare_strength", 0.8)` |
 | Un nivel sin rayos de sol | Su propio preset, o `set_effect(PostStack.Effect.GOD_RAYS, false)` |
 | Cosas apoyadas en el piso, no flotando | `sun` puesto y las sombras de contacto prendidas (medium o high) |
@@ -214,6 +221,7 @@ El costo crece con los píxeles: en un teléfono o una pantalla grande, bajá `s
 - **Compatibility y un sol con sombras.** Compatibility suma una luz con sombras en una pasada propia, en sRGB: donde también hay luz ambiental, el piso queda más claro que en Forward+ (medido en 4.7: el doble de claro, con un sol bajo y la luz ambiental de un cielo azul). La documentación de Godot dice que ahí se baje la energía de la luz. La pasada de sombra lo sigue.
 - **Las sombras de contacto sin TAA** muestran el ruido por píxel de los pasos en su borde suave; TAA o FSR 2 lo suavizan.
 - **El encandilamiento necesita luz por encima del umbral.** Un material emisivo (`emission_energy_multiplier` por encima de 2) o el disco del sol en el cielo. Un material unshaded no tiene emisión.
+- **Una luz chica con una estela larga se ve granulada** con las 8 lecturas del look (una estela más de diez veces más larga que el ancho de la luz, como la de una chispa): subí `glare_taps` a 12 o 16, o acortá la estela. Cada lectura cuesta más o menos lo mismo que la siguiente (mirá los costos). TAA o FSR 2 también suavizan el grano.
 - **Mobile sin HDR 2D** guarda luz solo hasta 2, y Compatibility con una escala 3D (o SSAO o ajustes) y sin glow la guarda solo hasta 1: ahí el encandilamiento usa `glare_threshold_display`.
 - **El primer frame** dibuja las dos pasadas con todos los interruptores que tienen prendidos (la pasada de sombra iluminada cuando el stack tiene un sol, en Forward+ y Mobile); un juego que precalienta sus shaders detrás de una pantalla de carga debería tener el stack en la escena en ese momento, con su `sun`.
 - **Un servidor dedicado** no dibuja nada: el stack no hace nada sin pantalla.

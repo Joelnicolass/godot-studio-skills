@@ -17,7 +17,8 @@ extends Resource
 	set(value):
 		speed_blur = value
 		emit_changed()
-## Streaks on the brightest pixels: the sun, lamps, emissive things (up to 20 colour taps).
+## Streaks on the brightest pixels: the sun, lamps, emissive things (26 colour taps at the look's
+## glare_taps of 8).
 @export var glare: bool = true:
 	set(value):
 		glare = value

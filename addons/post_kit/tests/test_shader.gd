@@ -4,7 +4,7 @@ extends "res://addons/post_kit/tests/post_test.gd"
 ## writes is declared once in post_feed.gdshaderinc, the effects' includes are all in the passes' body, which the
 ## main pass and the shade pass (unlit and lit) include with the same uniforms, the shade shaders carry the line a
 ## stencil test replaces, the presets nest (low inside medium inside high), the kicks and the look load as the kit
-## ships them.
+## ships them, and the glare's knobs (glare_blur, glare_taps) have their ranges and defaults.
 ## (Whether the shader compiles and draws is the lab's window checks: probe/shot.gd, checks/display_check.gd.)
 
 const DIR := "res://addons/post_kit/shaders"
@@ -101,6 +101,47 @@ func test_kicks_and_look_load() -> void:
 	check(LOOK.shader != null and LOOK.shader.resource_path == PASS, "the default look draws post.gdshader")
 	check(LOOK.render_priority == Material.RENDER_PRIORITY_MAX, "after every other transparent thing")
 	check(PostStack.DEFAULT_LOOK == LOOK, "a stack with no look uses it")
+
+
+func test_the_glare_knobs() -> void:
+	var found := {}
+	for info in PostStack.PASS_SHADER.get_shader_uniform_list():
+		found[info["name"]] = info
+	check(found.has(&"glare_blur") and found.has(&"glare_taps"), "the look has glare_blur and glare_taps")
+	if not (found.has(&"glare_blur") and found.has(&"glare_taps")):
+		return
+	var blur: Dictionary = found[&"glare_blur"]
+	var taps: Dictionary = found[&"glare_taps"]
+	check(blur["type"] == TYPE_FLOAT and _range(blur) == Vector2(0.0, 0.5), "glare_blur: 0 to 0.5")
+	check(taps["type"] == TYPE_INT and _range(taps) == Vector2(3.0, 16.0), "glare_taps: 3 to 16")
+	# The defaults, from the file (a headless run has no renderer to ask).
+	var text := FileAccess.get_file_as_string(DIR + "/post_glare.gdshaderinc")
+	var default_blur := RegEx.create_from_string("uniform float glare_blur :[^=]*= ([\\d.]+);").search(text)
+	var default_taps := RegEx.create_from_string("uniform int glare_taps :[^=]*= (\\d+);").search(text)
+	check(default_blur != null and default_blur.get_string(1) == "0.25", "copies spread by a quarter of their distance")
+	check(default_taps != null and default_taps.get_string(1) == "8", "8 taps by default")
+	# The look ships without them, so it follows the shader's defaults (read from the file: a renderer
+	# fills a loaded look's parameters with the defaults).
+	var look := FileAccess.get_file_as_string(LOOK.resource_path)
+	check(not look.contains("glare_blur") and not look.contains("glare_taps"), "the default look keeps the defaults")
+	var bounds := RegEx.create_from_string("clamp\\(glare_taps, (\\d+), (\\d+)\\)").search(text)
+	var clamped := Vector2(-1.0, -1.0)
+	if bounds != null:
+		clamped = Vector2(bounds.get_string(1).to_float(), bounds.get_string(2).to_float())
+	check(clamped == _range(taps), "the shader clamps glare_taps to the inspector's range")
+	var stack := stack_in_tree()
+	stack.set_look_value(&"glare_blur", 0.4)
+	stack.set_look_value(&"glare_taps", 12)
+	for copy: ShaderMaterial in [stack.material(), stack.shade_material()]:
+		check(is_equal_approx(copy.get_shader_parameter(&"glare_blur"), 0.4), "set_look_value: blur")
+		check(copy.get_shader_parameter(&"glare_taps") == 12, "and taps")
+	drop(stack)
+
+
+# The first two numbers of a uniform's hint_range: its low and high ends.
+func _range(info: Dictionary) -> Vector2:
+	var parts := str(info["hint_string"]).split(",")
+	return Vector2(parts[0].to_float(), parts[1].to_float()) if parts.size() >= 2 else Vector2(-1.0, -1.0)
 
 
 # Each uniform's name, type and hint, in order.
