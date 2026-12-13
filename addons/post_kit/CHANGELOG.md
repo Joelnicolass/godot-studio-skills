@@ -1,5 +1,18 @@
 # PostKit changes
 
+## 0.3.0
+
+- **Glare draws a soft streak, not a row of copies.** Each tap of a streak is moved per pixel along the arm and, new, across it: a copy of the light spreads by `glare_blur` of its distance from the light (0.25 by default), so the far copies are wider and softer than the near ones. Before, every copy kept the light's exact height and showed as sharp, dithered bands beside it. The streak now fades to nothing at its end (0.2.0 stopped at a fifth of its strength); the light it adds in all is the same (within 1 % in each renderer, measured), whatever `glare_blur` and `glare_taps` are.
+- **`glare_taps`** (8 by default, 3 to 16 in the inspector) sets the taps on each side of the horizontal arm; the vertical arm takes `sqrt(glare_vertical_ratio)` as many, rounded up (5 at 8 with the default ratio). 0.2.0 used 5 on both arms. More taps draw a smoother streak; a long one from a small light (more than about ten times as long as the light is wide) wants 12 to 16.
+- Cost on an Apple M4 at 1600 × 900, measured back to back with 0.2.0: glare at 8 taps +0.81 ms in Forward+ and +0.65 ms in Mobile (0.2.0: +0.61 to +0.64 ms and +0.47 to +0.49 ms), at 5 taps +0.52 ms and +0.45 ms. The README's cost table has every tap count, measured again in one run. Not measured in Compatibility nor on a phone; the preset `low` has no glare.
+- `postkit_lab`: `checks/glare_check.tscn` (a small white light on a dark wall, at any window size, in each renderer and in WebGL 2: each copy spreads by about `glare_blur` of its distance, the streak has no gap and fades out, the vertical arm stops at its length; `glare_blur` 0 keeps the light's height; 16 taps are less grainy than 8; the light in all does not move; 0.2.0's glare fails it), and `probe/cost.gd` times the glare at 5, 8, 12 and 16 taps.
+
+Upgrading from 0.2.0:
+
+- Every look gets the soft streak, whether or not it sets the glare: `glare_blur` and `glare_taps` are new uniforms, at the shader's defaults until a look sets them. No setting draws 0.2.0's streak again: `glare_blur = 0` keeps the copies as sharp as the light, with a grain close to 0.2.0's at the default 8 taps; `glare_taps = 5` costs about what 0.2.0 did (the vertical arm then takes 3), and is grainier. The end of the streak fades out either way.
+- At the default 8 taps the streak is about as grainy as 0.2.0's (no longer in bands): 12 to 16 smooth it, at the cost in the README's table.
+- A soft copy spreads the same light over more pixels, so a streak's middle is a little dimmer than 0.2.0's: raise `glare_strength` if it reads weaker.
+
 ## 0.2.0
 
 - **A shade pass.** Ambient occlusion and contact shadows moved to a second full-screen pass (`shaders/post_shade.gdshader`), drawn just before the main pass, that only darkens: black with a share of the light to take away, which blends the same in every renderer. In Forward+ and Mobile, while the stack has a `sun`, it is lit by the sun (`shaders/post_shade_lit.gdshader`): each pixel is lit where the picture is, so the sun's own shadow and light decide its share of the pixel's light (judged against `scene_albedo`). Compatibility and forced vertex shading guess: a pixel at least `sunlit_floor` bright is out of the sun's shadow, and the sun's light there (its colour, energy, lux with physical light units, the camera's exposure: the `sun_light` uniform the stack writes) tells its share. Compatibility adds a sun with shadows in a pass of its own, in sRGB (`sun_own_pass`): there the share is of the screen's value. The shader follows the sun being set, not the sun shining or the effects, so neither a sunset nor a settings menu swaps it; the first frame compiles it.

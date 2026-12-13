@@ -8,8 +8,8 @@ extends SceneTree
 ## POST COST line a set, with its median GPU time and the difference to the main pass with only the
 ## lens, then POST COST DONE. The sets: nothing (no pass), the lens alone, the lens and contact shadows
 ## (the shade pass lit by the sun) at the look's steps and at 6, and unlit (as Compatibility draws them:
-## the march without the sun's shadow), the lens and ambient occlusion, the lens with both, and the
-## preset high.
+## the march without the sun's shadow), the lens and ambient occlusion, the lens with both, the lens and
+## glare at 5, 8 (the look's), 12 and 16 taps, and the preset high.
 
 const EXAMPLE := "res://addons/post_kit/examples/minimal/minimal.tscn"
 const HIGH := preload("res://addons/post_kit/presets/high.tres")
@@ -40,17 +40,24 @@ func _initialize() -> void:
 	var contact := [PostStack.Effect.LENS, PostStack.Effect.CONTACT_SHADOWS]
 	var ao := [PostStack.Effect.LENS, PostStack.Effect.AO]
 	var both := [PostStack.Effect.LENS, PostStack.Effect.AO, PostStack.Effect.CONTACT_SHADOWS]
+	var glare := [PostStack.Effect.LENS, PostStack.Effect.GLARE]
 	var steps: int = post.material().get_shader_parameter(&"contact_steps")
-	# A set: its name, its effects, the contact steps, and whether the shade pass is unlit.
+	var taps: int = post.material().get_shader_parameter(&"glare_taps")
+	# A set: its name, its effects, the contact steps, whether the shade pass is unlit, and the glare
+	# taps.
 	var sets: Array[Array] = [
-		["nothing", [], steps, false],
-		["lens", lens, steps, false],
-		["lens + contact", contact, steps, false],
-		["lens + contact (6 steps)", contact, 6, false],
-		["lens + contact, unlit", contact, steps, true],
-		["lens + ao", ao, steps, false],
-		["lens + ao + contact", both, steps, false],
-		["high", PostStack.Effect.values(), steps, false],
+		["nothing", [], steps, false, taps],
+		["lens", lens, steps, false, taps],
+		["lens + contact", contact, steps, false, taps],
+		["lens + contact (6 steps)", contact, 6, false, taps],
+		["lens + contact, unlit", contact, steps, true, taps],
+		["lens + ao", ao, steps, false, taps],
+		["lens + ao + contact", both, steps, false, taps],
+		["lens + glare (5 taps)", glare, steps, false, 5],
+		["lens + glare (%d taps)" % taps, glare, steps, false, taps],
+		["lens + glare (12 taps)", glare, steps, false, 12],
+		["lens + glare (16 taps)", glare, steps, false, 16],
+		["high", PostStack.Effect.values(), steps, false, taps],
 	]
 	var times := {}
 	for one in sets:
@@ -88,6 +95,7 @@ func _use(post: PostStack, one: Array) -> void:
 	for effect: int in PostStack.Effect.values():
 		post.set_effect(effect, (one[1] as Array).has(effect))
 	post.set_look_value(&"contact_steps", one[2])
+	post.set_look_value(&"glare_taps", one[4])
 	# Forced vertex shading leaves the shade pass unlit, as Compatibility draws it.
 	post._vertex_lit = one[3]
 	post._pick_shade_shader()

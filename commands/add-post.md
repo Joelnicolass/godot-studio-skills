@@ -53,7 +53,7 @@ Follow [godot-post-kit](../skills/godot-post-kit/SKILL.md) and `addons/post_kit/
 
 - One `PostStack` per level: `camera`, `sun`, a preset (high on a computer, medium or low on a phone or the web). In Forward+, Godot's own SSAO and depth of field look better than PostKit's (PostKit's AO costs less); PostKit's contact shadows stay (Godot has none). The sun's `light_cull_mask` keeps the stack's `layers`; shadowed lamps leave them out.
 - What shades itself (grass with its own shading) writes a stencil value, and `shade_skip_stencil` is that value.
-- A look: the default, or a copy for the level, tuned in the inspector while the 3D view shows it. At runtime (a day cycle, a settings menu), `set_look_value()`.
+- A look: the default, or a copy for the level, tuned in the inspector while the 3D view shows it. At runtime (a day cycle, a settings menu), `set_look_value()`. Glare: `glare_blur` softens the streak's copies of a light, `glare_taps` smooths a long streak (and costs more).
 - The player's speed → `speed_amount` (0 to 1) and its velocity → `speed_heading`.
 - Each blast or hit → `fire(point, strength, kick)` (the kit's kicks or the game's own `PostKick`); a HUD hit → `fire_on_screen`; a cut or a menu → `clear()`.
 - A minimap camera leaves the stack's `layers` out of its cull mask.

@@ -164,7 +164,10 @@ void fragment() {
 	color = postkit_speed_blur(uv, aspect, color, noise, speed_w);
 
 	float keep = postkit_vignette(SCREEN_UV, aspect);
-	vec3 added = postkit_god_rays(SCREEN_UV, aspect.x, depth_m, sky, noise) + postkit_glare(uv, px, noise);
+	// The glare spreads its taps across its arms by the same kind of noise, on the pixel's
+	// coordinates swapped, so it does not follow the noise along them.
+	float spread = postkit_noise(FRAGCOORD.yx);
+	vec3 added = postkit_god_rays(SCREEN_UV, aspect.x, depth_m, sky, noise) + postkit_glare(uv, px, noise, spread);
 	// w: the share of the picture this pass replaces with color. The rest gets the fringes' difference
 	// (sharp, against the copy where the picture is: straight) over what is there, transparent things
 	// drawn before the pass and the shade included: out = x + b * (under - straight), x the picture
