@@ -1,8 +1,9 @@
 // Shockwaves: up to POSTKIT_RINGS refraction rings that push the picture outward on their inner half
 // and inward on their outer half, with a slight colour split; plus a lens pulse (a barrel bend of
 // the whole picture). PostStack writes the live rings and the pulse from its PostWaves
-// (post_feed.gdshaderinc). After the classic screen-space shockwave (e.g. the "Shockwave" shaders
-// on godotshaders.com).
+// (post_feed.gdshaderinc). The bend is drawn in the blur pass (post_blur.gdshader), before the
+// transparent things; the kicks' fringes in the main pass, over them. After the classic screen-space
+// shockwave (e.g. the "Shockwave" shaders on godotshaders.com).
 
 group_uniforms shockwaves;
 // Width of a ring, as a share of its radius.

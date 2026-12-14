@@ -1,5 +1,5 @@
 ---
-description: "Postproceso que también corre en la web (addon PostKit): un PostStack dibuja profundidad de campo, desenfoque de velocidad, encandilamiento, ondas de choque, rayos de sol, oclusión ambiental, sombras de contacto y una viñeta en dos pasadas a pantalla completa, con presets low, medium y high; fire() para las explosiones."
+description: "Postproceso que también corre en la web (addon PostKit): un PostStack dibuja profundidad de campo, desenfoque de velocidad, encandilamiento, ondas de choque, rayos de sol, oclusión ambiental, sombras de contacto y una viñeta en tres pasadas a pantalla completa, con presets low, medium y high; fire() para las explosiones."
 ---
 
 Agregá **postproceso** al **proyecto Godot del juego** con el addon PostKit:
@@ -63,6 +63,7 @@ Seguí [godot-post-kit](../skills/godot-post-kit/SKILL.md) y `addons/post_kit/RE
 
 - Ningún `PostStack` muestra avisos; la vista 3D muestra los efectos.
 - Con todos los efectos apagados y con el stack prendido, los colores son iguales donde nada se dobla, se desenfoca ni brilla.
+- La bruma, las partículas y el vidrio se siguen viendo donde el fondo se desenfoca y dentro de un anillo.
 - El build web o el teléfono, si el juego tiene uno, mantiene su frame rate con su preset.
 - Nada de reglas del juego dentro de `addons/post_kit`.
 
