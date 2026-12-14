@@ -1,14 +1,14 @@
-// PostKit's main pass: ONE full-screen quad that reads the opaque scene (the screen texture) and its
-// depth and draws every effect but the shade in one go, in Forward+, Mobile and Compatibility (the
-// web's): the shockwaves (rings, lens pulse) and the lens (vignette, colour fringes), a soft far depth
-// of field, a radial speed blur, god rays and glare. Full-screen passes do not chain in Godot (they
-// all read the same copy of the screen), so it is one pass with a switch per effect; each effect is a
-// file of its own (post_*.gdshaderinc), and the pass's body is post_pass.gdshaderinc. A look
-// (looks/*.tres) holds the numbers of every effect, the shade pass's too (post_shade.gdshader:
-// ambient occlusion and contact shadows); PostStack draws a copy of it and writes
+// PostKit's main pass: ONE full-screen quad, drawn last among the transparent things, in Forward+,
+// Mobile and Compatibility (the web's): what a lens does over everything. It darkens the corners
+// (vignette), adds the colour fringes (the lens's and the kicks') and adds light (god rays, glare). The
+// effects that move or blur the picture (shockwaves, depth of field, speed blur) are the blur pass's
+// (post_blur.gdshader), drawn before the transparent things; this pass reads the opaque scene (the
+// screen texture) and its depth to know where. Each effect is a file of its own
+// (post_*.gdshaderinc), and the passes' body is post_pass.gdshaderinc. A look (looks/*.tres) holds the
+// numbers of every effect, the other passes' too; PostStack draws copies of it and writes
 // post_feed.gdshaderinc's uniforms.
 //
-// It blends with premultiplied alpha, so what it does not bend or blur stays as it was underneath,
+// It blends with premultiplied alpha, so what it does not darken stays as it was underneath,
 // transparent things drawn before it included; colour fringes add their difference over it.
 shader_type spatial;
 render_mode unshaded, fog_disabled, depth_test_disabled, depth_draw_never, cull_disabled,

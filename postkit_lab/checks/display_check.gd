@@ -1,16 +1,17 @@
 extends Node
-## Checks that PostKit's pass writes back exactly what it reads, whatever the Environment does to
+## Checks that PostKit's passes write back exactly what they read, whatever the Environment does to
 ## the picture (Compatibility tonemaps what a shader writes; post_display.gdshaderinc undoes it).
 ## With a window:
 ##   godot --path postkit_lab res://checks/display_check.tscn [--rendering-method forward_plus]
 ## On the web: as the main scene of a Web export (the lab's README).
 ## For each tonemapper, with glow off and on, and a few exposures, whites, a 3D scale, HDR 2D and
-## MSAA, it takes a frame with every effect off and one where the speed blur replaces every pixel
-## with itself (length 0), and compares them. Then colour fringes over a transparent quad that fills
-## the view: a kick's must split the edges, and the lens's steady ones must leave the quad showing
-## about as much as without them, in the middle and toward the edges (where they split the channels by
-## pixels: they add their difference over what is there). Ends with
-## DISPLAY CHECK PASS or DISPLAY CHECK FAIL: n and quits (not on the web, where it emits finished).
+## MSAA, it takes a frame with every effect off and one where the speed blur (the blur pass)
+## replaces every pixel with itself (length 0), and compares them. Then colour fringes over a
+## transparent quad that fills the view: a kick's must split the edges, and the lens's steady ones
+## must leave the quad showing about as much as without them, in the middle and toward the edges
+## (where they split the channels by pixels: they add their difference over what is there, in the
+## main pass). Ends with DISPLAY CHECK PASS or DISPLAY CHECK FAIL: n and quits (not on the web,
+## where it emits finished).
 ## DISPLAY_PNG=<dir> saves the frames.
 
 signal finished(fails: int)

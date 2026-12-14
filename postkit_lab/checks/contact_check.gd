@@ -9,7 +9,7 @@ extends Node
 ## ao_light_affect 0 and 1; and at night (the sun hidden) contact shadows off and on.
 ## In every renderer the contact shadows darken the floor at the shadowless rods, on the side away
 ## from the sun, and nothing on an open sunlit patch of floor; they skip the marked floor (and not
-## when told to skip another value), do not show where the main pass blurs (it draws over the shade
+## when told to skip another value), do not show where the blur pass blurs (it draws over the shade
 ## pass), and change nothing at night; ambient occlusion darkens sunlit pixels less with
 ## ao_light_affect 0 than with 1, by at least half of the sun's share of their light (measured on the
 ## open patch, day against night).
@@ -76,7 +76,7 @@ func _ready() -> void:
 	_post.shade_skip_stencil = MARK + 1
 	var other_value := await _frame()
 	_post.shade_skip_stencil = 0
-	# The depth of field blurring the whole view: the main pass replaces every pixel there with the
+	# The depth of field blurring the whole view: the blur pass replaces every pixel there with the
 	# screen copy, taken before the shade pass, so contact shadows drawn under it do not show.
 	_post.set_effect(PostStack.Effect.CONTACT_SHADOWS, false)
 	_post.set_effect(PostStack.Effect.DOF, true)
@@ -208,7 +208,7 @@ func _ready() -> void:
 	ok = _expect(at_open == 0, "and they darken none of it") and ok
 	ok = _expect(at_bare_skipped * 10 < at_bare, "they skip the floor's stencil value") and ok
 	ok = _expect(at_bare_other * 10 > at_bare * 9, "and not another value") and ok
-	ok = _expect(at_bare_blurred * 10 < at_bare, "the shade pass draws under the main pass") and ok
+	ok = _expect(at_bare_blurred * 10 < at_bare, "the shade pass draws under the blur pass") and ok
 	ok = _expect(night_most <= SAME, "and change nothing at night") and ok
 	ok = _expect(ao_sunlit_1 > AO_SUNLIT_MIN * scale, "ambient occlusion, ao_light_affect 1, darkens sunlit pixels") and ok
 	ok = _expect(sun_share > 0.2, "the sun gives the open patch a good part of its light") and ok

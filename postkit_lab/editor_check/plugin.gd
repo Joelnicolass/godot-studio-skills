@@ -2,10 +2,10 @@
 extends EditorPlugin
 
 ## Checks PostKit in the real editor, with a window (the preview needs a display): the classes and their icons, the
-## example opened as a person would (no warnings, the pass drawn in the 3D view through the RenderingServer, nothing
+## example opened as a person would (no warnings, the passes drawn in the 3D view through the RenderingServer, nothing
 ## added to the scene; the shade pass lit by the sun where the renderer can), the inspector (its fields and the Fire a
 ## kick button), the kick played in the editor (a copy saved meanwhile carries none of it), preview_in_editor and the
-## preset changed and undone with the shortcut, a look value tuned in its file reaching the copies both passes draw,
+## preset changed and undone with the shortcut, a look value tuned in its file reaching every copy the stack draws,
 ## and switches changed in the preset itself reaching the passes. It does nothing at all unless the editor was
 ## started with `--postkit-editor-check` (add `--rendering-method forward_plus` for the lit shade pass):
 ##   godot --editor --path postkit_lab -- --postkit-editor-check
@@ -119,6 +119,8 @@ func _check_example() -> void:
 	var shade_ok := stack.shade_material().shader == shade_shader
 	_check("b: the shade pass lit where the renderer reads the sun's shadow", shade_ok)
 	_check("b: and drawn too", stack._shade_instance.is_valid() and stack._shade_shown)
+	_check("b: the blur pass draws the kit's blur shader", stack.blur_material().shader == PostStack.BLUR_SHADER)
+	_check("b: and is drawn too (the depth of field)", stack._blur_instance.is_valid() and stack._blur_shown)
 	await _select(stack)
 	for property_name: StringName in [
 		&"preset",
@@ -139,10 +141,12 @@ func _check_example() -> void:
 	await _check_the_kick(stack)
 	await _set_in_inspector(stack, &"preview_in_editor", false)
 	await _frames(3)
-	_check("e: preview off: the pass is hidden", stack._instance.is_valid() and not stack._shown)
+	var hidden := not stack._shown and not stack._shade_shown and not stack._blur_shown
+	_check("e: preview off: the passes are hidden", stack._instance.is_valid() and hidden)
 	await _editor_undo()
 	await _frames(3)
-	_check("e: undo with the shortcut: shown again", stack.preview_in_editor and stack._shown)
+	var shown := stack._shown and stack._shade_shown and stack._blur_shown
+	_check("e: undo with the shortcut: shown again", stack.preview_in_editor and shown)
 	await _set_in_inspector(stack, &"preset", load(LOW))
 	_check("f: preset low: no god rays", not stack.is_on(PostStack.Effect.GOD_RAYS))
 	_check(
@@ -192,6 +196,15 @@ func _check_the_look_reaches_the_copy(stack: PostStack) -> void:
 	look.set_shader_parameter(&"glare_strength", before)
 	await _frames(3)
 	_check("h: and back", stack.material().get_shader_parameter(&"glare_strength") == before)
+	var radius: Variant = look.get_shader_parameter(&"dof_max_radius_px")
+	look.set_shader_parameter(&"dof_max_radius_px", 4.4)
+	await _frames(3)
+	_check(
+		"h: and the blur pass's copy",
+		is_equal_approx(stack.blur_material().get_shader_parameter(&"dof_max_radius_px"), 4.4)
+	)
+	look.set_shader_parameter(&"dof_max_radius_px", radius)
+	await _frames(3)
 	var length: Variant = look.get_shader_parameter(&"contact_length_m")
 	look.set_shader_parameter(&"contact_length_m", 0.77)
 	await _frames(3)
@@ -223,6 +236,14 @@ func _check_a_preset_switch_reaches_the_pass(stack: PostStack) -> void:
 	high.contact_shadows = true
 	await _frames(3)
 	_check("i: and shows again", stack._shade_shown)
+	high.dof = false
+	await _frames(3)
+	var blur_dof: Variant = stack.blur_material().get_shader_parameter(PostStack.SWITCHES[PostStack.Effect.DOF])
+	_check("i: no depth of field in the preset: off in the blur pass", blur_dof == false)
+	_check("i: and the blur pass hides (no speed, no kick)", not stack._blur_shown)
+	high.dof = true
+	await _frames(3)
+	_check("i: and shows again with it", stack._blur_shown)
 
 
 # --- driving the editor -----------------------------------------------------------------------
