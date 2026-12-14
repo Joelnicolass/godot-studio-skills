@@ -1,19 +1,23 @@
-// The body of PostKit's two full-screen passes. Both include every effect's file, so their shaders
-// (post.gdshader, post_shade.gdshader, post_shade_lit.gdshader) have the same uniforms and a look
-// holds the numbers of all of them.
+// The body of PostKit's three full-screen passes. All include every effect's file, so their shaders
+// (post.gdshader, post_blur.gdshader, post_shade.gdshader, post_shade_lit.gdshader) have the same
+// uniforms and a look holds the numbers of all of them. In the order they are drawn:
 //
-// The main pass (post.gdshader) reads the opaque scene (the screen texture) and its depth and draws
-// every effect but the shade in one go: the shockwaves (rings, lens pulse), the lens (vignette, colour
-// fringes), a soft far depth of field, a radial speed blur, god rays and glare. Full-screen passes do
-// not chain in Godot (they all read the same copy of the screen), so it is one pass.
-//
-// The shade pass (POSTKIT_SHADE) only darkens, drawn just before the main pass: ambient occlusion and
-// contact shadows, as a factor (ALBEDO 0, ALPHA = 1 - the light it keeps), which blends the same in
-// every renderer. Its own quad can skip pixels by their stencil value (PostStack.shade_skip_stencil)
+// The shade pass (POSTKIT_SHADE) only darkens, first among the transparent things: ambient occlusion
+// and contact shadows, as a factor (ALBEDO 0, ALPHA = 1 - the light it keeps), which blends the same
+// in every renderer. Its own quad can skip pixels by their stencil value (PostStack.shade_skip_stencil)
 // and be lit by the sun (POSTKIT_LIT), so light() reads the sun's shadow and light at each pixel.
-// Where the main pass replaces the picture (depth of field, speed blur, rings), it reads the screen
-// copy, taken before the shade pass: the shade does not show there. Colour fringes add their
-// difference over what is there instead.
+//
+// The blur pass (POSTKIT_BLUR) replaces the picture where it moves or blurs it: the shockwaves' bend
+// (rings, lens pulse), the depth of field and the speed blur. It reads the screen copy, which Godot
+// takes after the opaque scene and before every transparent thing, so it is drawn right after the
+// shade pass and the transparent things (mist, particles, glass) are drawn over it, sharp. Where it
+// replaces the picture the shade does not show (the copy was taken before it).
+//
+// The main pass (post.gdshader) is drawn last: what a lens does over everything, transparent things
+// included. It darkens the corners (vignette), adds light (god rays, glare) and adds the colour
+// fringes' difference from the copy over what is there. It reads the copy too, so it skips what the
+// blur pass replaced. Full-screen passes do not chain in Godot (they all read the same copy), so the
+// effects of each pass are in one shader.
 
 
 #ifndef POSTKIT_SHADE
@@ -132,6 +136,81 @@ void light() {
 
 #else
 
+// Where the picture at screen_uv is read from as the shockwaves bend it (the lens pulse and the rings
+// move it), and the bend for the colour fringes. 1 where it moves by a visible part of a pixel (the
+// blur pass replaces it there), else 0.
+float postkit_bend(vec2 screen_uv, vec2 px, vec2 aspect, out vec2 uv, out vec2 bend) {
+	uv = postkit_shockwave_uv(screen_uv, aspect, bend);
+	return step(0.25, length((uv - screen_uv) / px));
+}
+
+// The picture at uv with the colour fringes (the lens's and the bend's).
+vec3 postkit_sharp(vec2 uv, vec2 px, vec2 bend) {
+	vec2 split = postkit_split(uv, px, bend);
+	return vec3(
+		texture(postkit_screen, uv + split).r,
+		texture(postkit_screen, uv).g,
+		texture(postkit_screen, uv - split).b
+	);
+}
+
+// The share of the picture the blur pass replaces at uv, with no screen taps: the bend (bend_w), the
+// depth of field, the speed blur. The same as the w of postkit_blurred().
+float postkit_blur_weight(vec2 uv, vec2 px, vec2 aspect, float depth_m, float bend_w) {
+	return max(max(bend_w, postkit_dof_weight(uv, px, depth_m)), postkit_speed_blur_weight(uv, aspect));
+}
+
+// What the blur pass draws at uv: sharp blurred by the depth of field and the speed blur. w: the share
+// of the picture it replaces with it.
+vec3 postkit_blurred(
+		vec2 uv, vec2 px, vec2 aspect, float depth_m, float noise, mat4 inv_projection, vec3 sharp, float bend_w,
+		out float w) {
+	float dof_w;
+	vec3 blurred = postkit_dof(uv, px, depth_m, noise, inv_projection, dof_w);
+	vec3 color = mix(sharp, blurred, dof_w);
+	float speed_w;
+	color = postkit_speed_blur(uv, aspect, color, noise, speed_w);
+	w = max(max(bend_w, dof_w), speed_w);
+	return color;
+}
+
+#ifdef POSTKIT_BLUR
+
+void fragment() {
+	vec2 px = 1.0 / VIEWPORT_SIZE;
+	vec2 aspect = vec2(px.y / px.x, 1.0);
+
+	// The depth of field reads the picture where it really is.
+	float raw = postkit_raw_depth(SCREEN_UV);
+	vec3 p = postkit_view_pos(SCREEN_UV, raw, INV_PROJECTION_MATRIX);
+	float depth_m = postkit_is_sky(raw) ? 1e6 : -p.z;
+
+	vec2 uv;
+	vec2 bend;
+	float bend_w = postkit_bend(SCREEN_UV, px, aspect, uv, bend);
+	// Where nothing is replaced (most of the screen with a ring or at speed), the screen is not read.
+	ALBEDO = vec3(0.0);
+	ALPHA = 0.0;
+	if (postkit_blur_weight(uv, px, aspect, depth_m, bend_w) > 0.0) {
+		float noise = postkit_noise(FRAGCOORD.xy);
+		float w;
+		vec3 color = postkit_blurred(
+				uv, px, aspect, depth_m, noise, INV_PROJECTION_MATRIX, postkit_sharp(uv, px, bend), bend_w, w);
+		// w: the share of the picture replaced with color; the rest (the opaque scene, the shade)
+		// stays. out = under * (1 - ALPHA) + ALBEDO = (1 - w) * under + w * color.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		// Compatibility tonemaps and encodes what the pass writes, and its screen is already tonemapped
+		// (post_display.gdshaderinc): what is written is solved back through the tonemapper.
+		ALBEDO = w > 0.0 ? postkit_albedo_for(color * w) : vec3(0.0);
+#else
+		ALBEDO = color * w;
+#endif
+		ALPHA = w;
+	}
+}
+
+#else
+
 void fragment() {
 	vec2 px = 1.0 / VIEWPORT_SIZE;
 	vec2 aspect = vec2(px.y / px.x, 1.0);
@@ -143,42 +222,31 @@ void fragment() {
 	vec3 p = postkit_view_pos(SCREEN_UV, raw, INV_PROJECTION_MATRIX);
 	float depth_m = sky ? 1e6 : -p.z;
 
-	// The bending effects move where the picture is read from.
+	// The bending effects move where the picture is read from. w: the share the blur pass replaced
+	// (as it computes it, without its taps): it stays as it is here, the transparent things drawn
+	// over it included. Elsewhere colour fringes, and a bend under a visible part of a pixel, add their
+	// difference over what is there.
+	vec2 uv;
 	vec2 bend;
-	vec2 uv = postkit_shockwave_uv(SCREEN_UV, aspect, bend);
-	vec2 split = postkit_split(uv, px, bend);
-	// Only where the picture moves by a visible part of a pixel is it replaced by the (opaque) screen
-	// copy. Colour fringes, and a bend under that, add their difference over what is there.
-	float moved_px = length((uv - SCREEN_UV) / px);
-	float bend_w = step(0.25, moved_px);
-	vec3 sharp = vec3(
-		texture(postkit_screen, uv + split).r,
-		texture(postkit_screen, uv).g,
-		texture(postkit_screen, uv - split).b
-	);
-
-	float dof_w;
-	vec3 blurred = postkit_dof(uv, px, depth_m, noise, INV_PROJECTION_MATRIX, dof_w);
-	vec3 color = mix(sharp, blurred, dof_w);
-	float speed_w;
-	color = postkit_speed_blur(uv, aspect, color, noise, speed_w);
+	float bend_w = postkit_bend(SCREEN_UV, px, aspect, uv, bend);
+	vec3 sharp = postkit_sharp(uv, px, bend);
+	float w = postkit_blur_weight(uv, px, aspect, depth_m, bend_w);
 
 	float keep = postkit_vignette(SCREEN_UV, aspect);
 	// The glare spreads its taps across its arms by the same kind of noise, on the pixel's
 	// coordinates swapped, so it does not follow the noise along them.
 	float spread = postkit_noise(FRAGCOORD.yx);
 	vec3 added = postkit_god_rays(SCREEN_UV, aspect.x, depth_m, sky, noise) + postkit_glare(uv, px, noise, spread);
-	// w: the share of the picture this pass replaces with color. The rest gets the fringes' difference
-	// (sharp, against the copy where the picture is: straight) over what is there, transparent things
-	// drawn before the pass and the shade included: out = x + b * (under - straight), x the picture
-	// over the copy. Premultiplied alpha subtracts only by taking a share of what is there, so where x
-	// is darker than straight in a channel, b drops to their ratio (what is there shows a little less,
-	// only there). With no fringes, b = 1 - w: out = (1 - w) * under + w * color.
-	float w = max(max(bend_w, dof_w), speed_w);
+	// x: the picture over the copy (sharp, the copy itself where the blur pass replaced it). It goes
+	// as its difference from the copy where the picture is (straight) over what is there, the blur
+	// pass, the shade and the transparent things included: out = x + b * (under - straight).
+	// Premultiplied alpha subtracts only by taking a share of what is there, so where x is darker than
+	// straight in a channel, b drops to their ratio (what is there shows a little less, only there).
+	// With no fringes and no bend, b = 1: out = under.
 	vec3 straight = texture(postkit_screen, SCREEN_UV).rgb;
-	vec3 x = mix(sharp, color, w);
+	vec3 x = mix(sharp, straight, w);
 	vec3 ratio = (x + POSTKIT_SUBTRACT_EPSILON) / (straight + POSTKIT_SUBTRACT_EPSILON);
-	float b = clamp(min(1.0 - w, min(ratio.r, min(ratio.g, ratio.b))), 0.0, 1.0);
+	float b = clamp(min(ratio.r, min(ratio.g, ratio.b)), 0.0, 1.0);
 
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// Compatibility tonemaps and encodes what the pass writes, and its screen is already tonemapped
@@ -189,7 +257,15 @@ void fragment() {
 	float keep_screen = pow(max(keep, 0.0), 1.0 / 2.2);
 	vec3 source = max(x - b * straight, vec3(0.0)) * keep_screen;
 	if (dot(added, added) > 0.0) {
-		vec3 base = postkit_screen_to_linear(x) * keep;
+		// The light goes over the picture as it is there: where the blur pass replaced it, its blur
+		// (rebuilt here, only where light is added), not the sharp copy.
+		vec3 lit = x;
+		if (w > 0.0) {
+			float blur_w;
+			vec3 color = postkit_blurred(uv, px, aspect, depth_m, noise, INV_PROJECTION_MATRIX, sharp, bend_w, blur_w);
+			lit = mix(sharp, color, w);
+		}
+		vec3 base = postkit_screen_to_linear(lit) * keep;
 		source += max(postkit_linear_to_screen(base + added) - postkit_linear_to_screen(base), vec3(0.0));
 	}
 	ALBEDO = dot(source, source) > 0.0 ? postkit_albedo_for(source) : vec3(0.0);
@@ -200,5 +276,7 @@ void fragment() {
 	ALPHA = 1.0 - b * keep;
 #endif
 }
+
+#endif
 
 #endif

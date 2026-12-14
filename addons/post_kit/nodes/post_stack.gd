@@ -3,19 +3,23 @@
 class_name PostStack
 extends Node
 ## Post-process for a 3D view that works in every renderer, the web's Compatibility included, with a
-## switch per effect. The main pass (shaders/post.gdshader) draws soft far depth of field, radial
-## speed blur, glare, shockwaves (rings, lens pulse, colour fringes), god rays and the lens (vignette,
-## fringes) in one full-screen quad: full-screen passes do not chain in Godot (they all read the same
-## copy of the screen). Just before it, the shade pass (shaders/post_shade.gdshader) darkens: ambient
-## occlusion and contact shadows, lit by the sun in Forward+ and Mobile so each takes only its share
-## of the light, and able to skip what the game marks with a stencil value.
+## switch per effect, in three full-screen quads (full-screen passes do not chain in Godot: they all
+## read the same copy of the screen, taken after the opaque scene). First among the transparent
+## things, the shade pass (shaders/post_shade.gdshader) darkens: ambient occlusion and contact
+## shadows, lit by the sun in Forward+ and Mobile so each takes only its share of the light, and able
+## to skip what the game marks with a stencil value. Right after it, the blur pass
+## (shaders/post_blur.gdshader) moves and blurs the picture: shockwaves' rings and lens pulse, soft far
+## depth of field, radial speed blur; the transparent things (mist, particles, glass) are drawn over
+## it. Last, the main pass (shaders/post.gdshader) is the lens over everything: vignette, colour
+## fringes, glare and god rays.
 ##
-## Which effects run is [member preset]; how they look is [member look] (this node draws copies,
-## [method material] and [method shade_material]). Feed it: [member speed_amount] for the speed blur,
-## [member sun] for the god rays and the shade, [method fire] for the kicks. The passes are drawn
-## with the RenderingServer, so nothing is added to the scene, and they show in the editor's 3D view
-## too. Each hides when it would draw nothing. Presentation only: with no display (a dedicated
-## server) it draws nothing.
+## Which effects run is [member preset]; how they look is [member look] (this node draws a copy per
+## pass: [method material] is the main pass's, [method shade_material] the shade pass's,
+## [method blur_material] the blur pass's). Feed it:
+## [member speed_amount] for the speed blur, [member sun] for the god rays and the shade,
+## [method fire] for the kicks. The passes are drawn with the RenderingServer, so nothing is added to
+## the scene, and they show in the editor's 3D view too. Each hides when it would draw nothing.
+## Presentation only: with no display (a dedicated server) it draws nothing.
 
 ## The effects, as [method set_effect] and [method is_on] take them.
 enum Effect {
@@ -65,6 +69,11 @@ const SHADE_FED: Array[StringName] = [&"contact_on", &"sun_direction", &"sun_lig
 const DEFAULT_LOOK := preload("res://addons/post_kit/looks/default.tres")
 ## PostKit's main pass (the default look's shader).
 const PASS_SHADER := preload("res://addons/post_kit/shaders/post.gdshader")
+## The blur pass (shockwaves' bend, depth of field, speed blur), drawn before the transparent things.
+const BLUR_SHADER := preload("res://addons/post_kit/shaders/post_blur.gdshader")
+## The effects of the blur pass: the main pass reads their switches too, to skip what it replaced
+## (the lens's for the colour fringes it reads the picture with).
+const BLUR_EFFECTS: Array[Effect] = [Effect.DOF, Effect.SPEED_BLUR, Effect.SHOCKWAVES, Effect.LENS]
 ## The shade pass (ambient occlusion, contact shadows), unlit: Compatibility, no sun, vertex shading.
 const SHADE_SHADER := preload("res://addons/post_kit/shaders/post_shade.gdshader")
 ## The shade pass lit by the sun, which reads the sun's shadow (Forward+ and Mobile, with a sun).
@@ -76,6 +85,13 @@ const DEFAULT_KICK := preload("res://addons/post_kit/kicks/blast.tres")
 ## How far toward the sun (or the heading) a point is projected to find it on the screen, and how far
 ## around the camera the pass's box reaches (it moves with the camera, so it is never culled).
 const FAR_M := 10000.0
+## How far back the shade and blur passes are sorted: before every other transparent thing of the
+## lowest render priority this close to the camera.
+const FIRST_M := FAR_M * 10.0
+## How far forward the main pass is sorted: after every other transparent thing of the highest render
+## priority unless its sorting_offset is larger than its distance to the camera plus this. Also after
+## another pass that follows the camera and is a frame late (a camera that moved less than this).
+const LAST_M := 100.0
 ## The smallest speed_amount that draws.
 const AMOUNT_EPSILON := 0.002
 ## Where the sun is written when it is not on the screen.
@@ -98,8 +114,8 @@ static var _stencil_shaders: Dictionary = {}
 			preset.changed.connect(_use_preset)
 		_use_preset()
 ## How the effects look: a ShaderMaterial with post.gdshader ([code]looks/[/code]), holding the
-## numbers of both passes. Empty: looks/default.tres. This node draws two copies of it:
-## [method material] (the main pass) and [method shade_material] (the shade pass).
+## numbers of every pass. Empty: looks/default.tres. This node draws a copy of it per pass:
+## [method material] (the main pass), [method shade_material] (the shade pass) and the blur pass's.
 @export var look: ShaderMaterial:
 	set(value):
 		look = value
@@ -125,7 +141,7 @@ static var _stencil_shaders: Dictionary = {}
 @export_flags_3d_render var layers: int = 1:
 	set(value):
 		layers = value
-		for instance in [_instance, _shade_instance]:
+		for instance in [_instance, _shade_instance, _blur_instance]:
 			if (instance as RID).is_valid():
 				RenderingServer.instance_set_layer_mask(instance, layers)
 		update_configuration_warnings()
@@ -164,17 +180,20 @@ var waves := PostWaves.new()
 
 var _material: ShaderMaterial
 var _shade: ShaderMaterial
+var _blur: ShaderMaterial
 var _look_shader: Shader
 var _on: Array[bool] = PostPreset.new().switches()
 var _fed: Dictionary = {}
 var _look_uniforms: Array[StringName] = []
 var _instance := RID()
 var _shade_instance := RID()
+var _blur_instance := RID()
 var _quad: QuadMesh
 var _scenario := RID()
 var _at := Vector3.INF
 var _shown := false
 var _shade_shown := false
+var _blur_shown := false
 var _warm := true
 var _rings_live := false
 var _sun_mask := -1
@@ -222,10 +241,10 @@ func _process(delta: float) -> void:
 	if _on[Effect.SPEED_BLUR]:
 		_write_speed(view)
 	_write_display(view)
-	# The first frame always draws both passes, so their shaders are ready before they are needed.
+	# The first frame always draws every pass, so their shaders are ready before they are needed.
 	var warm := _warm
 	_warm = false
-	_show(_draws(warm), _shade_draws(warm))
+	_show(_draws(warm), _shade_draws(warm), _blur_draws(warm))
 	waves.step(delta)
 
 
@@ -316,7 +335,7 @@ func clear() -> void:
 	waves.clear()
 
 
-## Sets a look value of this stack at runtime, in both passes (a day cycle tinting the glare, a
+## Sets a look value of this stack at runtime, in every pass (a day cycle tinting the glare, a
 ## quality setting that shortens the contact shadows); the look's file is not changed. A new
 ## [member look] starts from its own values, and in the editor the look's file wins. The values the
 ## stack writes itself ([constant FED]) are not set here.
@@ -326,11 +345,12 @@ func set_look_value(name: StringName, value: Variant) -> void:
 		return
 	material().set_shader_parameter(name, value)
 	_shade.set_shader_parameter(name, value)
+	_blur.set_shader_parameter(name, value)
 
 
 ## The ShaderMaterial the main pass draws with: a copy of [member look] (made when the look is set,
 ## or here the first time). Read this stack's look values here; change them with
-## [method set_look_value], which also reaches [method shade_material].
+## [method set_look_value], which also reaches the shade and blur passes.
 func material() -> ShaderMaterial:
 	if _material == null:
 		_make_material()
@@ -344,6 +364,14 @@ func shade_material() -> ShaderMaterial:
 	if _shade == null:
 		_make_material()
 	return _shade
+
+
+## The ShaderMaterial the blur pass (depth of field, speed blur, the shockwaves' bend) draws with:
+## another copy of [member look], with shaders/post_blur.gdshader.
+func blur_material() -> ShaderMaterial:
+	if _blur == null:
+		_make_material()
+	return _blur
 
 
 func _kick_for(kind: PostKick) -> PostKick:
@@ -373,12 +401,16 @@ func _make_material() -> void:
 	var source := look if look != null else DEFAULT_LOOK
 	_material = source.duplicate() as ShaderMaterial
 	_look_shader = _material.shader
-	# The shade pass's copy keeps the look's values: its shaders have the same uniforms.
+	# The other passes' copies keep the look's values: their shaders have the same uniforms.
 	_shade = source.duplicate() as ShaderMaterial
 	_shade.shader = _shade_shader()
-	# Last among the transparent things, whatever the look's file says.
+	_blur = source.duplicate() as ShaderMaterial
+	_blur.shader = BLUR_SHADER
+	# The main pass last among the transparent things, the other two first, whatever the look's file
+	# says (and the sorting offsets of _make_instance()).
 	_material.render_priority = Material.RENDER_PRIORITY_MAX
-	_shade.render_priority = Material.RENDER_PRIORITY_MAX
+	_shade.render_priority = Material.RENDER_PRIORITY_MIN
+	_blur.render_priority = Material.RENDER_PRIORITY_MIN
 	_fed.clear()
 	_look_uniforms.clear()
 	if _look_shader != null:
@@ -390,6 +422,7 @@ func _make_material() -> void:
 	if _instance.is_valid():
 		RenderingServer.instance_geometry_set_material_override(_instance, _material.get_rid())
 		RenderingServer.instance_geometry_set_material_override(_shade_instance, _shade.get_rid())
+		RenderingServer.instance_geometry_set_material_override(_blur_instance, _blur.get_rid())
 
 
 # In the editor, the look's file is the one being tuned: its values reach the copies as they change.
@@ -400,13 +433,13 @@ func _sync_look() -> void:
 		return
 	for name in _look_uniforms:
 		var value: Variant = source.get_shader_parameter(name)
-		for copy in [_material, _shade]:
+		for copy in [_material, _shade, _blur]:
 			if (copy as ShaderMaterial).get_shader_parameter(name) != value:
 				(copy as ShaderMaterial).set_shader_parameter(name, value)
 
 
 # Each pass gets the switches of its own effects (a copied look that still draws the shade in its
-# main pass does not draw it twice).
+# main pass does not draw it twice); the main pass also the blur pass's, to skip what it replaced.
 func _write_switches() -> void:
 	if _material == null:
 		return
@@ -414,6 +447,7 @@ func _write_switches() -> void:
 		var shade := effect == Effect.AO or effect == Effect.CONTACT_SHADOWS
 		_material.set_shader_parameter(SWITCHES[effect], _on[effect] and not shade)
 		_shade.set_shader_parameter(SWITCHES[effect], _on[effect] and shade)
+		_blur.set_shader_parameter(SWITCHES[effect], _on[effect] and BLUR_EFFECTS.has(effect))
 	_pick_shade_shader()
 
 
@@ -445,13 +479,14 @@ func _shade_shader() -> Shader:
 	return _stencil_shaders[key]
 
 
-# Both passes read what the stack writes.
+# Every pass reads what the stack writes.
 func _feed(name: StringName, value: Variant) -> void:
 	if _fed.has(name) and _fed[name] == value:
 		return
 	_fed[name] = value
 	_material.set_shader_parameter(name, value)
 	_shade.set_shader_parameter(name, value)
+	_blur.set_shader_parameter(name, value)
 
 
 # The sun on the screen (UV and how visible) and the shafts' colour, linear.
@@ -513,7 +548,8 @@ static func _exposure_normalization(attributes: CameraAttributes) -> float:
 
 # How strong the speed blur is, and where the view is heading on the screen.
 func _write_speed(view: Camera3D) -> void:
-	_feed(&"speed_blur", speed_amount)
+	# Under AMOUNT_EPSILON the blur pass hides: 0, so the main pass does not skip what it would blur.
+	_feed(&"speed_blur", speed_amount if speed_amount > AMOUNT_EPSILON else 0.0)
 	if speed_amount <= AMOUNT_EPSILON or view == null:
 		return
 	_feed(&"vanishing_point", _heading_on_screen(view, speed_heading))
@@ -555,11 +591,20 @@ func _draws(warm: bool = false) -> bool:
 		return false
 	if warm:
 		return true
-	var always := _on[Effect.DOF] or _on[Effect.GLARE] or _on[Effect.LENS]
+	var always := _on[Effect.GLARE] or _on[Effect.LENS]
 	always = always or (_on[Effect.GOD_RAYS] and is_instance_valid(sun))
+	# The kicks' colour fringes, and a bend under a visible part of a pixel.
+	return always or (_on[Effect.SHOCKWAVES] and waves.is_active())
+
+
+# Whether the blur pass draws.
+func _blur_draws(warm: bool = false) -> bool:
+	if Engine.is_editor_hint() and not preview_in_editor:
+		return false
+	if warm or _on[Effect.DOF]:
+		return true
 	var fed := _on[Effect.SHOCKWAVES] and waves.is_active()
-	fed = fed or (_on[Effect.SPEED_BLUR] and speed_amount > AMOUNT_EPSILON)
-	return always or fed
+	return fed or (_on[Effect.SPEED_BLUR] and speed_amount > AMOUNT_EPSILON)
 
 
 # Whether the shade pass draws.
@@ -569,7 +614,7 @@ func _shade_draws(warm: bool = false) -> bool:
 	return warm or _on[Effect.AO] or (_on[Effect.CONTACT_SHADOWS] and is_instance_valid(sun))
 
 
-func _show(draws: bool, shade_draws: bool) -> void:
+func _show(draws: bool, shade_draws: bool, blur_draws: bool) -> void:
 	if not _instance.is_valid():
 		return
 	if draws != _shown:
@@ -578,6 +623,9 @@ func _show(draws: bool, shade_draws: bool) -> void:
 	if shade_draws != _shade_shown:
 		_shade_shown = shade_draws
 		RenderingServer.instance_set_visible(_shade_instance, shade_draws)
+	if blur_draws != _blur_shown:
+		_blur_shown = blur_draws
+		RenderingServer.instance_set_visible(_blur_instance, blur_draws)
 
 
 # In the editor, a sun whose light_cull_mask changes in the inspector updates the warnings.
@@ -600,10 +648,17 @@ func _make_instance() -> void:
 	_at = Vector3.INF
 	_instance = _make_quad(_material)
 	_shade_instance = _make_quad(_shade)
-	# Sorted a meter further than the main pass's (both boxes are around the camera): drawn just before it.
-	RenderingServer.instance_set_pivot_data(_shade_instance, -1.0, true)
+	_blur_instance = _make_quad(_blur)
+	# Every pass is sorted by its origin, the camera (not its box, whose nearest corner an orthogonal
+	# camera would use): the shade pass a meter further than the blur pass, both before any other
+	# transparent thing of their priority closer than FIRST_M; the main pass LAST_M nearer, after any
+	# other of its priority around the camera (another kit's full-screen pass).
+	RenderingServer.instance_set_pivot_data(_shade_instance, -FIRST_M - 1.0, false)
+	RenderingServer.instance_set_pivot_data(_blur_instance, -FIRST_M, false)
+	RenderingServer.instance_set_pivot_data(_instance, LAST_M, false)
 	_shown = false
 	_shade_shown = false
+	_blur_shown = false
 
 
 func _make_quad(drawn_with: ShaderMaterial) -> RID:
@@ -619,14 +674,16 @@ func _make_quad(drawn_with: ShaderMaterial) -> RID:
 
 
 func _free_instance() -> void:
-	for instance in [_instance, _shade_instance]:
+	for instance in [_instance, _shade_instance, _blur_instance]:
 		if (instance as RID).is_valid():
 			RenderingServer.free_rid(instance)
 	_instance = RID()
 	_shade_instance = RID()
+	_blur_instance = RID()
 	_scenario = RID()
 	_shown = false
 	_shade_shown = false
+	_blur_shown = false
 
 
 # The pass goes where the view is: into its world (a camera in a SubViewport with a world of its
@@ -637,13 +694,13 @@ func _follow(view: Camera3D) -> void:
 	var world := _world_of(view)
 	if world != null and world.scenario != _scenario:
 		_scenario = world.scenario
-		RenderingServer.instance_set_scenario(_instance, _scenario)
-		RenderingServer.instance_set_scenario(_shade_instance, _scenario)
+		for instance: RID in [_instance, _shade_instance, _blur_instance]:
+			RenderingServer.instance_set_scenario(instance, _scenario)
 	var at := view.global_position if view != null else Vector3.ZERO
 	if at != _at:
 		_at = at
-		RenderingServer.instance_set_transform(_instance, Transform3D(Basis.IDENTITY, at))
-		RenderingServer.instance_set_transform(_shade_instance, Transform3D(Basis.IDENTITY, at))
+		for instance: RID in [_instance, _shade_instance, _blur_instance]:
+			RenderingServer.instance_set_transform(instance, Transform3D(Basis.IDENTITY, at))
 
 
 func _world_of(view: Camera3D) -> World3D:
