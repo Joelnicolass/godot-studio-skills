@@ -2,9 +2,9 @@ extends "res://addons/post_kit/tests/post_test.gd"
 
 ## The pass's files agree with the node, with no GPU: the rings' size is PostWaves.RING_COUNT, every uniform PostStack
 ## writes is declared once in post_feed.gdshaderinc, the effects' includes are all in the passes' body, which the
-## main pass and the shade pass (unlit and lit) include with the same uniforms, the shade shaders carry the line a
-## stencil test replaces, the presets nest (low inside medium inside high), the kicks and the look load as the kit
-## ships them, and the glare's knobs (glare_blur, glare_taps) have their ranges and defaults.
+## main pass, the blur pass and the shade pass (unlit and lit) include with the same uniforms, the shade shaders
+## carry the line a stencil test replaces, the presets nest (low inside medium inside high), the kicks and the look
+## load as the kit ships them, and the glare's knobs (glare_blur, glare_taps) have their ranges and defaults.
 ## (Whether the shader compiles and draws is the lab's window checks: probe/shot.gd, checks/display_check.gd.)
 
 const DIR := "res://addons/post_kit/shaders"
@@ -12,6 +12,7 @@ const FEED := DIR + "/post_feed.gdshaderinc"
 const PASS := DIR + "/post.gdshader"
 const SHADE := DIR + "/post_shade.gdshader"
 const SHADE_LIT := DIR + "/post_shade_lit.gdshader"
+const BLUR := DIR + "/post_blur.gdshader"
 const BODY := DIR + "/post_pass.gdshaderinc"
 
 
@@ -46,12 +47,15 @@ func test_the_pass_includes_every_effect() -> void:
 	var main := FileAccess.get_file_as_string(PASS)
 	var shade := FileAccess.get_file_as_string(SHADE)
 	var lit := FileAccess.get_file_as_string(SHADE_LIT)
-	for text in [main, shade, lit]:
+	var blur := FileAccess.get_file_as_string(BLUR)
+	for text in [main, shade, lit, blur]:
 		check(text.contains('#include "%s"' % BODY), "every shader is the passes' body")
 		check(text.contains("blend_premul_alpha"), "they blend with premultiplied alpha")
 		check(text.contains("depth_test_disabled"), "and cover the screen")
 	check(not main.contains("#define"), "post.gdshader is the main pass")
 	check(main.contains("unshaded") and main.contains("shadows_disabled"), "unlit")
+	check(blur.contains("#define POSTKIT_BLUR") and not blur.contains("POSTKIT_SHADE"), "post_blur is the blur half")
+	check(blur.contains("unshaded") and blur.contains("shadows_disabled"), "unlit too")
 	for text: String in [shade, lit]:
 		check(text.contains("#define POSTKIT_SHADE"), "the shade shaders are the body's shade half")
 		var mark := text.find(PostStack.STENCIL_MARK)
@@ -62,6 +66,7 @@ func test_the_pass_includes_every_effect() -> void:
 	check(lit.contains("ambient_light_disabled") and lit.contains("specular_disabled"), "by the sun's light() alone")
 	check(lit.contains("#define POSTKIT_LIT"), "the shade half's lit part")
 	check(PostStack.PASS_SHADER.resource_path == PASS, "the stack's main pass")
+	check(PostStack.BLUR_SHADER.resource_path == BLUR, "its blur pass")
 	var shades := PostStack.SHADE_SHADER.resource_path == SHADE and PostStack.SHADE_LIT_SHADER.resource_path == SHADE_LIT
 	check(shades, "and shade pass")
 
@@ -71,6 +76,7 @@ func test_every_shader_has_the_same_uniforms() -> void:
 	check(main.size() > 40, "post.gdshader compiles with its uniforms: %d" % main.size())
 	check(main == _uniforms(PostStack.SHADE_SHADER), "post_shade.gdshader has the same ones, in the same order")
 	check(main == _uniforms(PostStack.SHADE_LIT_SHADER), "and post_shade_lit.gdshader")
+	check(main == _uniforms(PostStack.BLUR_SHADER), "and post_blur.gdshader")
 	var stencil := Shader.new()
 	var test := "stencil_mode read, compare_not_equal, 9;"
 	stencil.code = PostStack.SHADE_LIT_SHADER.code.replace(PostStack.STENCIL_MARK, test)
@@ -132,7 +138,7 @@ func test_the_glare_knobs() -> void:
 	var stack := stack_in_tree()
 	stack.set_look_value(&"glare_blur", 0.4)
 	stack.set_look_value(&"glare_taps", 12)
-	for copy: ShaderMaterial in [stack.material(), stack.shade_material()]:
+	for copy: ShaderMaterial in [stack.material(), stack.shade_material(), stack.blur_material()]:
 		check(is_equal_approx(copy.get_shader_parameter(&"glare_blur"), 0.4), "set_look_value: blur")
 		check(copy.get_shader_parameter(&"glare_taps") == 12, "and taps")
 	drop(stack)

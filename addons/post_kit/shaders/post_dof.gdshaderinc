@@ -1,7 +1,8 @@
 // Soft far depth of field, with an optional tilt-shift feel: what is far (and, with dof_tilt, higher
 // on the screen) blurs a little; what is near stays sharp. A Vogel disk of POSTKIT_DOF_TAPS taps whose
 // radius grows with the depth; each tap is weighted by its own blur, so a sharp near thing never
-// smears onto the blurred background behind it.
+// smears onto the blurred background behind it. It is drawn in the blur pass (post_blur.gdshader),
+// before the transparent things, so they stay over it, sharp.
 
 const int POSTKIT_DOF_TAPS = 8;
 const float POSTKIT_GOLDEN_ANGLE = 2.39996323;
@@ -24,13 +25,23 @@ float postkit_dof_amount(vec2 uv, float depth_m) {
 	return clamp(far * tilt, 0.0, 1.0);
 }
 
+// The blur's radius at uv, in this screen's pixels.
+float postkit_dof_radius_px(vec2 uv, vec2 px, float depth_m) {
+	return postkit_dof_amount(uv, depth_m) * dof_max_radius_px / (px.y * 1080.0);
+}
+
+// How much of the sharp colour at uv the blur replaces (the w of postkit_dof()), with no taps.
+float postkit_dof_weight(vec2 uv, vec2 px, float depth_m) {
+	return dof_on ? smoothstep(0.5, 1.5, postkit_dof_radius_px(uv, px, depth_m)) : 0.0;
+}
+
 // The blurred colour at uv, and how much of it replaces the sharp one (w).
 vec3 postkit_dof(vec2 uv, vec2 px, float depth_m, float noise, mat4 inv_projection, out float w) {
 	w = 0.0;
 	if (!dof_on) {
 		return vec3(0.0);
 	}
-	float radius_px = postkit_dof_amount(uv, depth_m) * dof_max_radius_px / (px.y * 1080.0);
+	float radius_px = postkit_dof_radius_px(uv, px, depth_m);
 	if (radius_px < 0.5) {
 		return vec3(0.0);
 	}

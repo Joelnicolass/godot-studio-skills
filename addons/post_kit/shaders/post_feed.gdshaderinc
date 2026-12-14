@@ -11,7 +11,8 @@ const int POSTKIT_RINGS = 4;
 
 group_uniforms written_by_post_stack;
 // Which effects run (PostStack's preset and set_effect()): ambient occlusion and contact shadows in
-// the shade pass, the rest in the main pass.
+// the shade pass; the depth of field, the speed blur and the shockwaves' bend in the blur pass; the
+// rest in the main pass, which also reads the blur pass's switches to skip what it replaced.
 uniform bool dof_on = true;
 uniform bool speed_blur_on = true;
 uniform bool glare_on = true;

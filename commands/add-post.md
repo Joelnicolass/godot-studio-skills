@@ -1,5 +1,5 @@
 ---
-description: "Post-process that also runs on the web (PostKit addon): one PostStack draws depth of field, speed blur, glare, shockwaves, god rays, AO, contact shadows and a vignette in two full-screen passes, with presets low, medium and high; fire() for blasts."
+description: "Post-process that also runs on the web (PostKit addon): one PostStack draws depth of field, speed blur, glare, shockwaves, god rays, AO, contact shadows and a vignette in three full-screen passes, with presets low, medium and high; fire() for blasts."
 ---
 
 Add **post-process** to the **game's Godot project** with the PostKit addon:
@@ -63,6 +63,7 @@ Follow [godot-post-kit](../skills/godot-post-kit/SKILL.md) and `addons/post_kit/
 
 - No `PostStack` shows warnings; the 3D view shows the effects.
 - With every effect off and with the stack on, the colours are the same where nothing bends, blurs or glows.
+- Mist, particles and glass still show where the background blurs and inside a ring.
 - The web build or the phone, if the game has one, keeps its frame rate with its preset.
 - No game rules inside `addons/post_kit`.
 

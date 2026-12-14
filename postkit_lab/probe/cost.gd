@@ -9,7 +9,8 @@ extends SceneTree
 ## lens, then POST COST DONE. The sets: nothing (no pass), the lens alone, the lens and contact shadows
 ## (the shade pass lit by the sun) at the look's steps and at 6, and unlit (as Compatibility draws them:
 ## the march without the sun's shadow), the lens and ambient occlusion, the lens with both, the lens and
-## glare at 5, 8 (the look's), 12 and 16 taps, and the preset high.
+## glare at 5, 8 (the look's), 12 and 16 taps, the depth of field alone and with the lens, the lens
+## and the speed blur at full speed, and the preset high.
 
 const EXAMPLE := "res://addons/post_kit/examples/minimal/minimal.tscn"
 const HIGH := preload("res://addons/post_kit/presets/high.tres")
@@ -41,6 +42,9 @@ func _initialize() -> void:
 	var ao := [PostStack.Effect.LENS, PostStack.Effect.AO]
 	var both := [PostStack.Effect.LENS, PostStack.Effect.AO, PostStack.Effect.CONTACT_SHADOWS]
 	var glare := [PostStack.Effect.LENS, PostStack.Effect.GLARE]
+	var dof := [PostStack.Effect.DOF]
+	var lens_dof := [PostStack.Effect.LENS, PostStack.Effect.DOF]
+	var speed := [PostStack.Effect.LENS, PostStack.Effect.SPEED_BLUR]
 	var steps: int = post.material().get_shader_parameter(&"contact_steps")
 	var taps: int = post.material().get_shader_parameter(&"glare_taps")
 	# A set: its name, its effects, the contact steps, whether the shade pass is unlit, and the glare
@@ -57,6 +61,9 @@ func _initialize() -> void:
 		["lens + glare (%d taps)" % taps, glare, steps, false, taps],
 		["lens + glare (12 taps)", glare, steps, false, 12],
 		["lens + glare (16 taps)", glare, steps, false, 16],
+		["dof", dof, steps, false, taps],
+		["lens + dof", lens_dof, steps, false, taps],
+		["lens + speed blur", speed, steps, false, taps],
 		["high", PostStack.Effect.values(), steps, false, taps],
 	]
 	var times := {}
@@ -96,6 +103,7 @@ func _use(post: PostStack, one: Array) -> void:
 		post.set_effect(effect, (one[1] as Array).has(effect))
 	post.set_look_value(&"contact_steps", one[2])
 	post.set_look_value(&"glare_taps", one[4])
+	post.speed_amount = 1.0 if (one[1] as Array).has(PostStack.Effect.SPEED_BLUR) else 0.0
 	# Forced vertex shading leaves the shade pass unlit, as Compatibility draws it.
 	post._vertex_lit = one[3]
 	post._pick_shade_shader()

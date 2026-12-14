@@ -48,6 +48,7 @@ func test_the_look_file_is_never_written() -> void:
 	stack.set_look_value(&"contact_length_m", 0.9)
 	check(is_equal_approx(stack.material().get_shader_parameter(&"glare_strength"), 1.7), "a value in the main pass")
 	check(is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_length_m"), 0.9), "and in the shade pass")
+	check(is_equal_approx(stack.blur_material().get_shader_parameter(&"glare_strength"), 1.7), "and in the blur pass")
 	stack.set_look_value(&"dof_on", true)
 	check(stack.material().get_shader_parameter(&"dof_on") == false, "the stack's own values are not a look's")
 	var changed: Array[String] = []
@@ -79,18 +80,23 @@ func test_the_pass_hides_when_nothing_draws() -> void:
 	var stack := stack_in_tree()
 	for effect: int in PostStack.Effect.values():
 		stack.set_effect(effect, false)
-	check(stack._draws(true) and stack._shade_draws(true), "the first frame both draw (their shaders compile early)")
-	check(not stack._draws() and not stack._shade_draws(), "every effect off: nothing to draw")
+	var warm := stack._draws(true) and stack._shade_draws(true) and stack._blur_draws(true)
+	check(warm, "the first frame all three draw (their shaders compile early)")
+	var none := not stack._draws() and not stack._shade_draws() and not stack._blur_draws()
+	check(none, "every effect off: nothing to draw")
 	stack.set_effect(PostStack.Effect.SPEED_BLUR, true)
-	check(not stack._draws(), "the speed blur with no speed draws nothing")
+	check(not stack._blur_draws(), "the speed blur with no speed draws nothing")
 	stack.speed_amount = 0.5
-	check(stack._draws(), "with speed it draws")
+	check(stack._blur_draws() and not stack._draws(), "with speed it draws the blur pass alone")
 	stack.speed_amount = 0.0
 	stack.set_effect(PostStack.Effect.SPEED_BLUR, false)
+	stack.set_effect(PostStack.Effect.DOF, true)
+	check(stack._blur_draws() and not stack._draws(), "the depth of field draws the blur pass alone")
+	stack.set_effect(PostStack.Effect.DOF, false)
 	stack.set_effect(PostStack.Effect.SHOCKWAVES, true)
-	check(not stack._draws(), "shockwaves with no kick draw nothing")
+	check(not stack._draws() and not stack._blur_draws(), "shockwaves with no kick draw nothing")
 	stack.fire_on_screen(Vector2(4.0, 4.0))
-	check(stack._draws(), "a kick draws")
+	check(stack._draws() and stack._blur_draws(), "a kick draws both (the bend, the fringes)")
 	stack.set_effect(PostStack.Effect.SHOCKWAVES, false)
 	check(not stack.waves.is_active(), "shockwaves off end the kicks on the screen")
 	stack.set_effect(PostStack.Effect.GOD_RAYS, true)
@@ -103,7 +109,9 @@ func test_the_pass_hides_when_nothing_draws() -> void:
 	stack.set_effect(PostStack.Effect.LENS, true)
 	check(stack._draws(), "the lens always draws")
 	stack.preview_in_editor = false
-	check(stack._draws() and stack._shade_draws(), "preview_in_editor only matters in the editor")
+	stack.set_effect(PostStack.Effect.DOF, true)
+	var all := stack._draws() and stack._shade_draws() and stack._blur_draws()
+	check(all, "preview_in_editor only matters in the editor")
 	drop(stack)
 
 
@@ -354,7 +362,7 @@ func test_the_shade_pass() -> void:
 	check(stack.material().get_shader_parameter(&"ao_on") == false, "and off in the main pass")
 	check(stack.material().get_shader_parameter(&"contact_on") == false, "both of them")
 	check(shade.get_shader_parameter(&"dof_on") == false, "the main pass's switches are off in the shade pass")
-	check(shade.render_priority == Material.RENDER_PRIORITY_MAX, "drawn among the last transparent things")
+	check(shade.render_priority == Material.RENDER_PRIORITY_MIN, "drawn among the first transparent things")
 	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "with the look's values")
 	stack.set_effect(PostStack.Effect.CONTACT_SHADOWS, false)
 	check(shade.shader == PostStack.SHADE_LIT_SHADER, "ambient occlusion alone keeps it lit")
@@ -366,6 +374,7 @@ func test_the_shade_pass() -> void:
 	check(is_equal_approx(shade.get_shader_parameter(&"contact_strength"), 0.33), "still the same values")
 	stack._sync_look()
 	check(stack.shade_material() == shade, "the editor's sync does not take the shade pass for a new look")
+	check(stack.blur_material().shader == PostStack.BLUR_SHADER, "nor the blur pass")
 	var sun := stack.sun
 	stack.sun = null
 	check(shade.shader == PostStack.SHADE_SHADER, "no sun: unlit")
@@ -425,7 +434,41 @@ func test_the_shade_pass() -> void:
 	stack.look = own
 	check(stack.material().shader == copy, "a copy of the main pass keeps its own shader")
 	check(stack.shade_material().shader == PostStack.SHADE_LIT_SHADER, "the shade pass is still the kit's")
+	check(stack.blur_material().shader == PostStack.BLUR_SHADER, "and so is the blur pass")
+	var blur_strength: float = stack.blur_material().get_shader_parameter(&"contact_strength")
+	check(is_equal_approx(blur_strength, 0.21), "with the look's values too")
 	check(is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_strength"), 0.21), "with its values")
+	drop(stack)
+
+
+func test_the_blur_pass() -> void:
+	var tuned := LOOK.duplicate() as ShaderMaterial
+	tuned.set_shader_parameter(&"dof_max_radius_px", 5.5)
+	var stack := stack_in_tree(func(s: PostStack) -> void:
+		s.look = tuned
+		s.preset = HIGH
+	)
+	var blur := stack.blur_material()
+	check(blur != stack.material() and blur != stack.shade_material() and blur != tuned, "a copy of its own")
+	check(blur.shader == PostStack.BLUR_SHADER, "with the kit's blur shader")
+	check(blur.render_priority == Material.RENDER_PRIORITY_MIN, "drawn among the first transparent things")
+	check(is_equal_approx(blur.get_shader_parameter(&"dof_max_radius_px"), 5.5), "with the look's values")
+	for effect: int in PostStack.Effect.values():
+		var name := PostStack.SWITCHES[effect]
+		var blurs := PostStack.BLUR_EFFECTS.has(effect)
+		check(blur.get_shader_parameter(name) == blurs, "the blur pass runs %s: %s" % [name, blurs])
+		var shade := effect == PostStack.Effect.AO or effect == PostStack.Effect.CONTACT_SHADOWS
+		check(stack.material().get_shader_parameter(name) == (not shade), "the main pass reads %s too" % name)
+	stack.set_effect(PostStack.Effect.DOF, false)
+	check(blur.get_shader_parameter(&"dof_on") == false, "set_effect reaches it")
+	check(stack.material().get_shader_parameter(&"dof_on") == false, "and the main pass")
+	stack.speed_amount = 0.6
+	stack._process(0.016)
+	check(is_equal_approx(blur.get_shader_parameter(&"speed_blur"), 0.6), "the stack feeds it")
+	stack.speed_amount = PostStack.AMOUNT_EPSILON * 0.5
+	stack._process(0.016)
+	var fed: float = blur.get_shader_parameter(&"speed_blur") + stack.material().get_shader_parameter(&"speed_blur")
+	check(fed == 0.0 and not stack._blur_draws(), "under AMOUNT_EPSILON: 0 in both passes, the blur pass hidden")
 	drop(stack)
 
 
