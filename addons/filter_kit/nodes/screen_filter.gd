@@ -1,0 +1,320 @@
+@tool
+@icon("res://addons/filter_kit/icons/screen_filter.svg")
+class_name ScreenFilter
+extends Node
+## Draws the finished picture again in a style (a palette, big pixels, a tube TV, film, a grade): one full-screen
+## pass on a canvas layer of its own, over every 3D thing and every canvas layer under `layer`, and under the rest
+## (the HUD). Put it anywhere in the scene and give it a `style` (`addons/filter_kit/styles/`). It shows in the
+## editor's 2D and 3D views too. Nothing is added to the scene: the layer and its rectangle are the node's own.
+## Two filters chain: the higher layer (on the same layer, the later in the tree) draws over the other's result.
+
+## The shader every filter draws with.
+const SHADER := preload("res://addons/filter_kit/shaders/screen_filter.gdshader")
+
+# FilterStyle's values and their types, read once (for the overrides).
+static var _names := {}
+
+## What it looks like. Empty: nothing is drawn.
+@export var style: FilterStyle:
+	set(value):
+		if style != null and style.changed.is_connected(_refresh):
+			style.changed.disconnect(_refresh)
+		style = value
+		if style != null:
+			style.changed.connect(_refresh)
+		_refresh()
+## Off: nothing is drawn, and `amount` is kept (a pause menu, a photo mode).
+@export var enabled := true:
+	set(value):
+		enabled = value
+		_show()
+## How much of the style is drawn: it multiplies the style's own `amount` (a fade in or out, a menu's slider).
+## Changing it only changes that number in the shader, so it can be tweened.
+@export_range(0.0, 1.0, 0.01) var amount := 1.0:
+	set(value):
+		amount = clampf(value, 0.0, 1.0)
+		_show()
+## The canvas layer it draws on: it covers the 3D picture and every canvas layer under this one, and nothing on it
+## or above. -1 leaves layer 0 (the default canvas, where 2D nodes and Controls are when no CanvasLayer holds them)
+## and every HUD alone: right for a 3D game. In a 2D game the world is on layer 0: use 1, with the HUD on 2 or more.
+@export var layer := -1:
+	set(value):
+		layer = value
+		if _layer != null:
+			_layer.layer = value
+		update_configuration_warnings()
+## Values that win over every style's own, by name (`pixel_size` 0 keeps a pixel-art game's own pixels in every
+## style). The style's file is not changed. From code, `set_override()` and `clear_override()`, or assign a whole new
+## dictionary (a value changed inside this one is not seen).
+@export var overrides := {}:
+	set(value):
+		overrides = _clean(value)
+		_refresh()
+## Shows the style in the editor's 2D and 3D views.
+@export var preview_in_editor := true:
+	set(value):
+		preview_in_editor = value
+		_refresh()
+
+var _material := ShaderMaterial.new()
+var _layer: CanvasLayer
+var _rect: ColorRect
+var _drawn: FilterStyle
+var _shown := false
+var _grain_frame := -1.0
+# The editor's 3D views each get a rectangle of their own over the picture, and its own material (a view's screen
+# may be linear when the game's is not).
+var _overlays: Array[ColorRect] = []
+
+
+func _init() -> void:
+	_material.shader = SHADER
+
+
+func _enter_tree() -> void:
+	if _layer == null:
+		_layer = CanvasLayer.new()
+		_layer.name = "Layer"
+		_layer.layer = layer
+		_rect = ColorRect.new()
+		_rect.name = "Picture"
+		_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_rect.material = _material
+		_layer.add_child(_rect)
+		add_child(_layer, false, INTERNAL_MODE_FRONT)
+	_refresh()
+
+
+func _ready() -> void:
+	set_process(_shown)
+
+
+func _exit_tree() -> void:
+	_drop_overlays()
+
+
+# Only while it draws: HDR 2D can be turned on or off while the game runs, and the grain counts its frames.
+func _process(_delta: float) -> void:
+	_follow_screen(_material, _rect)
+	for overlay in _overlays:
+		if is_instance_valid(overlay):
+			_follow_screen(overlay.material as ShaderMaterial, overlay)
+	# In the editor the grain stands still: a moving one would keep the editor drawing.
+	if _drawn != null and _drawn.grain_strength > 0.0 and not Engine.is_editor_hint():
+		var frame := floorf(Time.get_ticks_msec() * 0.001 * _drawn.grain_fps)
+		if frame != _grain_frame:
+			_grain_frame = frame
+			_material.set_shader_parameter(&"grain_frame", fmod(frame, 4096.0))
+			for overlay in _overlays:
+				if is_instance_valid(overlay):
+					(overlay.material as ShaderMaterial).set_shader_parameter(&"grain_frame", fmod(frame, 4096.0))
+
+
+## What it draws: `style` with `overrides` over it. With no overrides it is `style` itself, shared with every filter
+## using it: change it there and they all change. Null with no style.
+func drawn_style() -> FilterStyle:
+	if _drawn == null:
+		_drawn = _apply_overrides()
+	return _drawn
+
+
+## Sets one value over every style, by name (`pixel_size` 0: the picture's own pixels). The style's file is not
+## changed. A name that is not a style value, or a value of the wrong type, is warned and left out.
+func set_override(value_name: StringName, value: Variant) -> void:
+	var problem := _override_problem(value_name, value)
+	if not problem.is_empty():
+		push_warning("ScreenFilter: %s" % problem)
+	var copy := overrides.duplicate()
+	copy[value_name] = value
+	overrides = copy
+
+
+## Gives the style its own value back.
+func clear_override(value_name: StringName) -> void:
+	if overrides.has(value_name):
+		var copy := overrides.duplicate()
+		copy.erase(value_name)
+		overrides = copy
+
+
+## The filter's material, to read what it draws. What you write to it is lost at the next change of the style or the
+## overrides, and never reaches the editor's 3D views: change the style or `overrides` instead.
+func material() -> ShaderMaterial:
+	return _material
+
+
+## Whether `viewport` keeps its 2D in linear light: HDR 2D on, in Forward+ or Mobile (Compatibility keeps the screen's
+## values with HDR 2D too). The filter encodes the screen it reads then, and decodes what it writes.
+static func linear_screen(viewport: Viewport) -> bool:
+	return (
+		viewport != null
+		and viewport.use_hdr_2d
+		and RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	)
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var out := PackedStringArray()
+	if style == null:
+		out.append("No style: nothing is drawn. Drag one from addons/filter_kit/styles/ to style.")
+	for key: StringName in overrides:
+		var problem := _override_problem(key, overrides[key])
+		if not problem.is_empty():
+			out.append("overrides: %s" % problem)
+	var drawn := drawn_style()
+	if (
+		drawn != null
+		and drawn.palette_mode == FilterStyle.PaletteMode.ZONES
+		and not drawn.palette_colors.is_empty()
+		and drawn.palette_colors.size() < drawn.palette_row_size
+	):
+		out.append("The style's ZONES palette has fewer colours than one row (palette_row_size): it draws no palette.")
+	if Engine.is_editor_hint() and is_inside_tree() and layer <= 0:
+		var root := get_tree().edited_scene_root
+		if root != null and _has_world_2d(root):
+			out.append(
+				"The scene has 2D nodes on layer 0, drawn over this filter: set layer to 1 (the HUD on 2 or more)."
+			)
+	return out
+
+
+# The style changed (or the overrides, or the preview): every value again.
+func _refresh() -> void:
+	_drawn = _apply_overrides()
+	if _drawn != null:
+		_write(_material, _rect)
+	_show(true)
+	update_configuration_warnings()
+
+
+# Shown or hidden, and the amount: all `amount` and `enabled` change.
+func _show(rewrite := false) -> void:
+	var showing := _drawn != null and enabled and amount > 0.0 and _drawn.draws()
+	if Engine.is_editor_hint() and not preview_in_editor:
+		showing = false
+	var mixed := _drawn.amount * amount if _drawn != null else 0.0
+	_material.set_shader_parameter(&"amount", mixed)
+	if _rect != null:
+		_rect.visible = showing
+	_shown = showing
+	if is_inside_tree():
+		set_process(showing)
+	_sync_overlays(showing, rewrite, mixed)
+
+
+func _write(target: ShaderMaterial, rect: CanvasItem) -> void:
+	var values := _drawn.uniforms()
+	values[&"amount"] = _drawn.amount * amount
+	for key: StringName in values:
+		target.set_shader_parameter(key, values[key])
+	_follow_screen(target, rect)
+
+
+func _follow_screen(target: ShaderMaterial, rect: CanvasItem) -> void:
+	var viewport := rect.get_viewport() if rect != null and rect.is_inside_tree() else null
+	var linear := linear_screen(viewport)
+	if linear != target.get_shader_parameter(&"linear_screen"):
+		target.set_shader_parameter(&"linear_screen", linear)
+
+
+func _apply_overrides() -> FilterStyle:
+	if style == null or overrides.is_empty():
+		return style
+	var copy := style.duplicate() as FilterStyle
+	for key: StringName in overrides:
+		if _override_problem(key, overrides[key]).is_empty():
+			copy.set(key, overrides[key])
+	return copy
+
+
+# Why an override is left out ("" when it is not): a name that is not a style value, or a value of another type.
+static func _override_problem(key: StringName, value: Variant) -> String:
+	var names := _style_names()
+	if not names.has(key):
+		return "%s is not a FilterStyle value." % key
+	var wanted: int = names[key]
+	var given := typeof(value)
+	var numbers := [TYPE_INT, TYPE_FLOAT]
+	if given == wanted or (numbers.has(wanted) and numbers.has(given)):
+		return ""
+	return "%s takes a %s, not a %s." % [key, type_string(wanted), type_string(given)]
+
+
+# FilterStyle's values (what `overrides` may hold), and their types.
+static func _style_names() -> Dictionary:
+	if _names.is_empty():
+		for info in FilterStyle.new().get_property_list():
+			if info["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and info["usage"] & PROPERTY_USAGE_STORAGE:
+				_names[StringName(info["name"])] = info["type"]
+	return _names
+
+
+# The keys as StringName, whatever the game wrote ("pixel_size" or &"pixel_size").
+static func _clean(value: Dictionary) -> Dictionary:
+	var out := {}
+	for key: Variant in value:
+		out[StringName(str(key))] = value[key]
+	return out
+
+
+# Whether 2D nodes are drawn on layer 0 (not inside a CanvasLayer, another viewport or a 3D branch): over a filter at
+# 0 or less.
+static func _has_world_2d(node: Node) -> bool:
+	if node is CanvasLayer or node is SubViewport or node is Node3D:
+		return false
+	if node is Node2D:
+		return true
+	for child in node.get_children():
+		if _has_world_2d(child):
+			return true
+	return false
+
+
+# The editor's 3D views: a rectangle over each, as the game would draw over its 3D picture. Only for a filter of the
+# edited scene's own view (one inside a SubViewport covers that viewport, not the 3D views).
+func _sync_overlays(showing: bool, rewrite: bool, mixed: float) -> void:
+	if not Engine.is_editor_hint() or not is_inside_tree():
+		return
+	if not showing or not _previews_3d():
+		_drop_overlays()
+		return
+	# Looked up by name: EditorInterface is not in an exported game.
+	var editor := Engine.get_singleton(&"EditorInterface")
+	if editor == null:
+		return
+	if _overlays.is_empty():
+		rewrite = true
+		for index in 4:
+			var view: SubViewport = editor.call(&"get_editor_viewport_3d", index)
+			if view == null:
+				continue
+			var overlay := ColorRect.new()
+			overlay.name = "ScreenFilterPreview"
+			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+			overlay.material = ShaderMaterial.new()
+			(overlay.material as ShaderMaterial).shader = SHADER
+			# A readable name: a second filter's overlay is ScreenFilterPreview2, not @ColorRect@….
+			view.add_child(overlay, true, INTERNAL_MODE_BACK)
+			_overlays.append(overlay)
+	for overlay in _overlays:
+		if not is_instance_valid(overlay):
+			continue
+		if rewrite:
+			_write(overlay.material as ShaderMaterial, overlay)
+		else:
+			(overlay.material as ShaderMaterial).set_shader_parameter(&"amount", mixed)
+
+
+func _previews_3d() -> bool:
+	var root := get_tree().edited_scene_root
+	return root != null and (root == self or root.is_ancestor_of(self)) and get_viewport() == root.get_viewport()
+
+
+func _drop_overlays() -> void:
+	for overlay in _overlays:
+		if is_instance_valid(overlay):
+			overlay.get_parent().remove_child(overlay)
+			overlay.queue_free()
+	_overlays.clear()

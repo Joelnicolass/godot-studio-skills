@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_qd4pb"]
+
+[resource]
+script = ExtResource("1_qd4pb")
+title = "Chunky pixels"
+pixel_size = 6.0
+palette_colors = PackedColorArray()
+levels = 24.0

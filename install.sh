@@ -49,6 +49,7 @@ SKILL_NAMES=(
   godot-mist-kit
   godot-roto-kit
   godot-hair-kit
+  godot-filter-kit
   godot-material-maker
   godot-feature-research
   godot-visual-qa
@@ -83,10 +84,10 @@ Instalador del kit Godot studio (skills + commands + subagentes + addons).
   ./install.sh --all                Cursor y Claude Code
   ./install.sh --project            ./.cursor/ del cwd (./.claude/ con --claude; los dos con --all)
   ./install.sh --dest DIR           Skills en DIR (commands y agents al lado)
-  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|all]
+  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|all]
                                     Copia el addon al proyecto Godot (default: mp_kit)
                                     agent_kit se instala desde godot-studio-playtest
-  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|all]
+  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|all]
                                     Solo el addon
   ./install.sh --agent-addon GODOT_ROOT
                                     Alias de --addon GODOT_ROOT agent_kit
@@ -524,6 +525,12 @@ install_addon() {
       echo "Habilitá el plugin HairKit (sin autoload). Poné cards de pelo sobre tu personaje con addons/hair_kit/blender/hair_cards.py (Blender 4.2 o más nuevo), dale a la malla Hair un material"
       echo "de addons/hair_kit/presets/materials/ y agregá un HairLocks3D bajo su Skeleton3D; pelaje: un HairShells3D bajo cualquier malla con UVs. Arrancá desde addons/hair_kit/examples/minimal."
       ;;
+    filter_kit)
+      copy_one_addon "$project" "filter_kit"
+      echo
+      echo "Habilitá el plugin FilterKit (sin autoload; agrega Load palette). Poné un ScreenFilter en el nivel con un estilo de addons/filter_kit/styles/: layer -1 en 3D,"
+      echo "1 en 2D con el HUD en 2 o más. Un juego de pixel art conserva sus propios píxeles con set_override(&\"pixel_size\", 0.0). Arrancá desde addons/filter_kit/examples/minimal."
+      ;;
     all)
       install_addon "$project" "mp_kit"
       echo
@@ -576,9 +583,11 @@ install_addon() {
       install_addon "$project" "roto_kit"
       echo
       install_addon "$project" "hair_kit"
+      echo
+      install_addon "$project" "filter_kit"
       ;;
     *)
-      echo "Addon desconocido: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | mist_kit | roto_kit | hair_kit | all)" >&2
+      echo "Addon desconocido: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | mist_kit | roto_kit | hair_kit | filter_kit | all)" >&2
       exit 1
       ;;
   esac
@@ -648,6 +657,7 @@ if [[ "$MODE" == "list" ]]; then
   echo "  - addons/mist_kit   (./install.sh --addon /path/to/godot-project mist_kit)"
   echo "  - addons/roto_kit   (./install.sh --addon /path/to/godot-project roto_kit)"
   echo "  - addons/hair_kit   (./install.sh --addon /path/to/godot-project hair_kit)"
+  echo "  - addons/filter_kit (./install.sh --addon /path/to/godot-project filter_kit)"
   echo
   echo "AgentKit / playtester (repo aparte, este instalador lo trae):"
   echo "  https://github.com/Joelnicolass/godot-studio-playtest"
@@ -708,6 +718,7 @@ install_harness() {
     echo "  bruma:        godot-mist-kit"
     echo "  rotoscopia:   godot-roto-kit"
     echo "  pelo:         godot-hair-kit"
+    echo "  look:         godot-filter-kit"
     echo "  materiales:   godot-material-maker"
     echo "  investigar:   godot-feature-research"
   fi
@@ -717,7 +728,7 @@ install_harness() {
     echo
     install_commands "$CMD_DEST"
     echo
-    echo "Listo (commands). En ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /add-mist, /add-rotoscope, /add-hair, /create-material, /research-feature, /create-prd, …"
+    echo "Listo (commands). En ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /add-mist, /add-rotoscope, /add-hair, /add-filter, /create-material, /research-feature, /create-prd, …"
   fi
 
   if [[ "$DO_AGENTS" -eq 1 ]]; then

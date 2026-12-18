@@ -16,6 +16,8 @@ dice_kit	DiceRoller	node	Node	Node	addons/dice_kit/nodes/dice_roller.gd
 dice_kit	DiceTray3D	node	Node3D	Node3D	addons/dice_kit/nodes/dice_tray_3d.gd
 dice_kit	DieData	resource	Resource	Resource	addons/dice_kit/resources/die_data.gd
 dice_kit	DieFace	resource	Resource	Resource	addons/dice_kit/resources/die_face.gd
+filter_kit	FilterStyle	resource	Resource	Resource	addons/filter_kit/core/filter_style.gd
+filter_kit	ScreenFilter	node	Node	Node	addons/filter_kit/nodes/screen_filter.gd
 fsm_kit	FsmMachine	node	Node	Node	addons/fsm_kit/fsm_machine.gd
 fsm_kit	FsmState	node	Node	Node	addons/fsm_kit/fsm_state.gd
 gesture_kit	GestureArea	node	Control	Control	addons/gesture_kit/nodes/gesture_area.gd
@@ -35,6 +37,8 @@ grid_kit	GridBoard	node	Node	Node	addons/grid_kit/nodes/grid_board.gd
 grid_kit	GridCursor	node	Node3D	Node3D	addons/grid_kit/nodes/grid_cursor.gd
 grid_kit	GridFog	node	Node3D	Node3D	addons/grid_kit/nodes/grid_fog.gd
 grid_kit	GridLayout	resource	Resource	Resource	addons/grid_kit/resources/grid_layout.gd
+grid_kit	GridOutline	node	Node3D	Node3D	addons/grid_kit/nodes/grid_outline.gd
+grid_kit	GridPathCursor	node	Node3D	Node3D	addons/grid_kit/nodes/grid_path_cursor.gd
 grid_kit	GridView3D	node	Node3D	Node3D	addons/grid_kit/nodes/grid_view_3d.gd
 hair_kit	HairCardMesh	resource	PrimitiveMesh	PrimitiveMesh	addons/hair_kit/meshes/hair_card_mesh.gd
 hair_kit	HairLocks3D	node	SpringBoneSimulator3D	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks_3d.gd

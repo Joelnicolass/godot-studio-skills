@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_08nq0"]
+
+[resource]
+script = ExtResource("1_08nq0")
+title = "Tube TV"
+pixel_size = 4.5
+palette_colors = PackedColorArray()
+crt_curve = 0.06
+crt_scanlines = 0.45
+crt_mask = 0.25
+crt_fringe = 0.35
+crt_brightness = 1.35
+vignette_strength = 0.45
+vignette_radius = 0.35

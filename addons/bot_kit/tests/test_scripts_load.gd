@@ -65,5 +65,6 @@ func test_no_other_kit_or_game() -> void:
 					"warmup_kit", "jiggle_kit", "Jiggle3D", "post_kit", "PostStack", "sky_kit", "SkyComposer", "SkyDayCycle",
 					"mist_kit", "MistField3D", "MistStirrer3D", "roto_kit", "Rotoscope", "RotoBeat",
 					"hair_kit", "HairLocks3D", "HairShells3D", "HairCardMesh", "HairStrands",
+					"filter_kit", "ScreenFilter", "FilterStyle",
 					"Intervendoom", "Eternauta", "Sacrifice", "Albores"]:
 				check(not code.contains(word), "%s names no other kit or game (%s)" % [file, word])

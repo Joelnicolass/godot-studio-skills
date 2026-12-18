@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_kmeju"]
+
+[resource]
+script = ExtResource("1_kmeju")
+title = "Cold"
+contrast = 1.05
+saturation = 0.82
+temperature = -0.6
+fade = 0.06
+fade_color = Color(0.2, 0.4, 0.7, 1)
+palette_colors = PackedColorArray()
+vignette_strength = 0.3

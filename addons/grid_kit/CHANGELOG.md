@@ -1,5 +1,11 @@
 # Cambios de GridKit
 
+## 0.9.1
+
+- **Íconos de `GridOutline` y `GridPathCursor`** hechos con el generador del kit, como los demás: el contorno son cuatro losetas que enmarcan un tablero; el cursor de caminos es la marca de `GridCursor` con un recorrido que dobla en una flecha en su esquina.
+
+Qué actualizar: nada.
+
 ## 0.9.0
 
 Caminos y paredes.

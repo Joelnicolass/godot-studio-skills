@@ -20,7 +20,10 @@ description: >-
   de contacto (cosas que flotan, pasto o piedritas sin sombra), una viñeta,
   presets de calidad de los efectos o /add-post. No es el temblor de
   cámara, el hit-stop, las partículas, el color grading con LUTs, ni lo que
-  hace una explosión en el juego.
+  hace una explosión en el juego; tampoco un estilo de toda la pantalla que
+  no lee la profundidad (una paleta, píxeles grandes, tramado, un televisor
+  de tubo, película, un grade sobre un juego 2D): eso es FilterKit
+  (/add-filter).
 ---
 
 # Godot — postproceso en todos los renderers (PostKit)
@@ -38,6 +41,7 @@ Habilitá el plugin **PostKit**. Pedido acotado: `/add-post`. Composición: [god
 ## Reglas
 
 - **Solo presentación.** Las pasadas leen la pantalla y dibujan encima: ningún gameplay la lee. Sin pantalla (un servidor dedicado), el stack no dibuja nada.
+- **No es FilterKit.** Un estilo de toda la pantalla que no lee la profundidad (una paleta, píxeles grandes, tramado, un televisor de tubo, grano de película, un grade, también sobre un juego 2D) es de FilterKit (`/add-filter`). Los dos pueden correr: el filtro dibuja encima de las pasadas del stack.
 - **Un PostStack por vista.** Su `camera` es la cámara de la vista; su `sun`, la `DirectionalLight3D` de los rayos de sol y las sombras de contacto. Una segunda cámara del mismo mundo (un minimapa) deja las `layers` del stack fuera de su cull mask, y también un ReflectionProbe. La `light_cull_mask` del sol las incluye.
 - **Preguntá primero el renderer.** En la web o en un teléfono viejo (Compatibility), PostKit es la única forma de tener profundidad de campo, oclusión ambiental y rayos de sol. En una computadora con Forward+, el SSAO, el glow y la profundidad de campo propios de Godot (`Environment`, `CameraAttributes`) se ven mejor: apagá ahí la oclusión ambiental y la profundidad de campo de PostKit, y dejá el resto. Godot no tiene sombras de contacto: dejá las de PostKit con el SSAO de Godot.
 - **Tres pasadas.** La pasada de sombra oscurece la escena opaca (oclusión ambiental, sombras de contacto); la pasada de desenfoque la mueve y la desenfoca (profundidad de campo, desenfoque de velocidad, los anillos de los golpes) antes de que se dibujen las cosas transparentes, así la bruma, las partículas y el vidrio quedan encima del desenfoque, nítidos; la pasada principal es la lente encima de todo (viñeta, bordes de color, encandilamiento, rayos de sol). Para dibujar algo después de la lente (sin viñeta encima), su material va con `render_priority` 127 y un `sorting_offset` mayor que su distancia a la cámara más 100 m. Las sombras de contacto sacan solo la luz del sol, y la oclusión ambiental el resto (`ao_light_affect` en 0, como el SSAO de Godot por defecto). En Forward+ y Mobile la pasada de sombra lee la sombra del sol mismo en cada píxel (no oscurece dos veces, nada de noche); en Compatibility estima por el brillo de cada píxel (`sunlit_floor`) y la luz del sol, y sigue la pasada propia de Compatibility para un sol con sombras. Las cosas finas (pasto, varillas) quieren un `contact_thickness_m` chico. En una escena con muchas lámparas con sombra, poné las `layers` del stack en una capa que las lámparas dejan afuera de su `light_cull_mask`.
