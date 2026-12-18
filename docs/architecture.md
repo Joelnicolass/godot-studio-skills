@@ -194,6 +194,7 @@ Each kit is an addon copied into the game with `./install.sh --addon <project> <
 | Low mist that reacts (bodies part it, swords and spells push it), in banks, over a big world | MistKit | `/add-mist` | `addons/mist_kit/examples/minimal/` |
 | Motion in steps, rotoscoped (on twos, on threes, stop motion) while the rest runs smooth | RotoKit | `/add-rotoscope` | `addons/roto_kit/examples/minimal/` |
 | Hair and fur: hair cards on a character, strand textures, card, physical and toon hair, fur shells, locks that swing with wind | HairKit | `/add-hair` | `addons/hair_kit/examples/minimal/` |
+| A look over the whole screen, 2D or 3D (a palette, pixels, dithering, a tube TV, film, sepia, a miniature) | FilterKit | `/add-filter` | `addons/filter_kit/examples/minimal/` |
 
 The minimal example is the smallest integration that works; each kit's README explains its code and adds tips and recommendations. What the kit does not do (the rules, the score, how an RTS unit moves) stays in the game.
 

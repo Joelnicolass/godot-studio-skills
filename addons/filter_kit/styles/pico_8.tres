@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_xqm3a"]
+
+[resource]
+script = ExtResource("1_xqm3a")
+title = "PICO-8"
+pixel_size = 5.0
+exposure = 1.05
+saturation = 1.2
+palette_colors = PackedColorArray(0, 0, 0, 1, 0.11372549, 0.16862746, 0.3254902, 1, 0.49411765, 0.14509805, 0.3254902, 1, 0, 0.5294118, 0.31764707, 1, 0.67058825, 0.32156864, 0.21176471, 1, 0.37254903, 0.34117648, 0.30980393, 1, 0.7607843, 0.7647059, 0.78039217, 1, 1, 0.94509804, 0.9098039, 1, 1, 0, 0.3019608, 1, 1, 0.6392157, 0, 1, 1, 0.9254902, 0.15294118, 1, 0, 0.89411765, 0.21176471, 1, 0.16078432, 0.6784314, 1, 1, 0.5137255, 0.4627451, 0.6117647, 1, 1, 0.46666667, 0.65882355, 1, 1, 0.8, 0.6666667, 1)
+palette_keep_light = 0.3
+dither_strength = 0.3

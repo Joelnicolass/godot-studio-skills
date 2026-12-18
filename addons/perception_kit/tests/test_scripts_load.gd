@@ -51,5 +51,6 @@ func test_no_other_kit() -> void:
 				"PostStack", "SkyComposer", "SkyDayCycle", "mist_kit", "MistField3D", "MistStirrer3D",
 				"roto_kit", "Rotoscope", "RotoBeat",
 				"hair_kit", "HairLocks3D", "HairShells3D", "HairCardMesh", "HairStrands",
+				"filter_kit", "ScreenFilter", "FilterStyle",
 			]:
 				check(not code.contains(kit), "%s names no other kit (%s)" % [file, kit])

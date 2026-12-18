@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_rmtkl"]
+
+[resource]
+script = ExtResource("1_rmtkl")
+title = "Film"
+saturation = 0.9
+temperature = 0.16
+fade = 0.08
+fade_color = Color(0.5, 0.4, 0.33, 1)
+palette_colors = PackedColorArray()
+grain_strength = 0.08
+vignette_strength = 0.45
+vignette_radius = 0.35
