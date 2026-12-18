@@ -25,6 +25,7 @@ func test_no_other_kit() -> void:
 		"PlatKit", "PropKit", "Jiggle3D", "PostStack", "SkyComposer", "SkyDayCycle",
 		"mist_kit", "MistField3D", "MistStirrer3D", "roto_kit", "Rotoscope", "RotoBeat",
 		"hair_kit", "HairLocks3D", "HairShells3D", "HairCardMesh", "HairStrands",
+		"filter_kit", "ScreenFilter", "FilterStyle",
 	]
 	var seen := 0
 	for path in _kit_files(["gd", "tscn", "tres", "gdshader", "cfg"], false):

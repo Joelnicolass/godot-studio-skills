@@ -1,0 +1,333 @@
+// FilterKit: one full-screen pass over the finished picture, drawn by `ScreenFilter` on its canvas layer. It reads
+// what is under the layer (every 3D thing and every lower canvas layer) and writes it back in a style. Every stage
+// is off at 0 and then skips its taps: tube curve, pixels, blur band and bloom, outline, grade, palette or levels
+// with dithering, tube lines, grain, vignette; `amount` mixes the result with the picture. The sums, and the mix,
+// are done on the screen's values (sRGB, as a palette's colours are); a linear screen (HDR 2D) is encoded first and
+// decoded back. It writes the screen's alpha back, so a transparent SubViewport stays transparent (in Compatibility:
+// Forward+ and Mobile read the screen's alpha as 1).
+// `ScreenFilter` writes every uniform from its `FilterStyle`: set them there, not here.
+shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+
+#include "res://addons/filter_kit/shaders/filter_color.gdshaderinc"
+
+uniform sampler2D screen_near : hint_screen_texture, filter_nearest, repeat_disable;
+uniform sampler2D screen_soft : hint_screen_texture, filter_linear, repeat_disable;
+
+// Fed by ScreenFilter.
+uniform bool linear_screen = false;
+uniform float amount = 1.0;
+// The grain's frame: a new pattern each time it changes (ScreenFilter counts them at `grain_fps`). A shader that
+// read TIME would keep the editor redrawing.
+uniform float grain_frame = 0.0;
+
+uniform float pixel_size = 0.0;
+uniform float pixel_smooth = 0.0;
+
+uniform float blur_size = 0.0;
+uniform float blur_center = 0.55;
+uniform float blur_band = 0.15;
+uniform float blur_falloff = 0.3;
+
+uniform float bloom_strength = 0.0;
+uniform float bloom_threshold = 0.6;
+uniform float bloom_size = 16.0;
+uniform vec3 bloom_tint = vec3(1.0);
+
+uniform float exposure = 1.0;
+uniform float contrast = 1.0;
+uniform float saturation = 1.0;
+uniform float gamma = 1.0;
+uniform float temperature = 0.0;
+uniform float tint = 0.0;
+uniform float split_strength = 0.0;
+uniform float split_balance = 0.5;
+uniform vec3 shadow_tint = vec3(0.5);
+uniform vec3 highlight_tint = vec3(0.5);
+uniform float mono = 0.0;
+uniform vec3 mono_tint = vec3(1.0);
+uniform float fade = 0.0;
+uniform vec3 fade_color = vec3(0.5);
+
+uniform int palette_count = 0;
+uniform int palette_mode = 0;
+uniform int palette_row_size = 4;
+uniform int palette_rows = 1;
+uniform float palette_zone_size = 48.0;
+uniform float palette_keep_light = 0.0;
+uniform vec3 palette_rgb[64];
+uniform vec3 palette_lab[64];
+uniform float palette_luma[64];
+uniform vec2 palette_keys[16];
+uniform float levels = 0.0;
+
+uniform float dither_strength = 0.0;
+uniform int dither_pattern = 0;
+uniform float dither_size = 1.0;
+
+uniform float outline_width = 0.0;
+uniform float outline_threshold = 0.2;
+uniform float outline_color_weight = 0.5;
+uniform vec3 outline_color = vec3(0.05, 0.04, 0.04);
+
+uniform float crt_curve = 0.0;
+uniform float crt_scanlines = 0.0;
+uniform float crt_line_size = 4.5;
+uniform float crt_mask = 0.0;
+uniform float crt_mask_size = 2.0;
+uniform float crt_fringe = 0.0;
+uniform float crt_brightness = 1.0;
+
+uniform float grain_strength = 0.0;
+uniform float grain_size = 2.0;
+
+uniform float vignette_strength = 0.0;
+uniform float vignette_radius = 0.4;
+
+const int TAPS = 12;
+const float GOLDEN_ANGLE = 2.39996;
+
+vec3 read_near(vec2 uv) {
+	vec3 c = texture(screen_near, uv).rgb;
+	return linear_screen ? filter_encode(c) : c;
+}
+
+vec3 read_soft(vec2 uv) {
+	vec3 c = texture(screen_soft, uv).rgb;
+	return linear_screen ? filter_encode(c) : c;
+}
+
+// The colour of a cell: the centre (crisp), or with `pixel_smooth` the mean of four taps in it (less shimmer as
+// the picture moves). `fringe` moves red one way and blue the other.
+vec3 read_cell(vec2 uv, vec2 cell_uv, vec2 fringe) {
+	vec3 c = read_near(uv);
+	if (fringe.x != 0.0) {
+		c.r = read_near(uv + fringe).r;
+		c.b = read_near(uv - fringe).b;
+	}
+	if (pixel_smooth > 0.0) {
+		vec2 q = cell_uv * 0.25;
+		vec3 mean = read_soft(uv + vec2(-q.x, -q.y)) + read_soft(uv + vec2(q.x, -q.y));
+		mean += read_soft(uv + vec2(-q.x, q.y)) + read_soft(uv + vec2(q.x, q.y));
+		c = mix(c, mean * 0.25, pixel_smooth);
+	}
+	return c;
+}
+
+float edge_between(vec3 a, vec3 b) {
+	return abs(filter_luma(a) - filter_luma(b)) + length(a - b) * outline_color_weight;
+}
+
+vec3 grade(vec3 c) {
+	c *= exposure;
+	c += vec3(temperature, 0.0, -temperature) * 0.08 + vec3(tint, -tint, tint) * 0.05;
+	c = (c - 0.5) * contrast + 0.5;
+	c = pow(max(c, vec3(0.0)), vec3(1.0 / max(gamma, 0.05)));
+	float l = filter_luma(c);
+	c = mix(vec3(l), c, saturation);
+	if (split_strength > 0.0) {
+		float side = smoothstep(split_balance - 0.35, split_balance + 0.35, l);
+		c += (mix(shadow_tint, highlight_tint, side) - 0.5) * split_strength * (1.0 - abs(l - 0.5));
+	}
+	if (mono > 0.0) {
+		c = mix(c, filter_luma(c) * mono_tint, mono);
+	}
+	if (fade > 0.0) {
+		c = mix(fade_color * fade, vec3(1.0), clamp(c, 0.0, 1.0));
+	}
+	return c;
+}
+
+// The palette colour for `c`, `t` the dithering threshold (-0.5 to 0.5, already scaled). `zone` is the mean colour
+// of the zone (ZONES only).
+vec3 to_palette(vec3 c, float t, vec3 zone) {
+	vec3 lab = filter_oklab(c);
+	int index = 0;
+	if (palette_mode == 0) {
+		// The nearest colour, in OKLab: hue and lightness weigh as the eye sees them.
+		vec3 target = filter_oklab(clamp(c + t * 0.5, 0.0, 1.0));
+		float best = 1e9;
+		for (int i = 0; i < 64; i++) {
+			if (i >= palette_count) {
+				break;
+			}
+			vec3 d = target - palette_lab[i];
+			float dist = dot(d, d);
+			if (dist < best) {
+				best = dist;
+				index = i;
+			}
+		}
+	} else {
+		// A ramp from dark to light (the colours come sorted by lightness): ZONES first picks the row whose mean
+		// colour (OKLab's two colour axes) is nearest the zone's.
+		int row = 0;
+		int ramp = palette_count;
+		if (palette_mode == 2) {
+			ramp = palette_row_size;
+			vec2 key = filter_oklab(zone).yz;
+			float best = 1e9;
+			for (int r = 0; r < 16; r++) {
+				if (r >= palette_rows) {
+					break;
+				}
+				vec2 d = key - palette_keys[r];
+				float dist = dot(d, d);
+				if (dist < best) {
+					best = dist;
+					row = r;
+				}
+			}
+		}
+		// The picture's lightness spread over the ramp's own (darkest to lightest colour), then the two colours
+		// around it, dithered by how far it is between them: each colour shows where the picture is as light.
+		// Lightness as the screen's values (sRGB), as dithering has always been done.
+		int first = row * palette_row_size;
+		float lo = palette_luma[first];
+		float hi = palette_luma[first + ramp - 1];
+		float target = mix(lo, hi, clamp(filter_luma(c), 0.0, 1.0));
+		index = first + ramp - 1;
+		for (int i = 0; i < 63; i++) {
+			if (i >= ramp - 1) {
+				break;
+			}
+			float below = palette_luma[first + i];
+			float above = palette_luma[first + i + 1];
+			if (target <= above) {
+				float between = (target - below) / max(above - below, 0.0001);
+				index = first + i + (between + t > 0.5 ? 1 : 0);
+				break;
+			}
+		}
+	}
+	if (palette_keep_light <= 0.0) {
+		return palette_rgb[index];
+	}
+	vec3 picked = palette_lab[index];
+	picked.x = mix(picked.x, lab.x, palette_keep_light);
+	return filter_from_oklab(picked);
+}
+
+void fragment() {
+	vec2 px = SCREEN_PIXEL_SIZE;
+	vec2 frag = SCREEN_UV / px;
+	// One "pixel at 1080 lines" in screen pixels: sizes follow the screen's height.
+	float unit = 1.0 / (1080.0 * px.y);
+	vec4 screen = texture(screen_near, SCREEN_UV);
+	// The picture as the stages see it: the screen's values.
+	vec3 picture = linear_screen ? filter_encode(screen.rgb) : screen.rgb;
+	vec2 uv = SCREEN_UV;
+	bool outside = false;
+	if (crt_curve > 0.0) {
+		vec2 centred = uv * 2.0 - 1.0;
+		centred *= 1.0 + crt_curve * dot(centred, centred) * vec2(0.6, 0.8);
+		uv = centred * 0.5 + 0.5;
+		outside = uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0;
+		frag = uv / px;
+	}
+	vec3 c = vec3(0.0);
+	if (!outside) {
+		// The cell: a square of whole screen pixels, so every cell is the same size.
+		float cell_px = pixel_size > 0.0 ? max(1.0, floor(pixel_size * unit + 0.5)) : 1.0;
+		vec2 cell = floor(frag / cell_px);
+		vec2 cell_uv = cell_px * px;
+		vec2 sample_uv = pixel_size > 0.0 ? (cell + 0.5) * cell_uv : uv;
+		vec2 fringe = vec2(crt_fringe * max(cell_px, unit) * px.x, 0.0);
+		c = read_cell(sample_uv, cell_uv, fringe);
+		// The cell as it is, before blur, bloom or fringes: what the outline compares with its neighbours.
+		vec3 base = read_near(sample_uv);
+
+		if (blur_size > 0.0 || bloom_strength > 0.0) {
+			float away = max(abs(sample_uv.y - blur_center) - blur_band, 0.0);
+			float focus = blur_size > 0.0 ? smoothstep(0.0, max(blur_falloff, 0.001), away) : 0.0;
+			vec2 blur_r = blur_size * focus * unit * px;
+			vec2 bloom_r = bloom_size * unit * px;
+			vec3 sum = c;
+			vec3 glow = vec3(0.0);
+			for (int i = 0; i < TAPS; i++) {
+				float r = sqrt((float(i) + 0.5) / float(TAPS));
+				vec2 dir = vec2(cos(float(i) * GOLDEN_ANGLE), sin(float(i) * GOLDEN_ANGLE)) * r;
+				if (focus > 0.001) {
+					sum += read_soft(sample_uv + dir * blur_r);
+				}
+				if (bloom_strength > 0.0) {
+					vec3 s = read_soft(sample_uv + dir * bloom_r);
+					float over = max(filter_luma(s) - bloom_threshold, 0.0) / max(1.0 - bloom_threshold, 0.01);
+					glow += s * over * (1.0 - r * 0.6);
+				}
+			}
+			if (focus > 0.001) {
+				c = sum / float(TAPS + 1);
+			}
+			c += glow / float(TAPS) * bloom_strength * bloom_tint * 2.0;
+		}
+
+		float line = 0.0;
+		if (outline_width > 0.0) {
+			vec2 t = max(outline_width * unit, cell_px) * px;
+			vec3 n = read_near(sample_uv + vec2(0.0, -t.y));
+			vec3 s = read_near(sample_uv + vec2(0.0, t.y));
+			vec3 e = read_near(sample_uv + vec2(t.x, 0.0));
+			vec3 w = read_near(sample_uv + vec2(-t.x, 0.0));
+			float edge = max(edge_between(n, s), edge_between(e, w));
+			edge = max(edge, max(edge_between(base, n), edge_between(base, w)));
+			line = smoothstep(outline_threshold, outline_threshold * 1.6, edge);
+		}
+
+		c = grade(c);
+
+		if (palette_count > 0 || levels > 0.0) {
+			// The dithering cell: the pixel's cell, or squares of `dither_size`.
+			vec2 dither_cell = pixel_size > 0.0 ? cell : floor(frag / max(1.0, floor(dither_size * unit + 0.5)));
+			float t = filter_threshold(dither_cell, dither_pattern) * dither_strength;
+			if (palette_count > 0) {
+				vec3 zone = c;
+				if (palette_mode == 2) {
+					float zone_px = max(cell_px, floor(palette_zone_size * unit / cell_px + 0.5) * cell_px);
+					vec2 zone_uv = (floor(frag / zone_px) + 0.5) * zone_px * px;
+					vec2 q = 0.3 * zone_px * px;
+					zone = read_soft(zone_uv) + read_soft(zone_uv + vec2(-q.x, -q.y)) + read_soft(zone_uv + vec2(q.x, -q.y));
+					zone += read_soft(zone_uv + vec2(-q.x, q.y)) + read_soft(zone_uv + vec2(q.x, q.y));
+					zone = grade(zone * 0.2);
+				}
+				c = to_palette(clamp(c, 0.0, 1.0), t, clamp(zone, 0.0, 1.0));
+			} else {
+				// `levels` values per channel, 0 to 1.
+				float steps = max(levels, 2.0) - 1.0;
+				c = floor(clamp(c, 0.0, 1.0) * steps + 0.5 + t) / steps;
+			}
+		}
+
+		c = mix(c, outline_color, line);
+
+		if (crt_scanlines > 0.0 || crt_mask > 0.0) {
+			// A line of whole screen pixels, at least 2 (one lit, one dark): the lit core is the row in the middle,
+			// the rows away from it darker, the farthest as dark as `crt_scanlines` says.
+			float line_px = max(2.0, pixel_size > 0.0 ? cell_px : floor(crt_line_size * unit + 0.5));
+			float row = mod(floor(frag.y), line_px);
+			float core = floor((line_px - 1.0) * 0.5);
+			float away = abs(row - core) / max(line_px - 1.0 - core, 1.0);
+			c *= 1.0 - crt_scanlines * away * away;
+			int column = int(mod(floor(frag.x / max(crt_mask_size, 1.0)), 3.0));
+			vec3 phosphor = vec3(float(column == 0), float(column == 1), float(column == 2));
+			c *= mix(vec3(1.0), phosphor * 1.5 + 0.25, crt_mask);
+		}
+		c *= crt_brightness;
+
+		if (grain_strength > 0.0) {
+			vec2 grain_cell = floor(frag / max(1.0, grain_size * unit));
+			float l = filter_luma(c);
+			c += filter_hash(grain_cell + grain_frame * vec2(17.0, 31.0)) * grain_strength * (1.0 - abs(l - 0.5));
+		}
+		if (vignette_strength > 0.0) {
+			float d = length((uv - 0.5) * vec2(1.15, 1.0));
+			c *= 1.0 - vignette_strength * smoothstep(vignette_radius, vignette_radius + 0.45, d);
+		}
+	}
+	// Mixed on the screen's values, so half the amount looks halfway with HDR 2D too.
+	c = mix(picture, max(c, vec3(0.0)), amount);
+	if (linear_screen) {
+		c = filter_decode(c);
+	}
+	COLOR = vec4(c, screen.a);
+}

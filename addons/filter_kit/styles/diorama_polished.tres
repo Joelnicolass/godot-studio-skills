@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_smvie"]
+
+[resource]
+script = ExtResource("1_smvie")
+title = "Polished diorama"
+blur_size = 4.0
+blur_band = 0.2
+bloom_strength = 0.7
+bloom_tint = Color(1, 0.85, 0.65, 1)
+contrast = 1.08
+saturation = 1.12
+temperature = 0.1
+palette_colors = PackedColorArray()
+grain_strength = 0.025
+vignette_strength = 0.35

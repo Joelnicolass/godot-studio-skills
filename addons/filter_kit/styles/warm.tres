@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_7lxnq"]
+
+[resource]
+script = ExtResource("1_7lxnq")
+title = "Warm"
+exposure = 1.05
+contrast = 1.06
+saturation = 1.1
+temperature = 0.6
+palette_colors = PackedColorArray()
+vignette_strength = 0.25

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_jx2l4"]
+
+[resource]
+script = ExtResource("1_jx2l4")
+title = "Game Boy Pocket"
+pixel_size = 5.0
+contrast = 1.1
+palette_colors = PackedColorArray(0.043137256, 0.043137256, 0.043137256, 1, 0.2901961, 0.30980393, 0.22745098, 1, 0.54509807, 0.58431375, 0.4509804, 1, 0.76862746, 0.8117647, 0.6313726, 1)
+palette_mode = 1
+dither_strength = 0.6
