@@ -92,6 +92,8 @@ local icons = {
 	GridCursor = { "cell_cursor" },
 	GridFog = { "fog" },
 	GridLayout = { "grid_sheet" },
+	GridOutline = { "board_ring" },
+	GridPathCursor = { "cell_cursor", badge = "turn" },
 	GridView3D = { "iso_tile" },
 
 	-- hair_kit

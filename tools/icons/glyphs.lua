@@ -401,6 +401,22 @@ G.cell_cursor = {
 	"####....####",
 }
 
+-- grid_kit: four tiles framing a light board, the dark seams between them (the cells around a board)
+G.board_ring = {
+	"###o########",
+	"###o########",
+	"###o########",
+	"###oooooo###",
+	"###o++++oooo",
+	"###o++++o###",
+	"###o++++o###",
+	"oooo++++o###",
+	"###oooooo###",
+	"########o###",
+	"########o###",
+	"########o###",
+}
+
 G.grid_sheet = {
 	"#######...",
 	"#######+..",
@@ -2132,6 +2148,16 @@ B.cursor = {
 	"####.",
 	"#####",
 	"..##.",
+}
+
+-- A route that turns into an arrow (a path shown step by step).
+B.turn = {
+	"...#..",
+	"#####.",
+	"######",
+	"##.#..",
+	"##....",
+	"##....",
 }
 
 B.burst = {
