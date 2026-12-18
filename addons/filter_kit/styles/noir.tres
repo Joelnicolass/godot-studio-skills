@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_7ud1l"]
+
+[resource]
+script = ExtResource("1_7ud1l")
+title = "Noir"
+exposure = 1.2
+contrast = 1.5
+gamma = 1.1
+mono = 1.0
+palette_colors = PackedColorArray()
+vignette_strength = 0.6
+vignette_radius = 0.3

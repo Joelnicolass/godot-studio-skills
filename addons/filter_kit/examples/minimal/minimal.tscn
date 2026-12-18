@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/examples/minimal/minimal.gd" id="1_minimal"]
+[ext_resource type="Script" path="res://addons/filter_kit/nodes/screen_filter.gd" id="2_filter"]
+[ext_resource type="Resource" path="res://addons/filter_kit/styles/nes.tres" id="3_style"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.32, 0.5, 0.78, 1)
+sky_horizon_color = Color(0.86, 0.78, 0.66, 1)
+ground_bottom_color = Color(0.24, 0.3, 0.2, 1)
+ground_horizon_color = Color(0.7, 0.72, 0.62, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Lawn"]
+albedo_color = Color(0.22, 0.36, 0.14, 1)
+
+[sub_resource type="PlaneMesh" id="Ground_mesh"]
+material = SubResource("Lawn")
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="Path_mat"]
+albedo_color = Color(0.5, 0.42, 0.32, 1)
+
+[sub_resource type="PlaneMesh" id="Path_mesh"]
+material = SubResource("Path_mat")
+size = Vector2(1.4, 14)
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_color = Color(0.55, 0.53, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="Block"]
+material = SubResource("Stone")
+size = Vector3(1.6, 1.2, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="Leaf"]
+albedo_color = Color(0.16, 0.42, 0.2, 1)
+
+[sub_resource type="SphereMesh" id="Crown"]
+material = SubResource("Leaf")
+radius = 0.9
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.4, 0.26, 0.15, 1)
+
+[sub_resource type="CylinderMesh" id="Trunk"]
+material = SubResource("Bark")
+top_radius = 0.16
+bottom_radius = 0.22
+height = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Red"]
+albedo_color = Color(0.78, 0.18, 0.14, 1)
+
+[sub_resource type="PrismMesh" id="Roof"]
+material = SubResource("Red")
+size = Vector3(2, 1, 2)
+
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.2, 0.36, 0.78, 1)
+
+[sub_resource type="CylinderMesh" id="Barrel"]
+material = SubResource("Blue")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Flame"]
+albedo_color = Color(1, 0.75, 0.35, 1)
+emission_enabled = true
+emission = Color(1, 0.7, 0.3, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="Lamp_mesh"]
+material = SubResource("Flame")
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="Yellow"]
+albedo_color = Color(0.92, 0.78, 0.22, 1)
+
+[sub_resource type="SphereMesh" id="Ball"]
+material = SubResource("Yellow")
+radius = 0.45
+height = 0.9
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1_minimal")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 6, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.85, 0.53, 0, -0.53, 0.85, 0, 5, 9)
+fov = 50.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground_mesh")
+
+[node name="Path" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0, 0.34, 0, 1, 0, -0.34, 0, 0.94, 0.4, 0.01, 2)
+mesh = SubResource("Path_mesh")
+
+[node name="House" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.6, -0.8)
+mesh = SubResource("Block")
+
+[node name="Roof" type="MeshInstance3D" parent="House"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("Roof")
+
+[node name="Tree" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -1.6)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("Trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+mesh = SubResource("Crown")
+
+[node name="Tree2" type="Node3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -3.2, 0, 1.6)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("Trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+mesh = SubResource("Crown")
+
+[node name="Tree3" type="Node3D" parent="."]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 3.4, 0, 2.2)
+
+[node name="Trunk" type="MeshInstance3D" parent="Tree3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("Trunk")
+
+[node name="Crown" type="MeshInstance3D" parent="Tree3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+mesh = SubResource("Crown")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.45, 1.4)
+mesh = SubResource("Barrel")
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.45, 2.4)
+mesh = SubResource("Ball")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 1.6, -0.2)
+mesh = SubResource("Lamp_mesh")
+
+[node name="Light" type="OmniLight3D" parent="Lamp"]
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 2.0
+omni_range = 4.0
+
+[node name="ScreenFilter" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_filter")
+style = ExtResource("3_style")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 760.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "8-bit (NES)"

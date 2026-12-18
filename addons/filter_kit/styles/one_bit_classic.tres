@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_b73fs"]
+
+[resource]
+script = ExtResource("1_b73fs")
+title = "1 bit, classic"
+pixel_size = 3.0
+exposure = 1.05
+contrast = 1.15
+palette_colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
+palette_mode = 1
+dither_strength = 1.0

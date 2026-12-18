@@ -1,0 +1,211 @@
+# <img src="icons/filter_kit.svg" width="32" height="32" alt=""> FilterKit
+
+Screen styles for a 2D or 3D game: the finished picture drawn again with a palette (an 8-bit console's, a handheld's four greens, black ink on paper), big pixels, dithering, an outline, a colour grade, a blur band (a miniature), bloom, tube-TV lines, film grain or a vignette. One `ScreenFilter` draws it in one full-screen pass under the HUD, in Compatibility (WebGL 2), Forward+ and Mobile, and in the editor's 2D and 3D views.
+
+- **`ScreenFilter`** (Node): goes anywhere in the scene. It draws its `style` on a canvas layer of its own (`layer`, −1 by default): over the 3D picture and the canvas layers under that layer, under the rest (the HUD). `amount` mixes it with the picture. `overrides` change a value over every style: a pixel-art game keeps its own pixels with `pixel_size` 0.
+- **`FilterStyle`** (Resource): what it looks like. Every stage is off at 0 and then costs nothing. `styles/` has 22.
+
+With no style, `amount` 0 or a style that changes nothing, the filter hides. No autoload, no network, no rules.
+
+## What Godot does and what the kit adds
+
+| | Godot 4.7 | FilterKit |
+|---|---|---|
+| A screen-reading shader | A `ColorRect` with a `canvas_item` shader that reads `hint_screen_texture`: you write the shader | The shader, every stage off at 0, and 22 styles to start from |
+| Palettes | — | Up to 64 colours, picked as the eye judges colours (OKLab), as a ramp from dark to light, or in rows chosen per zone of the screen; ordered dithering between the two colours around each pixel; read from a Lospec PNG, a `.hex`, a paint.net `.txt` or a `.gpl` file with **Load palette** |
+| Pixelation | Render the game into a small SubViewport and scale it up (the whole game, the HUD too, at that size) | Big pixels of whole screen pixels over the finished picture, sized in pixels at 1080 lines; none for a game that has its own |
+| Colour grading | `Environment` adjustments (brightness, contrast, saturation, a LUT) on the 3D picture | Exposure, contrast, saturation, gamma, temperature, tint, split toning, one colour, faded blacks; over 2D too |
+| The editor | A screen-reading shader shows in the 2D view; the 3D view draws no canvas layer | The style in the 2D view and in the four 3D views |
+| HDR 2D | Forward+ and Mobile keep the 2D in linear light then | The filter reads and writes it as the screen shows it, so a style looks the same |
+
+## Install
+
+```bash
+./install.sh --addon /path/to/godot-project filter_kit
+```
+
+Enable the **FilterKit** plugin for the **Load palette** button (the classes and the preview work without it).
+
+## In 3 steps
+
+1. Add a `ScreenFilter` to the level (or to a scene that is always there) and drag a style from `addons/filter_kit/styles/` to `style`. The 2D or 3D view shows it.
+2. Set `layer`. In a 3D game leave −1: a HUD on layer 0 or higher stays clean. In a 2D game the world is drawn on layer 0, so the filter goes on 1 and the HUD on 2 or higher (the filter warns).
+3. From the game: `style` from a settings menu (null: none), `amount` to soften it, and in a pixel-art game `set_override(&"pixel_size", 0.0)` so the styles only change the colours.
+
+```
+Level (Node3D)
+├── WorldEnvironment
+├── Player
+│   └── Camera3D
+├── ScreenFilter              # style = styles/nes.tres; layer −1
+└── Hud (CanvasLayer)         # layer 1: never filtered
+```
+
+```
+Level (Node2D)
+├── World …                   # layer 0
+├── ScreenFilter              # style = styles/game_boy.tres; layer 1
+└── Hud (CanvasLayer)         # layer 2: never filtered
+```
+
+```gdscript
+const LOOKS := {
+	"off": null,
+	"8-bit": preload("res://addons/filter_kit/styles/nes.tres"),
+	"film": preload("res://addons/filter_kit/styles/film.tres"),
+}
+
+
+func _ready() -> void:
+	%ScreenFilter.set_override(&"pixel_size", 0.0)   # a pixel-art game: the colours, not more pixels
+
+
+func _on_look_picked(id: String) -> void:
+	%ScreenFilter.style = LOOKS[id]
+```
+
+## Minimal example
+
+`examples/minimal/minimal.tscn` (the lab's main scene, F5): a camera circles a small lit scene (a house, trees, a path, a lamp). ← / → change the style, ↑ / ↓ its amount, P keeps the picture's own pixels in every style (an override), 0 draws none. The help sits on a canvas layer over the filter and is never filtered.
+
+## How it works
+
+- **One pass.** The filter's canvas layer holds one rectangle over the whole screen with `shaders/screen_filter.gdshader`. It reads the screen as drawn so far (the 3D picture and the canvas layers under `layer`) and writes it back in the style; the canvas layers over it are drawn after, as they are. The layer and its rectangle are the node's own (internal children): nothing is added to the scene or saved with it.
+- **The stages**, in this order, each off at 0: tube curve → big pixels (and colour fringes) → `pixel_smooth` → blur band and bloom → outline → grade → palette or levels, with dithering → the outline's colour → scanlines and the tube's columns, `crt_brightness` → grain → vignette → `amount`. The tube's lines, the grain and the vignette come after the palette, so they darken or move its colours. The outline compares the picture itself, not the blur or the glow.
+- **Sizes follow the screen's height.** They are in pixels at 1080 lines: `pixel_size` 4 is 4 screen pixels at 1080 lines, 2 at 540 and 8 at 2160. A big pixel and a tube line are rounded to whole screen pixels, so every one is the same size; a tube line is at least 2 (one lit, one dark). `crt_mask_size` is in screen pixels.
+- **Palettes.** The style sorts its colours once on the CPU and hands them to the shader (up to 64, `MAX_COLORS`). **NEAREST** takes the colour nearest each pixel's in OKLab, where distances are what the eye sees. **BRIGHTNESS** takes the palette as a ramp from dark to light (sorted by sRGB lightness, 0.299 R + 0.587 G + 0.114 B): the picture's lightness is spread over the ramp's, falls between two of its colours, and the dither picks one of the two. **ZONES** takes the palette in rows of `palette_row_size` colours, each a ramp: each square zone of the screen (`palette_zone_size`) takes the row whose mean colour is nearest the zone's, then its pixels go along that row as in BRIGHTNESS. A last row that is not full is left out, and so are rows past 16 (`MAX_ROWS`); a palette shorter than one row draws no palette, and the filter warns. Past 64 colours, the first 64 are kept.
+- **Reading the picture.** `palette_keep_light` moves each picked colour's lightness toward the picture's (OKLab): with a short palette, shapes stay apart instead of turning into flat patches. The colours are then no longer only the palette's. `levels` posterizes when there is no palette: each channel keeps that many values, black and white included (2: each channel off or full).
+- **Dithering** is ordered: a Bayer 4 × 4 or 8 × 8 matrix, or noise, one cell per big pixel (pixelated) or per `dither_size` square. `dither_strength` 1 spreads it over the whole step between two colours; NEAREST moves each pixel's colour by up to a quarter of the range (at 1) before it picks, so neighbouring colours mix.
+- **The editor.** In the 2D view the filter's own canvas layer shows the style, over the game's frame (the window's size from the project settings), not the whole view. The 3D views draw no canvas layer, so a filter of the edited scene puts a rectangle over each of the four (one material each, read from its own screen); they leave the mouse through and go away with the filter, its preview or the style. A filter inside a SubViewport covers that viewport, not the 3D views. In the editor the grain stands still. `preview_in_editor` turns both off.
+- **Overrides.** With any, the filter draws a copy of `style` with them set; the style's file is not changed. A new style keeps them. The keys may be `String` or `StringName`, from typed or untyped code. A name that is not a `FilterStyle` value, or a value of another type, is left out and warned.
+- **A linear screen.** In Forward+ and Mobile with HDR 2D on, the screen holds linear light: the filter encodes what it reads to the screen's values, works there (`amount` mixes there too, so half looks halfway), and decodes what it writes. Compatibility keeps the screen's values with HDR 2D too. It follows HDR 2D changed while the game runs.
+- **Alpha.** It writes the screen's alpha back: in Compatibility a transparent SubViewport stays transparent. Forward+ and Mobile read the screen's alpha as 1, so there what it covers turns opaque.
+- **Two filters** chain: the higher layer (on the same layer, the later in the tree) draws over the other's result.
+- **Work each frame.** Only while it draws, the filter checks HDR 2D and counts the grain's frames (`grain_fps`; the grain stops while the game is paused). `enabled` false, `amount` 0 or no style hide it and stop that.
+
+## The numbers (the style)
+
+| Group | Value | Default | What it does |
+|---|---|---|---|
+| | `title` | "" | The name a menu shows (a translation key works) |
+| | `amount` | 1 | How much of the style is drawn over the picture: 0 the picture as it is, 1 the style in full |
+| Pixels | `pixel_size` | 0 | Size of a big pixel, in pixels at 1080 lines (4: 270 rows). 0: none |
+| | `pixel_smooth` | 0 | 0: each big pixel takes the colour at its centre (crisp, it shimmers as the picture moves); 1: the mean of four taps in it |
+| Blur band | `blur_size` | 0 | How far the picture blurs away from a sharp band (a miniature, tilt-shift), in pixels at 1080 lines |
+| | `blur_center`, `blur_band`, `blur_falloff` | 0.55, 0.15, 0.3 | Where the band is (0 top, 1 bottom), half its height, and how far from it the blur is full (shares of the screen) |
+| Bloom | `bloom_strength` | 0 | How much the bright parts glow over what is around them |
+| | `bloom_threshold`, `bloom_size`, `bloom_tint` | 0.6, 16, white | How light a pixel must be to glow (0 to 1), how far the glow reaches (pixels at 1080 lines), its colour |
+| Outline | `outline_width` | 0 | A line where the picture changes, in pixels at 1080 lines (at least a big pixel) |
+| | `outline_threshold`, `outline_color_weight`, `outline_color` | 0.2, 0.5, near black | How big a change makes a line (lower: more lines), how much a change of colour counts besides lightness, the line's colour |
+| Grade | `exposure`, `contrast`, `saturation`, `gamma` | 1, 1, 1, 1 | Multiplies the light; contrast around mid grey; 0 grey, over 1 stronger colours; middle tones lighter over 1 |
+| | `temperature`, `tint` | 0, 0 | −1 cold, 1 warm; −1 green, 1 magenta |
+| | `split_strength`, `split_balance`, `shadow_tint`, `highlight_tint` | 0, 0.5, grey, grey | Split toning: the shadows lean to one colour, the lights to another (mid grey: none) |
+| | `mono`, `mono_tint` | 0, white | The picture in one colour (white: black and white; ochre: sepia) |
+| | `fade`, `fade_color` | 0, warm grey | The blacks rise toward a colour (washed-out film) |
+| Palette | `palette_colors` | empty | The colours (up to 64); empty: no palette. **Load palette** reads them from a file |
+| | `palette_mode` | NEAREST | NEAREST, BRIGHTNESS or ZONES (above) |
+| | `palette_row_size`, `palette_zone_size` | 4, 48 | ZONES: colours per row, and the side of a zone in pixels at 1080 lines |
+| | `palette_keep_light` | 0 | How much of the picture's own lightness each pixel keeps (0 to 1) |
+| | `levels` | 0 | With no palette: values each channel keeps, black and white included (posterize; 2: off or full). 0: none |
+| Dither | `dither_strength`, `dither_pattern`, `dither_size` | 0, Bayer 4, 1 | How much the steps are dithered (0 flat bands), the pattern, the cell with no pixelation (pixels at 1080 lines) |
+| CRT | `crt_curve` | 0 | How much the glass bulges (0 to 0.3) |
+| | `crt_scanlines`, `crt_line_size` | 0, 4.5 | How dark the gap between lines is, and a line's height with no pixelation, rounded to whole screen pixels and at least 2 (pixelated: one line per row of big pixels) |
+| | `crt_mask`, `crt_mask_size` | 0, 2 | How much the tube's red, green and blue columns show, and a column's width in screen pixels |
+| | `crt_fringe` | 0 | How far red and blue slide apart, in big pixels (pixels at 1080 lines with no pixelation) |
+| | `crt_brightness` | 1 | Multiplies the light, to make up for what the lines darken |
+| Grain | `grain_strength`, `grain_size`, `grain_fps` | 0, 2, 24 | Film grain, strongest in the middle tones: how much, how big, new grain per second (still in the editor) |
+| Vignette | `vignette_strength`, `vignette_radius` | 0, 0.4 | How dark the corners get, and where it starts from the middle |
+
+## The 22 styles
+
+| File | Title | What it is |
+|---|---|---|
+| `pixel_fine.tres`, `pixel_chunky.tres` | Fine pixels, Chunky pixels | Big pixels (3 and 6), the second with 24 levels |
+| `nes.tres` | 8-bit (NES) | The NES's 55 colours (NEAREST), 4.5 px pixels, light dithering |
+| `game_boy.tres`, `game_boy_pocket.tres` | Game Boy, Game Boy Pocket | Four greens, or four olive greys, as a ramp (BRIGHTNESS), dithered |
+| `game_boy_color.tres` | Game Boy Color | Rows of four colours chosen per zone (ZONES) |
+| `pico_8.tres`, `sweetie_16.tres`, `endesga_32.tres` | PICO-8, Sweetie 16, Endesga 32 | Those palettes (NEAREST), keeping some of the picture's lightness |
+| `one_bit_classic.tres`, `one_bit_ink.tres` | 1 bit, classic; 1 bit, ink | Two colours as a ramp, fully dithered; the second ink on paper with an outline |
+| `warm.tres`, `cold.tres`, `teal_orange.tres` | Warm, Cold, Teal and orange | Grades |
+| `sepia.tres`, `noir.tres` | Sepia, Noir | One colour, with a vignette |
+| `film.tres` | Film | Grain, faded blacks, warmer |
+| `crt.tres` | Tube TV | Big pixels, a curved screen, scanlines, the tube's columns, fringes |
+| `diorama.tres`, `diorama_polished.tres` | Diorama, Polished diorama | A blur band (a miniature); the second with bloom, a grade and grain |
+| `bloom.tres` | Soft bloom | Bloom alone |
+| `ink.tres` | Inked | An outline over 10 levels |
+
+## What each stage costs
+
+Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. Not measured on a GPU: the heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel.
+
+## API
+
+### `ScreenFilter` (Node)
+
+| | |
+|---|---|
+| `style: FilterStyle` | What it looks like (empty: nothing is drawn). A value changed in it reaches the filter at once |
+| `enabled` | Off: nothing is drawn, `amount` kept (true) |
+| `amount` | Multiplies the style's `amount` (1). Only that number changes in the shader: tween it |
+| `layer` | The canvas layer it draws on (−1): it covers the 3D picture and the layers under it |
+| `overrides: Dictionary` | Values over every style, by name (`String` or `StringName` keys). Assign a new dictionary: a value changed inside it is not seen |
+| `set_override(name, value)`, `clear_override(name)` | One override, set or given back to the style. A name that is not a value, or a value of the wrong type, is warned |
+| `preview_in_editor` | Shows the style in the editor's 2D and 3D views (true) |
+| `drawn_style() -> FilterStyle` | What it draws: with no overrides the style itself (shared: a change to it changes every filter using it), or a copy with them |
+| `material() -> ShaderMaterial` | The filter's material, to read. What you write to it is lost at the next change and never reaches the editor's 3D views |
+| `linear_screen(viewport) -> bool` (static) | Whether that viewport's 2D is in linear light (HDR 2D in Forward+ or Mobile) |
+| `SHADER` | `shaders/screen_filter.gdshader` |
+| Warnings | No style; an override that is not a style value or has the wrong type; a ZONES palette shorter than one row; 2D nodes on layer 0 with `layer` 0 or less |
+
+### `FilterStyle` (Resource)
+
+The values above; each change emits `changed` (but `title`'s, which draws nothing). `amount` stays between 0 and 1. `draws()` (false when `amount` is 0, every stage is off or a ZONES palette is shorter than one row), `uniforms() -> Dictionary` (the shader's uniforms; the arrays are copies), `palette_order()` (the colours as the shader gets them). Assign `palette_colors` a new array: a colour appended in place reaches the filters at their next change. Static: `read_palette(path, limit = 64)` (an image, a `.hex`, a paint.net `.txt` or a `.gpl`; empty when it cannot be read), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
+
+### Shader
+
+`shaders/screen_filter.gdshader` includes `filter_color.gdshaderinc` (lightness, sRGB to linear and back, OKLab, the dithering patterns, a hash). Its uniforms are the style's values with the same names (but `title` and `grain_fps`), plus `amount`, `linear_screen` and `grain_frame`, which the filter writes. It reads no `TIME`: a still filter costs the editor nothing.
+
+## You want → you write
+
+| You want | You write |
+|---|---|
+| A retro look over a 3D game | A `ScreenFilter` with `styles/nes.tres` (or another), `layer` −1 |
+| The same in a 2D game | `layer` 1, the HUD's canvas layer on 2 or more |
+| A pixel-art game recoloured, no more pixels | `set_override(&"pixel_size", 0.0)` |
+| A palette style that hides the picture | Raise `palette_keep_light` (0.3 to 0.6), lower `pixel_size`, or `amount` under 1 |
+| Coarser dithering on a pixel-art game | `set_override(&"dither_size", 2.0)` (its own pixels' size) |
+| A palette from Lospec | A new `FilterStyle`, **Load palette** with the PNG (any scale), `.hex`, paint.net `.txt` or `.gpl` |
+| A handheld's four shades | `palette_mode` BRIGHTNESS, four colours, `dither_strength` 0.6 |
+| A style per level or mood | One `.tres` each (a copy of a kit style), set `style` on entering |
+| Styles in a settings menu | A list of the game's styles; `style = picked`; `title` for the label |
+| Fade a style in | Tween `amount` from 0 to 1 |
+| Hide it for a while (a photo mode) | `enabled = false` |
+| The HUD never filtered | Its canvas layer over the filter's `layer` |
+| A HUD filtered too | The filter's `layer` over the HUD's |
+| A tube TV | `styles/crt.tres`; `crt_curve` 0 for a flat screen |
+| A miniature | `styles/diorama.tres`; `blur_center` where the action is |
+| Black and white | `styles/noir.tres`, or `mono` 1 in any style |
+
+## Tips
+
+- **Pixel art.** A game drawn in pixel art already has its pixels: more pixelation on top blurs its edges into a second grid. Keep the palette and the dithering, drop the pixels: `set_override(&"pixel_size", 0.0)`, and `dither_size` the size of the game's own pixel.
+- **A short palette hides shapes.** Two shapes of different colours but the same lightness turn into one colour. `palette_keep_light` brings their lightness back, or a palette with more steps; NEAREST with many colours keeps them apart best.
+- **The HUD's place.** The filter covers what is under its `layer`. A Control right under a 3D scene is on layer 0: over the filter at −1, never filtered.
+- **One filter per view.** It covers its viewport. A SubViewport that should be filtered on its own gets a filter inside it. Two filters on one view chain (above).
+- **Big pixels follow the screen's height**: a style keeps its look as the window grows or shrinks, rounded to whole screen pixels (in a small window a big pixel or a line may be a pixel off, and tube lines are never under 2 pixels). For a fixed count of rows, set `pixel_size` to 1080 / rows.
+- **A pixel-art game with the stretch mode `viewport`** draws at its own size and is scaled up after: the filter works at that size, so `dither_size` 1 and `pixel_size` 0 follow the game's own pixels. With `canvas_items` it works at the window's size.
+- **A style changed at runtime** changes every filter using it, and its file in the editor. To tweak one filter, use `overrides`, or a copy of the style (`style.duplicate()`).
+- **A dedicated server** draws nothing: there is no screen to read.
+
+## Credits
+
+The palettes are common knowledge, kept as colour values only: the NES palette is the usual emulator approximation; the Game Boy's and the Pocket's four shades and the Game Boy Color's rows are approximations; PICO-8's 16 colours are those of Lexaloffle's PICO-8; Sweetie 16 is by GrafxKid and Endesga 32 by ENDESGA (both from Lospec).
+
+## Tests
+
+```bash
+godot --headless --path filterkit_lab --import
+godot --headless --path filterkit_lab --script res://addons/filter_kit/tests/filter_test_runner.gd
+```
+
+`FILTERKIT TESTS PASS (n)`. With a window: `godot --path filterkit_lab res://checks/filter_check.tscn` checks the pixels in each renderer (add `--rendering-method forward_plus` or `mobile`); `godot --editor --path filterkit_lab -- --filterkit-editor-check` checks it in the real editor; `godot --path filterkit_lab res://probe/sheet.tscn -- --out=<dir>` saves one picture per style.

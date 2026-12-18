@@ -1,5 +1,11 @@
 # GridKit changes
 
+## 0.9.1
+
+- **Icons for `GridOutline` and `GridPathCursor`** made by the kit's generator, like the rest: the outline is four tiles framing a board; the path cursor is `GridCursor`'s mark with a route that turns into an arrow in its corner.
+
+What to update: nothing.
+
 ## 0.9.0
 
 Paths and walls.

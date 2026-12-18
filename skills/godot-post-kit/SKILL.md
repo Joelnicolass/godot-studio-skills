@@ -17,7 +17,10 @@ description: >-
   chromatic aberration, god rays, light shafts, SSAO on the web, contact
   shadows (things that float, grass or pebbles with no shadow), a vignette,
   quality presets for effects, or /add-post. Not camera shake, hit-stop,
-  particles, colour grading LUTs, nor what an explosion does in the game.
+  particles, colour grading LUTs, nor what an explosion does in the game;
+  nor a whole-screen style that reads no depth (a palette, big pixels,
+  dithering, a tube TV, film, a grade over a 2D game): that is FilterKit
+  (/add-filter).
 ---
 
 # Godot — post-process on every renderer (PostKit)
@@ -35,6 +38,7 @@ Enable the **PostKit** plugin. Scoped request: `/add-post`. Composition: [godot-
 ## Rules
 
 - **Presentation only.** The passes read the screen and draw over it: no gameplay reads it. With no display (a dedicated server) the stack draws nothing.
+- **Not FilterKit.** A style of the whole screen that reads no depth (a palette, big pixels, dithering, a tube TV, film grain, a grade, also over a 2D game) is FilterKit's (`/add-filter`). Both can run: the filter draws over the stack's passes.
 - **One PostStack per view.** Its `camera` is the view's camera; its `sun` the `DirectionalLight3D` for the god rays and the contact shadows. A second camera of the same world (a minimap) leaves the stack's `layers` out of its cull mask, and so does a ReflectionProbe. The sun's `light_cull_mask` keeps them.
 - **Ask the renderer first.** On the web or an older phone (Compatibility) PostKit is the only way to get depth of field, AO and god rays. On a computer with Forward+, Godot's own SSAO, glow and depth of field (`Environment`, `CameraAttributes`) look better: turn PostKit's AO and depth of field off there and keep the rest. Godot has no contact shadows: keep PostKit's with Godot's SSAO.
 - **Three passes.** The shade pass darkens the opaque scene (ambient occlusion, contact shadows); the blur pass moves and blurs it (depth of field, speed blur, the kicks' rings) before the transparent things are drawn, so mist, particles and glass stay over the blur, sharp; the main pass is the lens over everything (vignette, colour fringes, glare, god rays). To draw something after the lens (no vignette over it), its material goes at `render_priority` 127 with a `sorting_offset` larger than its distance to the camera plus 100 m. Contact shadows take only the sun's light, and ambient occlusion the rest of it (`ao_light_affect` 0, as Godot's SSAO by default). In Forward+ and Mobile the shade pass reads the sun's own shadow at each pixel (no double darkening, none at night); in Compatibility it guesses from how bright a pixel is (`sunlit_floor`) and the sun's light, and follows Compatibility's own pass for a sun with shadows. Thin things (grass, rods) want a small `contact_thickness_m`. In a scene with many shadowed lamps, put the stack's `layers` on a layer the lamps leave out of their `light_cull_mask`.
