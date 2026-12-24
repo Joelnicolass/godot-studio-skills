@@ -647,7 +647,7 @@ El `MpActor` es de cada actor. Para lo que es de la partida, la clase **Mp** tie
 | `Mp.is_server()` | ¿Corren acá las reglas? El servidor, o tu PC en solo |
 | `Mp.is_online()` | ¿Hay red? Host, dedicado o cliente |
 | `Mp.me()` | Tu asiento: 1, 2, 3… (0 en un dedicado) |
-| `Mp.player(slot)` | El jugador de ese asiento en esta máquina |
+| `Mp.player(slot)` | El jugador de ese asiento en esta máquina, con un `MpWorld` o con un `MpSlotSpawner` tuyo |
 | `Mp.state()` | El `MpState` del mundo: `Mp.state().add(&"score")` en el servidor, `get_value` en todos |
 | `Mp.current_match()` | El `MpMatch` del mundo (señales y asientos) |
 | `Mp.finish(resultado)` | En el servidor: termina la partida para todos |

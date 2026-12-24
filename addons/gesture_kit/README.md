@@ -9,11 +9,11 @@ GestureKit **no tiene** stick ni botones: Godot ya trae `VirtualJoystick` y `Tou
 
 ## Qué trae Godot y qué agrega
 
-| Gesto | Godot 4.7 | GestureKit |
+| Gesto | Godot 4.8 | GestureKit |
 |---|---|---|
 | Toque | `InputEventScreenTouch` (bajar y subir un dedo) | `tapped`, solo si no se movió ni se quedó apretado, con 1, 2 o 3 dedos |
 | Doble toque | `double_tap` en el toque | `double_tapped` con distancia y dedos, y `tap_confirmed` para un toque que no fue doble |
-| Mantener apretado | Solo en Android, como clic derecho | `long_pressed` en todas las plataformas, cuánto lleva de 0 a 1 (`hold_progress()`) y `long_press_ended` al soltar |
+| Mantener apretado | `long_press` en el toque, solo en Android y iOS (4.7: solo en Android, como clic derecho) | `long_pressed` en todas las plataformas, cuánto lleva de 0 a 1 (`hold_progress()`) y `long_press_ended` al soltar |
 | Swipe | No | `swiped` con dirección (4, 8 o exacta) y dedos, y una acción por dirección |
 | Arrastrar | `InputEventScreenDrag` por dedo | `dragged` del medio de los dedos, después de un margen, dónde está (`center()`) y la velocidad al soltar |
 | Pellizcar | Solo en el trackpad de Mac y en Android (con un ajuste) | `pinched` en todas las plataformas, alrededor de los dedos |

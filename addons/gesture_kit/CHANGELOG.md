@@ -1,5 +1,11 @@
 # Cambios de GestureKit
 
+## 0.1.1
+
+- **Godot 4.8 en Android y iOS ya no corta un gesto a la mitad.** La 4.8 manda otra vez como apretado un dedo que lleva cerca de medio segundo, y el área lo tomaba por un dedo nuevo: `long_press_ended` llegaba con el dedo todavía abajo, después venía otro `long_pressed`, y en iOS un arrastre lento terminaba y empezaba de nuevo. Ahora el área ignora ese evento y mide su propio apretón largo, igual en todas las plataformas.
+
+Qué actualizar: nada. Si exportás para teléfonos con Godot 4.8, necesitás esta versión.
+
 ## 0.1.0
 
 Primera versión:

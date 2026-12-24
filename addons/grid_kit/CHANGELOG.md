@@ -1,5 +1,12 @@
 # Cambios de GridKit
 
+## 0.9.2
+
+- **Un arrastre lento en un teléfono no es un clic.** Godot 4.8 en Android y iOS manda otra vez como apretado un dedo que lleva cerca de medio segundo; en iOS, donde está en ese momento, así que un arrastre lento podía terminar en `cell_clicked`. `GridView3D` se queda con el primer apretón.
+- **Tampoco un toque que cancela el sistema** (una llamada, un gesto del sistema): terminaba en `cell_clicked`, en todas las versiones de Godot.
+
+Qué actualizar: nada.
+
 ## 0.9.1
 
 - **Íconos de `GridOutline` y `GridPathCursor`** hechos con el generador del kit, como los demás: el contorno son cuatro losetas que enmarcan un tablero; el cursor de caminos es la marca de `GridCursor` con un recorrido que dobla en una flecha en su esquina.
