@@ -1848,7 +1848,7 @@ MPKIT_RELAY_SECRET=<the relay's secret> addons/mp_kit/deploy/fly.sh --app my-gam
 
 What it does, in order:
 
-1. Writes `fly.toml` in your project folder (from `addons/mp_kit/deploy/fly/fly.toml`) with your app name, region (`gru`, São Paulo, unless `--region`), Godot version (the `godot` in your PATH, or `--godot 4.7.2`) and the server's flags. Commit it with your game; edit it by hand later if you like.
+1. Writes `fly.toml` in your project folder (from `addons/mp_kit/deploy/fly/fly.toml`) with your app name, region (`gru`, São Paulo, unless `--region`), Godot version (the `godot` in your PATH, or `--godot 4.8`) and the server's flags. Commit it with your game; edit it by hand later if you like.
 2. Creates the app on Fly if it does not exist yet (app names are global on Fly: pick one of your own).
 3. Stores the secret as a Fly secret, `MPKIT_RELAY_SECRET`, through stdin: it never lands on a command line, in `fly.toml` or in the image.
 4. Builds the image on Fly's builders (`addons/mp_kit/deploy/fly/Dockerfile`): it downloads the official Godot for Linux of that version, checks it against the release's `SHA512-SUMS.txt`, copies your project and imports it once.
@@ -1905,7 +1905,7 @@ fly apps destroy my-game-server               # remove it for good
 - `lobby port 7700 is in use on the relay`: another room server of the same game holds that relay room (your PC, an older app). Stop it, or use another `--rooms` port or `--relay-room`.
 - The relay's log (`fly logs --app my-relay`) says `host refused for my-game-7700: wrong secret`: the secret on Fly is not the relay's. Set it again (`fly secrets set …`).
 - The machine restarts with `out of memory`: more `--memory` (or fewer `max_matches`).
-- `no godot in PATH`: pass `--godot 4.7.2` (the exact version your project uses; Fly downloads that one).
+- `no godot in PATH`: pass `--godot 4.8` (the exact version your project uses; Fly downloads that one).
 
 **Try it all on your PC first** (with Docker): [13.7](#137-your-server-in-docker-on-your-pc-end-to-end), the same image with a local relay and two windows.
 
@@ -1937,7 +1937,7 @@ You see `[relay] ready port 8080`. Leave it open: it prints every host and playe
 **2. Build the server image (terminal 2)**
 
 ```bash
-docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.7.2 -t my-game-server .
+docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.8 -t my-game-server .
 ```
 
 Use your project's Godot version. The first time takes a minute or two: it downloads the official Godot for Linux, checks it against the release's SHA-512 sums, copies your project and imports it. It ends with `naming to docker.io/library/my-game-server`. Run it again after every change to the game.
@@ -2133,7 +2133,7 @@ Some file of the folder already exists (`[~]`) or the folder does not start with
 The bot pressed an action that is not in `MpInput › actions`. Add it there: only those travel and are read on the server.
 
 **"WARNING: 1 ObjectDB instance was leaked at exit"** (when the game closes)
-It is Godot 4.7's, not the kit's or your game's: loading on a thread a script that has a `const X := preload(...)` leaves an internal object unfreed at exit. The `MpFlow` loads the world on a thread, so it shows when a world script preloads into a constant. Harmless (it happens at exit). If it bothers you in the log, turn that `preload` into an `@export var x: PackedScene` or a `load()` where you use it.
+It is Godot's (4.7 and 4.8), not the kit's or your game's: loading on a thread a script that has a `const X := preload(...)` leaves an internal object unfreed at exit. The `MpFlow` loads the world on a thread, so it shows when a world script preloads into a constant. Harmless (it happens at exit). If it bothers you in the log, turn that `preload` into an `@export var x: PackedScene` or a `load()` where you use it.
 
 ### Behaviors
 

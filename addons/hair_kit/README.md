@@ -12,9 +12,9 @@ Hair and fur for Godot 4, and the tools to make them, which is usually the hard 
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | HairKit |
+| | Godot 4.8 | HairKit |
 |---|---|---|
-| `StandardMaterial3D`, Alpha Scissor or Alpha Hash, Anisotropy | A card shows your own texture: a hard or noisy edge, thin strands fading away with distance, one stretched highlight | Strands painted for you; an edge that stays still with no TAA and turns soft with it; cover kept far away; two sheens along the strands, or real hair's three lobes; colour from melanin |
+| `StandardMaterial3D`, Alpha Scissor or Alpha Hash, Anisotropy | A card shows your own texture: a hard or noisy edge, thin strands fading away with distance (4.8 can keep their cover when it imports the texture), one stretched highlight | Strands painted for you; an edge that stays still with no TAA and turns soft with it; cover kept far away; two sheens along the strands, or real hair's three lobes; colour from melanin |
 | Alpha Blend | Cards sorted by mesh, not by card: a head of hair blinks in and out | Dithered or cut edges, solid to the depth buffer and the shadows; a soft edge only for the few cards up close (brows, lashes, a fringe) |
 | `SpringBoneSimulator3D` | Swings the chains you set up by hand, one setting each, all alike | Finds every lock by its bone names, one setting each from a few numbers, each lock a little different, wind with gusts, `shake()` |
 | Hair in a modelling app | Lay hundreds of cards by hand, weight them, paint their texture | A script that lays them on any head, with the bones; textures baked in Godot |

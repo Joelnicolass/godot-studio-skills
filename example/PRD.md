@@ -14,7 +14,7 @@
 | Art | **Placeholders** (`PlaceholderTexture2D`, `BoxMesh`). No Aseprite, no Blender MCP. |
 | Tests | Not requested. No GUT/GdUnit4 in this slice. |
 
-**Reference implementation (extracted from):** the canonical addon `../addons/mp_kit/` in this repo. The empty project already exists at `example/project.godot` (Godot **4.7**, mobile renderer, Jolt 3D).
+**Reference implementation (extracted from):** the canonical addon `../addons/mp_kit/` in this repo. The empty project already exists at `example/project.godot` (Godot **4.8**, mobile renderer, Jolt 3D).
 
 ---
 
@@ -76,7 +76,7 @@ MoSCoW detail is in `FEATURES.md`.
 
 ## Non-functional
 
-- Godot **4.7** (`project.godot`). GDScript. 3D physics: Jolt.
+- Godot **4.8** (`project.godot`). GDScript. 3D physics: Jolt.
 - Autoload: `MpKit` **before** `NetSession`. MpKit plugin enabled.
 - Default port **7777**; override `MpBoot.user_value("mp-port", "7777")`.
 - Max **4** players.

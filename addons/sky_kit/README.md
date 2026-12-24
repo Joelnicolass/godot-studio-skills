@@ -16,7 +16,7 @@ Everything runs in Compatibility (WebGL 2), Forward+ and Mobile, the volumetric 
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | SkyKit |
+| | Godot 4.8 | SkyKit |
 |---|---|---|
 | A day | A `DirectionalLight3D` you rotate yourself | `SkyDayCycle`: the sun's real path for a latitude and a season, sunrise and sunset hours, the moon by its phase, the stars turning around the pole, the light's colour from the air, the Environment's ambient light, fog and exposure by the hour, `sunrise`, `sunset` and `new_day` signals, `sync(seconds)` for multiplayer |
 | Clouds | None (a panorama texture that does not move) | 2D cloud decks in four styles (realistic, toon, painted, pixel), volumetric clouds (cumulus to cumulonimbus with an anvil), mesh clouds, all from one cloud shape, carried by one wind, forming and melting as they go |

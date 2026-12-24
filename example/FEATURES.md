@@ -1,6 +1,6 @@
 # FEATURES — MpKit Example
 
-**Product (from PRD):** Godot 4.7 demo teaching MpKit + skills (by entity, composition, Resources) with 1P, listen-server, and dedicated; 2D and 3D matches with placeholders. Not a real game.
+**Product (from PRD):** Godot 4.8 demo teaching MpKit + skills (by entity, composition, Resources) with 1P, listen-server, and dedicated; 2D and 3D matches with placeholders. Not a real game.
 
 IDs are **permanent**. Do not renumber.
 

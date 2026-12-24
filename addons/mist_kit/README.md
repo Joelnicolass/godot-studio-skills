@@ -14,7 +14,7 @@ What it is not: the scene's distance or height fog, smoke, or clouds. It has no 
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | MistKit |
+| | Godot 4.8 | MistKit |
 |---|---|---|
 | `Environment` fog and height fog | Fog over the whole scene by distance and height: nothing moves it | A carpet a few dozen centimetres to a metre high, in banks, that bodies and effects push around |
 | Volumetric fog and `FogVolume` | Fog in a 3D grid in front of the camera, Forward+ only (not Compatibility, not the web); a volume can be shaped by a shader, but nothing reacts to the bodies in it | A simulation of how much mist lies at each spot, its lift and its velocity, in every renderer |

@@ -56,6 +56,43 @@ See [godot-animation](../godot-animation/SKILL.md). Tween for a scale punch; `An
 
 `GPUParticles2D`: `one_shot = true`, high `explosiveness`, `emitting = false` in the editor. On hit: `restart()`. `@export` amount / lifetime. Do not leave `emitting` infinite on an impact.
 
+## 3D trail (Godot 4.8+)
+
+A `Trail3D` as a child of what moves (the blade's tip, the bullet). It draws in every renderer, the web's (Compatibility) too. `emitting` off in the scene.
+
+- **Swing:** key `emitting` on and off in the attack's `AnimationPlayer`, or set it from the container. Turned off, the trail runs out in `lifetime`; turned on, it starts clean.
+- **Knobs, all in the inspector:** `lifetime` (0.15–0.3 s for a swing), `width`, `width_curve` and `color_gradient` (0 is the head, 1 the tail: end both at 0 so it tapers and fades), `material_mode` Add for energy or fire.
+- **In Billboard (the default), the node's Y axis must not point along the motion.** The width is taken across Y: along it, the trail comes out with no width and nothing shows. A blade with Y up its length is fine; something that flies along its own Y needs the `Trail3D` turned 90°.
+- **Tyre tracks:** `mesh_alignment` Local (a flat strip facing the node's Y, as wide as its X) with `limit_mode` Max Length.
+- **Teleport or a pooled bullet:** `clear()` right after moving it, or the trail stretches from the old place to the new one.
+- **Colour on the web:** in Compatibility, Godot 4.8 draws `color` too dark and saturated (an orange comes out red; white is right). Convert it once, as below. Keep `color_gradient` white, only for the fade: its colours have the same problem.
+
+```gdscript
+@export var trail: Trail3D
+
+
+func _ready() -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		trail.color = trail.color.linear_to_srgb()
+
+
+func launch(from: Transform3D) -> void:
+	global_transform = from
+	trail.clear()
+	trail.emitting = true
+```
+
+## UI sounds (Godot 4.8+)
+
+In the project's `Theme`, type `BaseButton`: `hover_sound`, `focus_sound`, `pressed_sound` and `pressed_disabled_sound`. One entry covers `Button`, `CheckBox` and the rest, with no script and no `AudioStreamPlayer` per button. The default theme has none, so nothing sounds until you set them.
+
+- **Bus:** *Project Settings › Audio › Buses › Gui Theme Bus* (`audio/buses/gui_theme_bus`), so UI volume has its own slider. If that bus does not exist, they play on `Master`.
+- `focus_sound` is for the keyboard and the gamepad: `grab_focus()` from code makes no sound, so opening a menu is silent.
+- `pressed_sound` plays when the button fires (on release, unless you change `action_mode`). Emitting `pressed` from code makes no sound.
+- **A sound of your own** (a panel that opens): `play_theme_sound(get_theme_sound(&"open_sound", &"MyPanel"))`, with that item in the same `Theme`. Not for the game's sounds: those stay in `AudioStreamPlayer`.
+
+Before 4.8: one `AudioStreamPlayer` in the menu, connected to its buttons' signals.
+
 ## Screen flash
 
 `CanvasLayer` + full-rect `ColorRect`, `mouse_filter = IGNORE`, modulate.a 0. Tween to `@export flash_alpha` and back to 0.

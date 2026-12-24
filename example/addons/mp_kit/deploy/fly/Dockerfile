@@ -3,13 +3,13 @@
 # headless Godot of GODOT_VERSION runs the project as is, as `godot --headless --path .` does on your PC, and a room
 # server starts its matches the same way. The server connects out to the relay: no port to open.
 #
-#   docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.7.2 -t my-game-server .
+#   docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.8 -t my-game-server .
 #   docker run -e MPKIT_RELAY_SECRET=... -e GAME_ARGS="--room-server" my-game-server
 #
 # GAME_ARGS: the kit's flags after `--` (--room-server or --dedicated, --transport=relay, --relay-url=...).
 # The host secret only by the environment (MPKIT_RELAY_SECRET: `fly secrets`), never in an image or a file.
 
-ARG GODOT_VERSION=4.7.2
+ARG GODOT_VERSION=4.8
 
 FROM debian:bookworm-slim AS godot
 ARG GODOT_VERSION

@@ -124,7 +124,7 @@ Add a **PropBatch3D** and set **props** to the parents of the props (the PropSca
 - **`refresh(prop)`** after hiding a prop or moving it inside its square.
 - **`rebuild_all()`** after adding props or changing what `mesh_of` answers.
 - **`mesh_of`** (`func(prop, part) -> Mesh`) draws another look for the same prop, such as another biome's tree, without touching the scene.
-- **`custom_data_of`** (`func(prop, part) -> Color`) gives each batched part its INSTANCE_CUSTOM, for a shader that reads it: how that kind of tree sways in a wind, a tint per kind. The batches then carry custom data and white instance colours (in Compatibility, Godot 4.7 hands a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the props are batched, or call `rebuild_all()`.
+- **`custom_data_of`** (`func(prop, part) -> Color`) gives each batched part its INSTANCE_CUSTOM, for a shader that reads it: how that kind of tree sways in a wind, a tint per kind. The batches then carry custom data and white instance colours (in Compatibility, Godot (4.7 and 4.8) hands a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the props are batched, or call `rebuild_all()`.
 - **Where it draws nothing:** in the editor (each prop shows itself, so you can move it), on a dedicated server or headless, and for a part with per-surface override materials, which is left as it is.
 
 In 2D there is no batch: Godot already batches sprites.
@@ -221,7 +221,7 @@ When something blocks changes during a match (a prop chopped, a building up), ev
 
 ## Godot issues it works around
 
-- **Godot 4.7: a region's update can be lost.** With asynchronous region iterations, a navmesh set on a region while its previous iteration is still running is lost: the map keeps the old one for good. The zones node holds a new piece until the region has taken the previous one, so nothing is lost. It reproduces on its own: one region, two navmeshes set one frame apart. `test_a_saved_bake_loads_and_goes_stale` covers it.
+- **Godot 4.7 and 4.8: a region's update can be lost.** With asynchronous region iterations, a navmesh set on a region while its previous iteration is still running is lost: the map keeps the old one for good. The zones node holds a new piece until the region has taken the previous one, so nothing is lost. It reproduces on its own: one region, two navmeshes set one frame apart. `test_a_saved_bake_loads_and_goes_stale` covers it.
 - **2D: vertices closer than a map cell.** Godot's 2D baker can leave two vertices less than a cell apart (sub-pixel slivers where outlines meet). The map joins edges by the cells of their ends, so it finds more than two edges on one, warns "More than 2 edges tried to occupy the same map rasterization space" and leaves them unjoined. The kit welds the vertices of a baked 2D piece that share a map cell and drops the polygons that collapse. `test_a_weld_drops_what_the_map_cannot_tell_apart` and `test_grove_2d_runs` cover it.
 
 ## Measured

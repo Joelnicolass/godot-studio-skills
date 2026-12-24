@@ -12,7 +12,7 @@ It works on Compatibility, Forward+ and Mobile, and in a web build (WebGL 2). Ea
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | JiggleKit |
+| | Godot 4.8 | JiggleKit |
 |---|---|---|
 | `SoftBody3D` | A physics soft body: every vertex is simulated by the physics server, collides with the world, needs a closed mesh, and does not follow an animated parent like a worn hat | A lattice of 8 to 64 particles that follows its parent; the mesh bends in its vertex shader, any mesh |
 | `SpringBoneSimulator3D` (4.4+) | Springy bones: needs a skeleton with bones along the soft part | No skeleton: a hat, a prop or a jelly with no bones |

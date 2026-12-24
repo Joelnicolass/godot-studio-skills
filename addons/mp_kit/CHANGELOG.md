@@ -2,6 +2,13 @@
 
 Versions before 0.19.0 are in the kit repo's git history (the "MpKit 0.x.y: …" commits).
 
+## 0.30.2
+
+- **The Docker image and `fly.toml` start from Godot 4.8** (they said 4.7.2). `deploy/fly.sh` still takes the version from the `godot` in your PATH or from `--godot`.
+- **Guide:** exporting with Godot 4.8 keeps the resources' `Packed*Array`s, which 4.7.2 emptied. The object leaked at exit by a script loaded on a thread is still there in 4.8.
+
+What to update: nothing, if your game is on Godot 4.8. If it stays on 4.7, say so: `--godot 4.7.2` to `fly.sh` (each run writes a version into `fly.toml`: the one you pass, or the one of the `godot` in your PATH), or `--build-arg GODOT_VERSION=4.7.2` if you build the image by hand. `MpKit.VERSION` moves to 0.30.2, so server and clients must run the same build.
+
 ## 0.30.1
 
 - **`Mp.player(slot)` works in a world with no `MpWorld`:** one you built yourself with an `MpSlotSpawner`, like the `arena_2d` example, gave null for every seat. It now asks the scene's `MpSlotSpawner`s. With an `MpWorld` nothing changes.

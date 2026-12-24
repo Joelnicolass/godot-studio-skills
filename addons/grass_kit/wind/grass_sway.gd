@@ -47,7 +47,7 @@ extends Resource
 
 ## Turns on what a MultiMesh needs to carry a GrassSway per instance. Call it before setting
 ## `instance_count`. It also turns on instance colours (each one white, `write_to`): in
-## Compatibility, Godot 4.7 hands a MultiMesh's custom data to COLOR when it has no instance colours.
+## Compatibility, Godot (4.7 and 4.8) hands a MultiMesh's custom data to COLOR when it has no instance colours.
 static func prepare(multimesh: MultiMesh) -> void:
 	multimesh.use_custom_data = true
 	multimesh.use_colors = true

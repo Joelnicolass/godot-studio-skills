@@ -6,7 +6,7 @@ Architecture: **by entity** (one folder per topic; see [`docs/architecture.md`](
 
 ## Open
 
-Godot **4.7**. Open the `example/` folder as a project.
+Godot **4.8**. Open the `example/` folder as a project.
 
 If the addon is missing or stale, from the studio kit root:
 
