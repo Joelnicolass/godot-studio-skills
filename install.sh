@@ -23,6 +23,7 @@ SKILL_NAMES=(
   godot-mp-kit
   godot-studio-workflow
   godot-testing
+  godot-determinism
   godot-animation
   godot-juicy
   godot-fsm
@@ -692,6 +693,7 @@ install_harness() {
     echo "  memory:       godot-studio-memory"
     echo "  visual qa:    godot-visual-qa"
     echo "  tests:        godot-testing"
+    echo "  determinism:  godot-determinism"
     echo "  animation:    godot-animation"
     echo "  juicy:        godot-juicy"
     echo "  fsm:          godot-fsm"
