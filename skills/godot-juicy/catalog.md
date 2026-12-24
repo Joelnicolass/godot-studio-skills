@@ -58,22 +58,16 @@ Ver [godot-animation](../godot-animation/SKILL.md). Tween si es un punch de esca
 
 ## Estela 3D (Godot 4.8+)
 
-Un `Trail3D` hijo de lo que se mueve (la punta de la hoja, la bala). Se dibuja en todos los renderers, también en el de la web (Compatibility). `emitting` apagado en la escena.
+Copiá [trail_fx.gd](trail_fx.gd) al juego tal como está y agregá un `TrailFx` hijo de lo que se mueve (la punta de la hoja, la bala), con `emitting` apagado en la escena. Es el `Trail3D` de Godot, con el mismo inspector, y corrige dos cosas que el motor hace mal (medido en la 4.8): en Billboard, una estela que se mueve a lo largo del Y de su nodo no tiene ancho y no se ve nada; en Compatibility (la web), sus colores salen demasiado oscuros y saturados (un naranja, rojo).
 
 - **Espadazo:** prendé y apagá `emitting` con claves en el `AnimationPlayer` del ataque, o desde el contenedor. Al apagarlo, la estela se consume en `lifetime`; al prenderlo, empieza limpia.
 - **Perillas, todas en el inspector:** `lifetime` (0,15 a 0,3 s para un espadazo), `width`, `width_curve` y `color_gradient` (0 es la cabeza, 1 la cola: terminá los dos en 0 para que se afine y se desvanezca), `material_mode` en Add para energía o fuego.
-- **En Billboard (el valor por defecto), el eje Y del nodo no puede apuntar hacia donde se mueve.** El ancho se toma cruzado a Y: a lo largo de Y, la estela sale sin ancho y no se ve nada. Una hoja con Y a lo largo está bien; algo que vuela en la dirección de su propio Y necesita el `Trail3D` girado 90°.
-- **Huellas de ruedas:** `mesh_alignment` en Local (una cinta plana que mira hacia el Y del nodo, ancha como su X) con `limit_mode` en Max Length.
+- **Huellas de ruedas:** `mesh_alignment` en Local (una cinta plana que mira hacia el Y del nodo, ancha como su X) con `limit_mode` en Max Length. En Local, `TrailFx` no gira el nodo.
 - **Teletransporte o una bala reciclada:** `clear()` apenas la movés, o la estela se estira desde el lugar viejo hasta el nuevo.
-- **El color en la web:** en Compatibility, Godot 4.8 dibuja `color` demasiado oscuro y saturado (un naranja sale rojo; el blanco sale bien). Convertilo una vez, como abajo. Dejá `color_gradient` en blanco, solo para el desvanecido: sus colores tienen el mismo problema.
+- **Un material tuyo** (`material_mode` en Custom): `TrailFx` no lo toca; para la web, su shader tiene que escribir sRGB cuando `OUTPUT_IS_SRGB`, como hace el de `trail_fx.gd`.
 
 ```gdscript
-@export var trail: Trail3D
-
-
-func _ready() -> void:
-	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		trail.color = trail.color.linear_to_srgb()
+@export var trail: TrailFx
 
 
 func launch(from: Transform3D) -> void:

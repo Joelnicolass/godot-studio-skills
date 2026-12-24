@@ -299,7 +299,7 @@ func height_range_in(rect: Rect2) -> Vector2:
 ## The ground as a texture for the shader (updated when the ground changes).
 func ground_texture() -> Texture2D:
 	if data == null:
-		var flat := Image.create(1, 1, false, Image.FORMAT_RGBAF)
+		var flat := Image.create_empty(1, 1, false, Image.FORMAT_RGBAF)
 		flat.set_pixel(0, 0, Color(flat_height, 0.0, 0.0, 1.0))
 		return ImageTexture.create_from_image(flat)
 	if _texture == null:
@@ -614,7 +614,7 @@ func _upload() -> void:
 func _ensure_data() -> void:
 	var size := texture_size()
 	if data == null or data.get_size() != size:
-		data = Image.create(size.x, size.y, false, Image.FORMAT_RGBAF)
+		data = Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBAF)
 		data.fill(Color(flat_height, 0.0, 0.0, 1.0))
 		_texture = null
 
@@ -635,7 +635,7 @@ func _image_of(map: StringName, create: bool) -> Image:
 	var image: Image
 	if texture == null:
 		var size := new_map_size()
-		image = Image.create(size.x, size.y, false, _format_of(map))
+		image = Image.create_empty(size.x, size.y, false, _format_of(map))
 		image.fill(map_rest(map))
 	else:
 		# Made elsewhere (an imported file): painting goes to a copy kept in this ground.
@@ -684,7 +684,7 @@ func _map_names() -> Array[StringName]:
 static func _reframe(
 	image: Image, old_area: Rect2, new_area: Rect2, size: Vector2i, rest: Color
 ) -> Image:
-	var out := Image.create(size.x, size.y, false, image.get_format())
+	var out := Image.create_empty(size.x, size.y, false, image.get_format())
 	out.fill(rest)
 	var both := old_area.intersection(new_area)
 	if not both.has_area():

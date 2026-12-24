@@ -1,5 +1,11 @@
 # Cambios de UnlockKit
 
+## 0.1.1
+
+- **El árbol se entera cuando las entradas cambian de lugar.** Arrastrar una entrada a otro lugar dentro de una rama o dentro de otra entrada (o `move_child`) dejaba el grafo y la vista en el orden viejo hasta que cambiaba otra cosa: Godot ya no manda el aviso que esperaba el kit.
+
+Qué actualizar: nada.
+
 ## 0.1.0
 
 Primera versión:

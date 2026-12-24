@@ -179,7 +179,8 @@ func _ready() -> void:
 		_flush()
 
 
-# A branch (a plain Node) moved among the tree's children changes the tree order: its entries are not told.
+# What changes place under the tree changes the tree order. Godot tells only the parent: this tree, an entry
+# (`UnlockEntry._notification`) or a branch (`_watch_branches`).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_CHILD_ORDER_CHANGED:
 		_queue_rebuild()
@@ -202,6 +203,7 @@ func _flush_pending() -> void:
 
 func _flush() -> void:
 	_pending = false
+	_watch_branches(self)
 	if not _own and _graph != null:
 		_index()
 		rebuilt.emit()
@@ -252,6 +254,16 @@ func _collect(node: Node, list: Array[UnlockEntry]) -> void:
 		if child is UnlockEntry:
 			list.append(child)
 		_collect(child, list)
+
+
+# A branch is a plain Node with no script to tell the tree that its entries changed places.
+func _watch_branches(node: Node) -> void:
+	for child in node.get_children():
+		if child is UnlockTree:
+			continue
+		if not child is UnlockEntry and not child.child_order_changed.is_connected(_queue_rebuild):
+			child.child_order_changed.connect(_queue_rebuild)
+		_watch_branches(child)
 
 
 func _index() -> void:
