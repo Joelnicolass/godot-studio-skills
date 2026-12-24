@@ -181,7 +181,7 @@ func _build(size: Vector2i) -> void:
 
 
 func _patches(size: Vector2i) -> Image:
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	for y in size.y:
 		for x in size.x:
 			var band := y * 6 / size.y
@@ -192,7 +192,7 @@ func _patches(size: Vector2i) -> Image:
 
 
 func _stripes() -> Image:
-	var image := Image.create(64, 16, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(64, 16, false, Image.FORMAT_RGBA8)
 	for y in 16:
 		for x in 64:
 			image.set_pixel(x, y, Color.from_hsv(x / 64.0, 0.6, 0.3 + 0.04 * y))

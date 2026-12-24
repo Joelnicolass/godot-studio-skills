@@ -51,7 +51,7 @@ Si no se cumple ninguna, es un `@export`. El look (un material, un `Environment`
 ### Catálogos sí, tablas ciegas no
 
 - **Válido:** un **catálogo** cuyo contenido es una lista tipada de Resources con nombre (`@export var terrains: Array[TerrainType]`), donde cada entrada es su propio archivo y tiene sentido sola. Es lo que hacen `TileSet`, `MeshLibrary`, `SpriteFrames` y los catálogos de los kits. Puede ser un `@export` de un nodo o un `_catalog.tres`.
-- **Válido:** una clave de texto que **es dato pintado** (el terreno de una casilla, como en un TileMap), si la clave está declarada en un solo lugar (el `id` del `TerrainType`) y un aviso del editor marca la clave que no existe.
+- **Válido:** una clave de texto que **es dato pintado** (el terreno de una casilla, como en un `TileMapLayer`), si la clave está declarada en un solo lugar (el `id` del `TerrainType`) y un aviso del editor marca la clave que no existe.
 - **Inválido:** un `Dictionary` sin tipo, o `String → Resource`, cuya clave repite algo que ya existe en otro lado (el nombre de un slot de material, el nombre de un nodo); sub-recursos anónimos (`Resource_umusd`) dentro del catálogo; un catálogo que nadie edita y solo existe para que el código busque.
 - **Prueba:** si saco una entrada, ¿se ve en el editor qué deja de andar? Si no, es una tabla ciega.
 - A partir de unas 15 variantes de un mismo tipo, ofrecé una vista de tabla para compararlas lado a lado (por ejemplo el plugin [Edit Resources as Table](https://github.com/don-tnowe/godot-resources-as-sheets-plugin)), con OK del usuario como cualquier addon de terceros.

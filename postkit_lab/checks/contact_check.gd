@@ -331,7 +331,7 @@ func _frame() -> Image:
 
 # White where nothing changed, darker by four times the change.
 func _difference(before: Image, after: Image) -> Image:
-	var out := Image.create(before.get_width(), before.get_height(), false, Image.FORMAT_RGB8)
+	var out := Image.create_empty(before.get_width(), before.get_height(), false, Image.FORMAT_RGB8)
 	for y in before.get_height():
 		for x in before.get_width():
 			var change := before.get_pixel(x, y).get_luminance() - after.get_pixel(x, y).get_luminance()

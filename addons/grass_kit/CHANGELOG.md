@@ -1,5 +1,12 @@
 # Changelog de GrassKit
 
+## 0.6.1
+
+- El README dice cómo evitar que los recortes finos (agujas de pino, helechos) desaparezcan de lejos, con la opción de importación que agrega Godot 4.8.
+- `Image.create_empty` en lugar de `Image.create`, que Godot marca como obsoleto.
+
+Qué actualizar: nada.
+
 ## 0.6.0
 
 - **El pasto fuera de la iluminación global** (pedido en el lab de la pradera, con SDFGI). `GrassQuality.gi_mode` (un `GeometryInstance3D.GIMode`, al lado de `cast_shadows`) fija cómo toman las hojas SDFGI, VoxelGI y LightmapGI; lo toma cada celda, también las que se crean después, y un cambio rearma las celdas. **Disabled por defecto:** hasta 0.5.0 las celdas eran Static, el default del motor, así que SDFGI o el horneado de un VoxelGI podían tomar celdas que aparecen y desaparecen con la cámara. Con SDFGI o un VoxelGI las hojas igual reciben su luz; con un LightmapGI, Dynamic las ilumina con sus sondas. Static devuelve el comportamiento de antes. `apply_preset()` y los botones de presets no lo tocan.

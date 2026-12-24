@@ -1,5 +1,11 @@
 # Cambios de GridKit
 
+## 0.9.3
+
+- La caja del paso, en el pintor, usa el formato de números de Godot 4.8 en lugar de `prefix`, que la 4.8 marca como obsoleto. Se ve y funciona igual; en Godot 4.7 la caja no muestra el ±.
+
+Qué actualizar: nada.
+
 ## 0.9.2
 
 - **Un arrastre lento en un teléfono no es un clic.** Godot 4.8 en Android y iOS manda otra vez como apretado un dedo que lleva cerca de medio segundo; en iOS, donde está en ese momento, así que un arrastre lento podía terminar en `cell_clicked`. `GridView3D` se queda con el primer apretón.

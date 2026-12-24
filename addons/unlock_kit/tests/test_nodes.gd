@@ -164,6 +164,37 @@ func test_live_changes_keep_unlocked() -> void:
 	unlocks.free()
 
 
+func test_order() -> void:
+	var unlocks := UnlockTree.new()
+	var branch := Node.new()
+	unlocks.add_child(branch)
+	var parent := UnlockEntry.new()
+	parent.name = "Parent"
+	unlocks.add_child(parent)
+	for letter: String in ["A", "B", "C"]:
+		for place: Node in [branch, parent]:
+			var item := UnlockEntry.new()
+			item.name = ("Branch" if place == branch else "Inside") + letter
+			place.add_child(item)
+	tree.root.add_child(unlocks)
+	await tree.process_frame
+	branch.move_child(branch.get_child(2), 0)
+	check(unlocks.graph.ids().slice(0, 3) == [&"BranchC", &"BranchA", &"BranchB"], "moved inside a branch")
+	parent.move_child(parent.get_child(2), 0)
+	var inside := unlocks.graph.ids().slice(4)
+	check(inside == [&"InsideC", &"InsideA", &"InsideB"], "moved inside an entry: %s" % [inside])
+	var deep := Node.new()
+	branch.add_child(deep)
+	for letter: String in ["D", "E"]:
+		var item := UnlockEntry.new()
+		item.name = "Deep" + letter
+		deep.add_child(item)
+	await tree.process_frame
+	deep.move_child(deep.get_child(1), 0)
+	check(unlocks.graph.ids().slice(3, 5) == [&"DeepE", &"DeepD"], "moved inside a branch added later")
+	unlocks.free()
+
+
 func test_use_graph() -> void:
 	var unlocks := _build()
 	var rebuilt: Array[int] = [0]

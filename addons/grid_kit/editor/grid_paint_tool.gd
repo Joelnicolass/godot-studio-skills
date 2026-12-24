@@ -345,7 +345,8 @@ func _build_bar() -> void:
 	var lower := _add_button("Lower", GridStroke.Tool.LOWER, &"")
 	lower.tooltip_text = "Lowers each cell of the stroke by the step. Shift raises."
 	_step_box = _add_number_box(0.01, 100.0, 1.0, "The step of Raise and Lower.")
-	_step_box.prefix = "±"
+	# `format` is new in 4.8 (it replaces `prefix`): set by name, so the kit still opens in 4.7.
+	_step_box.set(&"format", "± %s")
 	var level := _add_button("Set height", GridStroke.Tool.SET_HEIGHT, &"")
 	level.tooltip_text = "Writes the height next to it on each cell of the stroke."
 	_height_box = _add_number_box(-100.0, 100.0, 1.0, "The height Set height writes.")

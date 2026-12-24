@@ -226,7 +226,7 @@ Cada valor es un uniform del shader: otro look, o un valor cambiado, no reconstr
 - **Material.**
   - `albedo_texture`, `normal_texture`, `orm_texture` (oclusión, rugosidad, metálico);
   - `tint`;
-  - `alpha_scissor` para pétalos o tarjetas recortadas. Usa el shader recortado, y la sombra de la hoja también se recorta. Dejalo en 0 para hojas comunes: opaco cuesta menos.
+  - `alpha_scissor` para pétalos o tarjetas recortadas. Usa el shader recortado, y la sombra de la hoja también se recorta. Dejalo en 0 para hojas comunes: opaco cuesta menos. Formas finas: mirá [recortes finos de lejos](#recortes-finos-de-lejos).
 - **La paleta.** `palette` es cuánto tiñen los colores del look a este tipo: 1 para hojas, 0 para una flor con sus propios colores.
 - **Dónde.**
   - `map_name` es el nombre del mapa pintado del suelo para este tipo. El pincel **Kind** lo pinta, y le pone nombre al tipo en su primer trazo. Los looks que comparten un nombre hacen crecer sus tipos en los mismos lugares, como las flores en verano y en otoño. Un nombre sin mapa pintado todavía crece en todos lados.
@@ -359,6 +359,10 @@ void fragment() {
 - **En `fragment()`.** La normal se mezcla ahí porque Godot ya dio vuelta la normal de la cara de atrás de cada tarjeta. La copa toma el lado de cada tarjeta que mira hacia afuera, así el frente y el dorso de un mismo lado reciben la misma luz; donde la tarjeta queda de canto a la bola ese lado se apaga de a poco, sin costura. Mezclada en `vertex()`, la mitad de las tarjetas (las que muestran el dorso) volverían a verse al revés.
 - **La luz envolvente sigue.** `sway_leaves` conserva `diffuse_lambert_wrap`; su `roughness` (0,9) dice cuánto envuelve la luz, así que bajarlo marca más el borde entre luz y sombra.
 - **Web.** Solo uniforms del material: corre en Compatibility y WebGL 2, y los datos propios del MultiMesh quedan libres para el juego.
+
+### Recortes finos de lejos
+
+Las agujas de pino, los helechos o las ramitas recortadas por el alfa de una textura desaparecen con la distancia: cada mipmap más chico las promedia hasta que nada pasa el corte. En la importación de la textura (Godot 4.8 o posterior), prendé **Mipmaps › Preserve Alpha Test Coverage**, con **Alpha Test Threshold** en tu corte (`alpha_cut` o `alpha_scissor`, 0,5 por defecto). Medido con agujas de pino que cubren el 20 % de la textura: a 16 píxeles quedaba el 4 % sin la opción y el 21 % con ella. Las hojas anchas y los pétalos, como los del kit, conservan su cobertura solos.
 
 ## El suelo del juego (`grass_ground.gdshaderinc`)
 
