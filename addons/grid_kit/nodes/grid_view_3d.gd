@@ -136,11 +136,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var button := event as InputEventMouseButton
 	if button != null and (button.button_index == MOUSE_BUTTON_LEFT or button.button_index == MOUSE_BUTTON_RIGHT):
-		_on_press(button.button_index, button.pressed, button.position)
+		if button.canceled:
+			_press_at.erase(button.button_index)
+		else:
+			_on_press(button.button_index, button.pressed, button.position)
 		return
 	var touch := event as InputEventScreenTouch
 	if touch != null and touch.index == 0:
-		_on_press(MOUSE_BUTTON_LEFT, touch.pressed, touch.position)
+		if touch.canceled:
+			_press_at.erase(MOUSE_BUTTON_LEFT)
+		elif touch.get(&"long_press") != true:
+			# Godot 4.8 on Android and iOS sends a finger held for about half a second as pressed again, where it is
+			# by then: the press that counts is the first. Read by name: 4.7 has no such property.
+			_on_press(MOUSE_BUTTON_LEFT, touch.pressed, touch.position)
 		return
 	var motion := event as InputEventMouseMotion
 	if motion != null:

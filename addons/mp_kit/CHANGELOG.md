@@ -2,6 +2,12 @@
 
 Las versiones anteriores a 0.19.0 están en el historial de git del repo del kit (los commits «MpKit 0.x.y: …»).
 
+## 0.30.1
+
+- **`Mp.player(slot)` funciona en un mundo sin `MpWorld`:** en uno armado por vos con un `MpSlotSpawner`, como el ejemplo `arena_2d`, daba null para todos los asientos. Ahora les pregunta a los `MpSlotSpawner` de la escena. Con un `MpWorld` no cambia nada.
+
+Qué actualizar: nada en tu proyecto. `MpKit.VERSION` pasa a 0.30.1, así que el servidor y los clientes tienen que correr el mismo build.
+
 ## 0.30.0
 
 - **`MpOrders.publish(name, args)`:** el servidor agrega lo que no mandó ningún asiento (los dados que tiró, lo que hizo un monstruo, el resultado de una jugada). Sin juez: todos lo reciben en orden como `applied(seq, 0, name, args)` (el slot 0 es el servidor), queda en el historial para el que carga tarde o vuelve, y `state_hash` lo controla como a cualquier jugada. Lo pidió un juego.

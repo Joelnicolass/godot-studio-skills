@@ -25,7 +25,7 @@ TouchControls (CanvasLayer)
 
 ## Lo que Godot no trae
 
-**Gestos.** Godot no trae swipe, doble toque con distancia, mantener apretado (salvo en Android, como clic derecho), tocar con dos o tres dedos, ni pellizcar y girar con dos dedos en iOS y la web. Para eso está el addon GestureKit (skill `godot-gesture-kit`, `/add-gestures`): un `GestureArea` que avisa cada gesto con una señal o aprieta una acción, con el HUD encima.
+**Gestos.** Godot no trae swipe, doble toque con distancia, mantener apretado en la web ni en una pantalla táctil de escritorio (la 4.8 trae `InputEventScreenTouch.long_press` en Android y iOS; llega como un segundo `pressed` del mismo dedo, así que saltealo donde cuentes toques), tocar con dos o tres dedos, ni pellizcar y girar con dos dedos en iOS y la web. Para eso está el addon GestureKit (skill `godot-gesture-kit`, `/add-gestures`): un `GestureArea` que avisa cada gesto con una señal o aprieta una acción, con el HUD encima.
 
 **Mostrarlo solo en teléfonos.** Los navegadores de escritorio suelen decir que tienen pantalla táctil, así que `DisplayServer.is_touchscreen_available()` (y `VISIBILITY_TOUCHSCREEN_ONLY`) muestran los controles en una laptop. Filtrá por plataforma, y mostralos también con el primer toque real:
 

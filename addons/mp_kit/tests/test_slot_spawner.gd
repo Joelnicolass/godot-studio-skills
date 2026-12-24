@@ -26,6 +26,18 @@ func _actors(spawner: MpSlotSpawner) -> Node:
 	return spawner.get_parent().get_node("Actors")
 
 
+func test_mp_player_finds_the_pawn_without_an_mp_world() -> void:
+	var spawner := _world()
+	check(Mp.player(1) != null and Mp.player(1) == spawner.pawn_for(1), "no MpWorld: Mp.player gives the MpSlotSpawner's pawn")
+	check(Mp.player(2) == null, "a slot with no pawn: null")
+	var second := spawner.spawn_slot(2)
+	check(Mp.player(2) == second, "slot 2's pawn, once it is in")
+	second.queue_free()
+	check(Mp.player(2) == null, "being freed: null")
+	spawner.get_parent().free()
+	check(Mp.player(1) == null, "the world is gone: null")
+
+
 func test_a_freed_pawn_is_forgotten() -> void:
 	var spawner := _world()
 	check(spawner.pawn_for(1) != null and spawner.pawn_for(1).name == "Pawn_1", "solo: the local slot's pawn")

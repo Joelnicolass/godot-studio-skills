@@ -1,5 +1,11 @@
 # Cambios de RtsKit
 
+## 0.4.1
+
+- **Un giro lento con dos dedos sigue girando la vista en iOS con Godot 4.8.** La 4.8 manda otra vez como apretado un dedo que lleva cerca de medio segundo, y las cámaras empezaban el giro de nuevo: la vista se frenaba hasta que los dedos volvían a pasar `twist_start_deg`.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.4.0
 
 - **Táctil en las dos cámaras.** `RtsCamera3D` y `RtsCamera2D` leen los dedos (`touch_enabled`, prendido por defecto). Un dedo arrastra el mapa (FREE) o mira alrededor (FOLLOW en 3D). Dos dedos pellizcan para el zoom (`pinch_zoom`: en 1 el suelo queda debajo de ellos, la distancia sigue la separación) y giran para rotar (`twist_turn`, pasado `twist_start_deg`, así un pellizco no gira el mapa; en 2D con `can_turn`). En FREE el mapa se acerca y gira alrededor de los dedos. Un toque sigue siendo un clic: un dedo es arrastre recién pasado `touch_drag_px` (12 px; un dedo tiembla más que un mouse), y un toque con dos dedos nunca es un clic. Un gesto cuyo primer dedo cae sobre la UI es de la UI, con la regla de los bordes (`edge_area`, `edges_over_gui`). Un dedo que se levanta con un modal abierto, o con la ventana en segundo plano, no queda apretado.

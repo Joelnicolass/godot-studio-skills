@@ -12,14 +12,14 @@ Un efecto apagado no cuesta nada, y una pasada sin nada que dibujar se oculta. S
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | PostKit |
+| | Godot 4.8 | PostKit |
 |---|---|---|
 | `Environment` y `CameraAttributes` | Glow en todos los renderers; SSAO, niebla volumétrica y profundidad de campo solo en Forward+ (profundidad de campo también en Mobile): no en la web | Profundidad de campo, oclusión ambiental, rayos de sol y encandilamiento también en Compatibility |
 | Oclusión ambiental | SSAO solo en Forward+. Se ve mejor, pero necesita una pasada de normales que vuelve a dibujar todo lo opaco | Una más barata, solo con la profundidad, en todos los renderers. Como el SSAO con `light_affect` en 0, oscurece la luz que no es la del sol (`ao_light_affect`); en Forward+ y Mobile lee la sombra del sol mismo para separarlas |
 | `CompositorEffect` | Pasadas de cómputo para Forward+ y Mobile (RenderingDevice): no en la web | Un shader spatial sobre un quad a pantalla completa, que dibujan todos los renderers |
 | Un shader que lee la pantalla sobre un quad | Anda en todos lados, pero dos no se encadenan (leen la misma copia de la pantalla), y en Compatibility lo que escribe pasa otra vez por el tonemapper: una pasada que devuelve lo que leyó aclara la imagen | Los efectos en tres pasadas (una que oscurece, una que desenfoca debajo de las cosas transparentes, una para la lente encima de ellas), cada uno con su interruptor; el stack lee el `Environment` de la escena y la pasada deshace su tonemapper, así devuelve el mismo píxel (cualquier tonemapper, exposición, glow, ajustes o escala 3D) |
 | Sacudones y golpes de pantalla | Un temblor de cámara o un tween propio | `fire(punto)`: un anillo de refracción desde donde pasó en la pantalla, un pulso de lente y bordes de color, cuatro a la vez |
-| Sombras de contacto | Ninguna: donde las cosas tocan el piso el sesgo del mapa de sombras deja un hueco, y las cosas chicas (pasto, piedritas) muchas veces no echan sombra | Sombras en pantalla hacia el sol, de alcance corto, que sacan solo la parte de la luz que da el sol: en Forward+ y Mobile la pasada de sombra lee la sombra del sol mismo, así lo que sombrea nunca se oscurece dos veces |
+| Sombras de contacto | Desde la 4.8, solo en Forward+ (`rendering/lights_and_shadows/contact_shadow/enabled`, apagadas por defecto; usá unas u otras). Ninguna en Mobile, en Compatibility ni en la 4.7: donde las cosas tocan el piso el sesgo del mapa de sombras deja un hueco, y las cosas chicas (pasto, piedritas) muchas veces no echan sombra | Sombras en pantalla hacia el sol, de alcance corto, que sacan solo la parte de la luz que da el sol: en Forward+ y Mobile la pasada de sombra lee la sombra del sol mismo, así lo que sombrea nunca se oscurece dos veces |
 | Dejar algunas cosas afuera | — | `shade_skip_stencil`: la pasada de sombra se saltea los píxeles que el juego marca con ese valor de stencil (pasto que se sombrea solo, una cara) |
 
 ## Instalar

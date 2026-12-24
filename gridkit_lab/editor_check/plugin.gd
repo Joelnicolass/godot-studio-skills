@@ -487,9 +487,18 @@ func _point(board: GridBoard, view: GridView3D, on_board: bool) -> Dictionary:
 		for x in range(1, 20):
 			var local := Vector2(rect.size.x * x / 20.0, rect.size.y * y / 20.0)
 			var cell := view.cell_at_ray(camera.project_ray_origin(local), camera.project_ray_normal(local), false)
-			if cell != CellGrid.NO_CELL and board.has_cell(cell) == on_board:
+			if cell != CellGrid.NO_CELL and board.has_cell(cell) == on_board and not _covered(sub, rect.position + local):
 				return {"at": rect.position + local, "cell": cell}
 	return {}
+
+
+# Whether one of the 3D view's own buttons (Perspective, the preview ones) is over that point and would take the click.
+func _covered(sub: SubViewport, at: Vector2) -> bool:
+	for node in sub.get_parent().get_parent().find_children("*", "BaseButton", true, false):
+		var button := node as BaseButton
+		if button.is_visible_in_tree() and button.get_global_rect().has_point(at):
+			return true
+	return false
 
 
 # The cell under the middle of the 3D view, if it is on the board (or else any cell of it): {"at": point, "cell": cell}.
