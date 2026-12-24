@@ -2,7 +2,8 @@
 name: godot-juicy
 description: >-
   Makes a Godot 4 game juicy: camera shake, hit-stop, impact squash,
-  particles, post-process, screen flash, knockback visuals, SFX hooks.
+  particles, 3D trails, post-process, screen flash, knockback visuals, SFX
+  hooks, UI sounds.
   Packed scenes, @export knobs, presentation only. Use when the user wants
   juicy, feel, camera shake, VFX, GPUParticles, hit feedback, post-process,
   or /add-juicy. Not score, not UI visual QA.
@@ -37,11 +38,13 @@ No default. Evaluate the clip, same as animation.
 | A soft part that wobbles where it is hit (3D: a hat, a belly, a jelly) | JiggleKit's `push(direction * speed, hit_point)` (`godot-jiggle-kit`) |
 | Camera | Child `CameraShake` on `Camera2D`/`Camera3D` (`offset` / `h_offset`, do not fight follow) |
 | Impact / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (CPU if budget is low) |
+| A trail behind a sword, a projectile, a wheel (3D) | `Trail3D` (Godot 4.8+), emitting only while it moves fast: [catalog](catalog.md#3d-trail-godot-48). 2D has none: a `Line2D` you feed points |
 | Flash / vignette / hit tint | `ColorRect` + modulate, or a pass |
 | Bloom, grain, chromatic, freeze-frame look | Packed pass (`BackBufferCopy` + `ColorRect` + shader). Godot Shaders catalog / Shadertoy port |
 | 3D: a shockwave ring where a blast is, glare, speed blur, depth of field, god rays, vignette (also on the web) | PostKit's `PostStack` (`fire(point, strength, kick)`; `godot-post-kit`, `/add-post`) |
 | Hit-stop | Short and **local to the visual** (pause `AnimationPlayer` / particles). `Engine.time_scale` only in 1P and restore; dangerous on MP |
 | Audio | Sibling `AudioStreamPlayer`, not inside the shader |
+| Button and menu sounds | The `Theme`'s own sounds (Godot 4.8+), once for every button: [catalog](catalog.md#ui-sounds-godot-48) |
 
 Combining is fine: shake + particles + squash on the same event, each a node.
 

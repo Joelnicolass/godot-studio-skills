@@ -10,7 +10,7 @@ The copies run **none** of your game's code. Only the classes that draw are copi
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | WarmupKit |
+| | Godot 4.8 | WarmupKit |
 |---|---|---|
 | Compatibility (web, older phones) | Compiles a shader the first time it is drawn: the frame waits | Draws each one behind the screen before play |
 | Forward+ / Mobile | Compiles the pipelines when meshes and shaders load, and the rest when a node first enters the tree and is drawn | The copies enter the tree and are drawn behind the screen |

@@ -274,7 +274,7 @@ for i in spots.size():
 	tree_type.sway.write_to(multimesh, i)
 ```
 
-`prepare` also turns on white instance colours: in Compatibility, Godot 4.7 hands a MultiMesh's custom data to `COLOR` when it has no instance colours. A batcher that asks for each instance's custom data with a hook can be given `func(prop, part): return <the prop's kind>.sway.custom_data()`.
+`prepare` also turns on white instance colours: in Compatibility, Godot (4.7 and 4.8) hands a MultiMesh's custom data to `COLOR` when it has no instance colours. A batcher that asks for each instance's custom data with a hook can be given `func(prop, part): return <the prop's kind>.sway.custom_data()`.
 
 **The shaders.** The model's foot must be at its origin: the bend grows from there. Any scale works, even a different one on each axis.
 

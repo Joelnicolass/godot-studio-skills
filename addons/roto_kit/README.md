@@ -10,7 +10,7 @@ Motion that looks rotoscoped, drawn pose by pose over film: a character moves in
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | RotoKit |
+| | Godot 4.8 | RotoKit |
 |---|---|---|
 | `AnimationMixer.callback_mode_process` = Manual + `advance()` | Advances an animation when your code says, by the time your code passes | A beat that says when (holds by chance or by a pattern, jitter), the time kept, the mode given back, several mixers and skeletons at once |
 | Keys with Nearest interpolation, or fewer keys | Stepped poses baked into each animation: retime every clip, blends and root motion stay smooth | Any animation, untouched; blends, root motion and modifiers step too; a different beat in a second |

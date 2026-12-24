@@ -12,7 +12,7 @@ config_version=5
 
 config/name="GrassKit Lab"
 run/main_scene="res://addons/grass_kit/examples/grass_3d/grass_3d.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.8", "Forward Plus")
 
 [debug]
 

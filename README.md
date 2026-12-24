@@ -227,7 +227,7 @@ Each lab is a small Godot project with the kit as a symlink; its README says how
 
 ```
 docs/                          # architecture and flow in detail
-example/                       # Godot 4.7 demo (1P + LAN + dedicated, 2D and 3D)
+example/                       # Godot 4.8 demo (1P + LAN + dedicated, 2D and 3D)
 addons/mp_kit/
 addons/fsm_kit/
 addons/plat_kit/

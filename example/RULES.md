@@ -34,14 +34,14 @@ A `.tres` without a suffix does not pass. Every design knob and where to change 
 **Product type:** Godot game (demo / guide).  
 **Omitted (auditable):** responsive web, auth, SQL, REST, library semver, bundle size, web WCAG, SaaS infra.
 
-**Anchored in existing code:** `example/project.godot` (Godot 4.7, Jolt, mobile) and parent `addons/mp_kit` (the version in its `plugin.cfg`, 0.20.1 today).
+**Anchored in existing code:** `example/project.godot` (Godot 4.8, Jolt, mobile) and parent `addons/mp_kit` (the version in its `plugin.cfg`, 0.20.1 today).
 
 ## 1. Stack
 
 | Piece | Version | Source |
 |-------|---------|--------|
-| Godot | 4.7 | `example/project.godot` `config/features` |
-| GDScript | Godot 4.7 | same |
+| Godot | 4.8 | `example/project.godot` `config/features` |
+| GDScript | Godot 4.8 | same |
 | 3D physics | Jolt Physics | `example/project.godot` |
 | Renderer | mobile | same |
 | MpKit | 0.20.1 | `example/addons/mp_kit/plugin.cfg` (a copy of `addons/mp_kit`) |
