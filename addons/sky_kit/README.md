@@ -16,7 +16,7 @@ Todo corre en Compatibility (WebGL 2), Forward+ y Mobile, también las nubes vol
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | SkyKit |
+| | Godot 4.8 | SkyKit |
 |---|---|---|
 | Un día | Una `DirectionalLight3D` que girás vos | `SkyDayCycle`: el camino real del sol para una latitud y una estación, horas de amanecer y de atardecer, la luna según su fase, las estrellas girando alrededor del polo, el color de la luz según el aire, la luz ambiental, la niebla y la exposición del Environment según la hora, señales `sunrise`, `sunset` y `new_day`, `sync(segundos)` para multiplayer |
 | Nubes | Nada (una textura panorámica que no se mueve) | Mantos de nubes 2D en cuatro estilos (realista, toon, pintado, pixel), nubes volumétricas (de cúmulos a cumulonimbos con yunque), nubes de malla, todas desde una sola forma de nubes, llevadas por un solo viento, que se forman y se deshacen mientras avanzan |

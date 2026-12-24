@@ -10,7 +10,7 @@ Movimiento que parece rotoscopiado, dibujado pose por pose sobre película: un p
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | RotoKit |
+| | Godot 4.8 | RotoKit |
 |---|---|---|
 | `AnimationMixer.callback_mode_process` = Manual + `advance()` | Avanza una animación cuando tu código lo dice, por el tiempo que le pasa tu código | Un ritmo que dice cuándo (duraciones al azar o con un patrón, jitter), el tiempo conservado, el modo devuelto, varios mixers y esqueletos a la vez |
 | Claves con interpolación Nearest, o menos claves | Poses a pasos horneadas en cada animación: hay que retocar cada clip, y las mezclas y el root motion siguen suaves | Cualquier animación, sin tocarla; las mezclas, el root motion y los modificadores también van a pasos; otro ritmo en un segundo |

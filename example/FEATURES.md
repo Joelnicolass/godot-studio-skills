@@ -1,6 +1,6 @@
 # FEATURES — MpKit Example
 
-**Producto (según PRD):** demo Godot 4.7 que enseña MpKit + skills (por entidad, composición, Resources) con 1P, listen-server y dedicated; match 2D y 3D con placeholders. No es un juego real.
+**Producto (según PRD):** demo Godot 4.8 que enseña MpKit + skills (por entidad, composición, Resources) con 1P, listen-server y dedicated; match 2D y 3D con placeholders. No es un juego real.
 
 Los IDs son **permanentes**. No renumerar.
 
@@ -217,7 +217,7 @@ No pedidos. Sin GUT/GdUnit4.
 | F8, F9, F10, F11, F12 | Medium | Handshake y autoridad |
 | F13, F14, F15 | Medium | Dedicated + túnel + snapshot |
 
-Integración de terceros: solo Godot 4.7 + addon del mismo repo.
+Integración de terceros: solo Godot 4.8 + addon del mismo repo.
 
 ## Autochequeo
 

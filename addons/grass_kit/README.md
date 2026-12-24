@@ -274,7 +274,7 @@ for i in spots.size():
 	tree_type.sway.write_to(multimesh, i)
 ```
 
-`prepare` también prende los colores por instancia, en blanco: en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a `COLOR` cuando no tiene colores por instancia. Un dibujante por lotes que pide los datos de cada instancia con un enganche puede recibir `func(prop, part): return <el tipo del prop>.sway.custom_data()`.
+`prepare` también prende los colores por instancia, en blanco: en Compatibility, Godot (4.7 y 4.8) le pasa los datos propios de un MultiMesh a `COLOR` cuando no tiene colores por instancia. Un dibujante por lotes que pide los datos de cada instancia con un enganche puede recibir `func(prop, part): return <el tipo del prop>.sway.custom_data()`.
 
 **Los shaders.** El pie del modelo tiene que estar en su origen: la curva crece desde ahí. Sirve cualquier escala, incluso distinta en cada eje.
 

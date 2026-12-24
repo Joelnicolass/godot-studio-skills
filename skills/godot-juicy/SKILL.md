@@ -2,8 +2,8 @@
 name: godot-juicy
 description: >-
   Hace jugoso (juicy) un juego Godot 4: camera shake, hit-stop, squash de
-  impacto, partículas, post-process, screen flash, knockback visual, hooks de
-  SFX. Packed scenes, perillas @export, solo presentación. Usar cuando el usuario
+  impacto, partículas, estelas 3D, post-process, screen flash, knockback visual,
+  hooks de SFX, sonidos de UI. Packed scenes, perillas @export, solo presentación. Usar cuando el usuario
   quiere juicy, jugoso, feel, camera shake, VFX, GPUParticles, feedback de
   golpe, post-process o /add-juicy. No es puntaje ni QA visual de UI.
 ---
@@ -37,11 +37,13 @@ No hay default. Evaluá el clip, igual que en animación.
 | Una parte blanda que tiembla donde la golpean (3D: un sombrero, una panza, una gelatina) | `push(direction * speed, hit_point)` de JiggleKit (`godot-jiggle-kit`) |
 | Cámara | Hijo `CameraShake` sobre `Camera2D`/`Camera3D` (`offset` / `h_offset`, no pelear con el follow) |
 | Impacto / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (o CPU si el presupuesto es bajo) |
+| Una estela detrás de una espada, un proyectil, una rueda (3D) | `Trail3D` (Godot 4.8+), que emite solo mientras se mueve rápido: [catálogo](catalog.md#estela-3d-godot-48). En 2D no hay: un `Line2D` al que le das los puntos |
 | Flash / viñeta / hit tint | `ColorRect` + modulate, o un pass |
 | Bloom, grain, chromatic, freeze-frame look | Pass packed (`BackBufferCopy` + `ColorRect` + shader). Catálogo Godot Shaders / port Shadertoy |
 | 3D: un anillo de onda expansiva donde hay una explosión, destellos, desenfoque de velocidad, profundidad de campo, rayos de sol, viñeta (también en la web) | `PostStack` de PostKit (`fire(punto, fuerza, kick)`; `godot-post-kit`, `/add-post`) |
 | Hit-stop | Corto y **local al visual** (pausar `AnimationPlayer` / partículas). `Engine.time_scale` solo en 1P y con restore; en MP es peligroso |
 | Audio | `AudioStreamPlayer` hermano, no adentro del shader |
+| Sonidos de botones y menús | Los sonidos del propio `Theme` (Godot 4.8+), una vez para todos los botones: [catálogo](catalog.md#sonidos-de-ui-godot-48) |
 
 Combinar está bien: shake + partículas + squash en el mismo evento, cada uno un nodo.
 

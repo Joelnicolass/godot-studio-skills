@@ -9,7 +9,7 @@ Sin estilo, con `amount` 0 o con un estilo que no cambia nada, el filtro se ocul
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | FilterKit |
+| | Godot 4.8 | FilterKit |
 |---|---|---|
 | Un shader que lee la pantalla | Un `ColorRect` con un shader `canvas_item` que lee `hint_screen_texture`: el shader lo escribís vos | El shader, cada etapa apagada en 0, y 22 estilos para arrancar |
 | Paletas | — | Hasta 64 colores, elegidos como el ojo juzga los colores (OKLab), como una rampa de oscuro a claro, o en filas elegidas por zona de la pantalla; tramado ordenado entre los dos colores alrededor de cada píxel; leídas de un PNG de Lospec, un `.hex`, un `.txt` de paint.net o un `.gpl` con **Load palette** |

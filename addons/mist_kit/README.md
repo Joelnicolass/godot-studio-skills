@@ -14,7 +14,7 @@ Lo que no es: la niebla de distancia o de altura de la escena, humo ni nubes. No
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | MistKit |
+| | Godot 4.8 | MistKit |
 |---|---|---|
 | La niebla y la niebla de altura del `Environment` | Niebla sobre toda la escena según la distancia y la altura: nada la mueve | Una alfombra de unas decenas de centímetros a un metro de alto, en bancos, que los cuerpos y los efectos empujan |
 | La niebla volumétrica y `FogVolume` | Niebla en una grilla 3D delante de la cámara, solo en Forward+ (ni en Compatibility ni en la web); un shader le puede dar forma a un volumen, pero nada reacciona a los cuerpos que están adentro | Una simulación de cuánta bruma hay en cada lugar, cuánto está levantada y su velocidad, en todos los renderers |

@@ -38,10 +38,10 @@ command -v fly >/dev/null 2>&1 || [ "$DRY" = 1 ] || { echo "install flyctl first
 if [ -z "$GODOT_VERSION" ]; then
   godot_bin="${GODOT_BIN:-$(command -v godot || true)}"
   [ -n "$godot_bin" ] || { echo "no godot in PATH: pass --godot X.Y.Z (the version your project uses)" >&2; exit 1; }
-  ## "4.7.2.stable.official.ed1daf0bf" -> "4.7.2"
+  ## "4.8.stable.official.6b1d9928d" -> "4.8", "4.7.2.stable.official.ed1daf0bf" -> "4.7.2"
   GODOT_VERSION="$("$godot_bin" --version | sed -E 's/^([0-9]+\.[0-9]+(\.[0-9]+)?)\..*/\1/')"
 fi
-case "$GODOT_VERSION" in [0-9]*.[0-9]*) ;; *) echo "--godot must look like 4.7.2" >&2; exit 2 ;; esac
+case "$GODOT_VERSION" in [0-9]*.[0-9]*) ;; *) echo "--godot must look like 4.8 or 4.7.2" >&2; exit 2 ;; esac
 
 ## The same flags as the VPS units (deploy.sh): a room server takes 100 match ports after its lobby port's block.
 if [ "$ROLE" = "--room-server" ]; then

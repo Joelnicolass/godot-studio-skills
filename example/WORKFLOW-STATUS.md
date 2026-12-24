@@ -45,6 +45,6 @@ RFC-004  implemented ✅   reviewed ✅
 
 Jugar la demo a mano (no hay otro RFC):
 
-1. Abrir `example/` en Godot 4.7 → F5 → **Jugar solo**.
+1. Abrir `example/` en Godot 4.8 → F5 → **Jugar solo**.
 2. Debug → Run Multiple Instances → Host LAN + Unirse `127.0.0.1`.
 3. Opcional dedicated: `godot --headless --path example -- --dedicated`.

@@ -10,7 +10,7 @@ Las copias **no corren** nada del código de tu juego. Solo se copian las clases
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | WarmupKit |
+| | Godot 4.8 | WarmupKit |
 |---|---|---|
 | Compatibility (web, teléfonos viejos) | Compila un shader la primera vez que se dibuja: el frame espera | Dibuja cada uno detrás de la pantalla antes de jugar |
 | Forward+ / Mobile | Compila las pipelines cuando cargan las mallas y los shaders, y el resto cuando un nodo entra al árbol y se dibuja por primera vez | Las copias entran al árbol y se dibujan detrás de la pantalla |
