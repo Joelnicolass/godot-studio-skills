@@ -12,7 +12,7 @@ config_version=5
 
 config/name="HairKit Lab"
 run/main_scene="res://addons/hair_kit/examples/minimal/minimal.tscn"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [debug]
 

@@ -12,9 +12,9 @@ No cubre 2D: es para personajes 3D. Sin autoload, sin red.
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | HairKit |
+| | Godot 4.8 | HairKit |
 |---|---|---|
-| `StandardMaterial3D`, Alpha Scissor o Alpha Hash, Anisotropy | Una card muestra tu propia textura: un borde duro o con ruido, pelos finos que se desvanecen con la distancia, un solo brillo estirado | Pelos pintados por vos; un borde quieto sin TAA que se vuelve suave con TAA; la cobertura se mantiene lejos; dos brillos a lo largo de los pelos, o los tres lóbulos del pelo real; el color de la melanina |
+| `StandardMaterial3D`, Alpha Scissor o Alpha Hash, Anisotropy | Una card muestra tu propia textura: un borde duro o con ruido, pelos finos que se desvanecen con la distancia (la 4.8 puede conservar su cobertura al importar la textura), un solo brillo estirado | Pelos pintados por vos; un borde quieto sin TAA que se vuelve suave con TAA; la cobertura se mantiene lejos; dos brillos a lo largo de los pelos, o los tres lóbulos del pelo real; el color de la melanina |
 | Alpha Blend | Cards ordenadas por malla, no por card: una cabeza de pelo que parpadea | Bordes con tramado o cortados, sólidos para el depth buffer y las sombras; un borde suave solo para las pocas cards de cerca (cejas, pestañas, un flequillo) |
 | `SpringBoneSimulator3D` | Balancea las cadenas que armás a mano, un setting cada una, todas iguales | Encuentra cada mechón por el nombre de sus huesos, un setting cada uno con unos pocos números, cada mechón un poco distinto, viento con ráfagas, `shake()` |
 | Pelo en un programa de modelado | Poner cientos de cards a mano, pesarlas, pintar su textura | Un script que las pone sobre cualquier cabeza, con los huesos; las texturas horneadas en Godot |

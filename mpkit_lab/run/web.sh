@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# MpKit web client check (needs the Web export templates of Godot 4.7.2). Exports mpkit_lab for the browser (no threads, so
+# MpKit web client check (needs the Web export templates of Godot 4.8). Exports mpkit_lab for the browser (no threads, so
 # no special headers), starts a native WebSocket dedicated server whose probe waits for a remote player to move and score,
 # and serves the export on http://127.0.0.1:$HTTP_PORT. Open the printed URL in any browser (the page plays by itself as
 # the first client: it passes the probe flags in its config); the verdict is the server's: MPKIT WEB PASS / FAIL.

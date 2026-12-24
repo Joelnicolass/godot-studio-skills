@@ -12,7 +12,7 @@ Anda en Compatibility, Forward+ y Mobile, y en un build web (WebGL 2). Cada Jigg
 
 ## Qué hace Godot y qué agrega el kit
 
-| | Godot 4.7 | JiggleKit |
+| | Godot 4.8 | JiggleKit |
 |---|---|---|
 | `SoftBody3D` | Un cuerpo blando de física: el servidor de física simula cada vértice, choca con el mundo, necesita una malla cerrada y no sigue a un padre animado como un sombrero puesto | Una grilla de 8 a 64 partículas que sigue a su padre; la malla se dobla en su vertex shader, cualquier malla |
 | `SpringBoneSimulator3D` (4.4+) | Huesos con resorte: necesita un esqueleto con huesos a lo largo de la parte blanda | Sin esqueleto: un sombrero, un prop o una gelatina sin huesos |

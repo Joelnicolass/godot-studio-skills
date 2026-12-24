@@ -27,7 +27,7 @@ var mesh_of := Callable()
 ## Optional: `func(prop: Node3D, part: MeshInstance3D) -> Color`, the instance custom data of that
 ## part, for a shader that reads INSTANCE_CUSTOM (how a kind of tree sways in the wind, a tint...).
 ## With it, the batches carry custom data and white instance colours (in Compatibility, Godot 4.7
-## hands a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the
+## and 4.8 hand a MultiMesh's custom data to COLOR when it has no instance colours). Set it before the
 ## props are batched, or call `rebuild_all()`.
 var custom_data_of := Callable()
 

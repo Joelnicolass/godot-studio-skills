@@ -1740,7 +1740,7 @@ Un servidor WebSocket solo atiende clientes WebSocket, y uno ENet solo atiende E
 
 Antes de subirlo:
 
-- **Godot 4.7.2 vacía los `Packed*Array` de los recursos** al exportar con `editor/export/convert_text_resources_to_binary` prendido: en el build desaparecen datos (colores, listas, el `sync_extra` de un `MpActor`) que en el editor estaban. Apagalo en Project Settings mientras el motor tenga ese bug. Para revisar un build sin navegador: `godot --headless --main-pack build/web/index.pck --script <tu_chequeo.gd>`.
+- **Godot 4.7.2 vacía los `Packed*Array` de los recursos** al exportar con `editor/export/convert_text_resources_to_binary` prendido: en el build desaparecen datos (colores, listas, el `sync_extra` de un `MpActor`) que en el editor estaban. Apagalo en Project Settings, o exportá con Godot 4.8, que los conserva (revisado con todas las escenas de los ejemplos del kit). Para revisar un build sin navegador: `godot --headless --main-pack build/web/index.pck --script <tu_chequeo.gd>`.
 - **Lo que no hace falta en el juego:** en el `exclude_filter` del preset, `addons/mp_kit/examples/*`, `addons/mp_kit/tests/*`, `addons/mp_kit/deploy/*` y `addons/mp_kit/editor/*`. Así el kit suma unos 150 KB comprimidos.
 - **El emisor mira el origen de la página que corre el juego:** si el juego va dentro de un `<iframe>`, es el origen del iframe, no el de la página que lo contiene. Ese origen va en `ISSUER_ORIGINS`.
 - **El tiempo de carga** de un build grande puede pasar los 15 s que espera la puerta (`load_timeout_s`): subilo en el `MpFlow` y en el `MpLobbyConfig` (cada camino lee el suyo).
@@ -1966,7 +1966,7 @@ MPKIT_RELAY_SECRET=<el secreto del relay> addons/mp_kit/deploy/fly.sh --app mi-s
 
 Qué hace, en orden:
 
-1. Escribe `fly.toml` en la carpeta de tu proyecto (a partir de `addons/mp_kit/deploy/fly/fly.toml`) con el nombre de tu app, la región (`gru`, São Paulo, salvo `--region`), la versión de Godot (la del `godot` de tu PATH, o `--godot 4.7.2`) y los flags del servidor. Commitealo con tu juego; si querés, después lo editás a mano.
+1. Escribe `fly.toml` en la carpeta de tu proyecto (a partir de `addons/mp_kit/deploy/fly/fly.toml`) con el nombre de tu app, la región (`gru`, São Paulo, salvo `--region`), la versión de Godot (la del `godot` de tu PATH, o `--godot 4.8`) y los flags del servidor. Commitealo con tu juego; si querés, después lo editás a mano.
 2. Crea la app en Fly si todavía no existe (los nombres de app son globales en Fly: elegí uno tuyo).
 3. Guarda el secreto como secreto de Fly, `MPKIT_RELAY_SECRET`, por stdin: nunca queda en una línea de comandos, en `fly.toml` ni en la imagen.
 4. Construye la imagen en los builders de Fly (`addons/mp_kit/deploy/fly/Dockerfile`): baja el Godot oficial para Linux de esa versión, lo verifica contra el `SHA512-SUMS.txt` de la release, copia tu proyecto y lo importa una vez.
@@ -2025,7 +2025,7 @@ fly apps destroy mi-servidor-de-juego               # borrarla para siempre
 - `lobby port 7700 is in use on the relay`: otro servidor de salas del mismo juego tiene esa sala del relay (tu PC, una app vieja). Apagalo, o usá otro puerto `--rooms` u otro `--relay-room`.
 - El log del relay (`fly logs --app mi-relay`) dice `host refused for mi-juego-7700: wrong secret`: el secreto en Fly no es el del relay. Volvé a ponerlo (`fly secrets set …`).
 - La máquina se reinicia con `out of memory`: más `--memory` (o menos `max_matches`).
-- `no godot in PATH`: pasá `--godot 4.7.2` (la versión exacta que usa tu proyecto; Fly baja esa).
+- `no godot in PATH`: pasá `--godot 4.8` (la versión exacta que usa tu proyecto; Fly baja esa).
 
 **Probá todo en tu PC antes** (con Docker): [13.7](#137-tu-servidor-en-docker-en-tu-pc-de-punta-a-punta), la misma imagen con un relay local y dos ventanas.
 
@@ -2057,7 +2057,7 @@ Ves `[relay] ready port 8080`. Dejala abierta: muestra cada host y cada jugador 
 **2. Construir la imagen del servidor (terminal 2)**
 
 ```bash
-docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.7.2 -t mi-servidor-de-juego .
+docker build -f addons/mp_kit/deploy/fly/Dockerfile --build-arg GODOT_VERSION=4.8 -t mi-servidor-de-juego .
 ```
 
 Usá la versión de Godot de tu proyecto. La primera vez tarda uno o dos minutos: baja el Godot oficial para Linux, lo verifica contra las sumas SHA-512 de la release, copia tu proyecto y lo importa. Termina con `naming to docker.io/library/mi-servidor-de-juego`. Volvé a correrlo después de cada cambio del juego.
@@ -2259,7 +2259,7 @@ Algún archivo de la carpeta ya existe (`[~]`) o la carpeta no empieza con `res:
 El bot apretó una acción que no está en `MpInput › actions`. Agregala ahí: solo esas viajan y se leen en el servidor.
 
 **"WARNING: 1 ObjectDB instance was leaked at exit"** (al cerrar el juego)
-Es de Godot 4.7, no del kit ni de tu juego: cargar en un hilo un script que tiene un `const X := preload(...)` deja un objeto interno sin liberar al salir. El `MpFlow` carga el mundo en un hilo, así que aparece si algún script del mundo usa `preload` en una constante. Es inofensivo (pasa al cerrar). Si te molesta en el log, cambiá ese `preload` por un `@export var x: PackedScene` o un `load()` donde lo usás.
+Es de Godot (4.7 y 4.8), no del kit ni de tu juego: cargar en un hilo un script que tiene un `const X := preload(...)` deja un objeto interno sin liberar al salir. El `MpFlow` carga el mundo en un hilo, así que aparece si algún script del mundo usa `preload` en una constante. Es inofensivo (pasa al cerrar). Si te molesta en el log, cambiá ese `preload` por un `@export var x: PackedScene` o un `load()` donde lo usás.
 
 ### Comportamientos
 

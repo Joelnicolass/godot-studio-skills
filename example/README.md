@@ -6,7 +6,7 @@ Arquitectura: **por entidad** (una carpeta por tema; ver [`docs/architecture.md`
 
 ## Abrir
 
-Godot **4.7**. Abrí la carpeta `example/` como proyecto.
+Godot **4.8**. Abrí la carpeta `example/` como proyecto.
 
 Si el addon falta o se desactualizó, desde la raíz del studio kit:
 

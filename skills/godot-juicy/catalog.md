@@ -56,6 +56,43 @@ Ver [godot-animation](../godot-animation/SKILL.md). Tween si es un punch de esca
 
 `GPUParticles2D`: `one_shot = true`, `explosiveness` alta, `emitting = false` en editor. Al hit: `restart()`. Preset de cantidad / lifetime `@export`. No dejes `emitting` infinito en un impacto.
 
+## Estela 3D (Godot 4.8+)
+
+Un `Trail3D` hijo de lo que se mueve (la punta de la hoja, la bala). Se dibuja en todos los renderers, también en el de la web (Compatibility). `emitting` apagado en la escena.
+
+- **Espadazo:** prendé y apagá `emitting` con claves en el `AnimationPlayer` del ataque, o desde el contenedor. Al apagarlo, la estela se consume en `lifetime`; al prenderlo, empieza limpia.
+- **Perillas, todas en el inspector:** `lifetime` (0,15 a 0,3 s para un espadazo), `width`, `width_curve` y `color_gradient` (0 es la cabeza, 1 la cola: terminá los dos en 0 para que se afine y se desvanezca), `material_mode` en Add para energía o fuego.
+- **En Billboard (el valor por defecto), el eje Y del nodo no puede apuntar hacia donde se mueve.** El ancho se toma cruzado a Y: a lo largo de Y, la estela sale sin ancho y no se ve nada. Una hoja con Y a lo largo está bien; algo que vuela en la dirección de su propio Y necesita el `Trail3D` girado 90°.
+- **Huellas de ruedas:** `mesh_alignment` en Local (una cinta plana que mira hacia el Y del nodo, ancha como su X) con `limit_mode` en Max Length.
+- **Teletransporte o una bala reciclada:** `clear()` apenas la movés, o la estela se estira desde el lugar viejo hasta el nuevo.
+- **El color en la web:** en Compatibility, Godot 4.8 dibuja `color` demasiado oscuro y saturado (un naranja sale rojo; el blanco sale bien). Convertilo una vez, como abajo. Dejá `color_gradient` en blanco, solo para el desvanecido: sus colores tienen el mismo problema.
+
+```gdscript
+@export var trail: Trail3D
+
+
+func _ready() -> void:
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
+		trail.color = trail.color.linear_to_srgb()
+
+
+func launch(from: Transform3D) -> void:
+	global_transform = from
+	trail.clear()
+	trail.emitting = true
+```
+
+## Sonidos de UI (Godot 4.8+)
+
+En el `Theme` del proyecto, tipo `BaseButton`: `hover_sound`, `focus_sound`, `pressed_sound` y `pressed_disabled_sound`. Una sola entrada cubre `Button`, `CheckBox` y los demás, sin script ni un `AudioStreamPlayer` por botón. El tema por defecto no trae ninguno: no suena nada hasta que los pongas.
+
+- **Bus:** *Project Settings › Audio › Buses › Gui Theme Bus* (`audio/buses/gui_theme_bus`), así el volumen de la UI tiene su propio control. Si ese bus no existe, suenan en `Master`.
+- `focus_sound` es para el teclado y el gamepad: `grab_focus()` desde el código no suena, así que abrir un menú es silencioso.
+- `pressed_sound` suena cuando el botón se dispara (al soltar, salvo que cambies `action_mode`). Emitir `pressed` desde el código no suena.
+- **Un sonido propio** (un panel que se abre): `play_theme_sound(get_theme_sound(&"open_sound", &"MyPanel"))`, con ese ítem en el mismo `Theme`. No es para los sonidos del juego: esos siguen en `AudioStreamPlayer`.
+
+Antes de la 4.8: un `AudioStreamPlayer` en el menú, conectado a las señales de sus botones.
+
 ## Flash de pantalla
 
 `CanvasLayer` + `ColorRect` full rect, `mouse_filter = IGNORE`, modulate.a 0. Tween a un `@export flash_alpha` y de vuelta a 0.

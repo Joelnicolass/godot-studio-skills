@@ -124,7 +124,7 @@ Agregá un **PropBatch3D** y poné en **props** los padres de los props (los Pro
 - **`refresh(prop)`** después de ocultar un prop o moverlo dentro de su cuadrado.
 - **`rebuild_all()`** después de agregar props o de cambiar lo que responde `mesh_of`.
 - **`mesh_of`** (`func(prop, part) -> Mesh`) dibuja otro aspecto para el mismo prop, como el árbol de otro bioma, sin tocar la escena.
-- **`custom_data_of`** (`func(prop, part) -> Color`) le da a cada parte dibujada en lote su INSTANCE_CUSTOM, para un shader que lo lee: cómo se mece ese tipo de árbol en el viento, un tinte por tipo. Los lotes llevan entonces datos propios y colores por instancia en blanco (en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a COLOR cuando no tiene colores por instancia). Asignalo antes de que se armen los lotes, o llamá a `rebuild_all()`.
+- **`custom_data_of`** (`func(prop, part) -> Color`) le da a cada parte dibujada en lote su INSTANCE_CUSTOM, para un shader que lo lee: cómo se mece ese tipo de árbol en el viento, un tinte por tipo. Los lotes llevan entonces datos propios y colores por instancia en blanco (en Compatibility, Godot (4.7 y 4.8) le pasa los datos propios de un MultiMesh a COLOR cuando no tiene colores por instancia). Asignalo antes de que se armen los lotes, o llamá a `rebuild_all()`.
 - **Dónde no dibuja:** en el editor (cada prop se muestra solo, para moverlo), en un servidor dedicado o headless, y en una parte con materiales por superficie, que queda como está.
 
 En 2D no hay lotes: Godot ya agrupa los sprites.
@@ -221,7 +221,7 @@ Cuando algo que bloquea cambia durante la partida (un prop talado, un edificio l
 
 ## Problemas de Godot que esquiva
 
-- **Godot 4.7: una región puede perder una actualización.** Con las iteraciones asíncronas de regiones, una navmesh que se le pone a una región mientras su iteración anterior todavía corre se pierde: el mapa se queda con la vieja para siempre. El nodo de zonas guarda la pieza nueva hasta que la región tomó la anterior, así no se pierde nada. Se reproduce solo: una región y dos navmeshes puestas con un frame de diferencia. `test_a_saved_bake_loads_and_goes_stale` lo cubre.
+- **Godot 4.7 y 4.8: una región puede perder una actualización.** Con las iteraciones asíncronas de regiones, una navmesh que se le pone a una región mientras su iteración anterior todavía corre se pierde: el mapa se queda con la vieja para siempre. El nodo de zonas guarda la pieza nueva hasta que la región tomó la anterior, así no se pierde nada. Se reproduce solo: una región y dos navmeshes puestas con un frame de diferencia. `test_a_saved_bake_loads_and_goes_stale` lo cubre.
 - **2D: vértices más cerca que una celda del mapa.** El horneador 2D de Godot puede dejar dos vértices a menos de una celda (astillas de menos de un píxel donde se juntan contornos). El mapa une las aristas por las celdas de sus puntas, así que encuentra más de dos aristas en una, avisa "More than 2 edges tried to occupy the same map rasterization space" y las deja sin unir. El kit suelda los vértices de cada pieza 2D horneada que caen en la misma celda del mapa y descarta los polígonos que colapsan. Lo cubren `test_a_weld_drops_what_the_map_cannot_tell_apart` y `test_grove_2d_runs`.
 
 ## Medido
