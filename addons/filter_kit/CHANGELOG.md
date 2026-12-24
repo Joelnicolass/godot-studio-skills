@@ -1,5 +1,11 @@
 # FilterKit changes
 
+## 0.1.1
+
+- Loading a `.gpl` palette uses `Color.from_rgba8` in place of `Color8`, which Godot deprecates. Same colours.
+
+What to update: nothing.
+
 ## 0.1.0
 
 - **`ScreenFilter`** (Node): draws the finished picture again in a style, in one full-screen pass on a canvas layer of its own (`layer`, −1: over the 3D picture and the layers under it, under the HUD), in Compatibility (WebGL 2), Forward+ and Mobile. `amount` mixes it with the picture on the screen's values (a tween changes only that number), `enabled` hides it; `overrides` (and `set_override()`, `clear_override()`) set values over every style without changing its file, from typed or untyped code. It shows in the editor's 2D view and in the four 3D views (`preview_in_editor`), hides and does no work each frame when there is nothing to draw, reads and writes a linear screen (HDR 2D in Forward+ and Mobile) as the screen shows it, keeps the screen's alpha (Compatibility), and chains with a second filter. Warnings: no style, an override that is not a style value or has the wrong type, a ZONES palette shorter than one row, 2D nodes on layer 0 with `layer` 0 or less.

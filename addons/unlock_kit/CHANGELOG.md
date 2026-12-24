@@ -1,5 +1,11 @@
 # UnlockKit changes
 
+## 0.1.1
+
+- **Entries that change places are noticed.** Dragging an entry to another place inside a branch or inside another entry (or `move_child`) left the graph and the view in the old order until something else changed: Godot no longer sends the notice the kit waited for.
+
+What to update: nothing.
+
 ## 0.1.0
 
 First version:

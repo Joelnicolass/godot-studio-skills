@@ -49,6 +49,7 @@ func _run() -> void:
 		await _check_drawn(tree, view)
 		await _check_edit_and_undo(tree, view)
 		await _check_rename(tree)
+		await _check_reorder(tree, view)
 		await _check_cycle_warning(tree)
 		await _check_save(tree, path)
 	_finish()
@@ -145,6 +146,26 @@ func _check_rename(tree: UnlockTree) -> void:
 	await _editor_undo()
 	await _frames(3)
 	_check("f: undo gives the old name back", tree.graph.has(&"Pottery") and tree.entry(&"Pottery") == pottery)
+
+
+# Dragging an entry above its sibling in the Scene dock: the graph and the view take the new order, and undo the old.
+func _check_reorder(tree: UnlockTree, view: UnlockTreeView) -> void:
+	var pottery := tree.entry(&"Pottery")
+	var farming := pottery.get_parent()
+	var above := func() -> bool: return view.box_rect(&"Pottery").position.y < view.box_rect(&"Irrigation").position.y
+	_check("i: Pottery starts under Irrigation", not above.call())
+	var undo_redo := EditorInterface.get_editor_undo_redo()
+	undo_redo.create_action("Move Node in Parent")
+	undo_redo.add_do_method(farming, &"move_child", pottery, 0)
+	undo_redo.add_undo_method(farming, &"move_child", pottery, pottery.get_index())
+	undo_redo.commit_action()
+	await _frames(3)
+	var ids := tree.graph.ids()
+	_check("i: moved up, the graph follows", ids.find(&"Pottery") < ids.find(&"Irrigation"))
+	_check("i: and so does the view", above.call())
+	await _editor_undo()
+	await _frames(3)
+	_check("i: undo puts it back", not above.call())
 
 
 # A link that closes a circle shows warnings on the entries and the tree, and undoing it clears them.

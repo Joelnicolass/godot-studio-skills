@@ -496,7 +496,7 @@ static func palette_from_gpl(text: String) -> PackedColorArray:
 		var words := raw.replace("\t", " ").strip_edges().split(" ", false)
 		if words.size() < 3 or not (words[0].is_valid_int() and words[1].is_valid_int() and words[2].is_valid_int()):
 			continue
-		out.append(Color8(words[0].to_int(), words[1].to_int(), words[2].to_int()))
+		out.append(Color.from_rgba8(words[0].to_int(), words[1].to_int(), words[2].to_int()))
 	return out
 
 

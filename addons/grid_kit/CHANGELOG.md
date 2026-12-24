@@ -1,5 +1,11 @@
 # GridKit changes
 
+## 0.9.3
+
+- The painter's step box uses the number format of Godot 4.8 in place of `prefix`, which 4.8 deprecates. It looks and works the same; in Godot 4.7 the box shows no ±.
+
+What to update: nothing.
+
 ## 0.9.2
 
 - **A slow drag on a phone is not a click.** Godot 4.8 on Android and iOS sends a finger held for about half a second as pressed again; on iOS, where it is by then, so a slow drag could end as `cell_clicked`. `GridView3D` keeps the first press.

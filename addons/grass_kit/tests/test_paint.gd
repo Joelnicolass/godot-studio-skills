@@ -31,7 +31,7 @@ func _density(ground: GrassGround, at: Vector2, map := GrassGround.DENSITY) -> f
 
 
 func test_a_dab_and_its_falloff() -> void:
-	var image := Image.create(80, 80, false, Image.FORMAT_R8)
+	var image := Image.create_empty(80, 80, false, Image.FORMAT_R8)
 	image.fill(Color(0, 0, 0))
 	var brush := _brush(4.0, 0.5, 0.5)
 	var area := Rect2(-20, -20, 40, 40)
@@ -49,7 +49,7 @@ func test_a_dab_and_its_falloff() -> void:
 
 
 func test_smooth_and_noise() -> void:
-	var image := Image.create(80, 80, false, Image.FORMAT_R8)
+	var image := Image.create_empty(80, 80, false, Image.FORMAT_R8)
 	image.fill(Color(0, 0, 0))
 	image.set_pixel(40, 40, Color(1, 0, 0))
 	var brush := _brush(3.0, 1.0, 0.0)
@@ -59,18 +59,18 @@ func test_smooth_and_noise() -> void:
 	check(middle < 0.3 and image.get_pixel(41, 40).r > 0.0, "smoothing spreads a spike (%.2f)" % middle)
 	var ragged := _brush(6.0, 1.0, 0.0)
 	ragged.noise = 1.0
-	var a := Image.create(80, 80, false, Image.FORMAT_R8)
-	var b := Image.create(80, 80, false, Image.FORMAT_R8)
+	var a := Image.create_empty(80, 80, false, Image.FORMAT_R8)
+	var b := Image.create_empty(80, 80, false, Image.FORMAT_R8)
 	ragged.dab(a, Rect2(-20, -20, 40, 40), Vector2.ZERO, Color(0, 0, 0))
 	ragged.dab(b, Rect2(-20, -20, 40, 40), Vector2.ZERO, Color(0, 0, 0))
 	check(a.get_data() == b.get_data(), "the noise is the same every time")
-	var round := Image.create(80, 80, false, Image.FORMAT_R8)
+	var round := Image.create_empty(80, 80, false, Image.FORMAT_R8)
 	_brush(6.0, 1.0, 0.0).dab(round, Rect2(-20, -20, 40, 40), Vector2.ZERO, Color(0, 0, 0))
 	check(a.get_data() != round.get_data(), "and rags the edge")
 
 
 func test_colour_lays_over_and_uncovers() -> void:
-	var image := Image.create(40, 40, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(40, 40, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
 	var brush := _brush(4.0, 0.5, 0.0)
 	brush.value = Color(0.8, 0.2, 0.1, 1.0)
@@ -111,7 +111,7 @@ func test_a_ground_makes_its_map_on_the_first_dab() -> void:
 func test_a_texture_made_elsewhere_is_copied() -> void:
 	var path := "res://scratch/test_paint/painted.png"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-	var source := Image.create(16, 16, false, Image.FORMAT_RGB8)
+	var source := Image.create_empty(16, 16, false, Image.FORMAT_RGB8)
 	source.fill(Color(1, 1, 1))
 	source.save_png(path)
 	var outside := ImageTexture.create_from_image(source)
@@ -119,7 +119,7 @@ func test_a_texture_made_elsewhere_is_copied() -> void:
 	var ground := _ground()
 	ground.density_texture = outside
 	check(ground.export_map(GrassGround.DENSITY) != null and ground.density_texture == outside, "exporting reads it without copying")
-	ground.set_map_region(GrassGround.DENSITY, Image.create(2, 2, false, Image.FORMAT_R8), Vector2i.ZERO)
+	ground.set_map_region(GrassGround.DENSITY, Image.create_empty(2, 2, false, Image.FORMAT_R8), Vector2i.ZERO)
 	check(ground.density_texture == outside, "an undo's region does not touch it")
 	var brush := _brush()
 	brush.mode = GrassBrush.Mode.ERASE
@@ -176,7 +176,7 @@ func test_fill_clear_import_export() -> void:
 	check(near(_density(ground, Vector2(7, -3)), 0.0, 0.01), "filled: no grass anywhere")
 	ground.clear_map(GrassGround.DENSITY)
 	check(ground.density_texture == null, "cleared: back to grass everywhere")
-	var image := Image.create(8, 4, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(8, 4, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.5, 0.9, 0.1, 1))
 	ground.import_map(GrassGround.SIZE, image)
 	check(ground.map_size(GrassGround.SIZE) == Vector2i(8, 4) and near(ground.export_map(GrassGround.SIZE).get_pixel(1, 1).r, 0.5, 0.01), "imported at its own size, its red as the map")

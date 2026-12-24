@@ -110,7 +110,7 @@ func test_an_outline_bounds_the_scatter() -> void:
 
 
 func test_a_mask_forbids_and_thins() -> void:
-	var image := Image.create(2, 1, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(2, 1, false, Image.FORMAT_RGBA8)
 	image.set_pixel(0, 0, Color(1.0, 0.0, 0.0, 1.0))
 	image.set_pixel(1, 0, Color(1.0, 1.0, 0.0, 1.0))
 	var mask := PropMask.new()
@@ -136,7 +136,7 @@ func test_a_mask_forbids_and_thins() -> void:
 
 
 func test_a_mask_thins_part_way_and_inverted() -> void:
-	var image := Image.create(2, 1, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(2, 1, false, Image.FORMAT_RGBA8)
 	image.set_pixel(0, 0, Color(0.0, 0.0, 0.0, 1.0))
 	image.set_pixel(1, 0, Color(0.0, 0.0, 1.0, 1.0))
 	var mask := PropMask.new()

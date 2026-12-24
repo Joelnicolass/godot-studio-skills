@@ -51,7 +51,7 @@ If none holds, it is an `@export`. The look (a material, an `Environment`, a the
 ### Catalogs yes, blind tables no
 
 - **Valid:** a **catalog** whose content is a typed list of named Resources (`@export var terrains: Array[TerrainType]`), where each entry is its own file and makes sense alone. It is what `TileSet`, `MeshLibrary`, `SpriteFrames`, and the kits' catalogs do. It can be an `@export` on a node or a `_catalog.tres`.
-- **Valid:** a text key that **is painted data** (the terrain of a cell, as in a TileMap), when the key is declared in one place (the `id` of the `TerrainType`) and an editor warning flags a key that does not exist.
+- **Valid:** a text key that **is painted data** (the terrain of a cell, as in a `TileMapLayer`), when the key is declared in one place (the `id` of the `TerrainType`) and an editor warning flags a key that does not exist.
 - **Invalid:** an untyped `Dictionary`, or `String → Resource`, whose key repeats something that already exists elsewhere (a material slot name, a node name); anonymous sub-resources (`Resource_umusd`) inside the catalog; a catalog nobody edits that only exists so code can look things up.
 - **Test:** if I remove an entry, does the editor show what stops working? If not, it is a blind table.
 - From about 15 variants of one type, offer a table view to compare them side by side (for example the [Edit Resources as Table](https://github.com/don-tnowe/godot-resources-as-sheets-plugin) plugin), with the user's OK like any third-party addon.
