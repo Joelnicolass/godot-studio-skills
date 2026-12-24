@@ -59,7 +59,7 @@ func test_draws_only_with_a_stage_on() -> void:
 		check(style_with({key: stages[key]}).draws(), "%s on draws" % key)
 	check(not style_with({"pixel_size": 4.0, "amount": 0.0}).draws(), "amount 0 draws nothing")
 	# Settings of a stage that is off do not make it draw.
-	check(not style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws(), "knobs alone")
+	check(not (style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws()), "knobs alone")
 
 
 func test_uniforms_are_the_shaders() -> void:
@@ -181,7 +181,7 @@ func test_reads_palette_text() -> void:
 
 
 func test_reads_palette_image() -> void:
-	var image := Image.create(4, 2, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(4, 2, false, Image.FORMAT_RGBA8)
 	image.fill(Color.RED)
 	image.set_pixel(1, 0, Color.GREEN)
 	image.set_pixel(2, 0, Color(0.0, 0.0, 1.0, 0.0))
@@ -209,7 +209,7 @@ func test_reads_palette_files() -> void:
 			FilterStyle.read_palette(folder + file) == rgb, "%s: %s" % [file, FilterStyle.read_palette(folder + file)]
 		)
 	check(FilterStyle.read_palette(folder + "p.hex", 2).size() == 2, "up to a limit")
-	var image := Image.create(3, 1, false, Image.FORMAT_RGB8)
+	var image := Image.create_empty(3, 1, false, Image.FORMAT_RGB8)
 	for x in 3:
 		image.set_pixel(x, 0, rgb[x])
 	image.save_png(folder + "p.png")

@@ -226,7 +226,7 @@ Every value is a shader uniform: another look, or a changed value, rebuilds noth
 - **Material.**
   - `albedo_texture`, `normal_texture`, `orm_texture` (occlusion, roughness, metallic);
   - `tint`;
-  - `alpha_scissor` for cut-out petals or cards. It uses the cut shader, and the blade's shadow is cut too. Keep it 0 for plain blades: opaque costs less.
+  - `alpha_scissor` for cut-out petals or cards. It uses the cut shader, and the blade's shadow is cut too. Keep it 0 for plain blades: opaque costs less. Thin shapes: see [thin cut-outs](#thin-cut-outs-far-away).
 - **The palette.** `palette` is how much the look's colours tint the kind: 1 for blades, 0 for a flower with its own colours.
 - **Where.**
   - `map_name` is the name of the ground's painted map for this kind. The **Kind** brush paints it, and names the kind on its first stroke. Looks that share a name grow their kinds in the same places, such as flowers in summer and in autumn. A name with no map painted yet grows everywhere.
@@ -359,6 +359,10 @@ void fragment() {
 - **In `fragment()`.** The normal is mixed there because Godot has already turned the normal of each card's back. The crown takes the side of each card that faces out of it, so the front and the back on one side get the same light; where a card is edge-on to the ball, that side fades out gradually, with no seam. Mixed in `vertex()`, half the cards (the ones showing their back) would look inside out again.
 - **The wrapped light stays.** `sway_leaves` keeps `diffuse_lambert_wrap`; its `roughness` (0.9) says how far the light wraps, so lowering it marks the edge between light and shade more.
 - **Web.** Material uniforms only: it runs on Compatibility and WebGL 2, and the MultiMesh custom data stays free for the game.
+
+### Thin cut-outs far away
+
+Needles, ferns or fine twigs cut by a texture's alpha vanish with distance: each smaller mipmap averages them away until nothing passes the cut. In the texture's import (Godot 4.8 or later), turn on **Mipmaps › Preserve Alpha Test Coverage**, with **Alpha Test Threshold** at your cut (`alpha_cut` or `alpha_scissor`, 0.5 by default). Measured with pine needles that cover 20% of the texture: at 16 pixels, 4% was left without it and 21% with it. Broad leaves and petals, like the kit's, keep their cover on their own.
 
 ## The game's ground (`grass_ground.gdshaderinc`)
 

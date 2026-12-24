@@ -638,7 +638,7 @@ func _build_overlay_mesh(ground: GrassGround) -> void:
 
 func _blank(map: StringName) -> Texture2D:
 	if not _blank_maps.has(map):
-		var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		var image := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
 		image.fill(GrassGround.map_rest(map) if map != &"" else Color(0, 0, 0, 0))
 		_blank_maps[map] = ImageTexture.create_from_image(image)
 	return _blank_maps[map]

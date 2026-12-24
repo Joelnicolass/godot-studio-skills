@@ -265,7 +265,7 @@ func test_painted_size() -> void:
 	await _frames()
 	var material := _kind(_cells(field)[0]).material_override as ShaderMaterial
 	check(material.get_shader_parameter(&"has_size_map") == false, "no size map: the look's heights")
-	var paint := Image.create(4, 4, false, Image.FORMAT_R8)
+	var paint := Image.create_empty(4, 4, false, Image.FORMAT_R8)
 	paint.fill(Color(0.25, 0, 0))
 	field.ground.size_texture = ImageTexture.create_from_image(paint)
 	await _frames()

@@ -58,22 +58,16 @@ See [godot-animation](../godot-animation/SKILL.md). Tween for a scale punch; `An
 
 ## 3D trail (Godot 4.8+)
 
-A `Trail3D` as a child of what moves (the blade's tip, the bullet). It draws in every renderer, the web's (Compatibility) too. `emitting` off in the scene.
+Copy [trail_fx.gd](trail_fx.gd) into the game as it is and add a `TrailFx` as a child of what moves (the blade's tip, the bullet), with `emitting` off in the scene. It is Godot's `Trail3D`, with the same inspector, and it puts right two things the engine gets wrong (measured in 4.8): in Billboard, a trail that moves along its node's Y has no width and nothing shows; in Compatibility (the web), its colours come out too dark and saturated (an orange, red).
 
 - **Swing:** key `emitting` on and off in the attack's `AnimationPlayer`, or set it from the container. Turned off, the trail runs out in `lifetime`; turned on, it starts clean.
 - **Knobs, all in the inspector:** `lifetime` (0.15–0.3 s for a swing), `width`, `width_curve` and `color_gradient` (0 is the head, 1 the tail: end both at 0 so it tapers and fades), `material_mode` Add for energy or fire.
-- **In Billboard (the default), the node's Y axis must not point along the motion.** The width is taken across Y: along it, the trail comes out with no width and nothing shows. A blade with Y up its length is fine; something that flies along its own Y needs the `Trail3D` turned 90°.
-- **Tyre tracks:** `mesh_alignment` Local (a flat strip facing the node's Y, as wide as its X) with `limit_mode` Max Length.
+- **Tyre tracks:** `mesh_alignment` Local (a flat strip facing the node's Y, as wide as its X) with `limit_mode` Max Length. In Local, `TrailFx` does not turn the node.
 - **Teleport or a pooled bullet:** `clear()` right after moving it, or the trail stretches from the old place to the new one.
-- **Colour on the web:** in Compatibility, Godot 4.8 draws `color` too dark and saturated (an orange comes out red; white is right). Convert it once, as below. Keep `color_gradient` white, only for the fade: its colours have the same problem.
+- **A material of your own** (`material_mode` Custom): `TrailFx` leaves it alone; for the web, its shader has to write sRGB when `OUTPUT_IS_SRGB`, as the one in `trail_fx.gd` does.
 
 ```gdscript
-@export var trail: Trail3D
-
-
-func _ready() -> void:
-	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		trail.color = trail.color.linear_to_srgb()
+@export var trail: TrailFx
 
 
 func launch(from: Transform3D) -> void:

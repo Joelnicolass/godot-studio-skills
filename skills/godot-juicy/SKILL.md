@@ -38,7 +38,7 @@ No default. Evaluate the clip, same as animation.
 | A soft part that wobbles where it is hit (3D: a hat, a belly, a jelly) | JiggleKit's `push(direction * speed, hit_point)` (`godot-jiggle-kit`) |
 | Camera | Child `CameraShake` on `Camera2D`/`Camera3D` (`offset` / `h_offset`, do not fight follow) |
 | Impact / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (CPU if budget is low) |
-| A trail behind a sword, a projectile, a wheel (3D) | `Trail3D` (Godot 4.8+), emitting only while it moves fast: [catalog](catalog.md#3d-trail-godot-48). 2D has none: a `Line2D` you feed points |
+| A trail behind a sword, a projectile, a wheel (3D) | `TrailFx` ([trail_fx.gd](trail_fx.gd): Godot 4.8's `Trail3D` with two of its faults put right), emitting only while it moves fast: [catalog](catalog.md#3d-trail-godot-48). 2D has none: a `Line2D` you feed points |
 | Flash / vignette / hit tint | `ColorRect` + modulate, or a pass |
 | Bloom, grain, chromatic, freeze-frame look | Packed pass (`BackBufferCopy` + `ColorRect` + shader). Godot Shaders catalog / Shadertoy port |
 | 3D: a shockwave ring where a blast is, glare, speed blur, depth of field, god rays, vignette (also on the web) | PostKit's `PostStack` (`fire(point, strength, kick)`; `godot-post-kit`, `/add-post`) |
