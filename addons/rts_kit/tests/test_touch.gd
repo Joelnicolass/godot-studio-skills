@@ -197,3 +197,16 @@ func test_a_select_drag_that_moves_the_map_draws_no_box() -> void:
 	check(not near(camera.free_target, start), "it moved the map")
 	check(selection.units() == [unit] and empties == 0, "and the release was no click")
 	_done()
+
+
+func test_a_finger_pressed_again_keeps_the_twist() -> void:
+	var gesture := RtsCamera3D.TouchGesture.new()
+	gesture.twist_start = deg_to_rad(10.0)
+	gesture.press(0, Vector2(300, 300), true)
+	gesture.press(1, Vector2(500, 300), true)
+	var turned := Vector2(300, 300) + Vector2(200, 0).rotated(deg_to_rad(12.0))
+	check(gesture.move(1, turned, turned - Vector2(500, 300)).twist > 0.0, "past the threshold the view turns")
+	# Godot 4.8 on a phone sends a finger held for half a second as pressed once more.
+	gesture.press(1, turned, false)
+	var next := Vector2(300, 300) + Vector2(200, 0).rotated(deg_to_rad(14.0))
+	check(is_equal_approx(gesture.move(1, next, next - turned).twist, deg_to_rad(2.0)), "still turning after it")

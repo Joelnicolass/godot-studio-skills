@@ -12,14 +12,14 @@ An effect that is off costs nothing, and a pass with nothing to draw hides. With
 
 ## What Godot does and what the kit adds
 
-| | Godot 4.7 | PostKit |
+| | Godot 4.8 | PostKit |
 |---|---|---|
 | `Environment` and `CameraAttributes` | Glow in every renderer; SSAO, volumetric fog and depth of field only in Forward+ (depth of field also in Mobile): not on the web | Depth of field, ambient occlusion, god rays and glare in Compatibility too |
 | Ambient occlusion | SSAO in Forward+ only. It looks better, but it needs a normal pass that draws every opaque thing again | A cheaper one from the depth alone, in every renderer. Like SSAO with `light_affect` 0, it darkens the light other than the sun's (`ao_light_affect`); in Forward+ and Mobile it reads the sun's own shadow to tell them apart |
 | `CompositorEffect` | Compute passes for Forward+ and Mobile (RenderingDevice): not on the web | One spatial shader on a full-screen quad, which every renderer draws |
 | A screen-reading shader on a quad | Works everywhere, but two of them do not chain (they read the same copy of the screen), and in Compatibility what it writes is tonemapped again: a pass that writes back what it read brightens the picture | The effects in three passes (one that darkens, one that blurs under the transparent things, one for the lens over them), with a switch each; the stack reads the scene's `Environment` and the pass undoes its tonemapper, so it writes back the same pixel (any tonemapper, exposure, glow, adjustments or 3D scale) |
 | Screen shakes and kicks | A camera shake or a tween of your own | `fire(point)`: a refraction ring from where it happened on the screen, a lens pulse and colour fringes, four at once |
-| Contact shadows | None: where things touch the ground the shadow map's bias leaves a gap, and small things (grass, pebbles) often cast no shadow | Screen-space shadows toward the sun, a short reach, that take only the sun's share of the light: in Forward+ and Mobile the shade pass reads the sun's own shadow, so what it shades never darkens twice |
+| Contact shadows | Since 4.8, only in Forward+ (`rendering/lights_and_shadows/contact_shadow/enabled`, off by default; use one or the other). None in Mobile, in Compatibility or in 4.7: where things touch the ground the shadow map's bias leaves a gap, and small things (grass, pebbles) often cast no shadow | Screen-space shadows toward the sun, a short reach, that take only the sun's share of the light: in Forward+ and Mobile the shade pass reads the sun's own shadow, so what it shades never darkens twice |
 | Leaving some things out | — | `shade_skip_stencil`: the shade pass skips the pixels the game marks with that stencil value (grass that shades itself, a face) |
 
 ## Install

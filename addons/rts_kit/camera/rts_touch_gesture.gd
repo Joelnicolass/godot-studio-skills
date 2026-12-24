@@ -54,8 +54,12 @@ func is_dragged() -> bool:
 
 
 ## A finger down at `at`. `ours` is read for the first finger of a gesture only: the fingers that
-## join it follow it.
+## join it follow it. A finger that is already down (Godot 4.8 on a phone sends one held for about half a
+## second as pressed again) only moves.
 func press(index: int, at: Vector2, ours: bool) -> void:
+	if _fingers.has(index):
+		_fingers[index] = at
+		return
 	if _down.is_empty():
 		_ours = ours
 		_travel = 0.0

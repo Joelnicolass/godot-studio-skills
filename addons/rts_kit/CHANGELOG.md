@@ -1,5 +1,11 @@
 # RtsKit changelog
 
+## 0.4.1
+
+- **A slow two-finger twist keeps turning the view on iOS with Godot 4.8.** 4.8 sends a finger held for about half a second as pressed again, and the cameras started the twist over, so the view stopped until the fingers passed `twist_start_deg` once more.
+
+Nothing to update in your project.
+
 ## 0.4.0
 
 - **Touch in both cameras.** `RtsCamera3D` and `RtsCamera2D` read the fingers (`touch_enabled`, on by default): one finger drags the map (FREE) or looks around (3D FOLLOW); two fingers pinch to zoom (`pinch_zoom`: at 1 the ground stays under them, the distance follows their gap) and twist to turn (`twist_turn`, once past `twist_start_deg`, so a pinch does not turn the map; in 2D with `can_turn`). In FREE the map zooms and turns around the fingers. A tap stays a click: a finger is a drag only past `touch_drag_px` (12 px; a finger shakes more than a mouse), and a two-finger touch is never a click. A gesture whose first finger lands on the UI is the UI's, by the edges' rule (`edge_area`, `edges_over_gui`). A finger that lifts while a modal is open, or while the window is away, does not stay down.

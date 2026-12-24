@@ -1,5 +1,12 @@
 # GridKit changes
 
+## 0.9.2
+
+- **A slow drag on a phone is not a click.** Godot 4.8 on Android and iOS sends a finger held for about half a second as pressed again; on iOS, where it is by then, so a slow drag could end as `cell_clicked`. `GridView3D` keeps the first press.
+- **Nor is a touch the system cancels** (a call, a system gesture): it used to end as `cell_clicked`, in every Godot version.
+
+What to update: nothing.
+
 ## 0.9.1
 
 - **Icons for `GridOutline` and `GridPathCursor`** made by the kit's generator, like the rest: the outline is four tiles framing a board; the path cursor is `GridCursor`'s mark with a route that turns into an arrow in its corner.

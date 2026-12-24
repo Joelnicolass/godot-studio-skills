@@ -647,7 +647,7 @@ The `MpActor` belongs to each actor. For what belongs to the match, the **Mp** c
 | `Mp.is_server()` | Do the rules run here? The server, or your PC solo |
 | `Mp.is_online()` | Is there a network? Host, dedicated or client |
 | `Mp.me()` | Your seat: 1, 2, 3… (0 on a dedicated) |
-| `Mp.player(slot)` | That seat's player on this machine |
+| `Mp.player(slot)` | That seat's player on this machine, with an `MpWorld` or with an `MpSlotSpawner` of yours |
 | `Mp.state()` | The world's `MpState`: `Mp.state().add(&"score")` on the server, `get_value` everywhere |
 | `Mp.current_match()` | The world's `MpMatch` (signals and seats) |
 | `Mp.finish(result)` | On the server: ends the match for everyone |

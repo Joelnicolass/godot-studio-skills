@@ -181,3 +181,43 @@ func test_right_click() -> void:
 	check(right.size() == 1, "input_enabled off ignores right clicks")
 	eye.free()
 	board.free()
+
+
+func _touch(view: GridView3D, at: Vector2, pressed: bool, canceled := false, held := false) -> void:
+	var touch := InputEventScreenTouch.new()
+	touch.position = at
+	touch.pressed = pressed
+	touch.canceled = canceled
+	if held:
+		touch.set(&"long_press", true)
+	view._unhandled_input(touch)
+
+
+func test_a_finger_clicks_only_on_a_tap() -> void:
+	var board := build_board(3)
+	var view := board.get_node(^"View") as GridView3D
+	var eye := Camera3D.new()
+	tree.root.add_child(eye)
+	eye.position = Vector3(0, 10, 0.01)
+	eye.look_at(Vector3.ZERO)
+	eye.current = true
+	view.camera = eye
+	await tree.process_frame
+	var clicked: Array[Vector2i] = []
+	view.cell_clicked.connect(func(cell: Vector2i) -> void: clicked.append(cell))
+	var target := Vector2i(1, 0)
+	var at := eye.unproject_position(board.cell_to_position(target))
+	_touch(view, at, true)
+	_touch(view, at, false)
+	check(clicked == [target], "a tap emits cell_clicked: %s" % [clicked])
+	if InputEventScreenTouch.new().get(&"long_press") != null:
+		# Godot 4.8 on a phone: a finger down for half a second is sent as pressed again, where it is by then.
+		_touch(view, at - Vector2(40, 0), true)
+		_touch(view, at, true, false, true)
+		_touch(view, at, false)
+		check(clicked.size() == 1, "a slow drag is not a click")
+	_touch(view, at, true)
+	_touch(view, at, false, true)
+	check(clicked.size() == 1, "a touch the system canceled is not a click")
+	eye.free()
+	board.free()
