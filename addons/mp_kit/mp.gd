@@ -106,10 +106,19 @@ static func finish(result: Dictionary = {}) -> void:
 
 
 ## The player of `slot` on this peer (null until it spawned here). `Mp.player(Mp.me())` is your own.
+## Also in a world you built yourself with an MpSlotSpawner and no MpWorld.
 static func player(slot: int) -> Node:
 	var tree := _tree()
-	var world := MpWorld.of(tree.root) if tree else null
-	return world.player(slot) if world else null
+	if tree == null:
+		return null
+	var world := MpWorld.of(tree.root)
+	if world:
+		return world.player(slot)
+	for spawner: MpSlotSpawner in tree.get_nodes_in_group(MpSlotSpawner.GROUP):
+		var pawn := spawner.pawn_for(slot)
+		if pawn:
+			return pawn
+	return null
 
 
 static func _tree() -> SceneTree:

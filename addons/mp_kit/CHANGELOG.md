@@ -2,6 +2,12 @@
 
 Versions before 0.19.0 are in the kit repo's git history (the "MpKit 0.x.y: …" commits).
 
+## 0.30.1
+
+- **`Mp.player(slot)` works in a world with no `MpWorld`:** one you built yourself with an `MpSlotSpawner`, like the `arena_2d` example, gave null for every seat. It now asks the scene's `MpSlotSpawner`s. With an `MpWorld` nothing changes.
+
+What to update: nothing in your project. `MpKit.VERSION` moves to 0.30.1, so server and clients must run the same build.
+
 ## 0.30.0
 
 - **`MpOrders.publish(name, args)`:** the server adds what no seat sent (the dice it threw, what a monster did, the result of a move). No judge: every peer gets it in order as `applied(seq, 0, name, args)` (slot 0 is the server), it stays in the history for a peer that loads late or comes back, and `state_hash` checks it like any move. A game asked for it.

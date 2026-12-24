@@ -92,4 +92,4 @@ Start from `addons/spill_kit/examples/minimal_3d/minimal_3d.tscn` (a dummy that 
 - Calling `hit()` on every peer of a network game: only where damage is decided.
 - One material per body: one type per substance, shared.
 - Bodies on the floor's layer that are not the one bleeding: they get marks on top. Take them out of `floor_mask`.
-- `Decal` or `GPUParticles3D` for the blood of a game that ships on the web: the kit uses MultiMesh and CPUParticles3D.
+- `Decal` or `GPUParticles3D` for the blood of a game that ships on the web: Compatibility draws no `Decal` before Godot 4.8, and since then 64 per frame by default and 8 per surface. The kit uses MultiMesh and CPUParticles3D.

@@ -10,6 +10,9 @@ extends MpSpawner
 ## A pawn your game frees (MpActor.despawn: it died) is forgotten: pawn_for gives null and spawn_slot makes a new one, which
 ## keeps the name Pawn_<slot> even in the frame the old one leaves.
 
+## Every MpSlotSpawner in the tree: how Mp.player finds a pawn in a world with no MpWorld.
+const GROUP := &"mp_slot_spawner"
+
 ## The scene each seat gets. Empty: a game with no pawns (by turns, cards, a board): no seat gets one, and the world
 ## still tells the server when it is loaded on each client (client_world_ready), as with pawns.
 @export var pawn_scene: PackedScene
@@ -21,6 +24,7 @@ var _pawns: Dictionary = {}
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if pawn_scene != null and not pawn_scene.resource_path.is_empty():
 		if extra_scenes.find(pawn_scene) < 0:
 			extra_scenes.append(pawn_scene)

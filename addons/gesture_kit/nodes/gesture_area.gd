@@ -227,6 +227,10 @@ func _gui_input(event: InputEvent) -> void:
 		if touch.canceled:
 			# The system cancels every finger at once (a call, a system gesture).
 			_forget()
+		elif touch.get(&"long_press") == true:
+			# Godot 4.8 on Android and iOS sends a finger held for about half a second as pressed again. The
+			# reader times its own long press. Read by name: 4.7 has no such property.
+			pass
 		elif touch.pressed:
 			_reader.press(touch.index, at, _clock())
 		else:

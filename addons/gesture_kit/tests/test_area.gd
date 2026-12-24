@@ -570,3 +570,44 @@ func test_density_pixels() -> void:
 	area.units = GestureArea.Units.VIEWPORT_PIXELS
 	check(area.reader.slop_px == 20.0, "back to viewport pixels")
 	await _done()
+
+
+## Godot 4.8 on Android and iOS: a finger held for about half a second is sent again as pressed, with `long_press` on.
+func _held_again(index: int, at: Vector2) -> bool:
+	var touch := InputEventScreenTouch.new()
+	touch.index = index
+	touch.position = at
+	touch.pressed = true
+	touch.set(&"long_press", true)
+	if touch.get(&"long_press") != true:
+		return false
+	_send(touch)
+	return true
+
+
+func test_godots_own_long_press_does_not_cut_the_gesture() -> void:
+	_scene()
+	area.long_press_s = 0.1
+	await tree.process_frame
+	var at := Vector2(300, 300)
+	_finger(0, at, true)
+	await _wait(0.2)
+	if not _held_again(0, at):
+		_finger(0, at, false)
+		await _done()
+		return
+	await _wait(0.2)
+	check(_names() == [&"long_pressed"], "one long press while the finger is down: %s" % [_names()])
+	_finger(0, at, false)
+	check(_names() == [&"long_pressed", &"long_press_ended"], "it ends when the finger lifts: %s" % [_names()])
+	heard.clear()
+	area.long_press_s = 5.0
+	_finger(0, at, true)
+	_slide(0, at, Vector2(340, 300))
+	_held_again(0, Vector2(340, 300))
+	_slide(0, Vector2(340, 300), Vector2(380, 300))
+	var whole := _of(&"drag_started").size() == 1 and _of(&"drag_ended").is_empty()
+	check(whole, "a slow drag is still one drag: %s" % [_names()])
+	_finger(0, Vector2(380, 300), false)
+	check(_of(&"drag_ended").size() == 1, "and it ends on the release")
+	await _done()

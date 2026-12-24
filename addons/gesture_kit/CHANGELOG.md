@@ -1,5 +1,11 @@
 # GestureKit changes
 
+## 0.1.1
+
+- **Godot 4.8 on Android and iOS no longer cuts a gesture in half.** 4.8 sends a finger held for about half a second as pressed again, and the area took it for a new finger: `long_press_ended` came with the finger still down, a second `long_pressed` followed, and on iOS a slow drag ended and started over. The area now ignores that event and times its own long press, the same on every platform.
+
+What to update: nothing. If you export for phones with Godot 4.8, you need this version.
+
 ## 0.1.0
 
 First version:
