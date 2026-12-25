@@ -1,5 +1,25 @@
 # GrassKit changelog
 
+## 0.7.0
+
+- **Stains on the grass.** Paint, blood, oil, snow, mud or whatever the game spills lands on a spot and colours the blades and the ground there, with no seam between the two:
+  - `GrassStainMap3D` (node): `stain(kind, at, radius_m, strength, along)` stains, `pool(kind, at, radius_m, grow_s)` leaves a pool that spreads, `clear()` cleans everything at once. `size_m` is the area where something can land, `texel_m` the detail and `max_stains` the limit (past it, the oldest goes).
+  - `GrassStain` (Resource): a substance. Colour, how much darker where there is plenty, how far up the blade it goes, wetness, drying, a ragged edge, loose drops, a silhouette of your own and how long it lasts. Drying and fading are optional: by default it stays for good. `stains/` has five ready: `paint`, `blood`, `oil`, `snow`, `mud`.
+  - `GrassStainMarks`: the stains as data, with no nodes (`stains.marks`). Each one's edge and turn come from its position and its radius, so the same data give the same on every machine.
+  - `grasskit_ground_stain(xz, ALBEDO, ROUGHNESS, SPECULAR)` in `grass_ground.gdshaderinc`: the same stain on the game's ground.
+  - The colour replaces the blade's, in the light that comes through it too, so red over green stays red. Where the stain is thin, some blades wear all of it and others none.
+  - A stain asked for before the node is ready (from the `_ready()` of a node above it) is drawn as soon as it is.
+  - **Stain**, **Long stain**, **Pool** and **Clear** buttons in the inspector, to try it without running the game. Nothing is saved in the scene.
+  - Drawn into a small map only when something changes. Forward+, Mobile and Compatibility (WebGL 2), no instance uniform; one more texture in the blade shader (10). In Mobile wet stains shine less: that renderer lights in half precision, and a smoother blade with its back to the sun would come out black. Nothing headless or on a dedicated server.
+- **`stains_3d` example:** a click stains, a drag splashes, Shift + click leaves a pool.
+- `grasskit_srgb_to_linear()` in `grass_color.gdshaderinc`.
+- **Tests:** 84.
+
+What to update:
+- **Two new global shader uniforms**, `grasskit_stain_map` and `grasskit_stain_area`. With the plugin enabled they are added to `project.godot` when the editor opens. If they are missing, the kit's nodes declare them on start; only a ground that includes `grass_ground.gdshaderinc` in a scene with no GrassKit node warns that it does not find them.
+- For the ground to be stained like the blades, add the `grasskit_ground_stain()` line at the end of its `fragment()`.
+- With no `GrassStainMap3D` in the scene, the grass looks as it did in 0.6.1.
+
 ## 0.6.1
 
 - The README says how to keep thin cut-outs (needles, ferns) from vanishing with distance, with the import option Godot 4.8 adds.

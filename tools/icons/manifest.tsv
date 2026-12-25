@@ -55,6 +55,8 @@ grass_kit	GrassLook	resource	Resource	addons/grass_kit/core/grass_look.gd	addons
 grass_kit	GrassMap	resource	ImageTexture	addons/grass_kit/core/grass_map.gd	addons/grass_kit/icons/grass_map.svg	painted_map	
 grass_kit	GrassMesh	resource	Resource	addons/grass_kit/core/grass_mesh.gd	addons/grass_kit/icons/grass_mesh.svg	blade_mesh	
 grass_kit	GrassQuality	resource	Resource	addons/grass_kit/core/grass_quality.gd	addons/grass_kit/icons/grass_quality.svg	blade_levels	
+grass_kit	GrassStain	resource	Resource	addons/grass_kit/core/grass_stain.gd	addons/grass_kit/icons/grass_stain.svg	splat	
+grass_kit	GrassStainMap3D	node	Node3D	addons/grass_kit/field/grass_stain_map_3d.gd	addons/grass_kit/icons/grass_stain_map_3d.svg	splat_map	
 grass_kit	GrassSway	resource	Resource	addons/grass_kit/wind/grass_sway.gd	addons/grass_kit/icons/grass_sway.svg	bent_tree	
 grass_kit	GrassWind	resource	Resource	addons/grass_kit/core/grass_wind.gd	addons/grass_kit/icons/grass_wind.svg	wind	
 grass_kit	GrassWindParticles	node	Node3D	addons/grass_kit/wind/grass_wind_particles.gd	addons/grass_kit/icons/grass_wind_particles.svg	wind	slots

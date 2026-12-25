@@ -8,10 +8,11 @@ description: >-
   a blade with PBR textures, a shared wind that also bends trees, bushes, maize
   and flowers (GrassSway, sway shaders) and drifts pollen, leaves and streaks
   (wind particles), crowns of cards lit as one volume (Fit crown), clearings,
-  trampling that recovers, and looks that change in
+  trampling that recovers, stains on the grass (blood, paint, oil, snow, mud), and looks that change in
   play. Use when the user wants grass, a meadow, flowers in grass, paths through
   grass, painting grass, trees or plants that sway in the wind, wind particles,
-  mottled crowns, grass on slopes, trampled grass, grass that costs too much, or /add-grass. Not
+  mottled crowns, grass on slopes, trampled grass, blood on the
+  grass, stained grass, grass that costs too much, or /add-grass. Not
   placing props such as trees and rocks (PropKit) and not what grass means to the
   game.
 ---
@@ -41,6 +42,7 @@ Enable plugin **GrassKit**. Bounded request: `/add-grass`. Composition: [godot-c
 - **The ground is the game's colliders.** «Bake ground» reads them (exact heights and normals); a game with its own height data calls `ground.set_heights_image(image)` (red = metres; 4× quicker than `set_heights(rect, sampler)`). `texel_size` at most a quarter of the terrain's triangles; the inspector warns when a bake gets big. The area follows the colliders (GrassKit ▸ Fit area) or its handles.
 - **A change in play is a call, not a rebuild.** Ground: `field.ground_changed(position, radius)`. Look, palette: assign or edit the `GrassLook`. Quality: assign another `GrassQuality`. Off: `enabled = false`.
 - **Clearings and trampling are groups.** `clearings` ({group, radius, soft}), `GrassClear3D` nodes (their `changed` signal for the game's flora), `trample_group` (each body's own width with `grass_trample_radius`), `trample_recover` for grass that stands up again. The kit never names a game class.
+- **What lands on the grass stains it with a `GrassStainMap3D`.** One node per world, in the middle of the area where something can land (`size_m`), and the last line of the game's ground `fragment()`: `grasskit_ground_stain(world_position.xz, ALBEDO, ROUGHNESS, SPECULAR);` (blades and ground wear the same stain). The game says what and where: `stains.stain(kind, at, radius_m, strength, along)` (`along` is a direction; its length is how much it stretches, never a velocity), `stains.pool(kind, at, radius_m, grow_s)`, `stains.clear()`. Each substance is a `GrassStain` (`.tres`; `stains/`: paint, blood, oil, snow, mud): colour, `climb`, `wet`, `dry_s`, edge, `stay_s` / `fade_s`; by default it stays for good. Over the network, send the call's data: the same call gives the same stain. To try it in the editor, the **Stain** and **Pool** buttons of the inspector. Blood on a floor with no grass is SpillKit.
 - **No kit depends on another.** GrassKit has no network: grass is drawn by each peer from the same ground. Nothing is drawn headless or on a dedicated server.
 - **The cost is the instanced blades.** Read `field.stats` (blades and draws, in view and by kind) and the quality's cost line (Low / Medium / High buttons in the inspector); lower `density` or `radius` before anything else. A kind adds a draw per cell where it grows; painted-out cells draw nothing. No `instance uniform` (WebGL). With SDFGI or a VoxelGI the blades stay out of the GI (`quality.gi_mode` Disabled, the default) and still receive its light; with a LightmapGI, Dynamic lights them from its probes. A kind's own mesh with levels of detail takes them sooner with a lower `quality.lod_bias` (1, Godot's, by default).
 
@@ -51,6 +53,7 @@ World
 ├── Terrain              # collision on the layer of ground.collision_mask
 ├── Grass                # GrassField3D (ground, look, quality, wind; its cells are internal)
 ├── Camp                 # in a group a GrassClearing names
+├── Stains               # GrassStainMap3D (size_m), if something stains the grass
 └── Units/…              # in trample_group
 ```
 
@@ -64,6 +67,7 @@ Start from `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn` (the minimum: 
 | Reading the ground (rays or heights), the brushes and their maps | The terrain and when it changes; what the person paints |
 | Looks, quality presets, `enabled` | The options menu and which look a biome uses |
 | Clearings and trampling by group | Which nodes are in those groups |
+| The stains: the map, the edge, how they dry and fade | What stains, where it lands, how big, and when it is cleaned |
 
 ## Done when
 
@@ -83,5 +87,6 @@ Start from `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn` (the minimum: 
 - Mixing the crown's normal in `vertex()`, or reading it after the wind: the back of half the cards comes out inside out, and the light flickers with the sway. Use `grass_crown.gdshaderinc` as it is.
 - One leaf material shared with a crown by trees of different shapes, or by one model's leaves in objects with different origins: the crown is the model's, one material per model (or the leaves joined into one object).
 - Baking a huge map at 0.5 m texels: raise `texel_size` (a quarter of the triangles is enough) or write the heights with `set_heights_image`.
+- Decals or quads to stain the grass: they do not follow the blades, and the blood floats. Use `GrassStainMap3D`.
 - The terrain's layer missing from `ground.collision_mask`, or units in it: the bake reads the wrong height.
 - Moving the GrassField3D away from the origin.

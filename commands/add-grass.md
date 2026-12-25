@@ -24,7 +24,7 @@ If missing, ask in one batch:
 2. The camera: RTS from above, third person, first person? Does it follow a unit?
 3. The look: colours, height, one look or several (biomes, seasons, a palette that changes in play); any meshes (tufts, flowers) and their textures; the wind and what changes it (weather).
 4. Where there is no grass: around which nodes (by group) and on steep slopes. Paths, bare patches and flower patches the person paints with the brushes afterwards.
-5. What tramples it (units, the player), and the target hardware (to pick the quality).
+5. What tramples it (units, the player), what stains it if anything does (blood, paint, oil, snow, mud) and whether that stays, dries or goes, and the target hardware (to pick the quality).
 
 ## 2. Plan
 
@@ -38,6 +38,7 @@ Show the file tree before touching the game (`[+]` new, `[~]` changed, `[-]` rem
 [+] look/wind.tres                # GrassWind
 [~] levels/meadow/ground.gdshader   # includes grass_ground.gdshaderinc (grass colour under the blades, soil on painted paths)
 [~] units/unit.tscn               # group for trample_group
+[+] look/stain_blood.tres         # GrassStain from addons/grass_kit/stains/, if something stains the grass (and a GrassStainMap3D in map.tscn)
 [~] project.godot                        # GrassKit plugin
 ```
 
@@ -51,6 +52,7 @@ Follow [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) and `addons/grass_k
 - Tell the person how to paint: select the field; on top of the 3D view, the brushes Grass (where it grows), Height, Colour and Kind (flowers, by the kind's `map_name`); Ctrl/Cmd erases, Shift smooths, `[` `]` size, `-` `=` strength; GrassKit ▸ Fill with Erase on, then paint where it grows; save the scene.
 - In play: `ground_changed(position, radius)` when the terrain changes; another `GrassLook` for another palette; `wind.strength` / `wind.direction` from the weather; `enabled` and `GrassQuality.preset()` from the options; `ground.paint()` only for what the game changes in play.
 - Clearings by group, `GrassClear3D` by hand, `trample_group` (and `trample_recover`) for units.
+- Stains (blood, paint, whatever the game spills): a `GrassStainMap3D` with its `size_m`, `grasskit_ground_stain()` at the end of the ground's `fragment()`, and `stains.stain(kind, at, radius_m)` / `stains.pool()` from where the game already knows something landed. Example: `examples/stains_3d`.
 - Trees whose crown is cards of leaves that look mottled: `sway_leaves.gdshader` (one leaf material per model; in a `.glb`, as a material of its own with **Use External** in its import settings), and tell the person to select the tree (its mesh, its instance, or several together) and press **Fit crown** on top of the inspector.
 
 ## 4. Done when

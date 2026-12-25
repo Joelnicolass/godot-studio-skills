@@ -82,6 +82,8 @@ local icons = {
 	GrassMap = { "painted_map" },
 	GrassMesh = { "blade_mesh" },
 	GrassQuality = { "blade_levels" },
+	GrassStain = { "splat" },
+	GrassStainMap3D = { "splat_map" },
 	GrassSway = { "bent_tree" },
 	GrassWind = { "wind" },
 	GrassWindParticles = { "wind", badge = "slots" },
