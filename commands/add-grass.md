@@ -24,7 +24,7 @@ Si falta, preguntá en una sola tanda:
 2. La cámara: ¿RTS desde arriba, tercera persona, primera persona? ¿Sigue a una unidad?
 3. El look: colores, altura, uno o varios (biomas, estaciones, una paleta que cambia en el juego); mallas propias (matas, flores) y sus texturas; el viento y qué lo cambia (el clima).
 4. Dónde no hay pasto: alrededor de qué nodos (por grupo) y en pendientes fuertes. Los senderos, las zonas peladas y las manchas de flores los pinta la persona con los pinceles después.
-5. Qué lo pisa (unidades, el jugador), y el hardware objetivo (para elegir la calidad).
+5. Qué lo pisa (unidades, el jugador), qué lo mancha si algo lo mancha (sangre, pintura, aceite, nieve, barro) y si eso queda, se seca o se va, y el hardware objetivo (para elegir la calidad).
 
 ## 2. Plan
 
@@ -38,6 +38,7 @@ Mostrá el árbol de archivos antes de tocar el juego (`[+]` nuevo, `[~]` cambia
 [+] look/wind.tres                # GrassWind
 [~] levels/meadow/ground.gdshader   # incluye grass_ground.gdshaderinc (color del pasto bajo las hojas, tierra en senderos pintados)
 [~] units/unit.tscn               # grupo para trample_group
+[+] look/stain_blood.tres         # GrassStain desde addons/grass_kit/stains/, si algo mancha el pasto (y un GrassStainMap3D en map.tscn)
 [~] project.godot                        # plugin GrassKit
 ```
 
@@ -51,6 +52,7 @@ Seguí [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) y `addons/grass_kit
 - Decile a la persona cómo pintar: seleccionar el campo; arriba de la vista 3D, los pinceles Grass (dónde crece), Height, Colour y Kind (flores, por el `map_name` del tipo); Ctrl/Cmd borra, Shift suaviza, `[` `]` tamaño, `-` `=` fuerza; GrassKit ▸ Fill con Erase prendido, y después pintar dónde crece; guardar la escena.
 - En el juego: `ground_changed(position, radius)` cuando cambia el terreno; otro `GrassLook` para otra paleta; `wind.strength` / `wind.direction` desde el clima; `enabled` y `GrassQuality.preset()` desde las opciones; `ground.paint()` solo para lo que el juego cambia en el juego.
 - Claros por grupo, `GrassClear3D` a mano, `trample_group` (y `trample_recover`) para las unidades.
+- Manchas (sangre, pintura, lo que derrame el juego): un `GrassStainMap3D` con `size_m`, `grasskit_ground_stain()` al final del `fragment()` del suelo, y `stains.stain(kind, at, radius_m)` / `stains.pool()` desde donde el juego ya sabe que algo cayó. Ejemplo: `examples/stains_3d`.
 - Árboles cuya copa son tarjetas de hojas que se ven moteadas: `sway_leaves.gdshader` (un material de hojas por modelo; en un `.glb`, como un material propio con **Use External** en sus opciones de importación), y decile a la persona que seleccione el árbol (su malla, su instancia o varios juntos) y apriete **Fit crown** arriba del inspector.
 
 ## 4. Listo cuando

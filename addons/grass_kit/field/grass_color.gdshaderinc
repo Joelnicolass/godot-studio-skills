@@ -1,7 +1,8 @@
 // GrassKit's colours between the renderer's space and linear. GrassKit computes the colours it
 // shares (the grass from afar, under the grass) in linear; Forward+ and Mobile shade in linear, but
 // Compatibility takes `source_color` colours and ALBEDO as they are (sRGB), so there they are
-// converted. Included by the blade shader and grass_ground.gdshaderinc.
+// converted. Included by the blade shader, grass_ground.gdshaderinc and
+// grass_stain.gdshaderinc.
 
 #ifndef GRASSKIT_COLOR
 #define GRASSKIT_COLOR
@@ -13,6 +14,11 @@ vec3 grasskit_to_linear(vec3 c) {
 #else
 	return c;
 #endif
+}
+
+// An sRGB colour to linear, in every renderer (a colour kept as it is in a map).
+vec3 grasskit_srgb_to_linear(vec3 c) {
+	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
 }
 
 // A linear colour to the renderer's (what ALBEDO takes).
