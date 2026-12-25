@@ -77,9 +77,10 @@ func _bare_ground(scene: Node3D, field: GrassField3D, stains: GrassStainMap3D, r
 	var frame := await _frame("bare")
 	var floor_color := _average(frame, AT)
 	var expected := _average(frame, reference.position)
-	_check(_worst(floor_color, expected) <= TOLERANCE, "bare ground: %s, a material of that colour: %s" % [
-		floor_color.to_html(false), expected.to_html(false)
-	])
+	_check(
+		_worst(floor_color, expected) <= TOLERANCE,
+		"bare ground: %s, a material of that colour: %s" % [floor_color.to_html(false), expected.to_html(false)]
+	)
 	reference.queue_free()
 	stains.clear()
 	field.enabled = true
@@ -95,9 +96,10 @@ func _grass(stains: GrassStainMap3D, red: GrassStain) -> void:
 	var stained := await _frame("stained")
 	var before := _average(clean, AT, 24)
 	var after := _average(stained, AT, 24)
-	_check(before.g > before.r and after.r > after.g * 3.0, "the grass turns from %s to %s" % [
-		before.to_html(false), after.to_html(false)
-	])
+	_check(
+		before.g > before.r and after.r > after.g * 3.0,
+		"the grass turns from %s to %s" % [before.to_html(false), after.to_html(false)]
+	)
 	var spot := _changed(clean, stained)
 	_check(_reach(spot) < RADIUS_M * 1.35, "nothing changes %.2f m away and further" % _reach(spot))
 	stains.clear()
@@ -106,7 +108,9 @@ func _grass(stains: GrassStainMap3D, red: GrassStain) -> void:
 	stains.stain(red, AT, RADIUS_M * 0.5, 1.0, Vector3(2.0, 0.0, 0.0))
 	var long := _changed(clean, await _frame("long"))
 	var middle := _ground_at(Vector2(_rect_of(long).get_center()))
-	_check(middle.x > AT.x + 0.3 and absf(middle.z - AT.z) < 0.25, "a long one lies ahead of where it hit (%s)" % middle)
+	_check(
+		middle.x > AT.x + 0.3 and absf(middle.z - AT.z) < 0.25, "a long one lies ahead of where it hit (%s)" % middle
+	)
 	stains.clear()
 
 	# 4. Another map, the same place.
