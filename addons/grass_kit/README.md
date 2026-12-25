@@ -6,6 +6,7 @@ Pasto para mundos 3D, dibujado en la GPU alrededor de la cámara:
 - **Distancia:** las celdas cercanas tienen más hojas, las lejanas menos y más anchas, y nada salta.
 - **El suelo:** sale de los colliders del juego: alturas exactas, la pendiente y la normal por la que crecen las hojas.
 - **El viento:** un viento compartido las mueve, y el suelo, los árboles o las partículas del juego pueden leer el mismo viento.
+- **Manchas:** pintura, sangre, aceite, nieve o barro que caen durante el juego y tiñen las hojas y el suelo en el mismo lugar.
 - **Copas de un solo volumen:** un árbol cuya copa son tarjetas de hojas se ilumina como una sola bola, con un lado de luz y uno de sombra, en vez de tarjeta por tarjeta.
 - **Las hojas:** la hoja propia del kit, o cualquier malla con texturas PBR, mezcladas por peso.
 
@@ -26,6 +27,8 @@ Habilitá el plugin **GrassKit**. Trae las herramientas de la vista 3D, y agrega
 - campamentos despejados por grupo, y un claro puesto a mano;
 - un montículo demasiado empinado para el pasto;
 - un suelo que se encuentra con el pasto, cerca y lejos.
+
+`examples/stains_3d/stains_3d.tscn` mancha el pasto: clic mancha, arrastrar salpica para ese lado, Shift + clic deja un charco que crece, 1 a 5 cambian la sustancia y Espacio limpia.
 
 Teclas de `grass_3d`:
 - **1 2 3:** calidad.
@@ -383,13 +386,15 @@ ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 - `grasskit_painted_grass(xz)`: dónde el mapa de densidad del suelo hace crecer pasto (1 donde no hay nada pintado, 0 fuera del área). Un sendero pintado con el pincel Grass puede mostrar la tierra propia del juego.
 - `grasskit_ground_bands(xz, amount)`: bandas claras donde las ráfagas cruzan el suelo.
 - `grasskit_under_cover(xz, grass_here)`: cuánto tapan el suelo ahí las hojas dibujadas (1 debajo de ellas, 0 donde ya se desvanecieron al color lejano). Con eso se apaga lo que las hojas esconderían: el brillo de la tierra contra un sol bajo y el relieve de su normal map (`SPECULAR = 0.3 * (1.0 - cover * 0.9)`, `ROUGHNESS = mix(roughness, 1.0, cover)`, `NORMAL_MAP_DEPTH *= 1.0 - cover * 0.6`).
+- `grasskit_ground_stain(xz, ALBEDO, ROUGHNESS, SPECULAR)`: las manchas de un `GrassStainMap3D`, al final de `fragment()` ([Manchas](#manchas-grassstainmap3d)).
 
 Las lomas del ejemplo usan las tres primeras.
 
 Los valores son uniforms globales de shader:
 - `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`;
 - `grasskit_field`, `grasskit_grass`, `grasskit_under`;
-- `grasskit_density`, `grasskit_area`.
+- `grasskit_density`, `grasskit_area`;
+- `grasskit_stain_map`, `grasskit_stain_area` (los escribe el `GrassStainMap3D`).
 
 El plugin agrega los que falten a Project Settings cada vez que arranca el editor y no toca ningún otro. Deshabilitarlo los deja, por si un shader del juego los lee. Sin el plugin, un campo los declara antes de que compilen sus propios shaders. Un solo campo por mundo los escribe.
 
@@ -436,6 +441,56 @@ Ningún cambio con la distancia o en el juego es un escalón:
 - **Los dos** cuentan juntos, hasta 48 claros.
 - **Pisoteo:** los nodos de `trample_group` cerca del campo doblan el pasto hacia afuera. Cada uno tiene `trample_radius` de ancho, o su propio `grass_trample_radius` (propiedad o meta). Con `trample_recover` (s), cada uno deja un rastro que se desvanece, así el pasto se levanta despacio detrás de él. Un cuerpo quieto mantiene su lugar aplastado. Primero los cuerpos, después los puntos de rastro más frescos, hasta 48 marcas.
 
+## Manchas (`GrassStainMap3D`)
+
+Algo cae al pasto y lo mancha: las hojas de ese lugar toman su color y el suelo de abajo también, en el mismo sitio y sin costura. La mancha se queda con cada hoja cuando la mueve el viento o la pisan.
+
+1. **Agregá un `GrassStainMap3D`** al mundo y dale en `size_m` el área donde puede caer algo (la vista 3D la dibuja).
+2. **Sumá la última línea** al shader del suelo del juego, al final de `fragment()`:
+
+   ```glsl
+   grasskit_ground_stain(world_position.xz, ALBEDO, ROUGHNESS, SPECULAR);
+   ```
+3. **Manchá:**
+
+   ```gdscript
+   const PAINT := preload("res://addons/grass_kit/stains/paint.tres")
+
+   stains.stain(PAINT, where, 0.7)                       # una mancha de 0,7 m de radio
+   stains.stain(PAINT, where, 0.5, 1.0, direction)       # una salpicadura larga, hacia direction
+   stains.pool(PAINT, where, 1.2, 5.0)                   # un charco que crece durante 5 s
+   stains.clear()                                        # todo limpio, de una vez
+   ```
+
+**La sustancia es un `GrassStain`** (un `.tres` por sustancia). En `stains/` hay cinco para empezar: `paint`, `blood`, `oil`, `snow`, `mud`. Un valor que cambia en el inspector se ve en el momento en todas sus manchas.
+
+| Valor | Qué hace |
+|---|---|
+| `color` | Su color. Reemplaza al de la hoja, también a la luz que la atraviesa: rojo sobre verde queda rojo, no marrón. |
+| `thick_shade` | Cuánto más oscura es donde hay mucha: el centro, y donde se juntan varias. |
+| `climb` | Hasta dónde sube por la hoja: 1 hasta la punta, 0,3 solo el pie. Con una cámara baja se ve la mitad de arriba del pasto, así que una mancha que no sube queda escondida. |
+| `wet`, `dry_s`, `dry_shade` | Cuánto brilla fresca, en cuánto tiempo se seca (0 = nunca) y cuánto más oscura queda seca. |
+| `ragged`, `drops` | Lo irregular del borde y las gotas sueltas de alrededor. |
+| `shape_texture` | Una silueta tuya en vez de la del kit: blanco donde mancha. |
+| `stay_s`, `fade_s` | Cuándo empieza a irse y en cuánto tiempo. Con `stay_s` 0 queda para siempre. |
+
+- **Se acumulan.** Una mancha nueva queda encima de las anteriores, y conviven hasta 16 sustancias. `max_stains` es el tope: al pasarlo se va la más vieja.
+- **La misma llamada da la misma mancha.** El giro y el borde salen de la posición y el radio; el kit no usa azar. En un juego en red alcanza con mandar los datos de la llamada.
+- **`strength`** (0 a 1) es cuánto cubre. Con menos, algunas hojas quedan limpias, en vez de teñirse todas a medias. Por debajo de 0,3 casi no se ve.
+- **`along`** estira la mancha para ese lado `along.length()` veces más que una redonda: pasale una dirección (`velocity.normalized()`), no una velocidad. Con una silueta propia, el lado derecho de la imagen apunta hacia ahí.
+- **Para probar sin correr el juego:** los botones **Stain**, **Long stain**, **Pool** y **Clear** del inspector manchan con `try_stain`. Nada de eso se guarda en la escena.
+- **Los datos:** `stains.marks` (`GrassStainMarks`) tiene lo que hay en el suelo ahora.
+
+**Cómo funciona.** El nodo dibuja las manchas en una textura chica (`texel_m` metros por texel) solo cuando cae una o mientras alguna crece, se seca o se va; el resto del tiempo no hace nada. Las hojas la leen una vez, en su raíz. Sin manchas nadie lee la textura y el pasto se ve igual que sin el nodo.
+
+**Límites:**
+- un `GrassStainMap3D` por mundo: los shaders leen un solo mapa;
+- el mapa no pasa de 2048 texels por lado: en un área más grande, cada texel cubre más;
+- fuera del área no hay manchas, y una que la cruza se corta en el borde: dejá lugar alrededor de donde cae todo;
+- es un mapa visto desde arriba: en un puente sobre el pasto, la mancha sale en los dos;
+- en el renderer Mobile lo mojado brilla menos (la luz se calcula con media precisión, y una hoja más lisa de espaldas al sol saldría negra);
+- un tipo de hoja con su propio shader las toma si incluye `grass_body.gdshaderinc`; los demás objetos no se manchan.
+
 ## Rendimiento
 
 El pasto cuesta por hoja instanciada: en un shader de vértices cada vértice de una hoja vuelve a hacer el trabajo de la hoja. Los píxeles importan poco; renderizar con la cuarta parte de los píxeles ahorró menos del 10 % acá.
@@ -465,7 +520,7 @@ Lo que lo mantiene bajo:
 
 Con un depth prepass (Forward+) el shader de vértices de cada hoja corre dos veces; un juego con mucho pasto puede medir con `rendering/driver/depth_prepass/enable` apagado.
 
-**WebGL y la web.** Nada usa `instance uniform`, que WebGL limita: las hojas leen custom data del MultiMesh y uniforms del material (un test lo chequea).
+**WebGL y la web.** Nada usa `instance uniform`, que WebGL limita: las hojas leen custom data del MultiMesh y uniforms del material (un test lo chequea). El shader de las hojas lee 10 texturas; WebGL 2 garantiza 16 y Godot usa algunas para sí.
 
 **No se dibuja nada headless ni en un servidor dedicado.** `can_draw()` lo dice, y los tests ponen `GrassField3D.draw_anywhere`.
 
@@ -544,9 +599,16 @@ El resultado es `GRASSKIT TESTS PASS (n)`. Los tests cubren:
   - nada headless;
 - **los looks listos**, el `changed` de un claro;
 - **la copa**: qué materiales dibujan una copa (también el shader propio de un juego), la caja de una superficie o de toda la malla (toda la malla es la suma de sus superficies), escribir y sacar la copa, una copa plana con profundidad, una caja con un lado en cero como ninguna copa, `material_override`, el material de una superficie y el de la malla, un MultiMesh; un árbol de varios nodos ajustado desde su raíz, partido en dos objetos (una copa), dos del mismo modelo en otro lugar y otra escala (la misma copa) y dos modelos con un material (no se toca); dónde están las hojas (un nodo `top_level`, y el mismo nodo de vuelta en el lugar de su padre); la copa leída antes del viento; las tarjetas del ejemplo con el frente del lado de su normal;
-- **ningún instance uniform** en los shaders;
+- **las manchas**:
+  - los mismos datos dan la misma mancha, y a 10 cm otra;
+  - el tope saca la más vieja, y hasta 16 sustancias;
+  - un charco que crece y se detiene, una que se seca y se va;
+  - lo que recibe el MultiMesh (el estirado, el giro sin espejar);
+  - se dibujan solo cuando algo cambia, y nada headless;
+  - los botones del inspector, y ninguna mancha guardada en la escena;
+- **ningún instance uniform** en los shaders, y 10 texturas en el de las hojas;
 - **un suelo pintado en el juego se libera** como cualquier recurso;
-- **los tres ejemplos, de punta a punta** (`wind_3d` con sus copas y la tecla C).
+- **los cuatro ejemplos, de punta a punta** (`wind_3d` con sus copas y la tecla C, `stains_3d` con el mouse).
 
 Un test que corta con un error de script, o que no llega a chequear nada, falla.
 
@@ -605,6 +667,21 @@ godot --rendering-method mobile --path grasskit_lab --script res://checks/crown_
 
 Imprime `CROWN CHECK PASS`. Con `CROWN_SHOTS=<carpeta>` guarda el ejemplo tarjeta por tarjeta (`crown_before.png`) y como un volumen (`crown_after.png`).
 
+Las manchas se chequean en una ventana, en cada renderer:
+
+```bash
+godot --path grasskit_lab --script res://checks/stain_check.gd
+godot --rendering-method gl_compatibility --path grasskit_lab --script res://checks/stain_check.gd
+godot --rendering-method mobile --path grasskit_lab --script res://checks/stain_check.gd
+```
+
+- Sobre suelo pelado, una mancha da el mismo color que un material de ese color con la misma luz.
+- En el pasto, el medio de la mancha toma su color y afuera no cambia ningún píxel; una larga queda delante de donde cayó.
+- Con otro `texel_m`, o el nodo en otro lugar, la mancha sigue donde estaba.
+- `clear()` devuelve el cuadro de antes de la primera, píxel por píxel.
+
+Imprime `STAIN CHECK PASS`. Con `STAIN_PNG=<carpeta>` guarda los cuadros y el ejemplo con cada sustancia de `stains/` (`stains.png`).
+
 ## Lo que no está en el kit
 
 Son del juego:
@@ -612,4 +689,5 @@ Son del juego:
 - qué significa el pasto para el juego (esconder unidades, frenarlas);
 - su terreno, y cuándo cambia;
 - su clima, que pone el viento;
+- qué mancha, dónde cae y de qué tamaño, y cuándo se limpia;
 - el menú de opciones que pone la calidad.

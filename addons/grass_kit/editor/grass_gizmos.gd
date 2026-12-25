@@ -4,7 +4,8 @@ extends EditorNode3DGizmoPlugin
 ## Editor only: a GrassClear3D's two circles (no grass inside the inner one, full grass outside the
 ## outer one) with a handle on each to drag its `radius` and `soft`, and a GrassField3D's ground
 ## area following the ground, with a handle on each side to drag it (what is painted stays where it
-## is, and the new parts are baked). Every drag is one step of the editor's history.
+## is, and the new parts are baked), and the area a GrassStainMap3D can stain. Every drag is one step of
+## the editor's history.
 
 const SEGMENTS := 48
 ## Field handles: the area's west, east, north and south sides.
@@ -28,7 +29,7 @@ func _get_gizmo_name() -> String:
 
 
 func _has_gizmo(node: Node3D) -> bool:
-	return node is GrassClear3D or node is GrassField3D
+	return node is GrassClear3D or node is GrassField3D or node is GrassStainMap3D
 
 
 func _redraw(gizmo: EditorNode3DGizmo) -> void:
@@ -48,6 +49,14 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 			Vector3(clear.radius, 0.0, 0.0), Vector3(clear.radius + clear.soft, 0.0, 0.0)
 		])
 		gizmo.add_handles(handles, get_material("handles", gizmo), PackedInt32Array([0, 1]))
+		return
+	var stains := node as GrassStainMap3D
+	if stains != null:
+		var half := stains.size_m * 0.5
+		var corner := Vector3(half.x, 0.0, half.y)
+		var other := Vector3(half.x, 0.0, -half.y)
+		var box := PackedVector3Array([corner, other, other, -corner, -corner, -other, -other, corner])
+		gizmo.add_lines(box, get_material("area", gizmo))
 		return
 	var field := node as GrassField3D
 	if field.ground == null:

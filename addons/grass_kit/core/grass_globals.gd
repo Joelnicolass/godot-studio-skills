@@ -3,8 +3,9 @@ class_name GrassGlobals
 extends RefCounted
 
 ## The global shader uniforms GrassKit writes, so any shader can read them: the wind
-## (`field/grass_wind.gdshaderinc`) and where the drawn grass ends and what colour it fades to
-## (`field/grass_ground.gdshaderinc`, for the game's ground). The plugin declares them in Project
+## (`field/grass_wind.gdshaderinc`), where the drawn grass ends and what colour it fades to
+## (`field/grass_ground.gdshaderinc`, for the game's ground) and the stains
+## (`field/grass_stain.gdshaderinc`). The plugin declares them in Project
 ## Settings > Shader Globals when it is enabled, so a game's shader that reads them compiles from
 ## the start (and adds any a newer GrassKit brings, each time the editor starts); without the
 ## plugin a field declares them before its own shaders compile.
@@ -23,6 +24,8 @@ const ALL := {
 	&"grasskit_under": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 0.0, 0.1, 0.0)],
 	&"grasskit_density": [RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, FULL_PATH],
 	&"grasskit_area": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(-1e6, -1e6, 2e6, 2e6)],
+	&"grasskit_stain_map": [RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, FULL_PATH],
+	&"grasskit_stain_area": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO],
 }
 ## The type names Project Settings uses.
 const TYPE_NAMES := {
@@ -80,6 +83,21 @@ static func write_bake_view(look: GrassLook, ground: GrassGround = null) -> void
 	var values := bake_view(look, ground)
 	for global: StringName in values:
 		RenderingServer.global_shader_parameter_set(global, values[global])
+
+
+## The stains the shaders read from now on: `map` over `area` on the ground (x, z). A GrassStainMap3D
+## writes it.
+static func write_stains(map: Texture2D, area: Rect2) -> void:
+	RenderingServer.global_shader_parameter_set(&"grasskit_stain_map", map)
+	RenderingServer.global_shader_parameter_set(
+		&"grasskit_stain_area", Vector4(area.position.x, area.position.y, area.size.x, area.size.y)
+	)
+
+
+## No stains anywhere: the shaders no longer read the map.
+static func write_no_stains() -> void:
+	RenderingServer.global_shader_parameter_set(&"grasskit_stain_area", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set(&"grasskit_stain_map", load(FULL_PATH))
 
 
 ## Writes the missing ones into Project Settings, leaving every other shader global as it is (the

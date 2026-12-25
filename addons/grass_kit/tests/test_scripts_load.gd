@@ -35,6 +35,7 @@ func test_no_instance_uniforms() -> void:
 		"res://addons/grass_kit/wind",
 		"res://addons/grass_kit/examples/grass_3d",
 		"res://addons/grass_kit/examples/wind_3d",
+		"res://addons/grass_kit/examples/stains_3d",
 	]:
 		for file in DirAccess.get_files_at(dir):
 			if file.ends_with(".gdshader") or file.ends_with(".gdshaderinc"):

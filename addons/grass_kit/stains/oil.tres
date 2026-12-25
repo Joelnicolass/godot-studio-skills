@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GrassStain" format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_stain.gd" id="1_stain"]
+
+[resource]
+script = ExtResource("1_stain")
+resource_name = "oil"
+color = Color(0.15, 0.115, 0.09, 1)
+thick_shade = 0.45
+climb = 0.85
+wet = 1.0
+ragged = 0.45
+drops = 0.25

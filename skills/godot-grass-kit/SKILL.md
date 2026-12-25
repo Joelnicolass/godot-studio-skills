@@ -9,11 +9,11 @@ description: >-
   también mece árboles, arbustos, maíz y flores (GrassSway, shaders de balanceo) y
   lleva polen, hojas y estelas (partículas de viento), copas de tarjetas
   iluminadas como un volumen (Fit crown), claros, pisoteo que se
-  recupera y looks que cambian en el juego. Usar cuando el usuario quiere pasto,
+  recupera, manchas en el pasto (sangre, pintura, aceite, nieve, barro) y looks que cambian en el juego. Usar cuando el usuario quiere pasto,
   una pradera, flores entre el pasto, senderos en el pasto, pintar pasto, árboles o
   plantas que se mecen con el viento, partículas de viento, copas moteadas,
   pasto en laderas, pasto
-  pisado, pasto que cuesta demasiado o /add-grass. No es ubicar props como árboles
+  pisado, sangre en el pasto, pasto manchado, pasto que cuesta demasiado o /add-grass. No es ubicar props como árboles
   y rocas (PropKit) ni lo que significa el pasto para el juego.
 ---
 
@@ -42,6 +42,7 @@ Habilitá el plugin **GrassKit**. Pedido acotado: `/add-grass`. Composición: [g
 - **El suelo son los colliders del juego.** «Bake ground» los lee (alturas exactas y normales); un juego con sus propios datos de altura llama a `ground.set_heights_image(image)` (rojo = metros; 4 veces más rápido que `set_heights(rect, sampler)`). `texel_size` de como mucho un cuarto de los triángulos del terreno; el inspector avisa cuando un horneado se agranda. El área sigue a los colliders (GrassKit ▸ Fit area) o a sus asas.
 - **Un cambio en el juego es una llamada, no una reconstrucción.** Suelo: `field.ground_changed(position, radius)`. Look, paleta: asigná o editá el `GrassLook`. Calidad: asigná otro `GrassQuality`. Apagado: `enabled = false`.
 - **Los claros y el pisoteo son grupos.** `clearings` ({group, radius, soft}), nodos `GrassClear3D` (su señal `changed` para la flora del juego), `trample_group` (el ancho propio de cada cuerpo con `grass_trample_radius`), `trample_recover` para que el pasto se vuelva a levantar. El kit nunca nombra una clase del juego.
+- **Lo que cae al pasto lo mancha con un `GrassStainMap3D`.** Un nodo por mundo, en el medio del área donde puede caer algo (`size_m`), y la última línea del `fragment()` del suelo del juego: `grasskit_ground_stain(world_position.xz, ALBEDO, ROUGHNESS, SPECULAR);` (hojas y suelo llevan la misma mancha). El juego dice qué y dónde: `stains.stain(kind, at, radius_m, strength, along)` (`along` es una dirección; su largo es cuánto se estira, nunca una velocidad), `stains.pool(kind, at, radius_m, grow_s)`, `stains.clear()`. Cada sustancia es un `GrassStain` (`.tres`; `stains/`: paint, blood, oil, snow, mud): color, `climb`, `wet`, `dry_s`, borde, `stay_s` / `fade_s`; por defecto queda para siempre. En red se mandan los datos de la llamada: la misma llamada da la misma mancha. Para probarla en el editor, los botones **Stain** y **Pool** del inspector. La sangre sobre un piso sin pasto es SpillKit.
 - **Ningún kit depende de otro.** GrassKit no tiene red: cada peer dibuja el pasto desde el mismo suelo. No se dibuja nada headless ni en un servidor dedicado.
 - **El costo son las hojas instanciadas.** Leé `field.stats` (hojas y draws, a la vista y por tipo) y la línea de costo de la calidad (botones Low / Medium / High en el inspector); bajá `density` o `radius` antes que cualquier otra cosa. Un tipo suma una draw por celda donde crece; las celdas despintadas no dibujan nada. Nada de `instance uniform` (WebGL). Con SDFGI o un VoxelGI las hojas quedan fuera de la GI (`quality.gi_mode` en Disabled, el default) y igual reciben su luz; con un LightmapGI, Dynamic las ilumina con sus sondas. La malla propia de un tipo con niveles de detalle pasa antes a ellos con un `quality.lod_bias` más bajo (1, el de Godot, por defecto).
 
@@ -52,6 +53,7 @@ World
 ├── Terrain              # colisión en la capa de ground.collision_mask
 ├── Grass                # GrassField3D (ground, look, quality, wind; sus celdas son internas)
 ├── Camp                 # en un grupo que nombra un GrassClearing
+├── Stains               # GrassStainMap3D (size_m), si algo mancha el pasto
 └── Units/…              # en trample_group
 ```
 
@@ -65,6 +67,7 @@ Arrancá desde `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn` (lo mínim
 | Leer el suelo (rayos o alturas), los pinceles y sus mapas | El terreno y cuándo cambia; lo que pinta la persona |
 | Looks, presets de calidad, `enabled` | El menú de opciones y qué look usa un bioma |
 | Claros y pisoteo por grupo | Qué nodos están en esos grupos |
+| Las manchas: el mapa, el borde, cómo se secan y se van | Qué mancha, dónde cae, de qué tamaño y cuándo se limpia |
 
 ## Listo cuando
 
@@ -84,5 +87,6 @@ Arrancá desde `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn` (lo mínim
 - Mezclar la normal de la copa en `vertex()`, o leerla después del viento: el dorso de la mitad de las tarjetas sale al revés, y la luz parpadea con el vaivén. Usá `grass_crown.gdshaderinc` tal cual.
 - Un material de hojas compartido por árboles de formas distintas, o por las hojas de un modelo en objetos con orígenes distintos, con una copa: la copa es del modelo, un material por modelo (o las hojas juntas en un objeto).
 - Hornear un mapa enorme con texels de 0,5 m: subí `texel_size` (un cuarto de los triángulos alcanza) o escribí las alturas con `set_heights_image`.
+- Decals o quads para manchar el pasto: no siguen a las hojas y la sangre queda flotando. Usá `GrassStainMap3D`.
 - La capa del terreno fuera de `ground.collision_mask`, o unidades dentro de ella: el horneado lee la altura equivocada.
 - Mover el GrassField3D fuera del origen.

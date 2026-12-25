@@ -1,5 +1,25 @@
 # Changelog de GrassKit
 
+## 0.7.0
+
+- **Manchas en el pasto.** Pintura, sangre, aceite, nieve, barro o lo que derrame el juego cae en un punto y tiñe las hojas y el suelo de ese lugar, sin costura entre los dos:
+  - `GrassStainMap3D` (nodo): `stain(kind, at, radius_m, strength, along)` mancha, `pool(kind, at, radius_m, grow_s)` deja un charco que crece, `clear()` limpia todo de una vez. `size_m` es el área donde puede caer algo, `texel_m` el detalle y `max_stains` el tope (al pasarlo se va la más vieja).
+  - `GrassStain` (Resource): una sustancia. Color, cuánto oscurece donde hay mucha, hasta dónde sube por la hoja, humedad, secado, borde irregular, gotas sueltas, una silueta propia y cuánto dura. Seca y desvanecida son opcionales: por defecto queda para siempre. Hay cinco listas en `stains/`: `paint`, `blood`, `oil`, `snow`, `mud`.
+  - `GrassStainMarks`: las manchas como datos, sin nodos (`stains.marks`). El borde y el giro de cada una salen de su posición y su radio, así los mismos datos dan lo mismo en todas las máquinas.
+  - `grasskit_ground_stain(xz, ALBEDO, ROUGHNESS, SPECULAR)` en `grass_ground.gdshaderinc`: la misma mancha en el suelo del juego.
+  - El color reemplaza al de la hoja, también a la luz que la atraviesa, así rojo sobre verde queda rojo. Donde la mancha es fina, unas hojas la llevan entera y otras no.
+  - Una mancha pedida antes de que el nodo esté listo (desde el `_ready()` de un nodo anterior) se dibuja en cuanto lo está.
+  - Botones **Stain**, **Long stain**, **Pool** y **Clear** en el inspector, para probar sin correr el juego. No se guarda nada en la escena.
+  - Se dibuja en un mapa chico solo cuando algo cambia. Forward+, Mobile y Compatibility (WebGL 2), sin instance uniform; suma una textura al shader de las hojas (10). En Mobile lo mojado brilla menos: ese renderer calcula la luz con media precisión, y una hoja más lisa de espaldas al sol saldría negra. Nada headless ni en un servidor dedicado.
+- **Ejemplo `stains_3d`:** clic mancha, arrastrar salpica, Shift + clic deja un charco.
+- `grasskit_srgb_to_linear()` en `grass_color.gdshaderinc`.
+- **Tests:** 84.
+
+Qué actualizar:
+- **Dos uniforms globales de shader nuevos**, `grasskit_stain_map` y `grasskit_stain_area`. Con el plugin habilitado se agregan solos a `project.godot` al abrir el editor. Si faltan, los nodos del kit los declaran al arrancar; solo un suelo que incluye `grass_ground.gdshaderinc` en una escena sin ningún nodo de GrassKit avisa que no los encuentra.
+- Para que el suelo se manche igual que las hojas, sumá la línea de `grasskit_ground_stain()` al final de su `fragment()`.
+- Sin un `GrassStainMap3D` en la escena, el pasto se ve igual que en 0.6.1.
+
 ## 0.6.1
 
 - El README dice cómo evitar que los recortes finos (agujas de pino, helechos) desaparezcan de lejos, con la opción de importación que agrega Godot 4.8.
