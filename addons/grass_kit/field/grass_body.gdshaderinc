@@ -16,9 +16,13 @@
 //
 // The kit's blade is a cubic Bézier: its base leaves the ground along the ground's normal, its tip
 // is tilted by the rest lean, the wind and the trampling, and an arch bends it, keeping its length.
+//
+// A blade standing on a stain (GrassStainMap3D) wears it over its own colour, texture and backlight. It
+// reads the stain once, at its root, so the stain stays with the blade however it bends.
 
 #include "res://addons/grass_kit/field/grass_wind.gdshaderinc"
 #include "res://addons/grass_kit/field/grass_color.gdshaderinc"
+#include "res://addons/grass_kit/field/grass_stain.gdshaderinc"
 
 // The ground (GrassGround), stretched over ground_area (x, z, width, depth): height (red), the
 // normal's x and z (green, blue), 1 where there is ground (alpha). One read gives it all.
@@ -101,11 +105,20 @@ uniform int clearing_count = 0;
 uniform vec4 stamps[48];
 uniform int stamp_count = 0;
 
+// How much light a stained blade lets through, as a part of the stain's colour.
+const float STAIN_BACKLIGHT = 0.4;
+// How much of the sky's reflection the grass around a stained blade hides from it.
+const float STAIN_SKY_HIDDEN = 0.92;
+
 varying vec3 v_color;
 // The ground's colour at the root, as the ground shows it, lit as the root is.
 varying vec3 v_ground;
 varying float v_t;
 varying float v_gust;
+// The stain at the root: its colour, lit as the blade is, and how much of this blade wears it.
+varying vec4 v_stain;
+// How wet the stain is, and how far up this blade it goes (as v_t).
+varying vec2 v_stain_look;
 
 float hash12(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -168,6 +181,8 @@ void vertex() {
 	v_ground = vec3(0.0);
 	v_t = 0.0;
 	v_gust = 0.0;
+	v_stain = vec4(0.0);
+	v_stain_look = vec2(0.0);
 	if (!(rank >= keep || outside)) {
 		vec4 ground = texture(ground_data, uv);
 		float ny = sqrt(max(1.0 - ground.g * ground.g - ground.b * ground.b, 0.0));
@@ -371,6 +386,15 @@ void vertex() {
 			v_ground = mix(ground_rgb * ground_light, meet, to_meet);
 			v_t = t;
 			v_gust = gust * grasskit_wind.z;
+			vec4 stain;
+			vec2 stain_look;
+			if (grasskit_stain_at(xz, stain, stain_look)) {
+				// Where the stain is thin some blades wear it and others do not, and it goes less far up
+				// those: a stain half over the green would mix with it into a third colour.
+				float worn = smoothstep(0.0, 0.25, stain.a - own_turn * 0.65);
+				v_stain = vec4(stain.rgb * variation * light, step(0.01, worn));
+				v_stain_look = vec2(stain_look.x, stain_look.y * (1.0 + 0.3 * own.x) * worn);
+			}
 		}
 	}
 	VERTEX = world - root;
@@ -404,4 +428,16 @@ void fragment() {
 	SPECULAR = 0.25 + v_gust * 0.25 * v_t;
 	// Light through the blades from behind, more towards the thin tip.
 	BACKLIGHT = translucency * (0.3 + 0.7 * v_t);
+	if (v_stain.a > 0.0) {
+		float stained = v_stain.a * (1.0 - smoothstep(v_stain_look.y, v_stain_look.y + 0.08, v_t));
+		ALBEDO = mix(ALBEDO, v_stain.rgb, stained);
+		ROUGHNESS = mix(ROUGHNESS, GRASSKIT_WET_ROUGHNESS, stained * v_stain_look.x);
+		SPECULAR = mix(SPECULAR, GRASSKIT_WET_SPECULAR, stained * v_stain_look.x);
+		METALLIC *= 1.0 - stained;
+		// The light through the blade takes the stain's colour too, or the green behind it would show.
+		BACKLIGHT = mix(BACKLIGHT, v_stain.rgb * STAIN_BACKLIGHT, stained);
+		// A blade in the grass reflects the blades around it more than the sky, whose blue would cover
+		// a dark stain. The lights still shine on a wet one.
+		RADIANCE = vec4(0.0, 0.0, 0.0, stained * STAIN_SKY_HIDDEN);
+	}
 }

@@ -2,7 +2,8 @@ extends "res://addons/grass_kit/tests/grass_test.gd"
 
 ## The examples run. The minimal one reads its floor and draws cells, and Space takes the next look.
 ## grass_3d reads its hills' height, draws cells, takes another quality and another look, turns the
-## grass off and on, and a crater changes only the grass's ground there.
+## grass off and on, and a crater changes only the grass's ground there. stains_3d stains where the
+## mouse clicks, with the substance of the last number pressed, and Space cleans.
 
 
 func _key(scene: Node, key: Key) -> void:
@@ -161,3 +162,38 @@ func _winding(arrays: Array, index: int) -> float:
 	var b := vertices[indices[index * 3 + 1]]
 	var c := vertices[indices[index * 3 + 2]]
 	return (b - a).cross(c - a).dot(normals[indices[index * 3]])
+
+
+func _click(scene: Node, from: Vector2, to: Vector2, shift := false) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.shift_pressed = shift
+		event.position = from if pressed else to
+		scene.call(&"_unhandled_input", event)
+
+
+func test_stains_3d_runs() -> void:
+	GrassField3D.draw_anywhere = true
+	var scene := (load("res://addons/grass_kit/examples/stains_3d/stains_3d.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	var stains := scene.get_node(^"Stains") as GrassStainMap3D
+	for i in 4:
+		await tree.process_frame
+	var middle := root.get_viewport().get_visible_rect().size * 0.5
+	_click(scene, middle, middle)
+	_key(scene, KEY_3)
+	_click(scene, middle, middle + Vector2(120, 0))
+	_click(scene, middle, middle, true)
+	var list := stains.marks.list
+	check(list.size() == 3, "three clicks, three stains (%d)" % list.size())
+	check(near(list[0].stretch, 0.0) and list[1].stretch > 0.1, "a drag stretches it (%.2f)" % list[1].stretch)
+	check(list[0].kind.resource_name == "paint" and list[1].kind.resource_name == "snow", "3: snow")
+	check(list[2].grow_s > 0.0 and stains.marks.growing(), "Shift: a pool")
+	var event := InputEventAction.new()
+	event.action = &"ui_accept"
+	event.pressed = true
+	scene.call(&"_unhandled_input", event)
+	check(stains.marks.list.is_empty(), "Space: clean")
+	GrassField3D.draw_anywhere = false

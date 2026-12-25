@@ -4,10 +4,12 @@
 // ground that same colour where the drawn grass ends and beyond it, so the edge never shows, and
 // the grass's colour under the drawn blades. It also says where the ground's painted map grows
 // grass, so the ground can show its own soil on a painted path. The wind's gusts can cross the
-// ground too, as pale bands. The values are global uniforms a GrassField3D writes.
+// ground too, as pale bands, and it wears the same stains as the blades. The values are global uniforms
+// a GrassField3D writes (the stains, a GrassStainMap3D).
 
 #include "res://addons/grass_kit/field/grass_wind.gdshaderinc"
 #include "res://addons/grass_kit/field/grass_color.gdshaderinc"
+#include "res://addons/grass_kit/field/grass_stain.gdshaderinc"
 
 // x, y: the field's centre (x, z). z: its radius. w: where its blades start fading to the colour.
 global uniform vec4 grasskit_field;
@@ -62,4 +64,33 @@ vec3 grasskit_ground_color(vec3 ground_rgb, vec2 xz, float grass_here) {
 // multiply the ground's colour by 1.0 + this.
 float grasskit_ground_bands(vec2 xz, float amount) {
 	return grasskit_wind_gust(xz * 0.5) * grasskit_wind.z * amount;
+}
+
+// How much darker a stain is on the ground under the drawn blades than on them: it lies in their shade.
+const float GRASSKIT_STAIN_UNDER = 0.45;
+
+// The stains (GrassStainMap3D) over the game's ground, the same the blades wear there. Call it at the
+// end of fragment(), once its own colour is done:
+//   grasskit_ground_stain(world_position.xz, ALBEDO, ROUGHNESS, SPECULAR);
+// Nothing changes where there is no stain. Under the drawn blades it is darker and does not shine, as
+// they hide it from the light; on bare ground a wet one shines.
+void grasskit_ground_stain(vec2 xz, inout vec3 albedo, inout float roughness, inout float specular) {
+	// A render of the ground for its colour map (GrassGlobals.bake_view) sees it clean.
+	if (grasskit_field.z > 1e9) {
+		return;
+	}
+	vec4 stain;
+	vec2 look;
+	if (!grasskit_stain_at(xz, stain, look)) {
+		return;
+	}
+	float hidden = grasskit_under_cover(xz, grasskit_painted_grass(xz));
+	float shade = 1.0 - max(grasskit_under.w, GRASSKIT_STAIN_UNDER) * hidden;
+	vec3 rgb = grasskit_from_linear(grasskit_to_linear(stain.rgb) * shade);
+	// Never half over the ground's own colour: it would mix with it into a third one.
+	float cover = smoothstep(0.0, 0.12, stain.a - grasskit_stain_grain(xz) * 0.75);
+	float shine = cover * look.x * (1.0 - hidden);
+	albedo = mix(albedo, rgb, cover);
+	roughness = mix(roughness, GRASSKIT_WET_ROUGHNESS, shine);
+	specular = mix(specular, GRASSKIT_WET_SPECULAR, shine);
 }

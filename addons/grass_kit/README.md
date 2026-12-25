@@ -6,6 +6,7 @@ Grass for 3D worlds, drawn on the GPU around the camera:
 - **Distance:** near cells hold more blades, far ones fewer and wider, and nothing pops.
 - **The ground:** read from the game's colliders: exact heights, the slope, and the normal the blades grow along.
 - **The wind:** a shared wind moves them, and the game's ground, trees or particles can read the same wind.
+- **Stains:** paint, blood, oil, snow or mud that lands in play and colours the blades and the ground in the same place.
 - **Crowns as one volume:** a tree whose crown is cards of leaves is lit as one ball, with a lit side and a shaded side, instead of card by card.
 - **The blades:** the kit's own blade, or any mesh with PBR textures, mixed by weight.
 
@@ -26,6 +27,8 @@ Enable the **GrassKit** plugin. It brings the tools in the 3D view, and adds Gra
 - camps cleared by group, and a hand-placed clearing;
 - a mound too steep for grass;
 - a ground that meets the grass, near and far.
+
+`examples/stains_3d/stains_3d.tscn` stains the grass: a click stains, a drag splashes that way, Shift + click leaves a pool that spreads, 1 to 5 change the substance and Space cleans.
 
 `grass_3d` keys:
 - **1 2 3:** quality.
@@ -383,13 +386,15 @@ ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 - `grasskit_painted_grass(xz)`: where the ground's density map grows grass (1 where nothing is painted, 0 outside the area). A path painted with the Grass brush can show the game's own soil.
 - `grasskit_ground_bands(xz, amount)`: pale bands where the gusts cross the ground.
 - `grasskit_under_cover(xz, grass_here)`: how much the drawn blades cover the ground there (1 under them, 0 where they have faded to the far colour). Damp with it what the blades would hide: the soil's shine against a low sun and its normal map's relief (`SPECULAR = 0.3 * (1.0 - cover * 0.9)`, `ROUGHNESS = mix(roughness, 1.0, cover)`, `NORMAL_MAP_DEPTH *= 1.0 - cover * 0.6`).
+- `grasskit_ground_stain(xz, ALBEDO, ROUGHNESS, SPECULAR)`: the stains of a `GrassStainMap3D`, at the end of `fragment()` ([Stains](#stains-grassstainmap3d)).
 
 The example's hills use the first three.
 
 The values are global shader uniforms:
 - `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`;
 - `grasskit_field`, `grasskit_grass`, `grasskit_under`;
-- `grasskit_density`, `grasskit_area`.
+- `grasskit_density`, `grasskit_area`;
+- `grasskit_stain_map`, `grasskit_stain_area` (the `GrassStainMap3D` writes them).
 
 The plugin adds the missing ones to Project Settings each time the editor starts and touches no other. Disabling it leaves them, in case a game shader reads them. Without the plugin, a field declares them before its own shaders compile. One field per world writes them.
 
@@ -436,6 +441,56 @@ No change with distance or in play is a step:
 - **Both** count together, up to 48 clearings.
 - **Trampling:** the nodes of `trample_group` near the field bend the grass away from them. Each is `trample_radius` wide, or its own `grass_trample_radius` (property or meta). With `trample_recover` (s), each leaves a trail that fades, so the grass stands up slowly behind it. A body standing still keeps its spot pressed. Bodies come first, then the freshest trail points, up to 48 stamps.
 
+## Stains (`GrassStainMap3D`)
+
+Something lands on the grass and stains it: the blades there take its colour and so does the ground under them, in the same place and with no seam. The stain stays with each blade as the wind moves it or something tramples it.
+
+1. **Add a `GrassStainMap3D`** to the world and set in `size_m` the area where something can land (the 3D view draws it).
+2. **Add the last line** to the game's ground shader, at the end of `fragment()`:
+
+   ```glsl
+   grasskit_ground_stain(world_position.xz, ALBEDO, ROUGHNESS, SPECULAR);
+   ```
+3. **Stain:**
+
+   ```gdscript
+   const PAINT := preload("res://addons/grass_kit/stains/paint.tres")
+
+   stains.stain(PAINT, where, 0.7)                       # a stain 0.7 m in radius
+   stains.stain(PAINT, where, 0.5, 1.0, direction)       # a long splash, towards direction
+   stains.pool(PAINT, where, 1.2, 5.0)                   # a pool that spreads for 5 s
+   stains.clear()                                        # all clean, at once
+   ```
+
+**The substance is a `GrassStain`** (a `.tres` per substance). `stains/` has five to start from: `paint`, `blood`, `oil`, `snow`, `mud`. A value changed in the inspector shows at once in all its stains.
+
+| Value | What it does |
+|---|---|
+| `color` | Its colour. It replaces the blade's, in the light that comes through it too: red over green stays red, not brown. |
+| `thick_shade` | How much darker it is where there is plenty: the middle, and where several meet. |
+| `climb` | How far up the blade it goes: 1 to the tip, 0.3 the foot only. A low camera sees the upper half of the grass, so a stain that stays low is hidden. |
+| `wet`, `dry_s`, `dry_shade` | How much it shines fresh, how long it takes to dry (0 = never) and how much darker it ends. |
+| `ragged`, `drops` | How irregular its edge is, and the loose drops around it. |
+| `shape_texture` | A silhouette of yours instead of the kit's: white where it stains. |
+| `stay_s`, `fade_s` | When it starts to go and how long that takes. With `stay_s` 0 it stays for good. |
+
+- **They pile up.** A new stain lies over the ones before, and up to 16 substances live together. `max_stains` is the limit: past it, the oldest goes.
+- **The same call gives the same stain.** Its turn and its edge come from the position and the radius; the kit uses no randomness. A networked game only has to send the call's data.
+- **`strength`** (0 to 1) is how much it covers. With less, some blades stay clean, instead of all of them turning halfway. Below 0.3 it hardly shows.
+- **`along`** stretches the stain that way, `along.length()` times longer than a round one: pass it a direction (`velocity.normalized()`), not a velocity. With a silhouette of yours, the right side of the picture points that way.
+- **To try it without running the game:** the **Stain**, **Long stain**, **Pool** and **Clear** buttons in the inspector stain with `try_stain`. None of it is saved in the scene.
+- **The data:** `stains.marks` (`GrassStainMarks`) holds what is on the ground now.
+
+**How it works.** The node draws the stains into a small texture (`texel_m` metres a texel) only when one lands or while one spreads, dries or fades; the rest of the time it does nothing. The blades read it once, at their root. With no stains nobody reads the texture, and the grass looks as it does without the node.
+
+**Limits:**
+- one `GrassStainMap3D` per world: the shaders read a single map;
+- the map never passes 2048 texels a side: over a bigger area, each texel covers more;
+- there are no stains outside the area, and one that crosses its edge is cut there: leave room around where things land;
+- it is a map seen from above: with a bridge over the grass, the stain shows on both;
+- in the Mobile renderer wet stains shine less (it lights in half precision, and a smoother blade with its back to the sun would come out black);
+- a kind of blade with its own shader takes them if it includes `grass_body.gdshaderinc`; other objects are not stained.
+
 ## Performance
 
 Grass costs per instanced blade: in a vertex shader every vertex of a blade does the blade's work again. Pixels matter little; rendering at a quarter of the pixels saved under 10 % here.
@@ -465,7 +520,7 @@ What keeps it down:
 
 With a depth prepass (Forward+) every blade's vertex shader runs twice; a game with much grass can measure with `rendering/driver/depth_prepass/enable` off.
 
-**WebGL and the web.** Nothing uses `instance uniform`, which WebGL limits: the blades read MultiMesh custom data and material uniforms (a test checks it).
+**WebGL and the web.** Nothing uses `instance uniform`, which WebGL limits: the blades read MultiMesh custom data and material uniforms (a test checks it). The blade shader reads 10 textures; WebGL 2 guarantees 16 and Godot takes some of them for itself.
 
 **Nothing is drawn headless or on a dedicated server.** `can_draw()` says so, and tests set `GrassField3D.draw_anywhere`.
 
@@ -544,9 +599,16 @@ The result is `GRASSKIT TESTS PASS (n)`. The tests cover:
   - nothing headless;
 - **the ready-made looks**, a clearing's `changed`;
 - **the crown**: which materials draw a crown (a game's own shader too), the box of one surface or of the whole mesh (the whole mesh is its surfaces together), writing and taking away the crown, a flat crown given a depth, a box with one side at zero as no crown, `material_override`, a surface's material and the mesh's, a MultiMesh; a tree of several nodes fitted from its root, split into two objects (one crown), two of the same model in another place and at another scale (the same crown) and two models with one material (left alone); where the leaves stand (a `top_level` node, and the same node back where its parent is); the crown read before the wind; the example's cards with their front on their normal's side;
-- **no instance uniform** in the shaders;
+- **the stains**:
+  - the same data give the same stain, and 10 cm away another;
+  - the limit takes away the oldest, and up to 16 substances;
+  - a pool that spreads and stops, one that dries and fades;
+  - what the MultiMesh gets (the stretch, the turn with no mirroring);
+  - drawn only when something changes, and nothing headless;
+  - the inspector's buttons, and no stain saved in the scene;
+- **no instance uniform** in the shaders, and 10 textures in the blades';
 - **a ground painted in the game is freed** like any resource;
-- **the three examples, end to end** (`wind_3d` with its crowns and the C key).
+- **the four examples, end to end** (`wind_3d` with its crowns and the C key, `stains_3d` with the mouse).
 
 A test that stops on a script error, or never gets to check anything, fails.
 
@@ -605,6 +667,21 @@ godot --rendering-method mobile --path grasskit_lab --script res://checks/crown_
 
 It prints `CROWN CHECK PASS`. With `CROWN_SHOTS=<folder>` it saves the example card by card (`crown_before.png`) and as one volume (`crown_after.png`).
 
+The stains are checked in a window, in each renderer:
+
+```bash
+godot --path grasskit_lab --script res://checks/stain_check.gd
+godot --rendering-method gl_compatibility --path grasskit_lab --script res://checks/stain_check.gd
+godot --rendering-method mobile --path grasskit_lab --script res://checks/stain_check.gd
+```
+
+- On bare ground, a stain gives the colour a material of that colour has in the same light.
+- On the grass, the middle of the stain takes its colour and no pixel changes beyond it; a long one lies ahead of where it hit.
+- With another `texel_m`, or the node somewhere else, the stain stays where it was.
+- `clear()` gives back the frame of before the first one, pixel by pixel.
+
+It prints `STAIN CHECK PASS`. With `STAIN_PNG=<folder>` it saves the frames and the example with every substance of `stains/` (`stains.png`).
+
 ## Not in the kit
 
 These are the game's:
@@ -612,4 +689,5 @@ These are the game's:
 - what grass means to the game (hiding units, slowing them);
 - its terrain, and when it changes;
 - its weather, which sets the wind;
+- what stains, where it lands and how big, and when it is cleaned;
 - the options menu that sets the quality.
