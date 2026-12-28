@@ -26,7 +26,7 @@ Habilitá **FilterKit**. Si está cargada `godot-studio-workflow`: orquestador �
 Si falta, preguntá en un solo lote:
 
 1. ¿2D o 3D? ¿El arte es pixel art (entonces los estilos no lo tienen que volver a pixelar)?
-2. Qué looks: la paleta de una consola, la de una portátil, 1 bit, sepia o noir, película, un televisor de tubo, una maqueta, una corrección de color. Una referencia (una captura, una paleta de Lospec) ayuda.
+2. Qué looks: la paleta de una consola, la de una portátil, 1 bit, sepia o noir, película, un televisor de tubo, una maqueta, una cámara corporal o de teléfono, una corrección de color. Una referencia (una captura, una paleta de Lospec) ayuda.
 3. ¿Fijo por nivel, o lo elige el jugador en un menú de opciones?
 4. Dónde está el HUD (¿una CanvasLayer? ¿en qué capa?), y si se tiene que filtrar.
 
@@ -52,6 +52,7 @@ Seguí `godot-filter-kit` y `addons/filter_kit/README.md`.
 - Estilos: los del kit, o copias en las carpetas del juego ajustadas en el inspector mientras la vista las muestra; paletas con **Load palette**.
 - Un juego de pixel art: `set_override(&"pixel_size", 0.0)` (y `dither_size` del tamaño de su píxel).
 - Un estilo que tapa la imagen: `palette_keep_light`, un `pixel_size` más chico, o `amount` debajo de 1.
+- Una cámara corporal: las etapas de lente, obturador y compresión en un estilo propio (receta en el README), `camera.fov = style.lens_fov(fov, aspect)`, y una opción que apague el barrido.
 - Un menú de opciones pone `style` (null: ninguno) y muestra `title`.
 - Decile a la persona cómo revisarlo: cambiar de estilo en el menú, en la escena más oscura y más cargada.
 

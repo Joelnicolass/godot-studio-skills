@@ -1,5 +1,11 @@
 # Cambios de PostKit
 
+## 0.4.1
+
+- Un test (`test_compatibility_gets_the_tonemapper`) fallaba en un proyecto con `rendering/scaling_3d/scale` distinto de 1. El kit no cambia.
+
+Qué actualizar: nada.
+
 ## 0.4.0
 
 - **Las cosas transparentes quedan encima de los desenfoques.** La profundidad de campo, el desenfoque de velocidad y los anillos y el pulso de lente de los golpes pasaron a una tercera pasada a pantalla completa, la pasada de desenfoque (`shaders/post_blur.gdshader`), dibujada primera entre las cosas transparentes, justo después de la pasada de sombra. Godot copia la pantalla una sola vez, después de la escena opaca, y una pasada que desenfoca dibuja desde esa copia. 0.3.0 la dibujaba última, encima de la bruma, las partículas y el vidrio, así desaparecían donde el fondo se desenfocaba, dentro de un anillo y a velocidad. Ahora se dibujan encima de lo que la pasada de desenfoque desenfoca o dobla, tal como son (ni desenfocadas ni dobladas). Revisado en todos los renderers: un quad mezclado y uno sumado sobre un fondo desenfocado, doblado o sombreado son ese quad sobre él, a menos de 2,4 / 255 (0.3.0 daba de 30 a 110 / 255 de diferencia).

@@ -33,6 +33,11 @@ func test_draws_only_with_a_stage_on() -> void:
 	check(not FilterStyle.new().draws(), "a new style draws nothing")
 	var stages := {
 		"pixel_size": 4.0,
+		"lens_curve": 0.08,
+		"lens_fringe": 2.0,
+		"shutter_open": 0.01,
+		"shutter_roll": 0.01,
+		"compression_strength": 0.5,
 		"blur_size": 4.0,
 		"bloom_strength": 0.5,
 		"outline_width": 1.0,
@@ -60,18 +65,29 @@ func test_draws_only_with_a_stage_on() -> void:
 	check(not style_with({"pixel_size": 4.0, "amount": 0.0}).draws(), "amount 0 draws nothing")
 	# Settings of a stage that is off do not make it draw.
 	check(not (style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws()), "knobs alone")
+	check(
+		not style_with({"mono_keep": 1.0, "grain_shadows": 1.0, "compression_size": 16.0}).draws(), "nor the new ones"
+	)
 
 
 func test_uniforms_are_the_shaders() -> void:
 	var shader_names := {}
 	for info in ScreenFilter.SHADER.get_shader_uniform_list():
 		shader_names[StringName(info["name"])] = true
-	var fed := {&"linear_screen": true, &"grain_frame": true}
+	var fed := {&"linear_screen": true, &"grain_frame": true, &"turn": true}
 	var style_names := FilterStyle.new().uniforms()
 	for key: StringName in style_names:
 		check(shader_names.has(key), "the shader has %s" % key)
 	for key: StringName in shader_names:
 		check(style_names.has(key) or fed.has(key), "the style writes %s" % key)
+
+
+func test_lens_fov() -> void:
+	check(FilterStyle.new().lens_fov(62.0, 16.0 / 9.0) == 62.0, "no curve: the camera as it is")
+	var soft := style_with({"lens_curve": 0.08}).lens_fov(62.0, 16.0 / 9.0)
+	check(soft > 66.0 and soft < 69.0, "0.08 opens 62 to about 67: %s" % soft)
+	var strong := style_with({"lens_curve": 0.25}).lens_fov(62.0, 16.0 / 9.0)
+	check(strong > soft, "a stronger curve opens it more: %s" % strong)
 
 
 func test_changes_emit_changed() -> void:

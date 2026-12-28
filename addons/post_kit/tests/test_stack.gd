@@ -47,7 +47,9 @@ func test_the_look_file_is_never_written() -> void:
 	stack.set_look_value(&"glare_strength", 1.7)
 	stack.set_look_value(&"contact_length_m", 0.9)
 	check(is_equal_approx(stack.material().get_shader_parameter(&"glare_strength"), 1.7), "a value in the main pass")
-	check(is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_length_m"), 0.9), "and in the shade pass")
+	check(
+		is_equal_approx(stack.shade_material().get_shader_parameter(&"contact_length_m"), 0.9), "and in the shade pass"
+	)
 	check(is_equal_approx(stack.blur_material().get_shader_parameter(&"glare_strength"), 1.7), "and in the blur pass")
 	stack.set_look_value(&"dof_on", true)
 	check(stack.material().get_shader_parameter(&"dof_on") == false, "the stack's own values are not a look's")
@@ -325,7 +327,9 @@ func test_warnings() -> void:
 	check(stack._get_configuration_warnings().is_empty(), "contact shadows with a sun: no warning")
 	sun.light_cull_mask = 2
 	var warnings := stack._get_configuration_warnings()
-	check(warnings.size() == 1 and warnings[0].contains("light_cull_mask"), "a sun that skips the pass: %s" % [warnings])
+	check(
+		warnings.size() == 1 and warnings[0].contains("light_cull_mask"), "a sun that skips the pass: %s" % [warnings]
+	)
 	stack.layers = 3
 	check(stack._get_configuration_warnings().is_empty(), "the pass on a layer it lights: none")
 	stack.layers = 1
@@ -346,11 +350,12 @@ func test_warnings() -> void:
 func test_the_shade_pass() -> void:
 	var tuned := LOOK.duplicate() as ShaderMaterial
 	tuned.set_shader_parameter(&"contact_strength", 0.33)
-	var stack := stack_in_tree(func(s: PostStack) -> void:
-		s._compatibility = false
-		s._vertex_lit = false
-		s.look = tuned
-		s.preset = HIGH
+	var stack := stack_in_tree(
+		func(s: PostStack) -> void:
+			s._compatibility = false
+			s._vertex_lit = false
+			s.look = tuned
+			s.preset = HIGH
 	)
 	var shade := stack.shade_material()
 	check(shade != stack.material() and shade != LOOK, "the shade pass draws a copy of its own")
@@ -406,19 +411,23 @@ func test_the_shade_pass() -> void:
 	check(stack.shade_skip_stencil == 255, "255 at most")
 	stack.shade_skip_stencil = 7
 	check(shade.shader == stenciled, "built once a value")
-	var other := stack_in_tree(func(s: PostStack) -> void:
-		s._compatibility = false
-		s._vertex_lit = false
-		s.shade_skip_stencil = 7
+	var other := stack_in_tree(
+		func(s: PostStack) -> void:
+			s._compatibility = false
+			s._vertex_lit = false
+			s.shade_skip_stencil = 7
 	)
 	check(other.shade_material().shader == stenciled, "and shared by every stack")
 	drop(other)
-	var low := stack_in_tree(func(s: PostStack) -> void:
-		s._compatibility = false
-		s._vertex_lit = false
-		s.preset = LOW
+	var low := stack_in_tree(
+		func(s: PostStack) -> void:
+			s._compatibility = false
+			s._vertex_lit = false
+			s.preset = LOW
 	)
-	check(low.shade_material().shader == PostStack.SHADE_LIT_SHADER, "a stack that starts with no shade warms the lit one")
+	check(
+		low.shade_material().shader == PostStack.SHADE_LIT_SHADER, "a stack that starts with no shade warms the lit one"
+	)
 	drop(low)
 	stack.sun = null
 	check(shade.shader.code.contains("compare_not_equal, 7;") and shade.shader != stenciled, "unlit too")
@@ -444,9 +453,10 @@ func test_the_shade_pass() -> void:
 func test_the_blur_pass() -> void:
 	var tuned := LOOK.duplicate() as ShaderMaterial
 	tuned.set_shader_parameter(&"dof_max_radius_px", 5.5)
-	var stack := stack_in_tree(func(s: PostStack) -> void:
-		s.look = tuned
-		s.preset = HIGH
+	var stack := stack_in_tree(
+		func(s: PostStack) -> void:
+			s.look = tuned
+			s.preset = HIGH
 	)
 	var blur := stack.blur_material()
 	check(blur != stack.material() and blur != stack.shade_material() and blur != tuned, "a copy of its own")
@@ -484,6 +494,9 @@ func test_compatibility_gets_the_tonemapper() -> void:
 	check(PostStack._environment_of(camera) == world_env, "then its world's")
 	camera.get_world_3d().environment = null
 	camera.environment = env
+	# The project may draw its 3D at another scale.
+	var scale := camera.get_viewport().scaling_3d_scale
+	camera.get_viewport().scaling_3d_scale = 1.0
 	var cases: Array[Array] = [
 		[Environment.TONE_MAPPER_FILMIC, {}, Environment.TONE_MAPPER_FILMIC],
 		[Environment.TONE_MAPPER_AGX, {"glow_enabled": true}, PostStack.TONEMAP_AFTER],
@@ -518,6 +531,7 @@ func test_compatibility_gets_the_tonemapper() -> void:
 	stack._write_display(camera)
 	check(stack.material().get_shader_parameter(&"display_tonemapper") == 0, "no Environment: nothing to undo")
 	check(is_equal_approx(stack.material().get_shader_parameter(&"display_exposure"), 1.0), "exposure 1")
+	camera.get_viewport().scaling_3d_scale = scale
 	drop(stack)
 
 

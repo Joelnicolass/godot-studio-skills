@@ -4,8 +4,9 @@ class_name FilterStyle
 extends Resource
 ## How a ScreenFilter draws the picture: one `.tres` per style (`styles/` has 22). Each stage is off at 0 (an empty
 ## palette, a size of 0, a strength of 0) and then costs nothing. The stages run in this order: tube curve, big
-## pixels (and the tube's colour fringes), `pixel_smooth`, blur band and bloom, outline, grade, palette or levels with
-## dithering, the outline's colour, tube lines and `crt_brightness`, grain, vignette; then `amount` mixes the result
+## pixels (and the tube's colour fringes), the camera's lens and shutter, `pixel_smooth`, compression, blur band and
+## bloom, outline, grade, palette or levels with dithering, the outline's colour, tube lines and `crt_brightness`,
+## grain, vignette; then `amount` mixes the result
 ## with the picture as it is (so grain, vignette and tube lines darken or move the palette's colours). A value
 ## changed here (in the inspector too) emits `changed`: the filters using the style follow at once. To change a style
 ## for one game, duplicate its file and change the copy; to change one value over every style (no pixels in a
@@ -58,6 +59,49 @@ const MAX_ROWS := 16
 @export_range(0.0, 1.0, 0.01) var pixel_smooth := 0.0:
 	set(value):
 		pixel_smooth = value
+		emit_changed()
+
+@export_group("Lens", "lens_")
+## How much a wide lens bends the picture: straight lines bow out toward the edges, more the farther from the middle
+## (0.08 a small camera's, 0.25 a fisheye). The corners stay where they are and the middle grows, so there are never
+## black corners, but less of the world fits: `lens_fov()` says how wide to open the camera. 0: none.
+@export_range(0.0, 0.5, 0.005) var lens_curve := 0.0:
+	set(value):
+		lens_curve = value
+		emit_changed()
+## How far red and blue slide apart in the corners, in pixels at 1080 lines: nothing in the middle, more toward the
+## edges, as in a real lens (`crt_fringe` moves the whole picture alike). 0: none. 2 taps a pixel.
+@export_range(0.0, 16.0, 0.1, "suffix:px") var lens_fringe := 0.0:
+	set(value):
+		lens_fringe = value
+		emit_changed()
+
+@export_group("Shutter", "shutter_")
+## How long the shutter stays open: the picture smears along the turn of the viewport's 3D camera, the longer the
+## faster it turns (0.02 a film camera, 0.008 a sharp one). Only turning smears it, not walking. 0: none. 8 taps a
+## pixel while the camera turns, none while it does not.
+@export_range(0.0, 0.05, 0.001, "suffix:s") var shutter_open := 0.0:
+	set(value):
+		shutter_open = value
+		emit_changed()
+## How long the sensor takes to read the picture from top to bottom: as the camera turns, upright things lean, and
+## with a shake they wobble (0.015 a phone). 0: all at once.
+@export_range(0.0, 0.05, 0.001, "suffix:s") var shutter_roll := 0.0:
+	set(value):
+		shutter_roll = value
+		emit_changed()
+
+@export_group("Compression", "compression_")
+## How much a saved video lost in its dark parts: faint detail goes, and square blocks of nearly one tone are left.
+## The light parts keep theirs. 0: none. 4 taps a pixel.
+@export_range(0.0, 1.0, 0.01) var compression_strength := 0.0:
+	set(value):
+		compression_strength = value
+		emit_changed()
+## The side of a block, in pixels at 1080 lines.
+@export_range(4.0, 32.0, 1.0, "suffix:px") var compression_size := 8.0:
+	set(value):
+		compression_size = value
 		emit_changed()
 
 @export_group("Blur band", "blur_")
@@ -187,6 +231,22 @@ const MAX_ROWS := 16
 	set(value):
 		mono_tint = value
 		emit_changed()
+## With `mono`: how much the colours near `mono_keep_color` stay as they are (blood in a black and white night). 0:
+## every colour turns.
+@export_range(0.0, 1.0, 0.01) var mono_keep := 0.0:
+	set(value):
+		mono_keep = value
+		emit_changed()
+## The colour that stays. Only its hue counts, not how light or strong it is.
+@export var mono_keep_color := Color(1.0, 0.2, 0.0):
+	set(value):
+		mono_keep_color = value
+		emit_changed()
+## How far from that hue a colour may be and still stay, around the colour wheel (it fades from half of it on).
+@export_range(5.0, 90.0, 1.0, "suffix:°") var mono_keep_range := 45.0:
+	set(value):
+		mono_keep_range = value
+		emit_changed()
 ## How far the blacks rise toward `fade_color` (washed-out film). 0: none.
 @export_range(0.0, 1.0, 0.01) var fade := 0.0:
 	set(value):
@@ -294,7 +354,7 @@ const MAX_ROWS := 16
 		emit_changed()
 
 @export_group("Grain", "grain_")
-## Film grain that changes every frame (strongest in the middle tones). 0: none.
+## Grain that changes every frame (`grain_shadows` says where it shows most). 0: none.
 @export_range(0.0, 0.5, 0.005) var grain_strength := 0.0:
 	set(value):
 		grain_strength = value
@@ -303,6 +363,11 @@ const MAX_ROWS := 16
 @export_range(1.0, 8.0, 0.5, "suffix:px") var grain_size := 2.0:
 	set(value):
 		grain_size = value
+		emit_changed()
+## Where the grain is strongest: 0 in the middle tones (film), 1 in the dark (a camera's sensor at night).
+@export_range(0.0, 1.0, 0.01) var grain_shadows := 0.0:
+	set(value):
+		grain_shadows = value
 		emit_changed()
 ## New grain per second (film: 24). ScreenFilter counts them: the grain stops while the game is paused.
 @export_range(1.0, 60.0, 1.0) var grain_fps := 24.0:
@@ -345,6 +410,11 @@ func draws() -> bool:
 	return (
 		graded
 		or pixel_size > 0.0
+		or lens_curve > 0.0
+		or lens_fringe > 0.0
+		or shutter_open > 0.0
+		or shutter_roll > 0.0
+		or compression_strength > 0.0
 		or blur_size > 0.0
 		or bloom_strength > 0.0
 		or outline_width > 0.0
@@ -368,6 +438,12 @@ func uniforms() -> Dictionary:
 		&"amount": amount,
 		&"pixel_size": pixel_size,
 		&"pixel_smooth": pixel_smooth,
+		&"lens_curve": lens_curve,
+		&"lens_fringe": lens_fringe,
+		&"shutter_open": shutter_open,
+		&"shutter_roll": shutter_roll,
+		&"compression_strength": compression_strength,
+		&"compression_size": compression_size,
 		&"blur_size": blur_size,
 		&"blur_center": blur_center,
 		&"blur_band": blur_band,
@@ -392,6 +468,9 @@ func uniforms() -> Dictionary:
 		&"highlight_tint": _rgb(highlight_tint),
 		&"mono": mono,
 		&"mono_tint": _rgb(mono_tint),
+		&"mono_keep": mono_keep,
+		&"mono_keep_color": _rgb(mono_keep_color),
+		&"mono_keep_range": deg_to_rad(mono_keep_range),
 		&"fade": fade,
 		&"fade_color": _rgb(fade_color),
 		&"palette_count": palette[&"count"],
@@ -417,9 +496,20 @@ func uniforms() -> Dictionary:
 		&"crt_brightness": crt_brightness,
 		&"grain_strength": grain_strength,
 		&"grain_size": grain_size,
+		&"grain_shadows": grain_shadows,
 		&"vignette_strength": vignette_strength,
 		&"vignette_radius": vignette_radius,
 	}
+
+
+## How wide to open a camera (degrees, from top to bottom: Camera3D.fov) so that through `lens_curve` it still sees
+## `fov` from the top of the screen to the bottom, on a screen `aspect` times as wide as it is tall. With no curve,
+## `fov` itself.
+func lens_fov(fov: float, aspect: float) -> float:
+	if lens_curve <= 0.0:
+		return fov
+	var top := _lens_bend(0.25) / _lens_bend((aspect * aspect + 1.0) * 0.25)
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) / top))
 
 
 ## The colours the shader draws with, in its order: as they are for NEAREST, sorted from dark to light for
@@ -514,6 +604,11 @@ static func to_oklab(color: Color) -> Vector3:
 		1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
 		0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
 	)
+
+
+# How far out the lens reads at a squared distance from the middle (in screen heights), as the shader does.
+func _lens_bend(r2: float) -> float:
+	return 1.0 + lens_curve * r2 + lens_curve * 0.6 * r2 * r2
 
 
 # Made again when the colours, the mode or the row size changed (a colour appended in place too).

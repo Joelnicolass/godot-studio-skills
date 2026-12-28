@@ -1,5 +1,17 @@
 # Cambios de FilterKit
 
+## 0.2.0
+
+- **Lo que le hace a la imagen una cámara de verdad**, en `FilterStyle`, cada etapa apagada en 0 como las demás: `lens_curve` (una lente ancha sin esquinas negras) y `lens_fringe` (aberración que es cero en el centro); `shutter_open` (la imagen se barre al girar) y `shutter_roll` (el sensor lee de arriba a abajo: lo vertical se inclina), en segundos; `compression_strength` y `compression_size` (bloques y detalle perdido en lo oscuro).
+- `grain_shadows`: el grano más fuerte en lo oscuro, como el sensor de una cámara de noche. En 0, el grano de película de siempre.
+- `mono_keep`, `mono_keep_color`, `mono_keep_range`: con `mono`, un tono que conserva su color.
+- `FilterStyle.lens_fov(fov, aspect)`: cuánto abrir la cámara para ver lo mismo a través de la lente.
+- `ScreenFilter` sigue solo el giro de la `Camera3D` de su viewport cuando el obturador está prendido (`picture_turn()`, static, es la cuenta). Quieto en el editor y en la pausa.
+- El costo medido en una GPU, en el README.
+- **Tests:** 36. `filterkit_lab`: el chequeo de píxeles mira también la lente, el obturador, la compresión y el tono que se salva.
+
+Qué actualizar: nada. Los 22 estilos se ven igual.
+
 ## 0.1.1
 
 - Cargar una paleta `.gpl` usa `Color.from_rgba8` en lugar de `Color8`, que Godot marca como obsoleto. Los mismos colores.
