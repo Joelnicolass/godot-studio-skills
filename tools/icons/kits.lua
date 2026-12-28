@@ -193,6 +193,7 @@ local icons = {
 	PostStack = { "lens" },
 	-- prop_kit
 	PropBatch3D = { "forest" },
+	PropField3D = { "tree_field" },
 	PropFlatGround = { "slab" },
 	PropGround = { "hill" },
 	PropKeepOut = { "no_entry" },
