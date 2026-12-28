@@ -1,5 +1,13 @@
 # Changelog de GrassKit
 
+## 0.10.1
+
+- **La espiga de `silvergrass` pesa la mitad** (`looks/seed_head.obj`: 148 vértices en lugar de 232), con las mismas semillas.
+- **El vaivén de las ramas se calcula sin ángulos** (`grass_sway.gdshaderinc`): el mismo movimiento con menos cuentas por vértice.
+- El README cuenta cuándo conviene no nombrar `TIME` en un shader propio.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.10.0
 
 - **Viento nítido con TAA, FSR 2 y MetalFX.** El pasto, los árboles y las plantas que mueve el viento le dicen al renderer dónde estaban en el cuadro anterior, y dejan de verse con estela en una tormenta. `GrassClock` lleva el `TIME` de los shaders del lado de los scripts, y el global nuevo `grasskit_wind_flow` lo reparte. No hay nada que prender. Solo trabaja en Forward+, donde existen esos suavizados.

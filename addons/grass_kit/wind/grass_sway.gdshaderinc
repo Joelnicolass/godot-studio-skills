@@ -144,12 +144,17 @@ vec3 grasskit_sway_in(float gust, vec3 vertex, vec4 color, mat4 model, vec4 cust
 
 	// 3. Branches: the outer crown bobs and sways around the trunk, each side at its own beat.
 	if (branch_sway > 0.0) {
-		float reach = clamp(length(local_m.xz) / branch_reach_m, 0.0, 1.5);
-		float side = atan(local_m.z, local_m.x);
-		// Whole turns of `side` only: no seam where the angle goes back to its start.
+		float from_trunk = length(local_m.xz);
+		float reach = clamp(from_trunk / branch_reach_m, 0.0, 1.5);
+		// The side of the crown as a direction, and that direction turned twice and three times as far:
+		// each side at its own beat, with no seam and no angle to work out.
+		vec2 side = from_trunk > 0.0001 ? local_m.xz / from_trunk : vec2(1.0, 0.0);
+		vec2 twice = vec2(side.x * side.x - side.y * side.y, 2.0 * side.x * side.y);
+		vec2 thrice = vec2(twice.x * side.x - twice.y * side.y, twice.x * side.y + twice.y * side.x);
 		float beat = t * branch_hz * TAU + phase;
-		vec3 bob = vec3(dir.x, 0.0, dir.y) * sin(beat + side * 2.0)
-				+ vec3(0.0, GRASSKIT_BRANCH_BOB, 0.0) * sin(beat * GRASSKIT_BRANCH_BOB_RATE + side * 3.0 + 0.9);
+		float bob_beat = beat * GRASSKIT_BRANCH_BOB_RATE + 0.9;
+		vec3 bob = vec3(dir.x, 0.0, dir.y) * dot(vec2(sin(beat), cos(beat)), twice)
+				+ vec3(0.0, GRASSKIT_BRANCH_BOB, 0.0) * dot(vec2(sin(bob_beat), cos(bob_beat)), thrice);
 		offset += bob * branch_sway * bend_m * reach * h * swell;
 	}
 	// 4. Flutter: a ripple that runs along the plant, flapping up and across.

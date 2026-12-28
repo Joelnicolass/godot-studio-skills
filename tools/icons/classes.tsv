@@ -115,6 +115,7 @@ post_kit	PostKick	resource	Resource	Resource	addons/post_kit/core/post_kick.gd
 post_kit	PostPreset	resource	Resource	Resource	addons/post_kit/core/post_preset.gd
 post_kit	PostStack	node	Node	Node	addons/post_kit/nodes/post_stack.gd
 prop_kit	PropBatch3D	node	Node3D	Node3D	addons/prop_kit/draw/prop_batch_3d.gd
+prop_kit	PropField3D	node	Node3D	Node3D	addons/prop_kit/draw/prop_field_3d.gd
 prop_kit	PropFlatGround	resource	PropGround	Resource	addons/prop_kit/core/prop_flat_ground.gd
 prop_kit	PropGround	resource	Resource	Resource	addons/prop_kit/core/prop_ground.gd
 prop_kit	PropKeepOut	resource	Resource	Resource	addons/prop_kit/core/prop_keep_out.gd
