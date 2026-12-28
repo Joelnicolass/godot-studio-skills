@@ -8,8 +8,8 @@ description: >-
   shared/addons.
   Usar al crear o editar .tscn, GDScript, shaders (Godot Shaders / Shadertoy),
   sprites 2D (Aseprite MCP), fuentes pixel de imagen, modelos 3D (Blender MCP),
-  materiales procedurales (Material Maker), herramientas externas (Infinigen,
-  Rapier, LYGIA, gltfpack, UniRig: cuáles sirven para Godot), FSM, HUD, controles táctiles
+  materiales procedurales (Material Maker), qué herramientas
+  externas sirven para Godot, FSM, HUD, controles táctiles
   (VirtualJoystick, TouchScreenButton, mirar arrastrando), un ciclo de día,
   los techos de gráficos de un teléfono, una cola de presentación, o al decidir
   entre herencia, constantes, Resources e inspector.
@@ -125,7 +125,7 @@ Shaders: un efecto, un archivo. **No inventes** el FX si hay catálogo: [Godot S
 
 Sprites 2D: **preguntá** si quiere MCP/sprites y pedí **referencias**. Skill [godot-animation](../godot-animation/SKILL.md). Si dice que sí: MCP [Aseprite](https://github.com/diivi/aseprite-mcp) ([assets.md](assets.md)). Si no: placeholder. No un sprite inventado.
 
-3D: **preguntá** si quiere el MCP de [Blender](https://www.blender.org/lab/mcp-server/). Si sí: instalalo, pedí referencias, y el modelo entra como `.blend` directo o como `.glb`. Si no: placeholder. Detalle en [assets.md](assets.md). Muchas variantes de un prop realista: skill [godot-infinigen](../godot-infinigen/SKILL.md). Si el usuario nombra otra herramienta (UniRig, Rapier, LYGIA, Lottie, three.js…), mirá en [tools.md](tools.md) si sirve para Godot antes de contestar.
+3D: **preguntá** si quiere el MCP de [Blender](https://www.blender.org/lab/mcp-server/). Si sí: instalalo, pedí referencias, y el modelo entra como `.blend` directo o como `.glb`. Si no: placeholder. Detalle en [assets.md](assets.md). Muchas variantes de un prop realista: skill [godot-infinigen](../godot-infinigen/SKILL.md). Si el usuario nombra otra herramienta (UniRig, Rapier, LYGIA, Lottie, three.js…), [tools.md](tools.md) dice si sirve para Godot y qué skill la cubre.
 
 Materiales / texturas (piso, pared, terreno, tile 2D): **preguntá** si quiere crearlos con [Material Maker](https://github.com/RodZill4/material-maker) y pedí referencias. Cada superficie es un `_material.tres` que se elige en el inspector; en un modelo importado, en su import: **Advanced…** › el material › **Use External** con la ruta del `.tres`, no por código ni por el nombre del slot al correr. Skill [godot-material-maker](../godot-material-maker/SKILL.md).
 

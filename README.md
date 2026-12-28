@@ -184,7 +184,7 @@ Contrato escrito, si lo pedís:
 
 Habilitá cada plugin en Proyecto → Plugins. MpKit además necesita el autoload (`MpKit="*res://addons/mp_kit/mp_kit.gd"`); primeros pasos en `addons/mp_kit/QUICKSTART.md`, referencia en `addons/mp_kit/README.md`, editor en `skills/godot-mp-kit/editor.md`, online/VPS en `skills/godot-mp-kit/dedicated.md`. AgentKit vive en [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest): JSON/harness en `res://agent/` del juego; detalle en el README de ese repo. PlatKit no es un clon de Celeste: dash/stamina quedan en el juego. RtsKit manda y el juego actúa: le da a cada unidad su orden y el juego camina y pelea (`addons/rts_kit/README.md`). PropKit planta los props y mantiene barato su navmesh; lo que hace un prop queda en el juego (`addons/prop_kit/README.md`). GrassKit dibuja pasto alrededor de la cámara sobre el suelo del juego; los datos del suelo y cuándo cambia son del juego (`addons/grass_kit/README.md`). PerceptionKit dice qué ve, oye y recuerda un actor; lo que hace con eso queda en el juego (`addons/perception_kit/README.md`).
 
-Herramientas externas que el flujo **ofrece** cuando hacen falta (nunca las instala sin preguntar): [Material Maker](https://github.com/RodZill4/material-maker) para materiales y texturas procedurales (skill `godot-material-maker`), [Infinigen](https://github.com/princeton-vl/infinigen) para muchas variantes de un prop 3D realista (skill `godot-infinigen`, con el script que las lleva a un `.glb` liviano), y un decompilador (gdsdecomp, ILSpy, …) para abrir un juego similar al investigar una mecánica (skill `godot-feature-research`). Igual que los MCP de Aseprite y Blender. Otras (skills de Blender, esqueletos automáticos, gltfpack, Godot Rapier, LYGIA), cuándo conviene cada una y cuáles no aplican a Godot: [`skills/godot-composition-first/tools.md`](skills/godot-composition-first/tools.md).
+Herramientas externas que el flujo **ofrece** cuando hacen falta (nunca las instala sin preguntar): [Material Maker](https://github.com/RodZill4/material-maker) para materiales y texturas procedurales (skill `godot-material-maker`), [Infinigen](https://github.com/princeton-vl/infinigen) para muchas variantes de un prop 3D realista (skill `godot-infinigen`, con el script que las lleva a un `.glb` liviano), y un decompilador (gdsdecomp, ILSpy, …) para abrir un juego similar al investigar una mecánica (skill `godot-feature-research`). Igual que los MCP de Aseprite y Blender. Hay una skill más por cada herramienta de afuera que sirve para Godot: `godot-blender-skills`, `godot-blender-mcp`, `godot-unirig`, `godot-meshoptimizer`, `godot-rapier`, `godot-lygia` y `godot-hyperframes` (tráiler). El índice, con las que no aplican: [`skills/godot-composition-first/tools.md`](skills/godot-composition-first/tools.md).
 
 Hay una demo lista en [`example/`](example/README.md) (1P, LAN, dedicated, mundos 2D y 3D con placeholders, flujo PRD→RFC). Snippets VS Code/Cursor: `.vscode/mpkit.code-snippets` (el instalador los copia).
 
@@ -319,6 +319,13 @@ skills/
   godot-filter-kit/
   godot-material-maker/
   godot-infinigen/
+  godot-blender-skills/
+  godot-blender-mcp/
+  godot-unirig/
+  godot-meshoptimizer/
+  godot-rapier/
+  godot-lygia/
+  godot-hyperframes/
   godot-feature-research/
   godot-determinism/
 agents/                        # studio-tech-lead, studio-developer, …

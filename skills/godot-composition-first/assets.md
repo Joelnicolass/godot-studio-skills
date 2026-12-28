@@ -1,6 +1,6 @@
 # Assets — shaders, 2D y 3D
 
-No inventes arte o FX “de memoria” si hay catálogo o herramienta. Otras herramientas de afuera (Infinigen, skills de Blender, esqueletos automáticos, Rapier, LYGIA) y las que no aplican a Godot: [tools.md](tools.md). El juego (PNG, `.gdshader`, `.blend` o `.glb`) vive en el **proyecto Godot**, no en este framework.
+No inventes arte o FX “de memoria” si hay catálogo o herramienta. Las otras herramientas de afuera, cada una con su skill, y las que no aplican a Godot: [tools.md](tools.md). El juego (PNG, `.gdshader`, `.blend` o `.glb`) vive en el **proyecto Godot**, no en este framework.
 
 ## Shaders
 
@@ -15,7 +15,7 @@ Buscá primero, adaptá, envolvé en un **pass** (packed scene). Un efecto = un 
 | [Godot Shaders](https://godotshaders.com/shader/?orderby=date&order=DESC) | Preferido: ya está en shading language de Godot. |
 | [Shadertoy](https://www.shadertoy.com) | Portar: `mainImage` → `fragment()`, `iTime` → `TIME`, `iResolution` / `fragCoord` → `SCREEN_UV` / `UV`. No pegues GLSL de Shadertoy tal cual. |
 
-[LYGIA](https://github.com/patriciogonzalezvivo/lygia) (funciones sueltas de ruido, color, SDF) también sirve para portar, pero es de uso no comercial salvo patrocinio: [tools.md](tools.md#shaders-lygia).
+[LYGIA](https://github.com/patriciogonzalezvivo/lygia) (funciones sueltas de ruido, color, SDF) también sirve para portar, pero es de uso no comercial salvo patrocinio: skill [godot-lygia](../godot-lygia/SKILL.md).
 
 Respetá la licencia y la atribución de la página. No copies un FX de otro título (CRT, wrap, plasma) “porque estaba en el ejemplo”.
 
@@ -132,7 +132,7 @@ Un sprite en 3D es un `Sprite3D` (o un nodo componente con un `@export var textu
 
 ## Modelos 3D (Blender MCP)
 
-Muchas variantes de un prop realista (rocas, muebles) salen de un generador, no a mano: skill [godot-infinigen](../godot-infinigen/SKILL.md).
+Muchas variantes de un prop realista (rocas, muebles) salen de un generador, no a mano: skill [godot-infinigen](../godot-infinigen/SKILL.md). Una malla sin huesos: [godot-unirig](../godot-unirig/SKILL.md). Un `.glb` que no abre o pesa demasiado: [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md). Un lote para procesar o comprobar: [godot-blender-skills](../godot-blender-skills/SKILL.md).
 
 Fuente oficial: [MCP Server — Blender](https://www.blender.org/lab/mcp-server/).
 
@@ -156,7 +156,7 @@ Requisitos (docs oficiales): **Blender 5.1 o más nuevo**, add-on Lab, cliente M
 
 1. Blender → Edit → Preferences → Extensions → Get Extensions. Buscá **MCP** / Blender Lab e instalá el add-on oficial. (Drag & drop del repo Lab: dos veces — primero el repositorio, después el add-on.)
 2. En las preferencias del add-on: **Start MCP Server** (suele escuchar `localhost:9876`).
-3. En el cliente (Cursor: Settings → MCP; Claude Code: `claude mcp add` o `.mcp.json`). Si el cliente acepta **`.mcpb`**, bajá el bundle de la [página de releases](https://www.blender.org/lab/mcp-server/) y agregalo. Si no: seguí las *setup instructions* de esa misma página (no pongas ahí el `uvx mcp-for-blender` de la comunidad, antes `blender-mcp`: es **otro** protocolo; cuándo conviene ese, en [tools.md](tools.md#blender-con-el-agente)).
+3. En el cliente (Cursor: Settings → MCP; Claude Code: `claude mcp add` o `.mcp.json`). Si el cliente acepta **`.mcpb`**, bajá el bundle de la [página de releases](https://www.blender.org/lab/mcp-server/) y agregalo. Si no: seguí las *setup instructions* de esa misma página (no pongas ahí el `uvx mcp-for-blender` de la comunidad, antes `blender-mcp`: es **otro** protocolo; cuándo conviene ese, en [godot-blender-mcp](../godot-blender-mcp/SKILL.md)).
 4. Sesión **nueva**. Verificá que las tools de Blender aparezcan. Si no: Blender abierto + server started + recargar MCP.
 
 Si no arranca: no inventes un mesh; avisá qué falta (versión 5.1, add-on, server, config MCP del cliente).

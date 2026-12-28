@@ -42,6 +42,13 @@ SKILL_NAMES=(
   godot-filter-kit
   godot-material-maker
   godot-infinigen
+  godot-blender-skills
+  godot-blender-mcp
+  godot-unirig
+  godot-meshoptimizer
+  godot-rapier
+  godot-lygia
+  godot-hyperframes
   godot-feature-research
   godot-visual-qa
   godot-studio-memory
