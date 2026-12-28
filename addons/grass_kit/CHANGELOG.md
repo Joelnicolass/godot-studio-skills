@@ -1,5 +1,13 @@
 # Changelog de GrassKit
 
+## 0.11.0
+
+- **`sharp_in_wind`**, en `GrassQuality` (el pasto) y en `GrassSway` (sus `materials`): prendido, como hasta ahora, lo que mueve el viento se ve nítido con TAA, FSR 2 y MetalFX. Apagado, Godot calcula cada vértice una sola vez y queda una estela suave en las ráfagas. Se puede cambiar en el juego, para un menú de opciones gráficas.
+  Sirve para los shaders del kit y para los propios con el vaivén del kit, estén en un archivo o adentro de una escena. Solo cambia algo en Forward+.
+- **Tests:** 102.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.10.1
 
 - **La espiga de `silvergrass` pesa la mitad** (`looks/seed_head.obj`: 148 vértices en lugar de 232), con las mismas semillas.
