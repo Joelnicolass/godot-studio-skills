@@ -120,6 +120,7 @@ El banco es una prueba de humo:
 - **Orden de nodos:** `get_children()`, grupos, señales en orden de árbol, orden de `_physics_process` entre hermanos. Ordená por una clave estable (nombre, id) antes de iterar; cambiá el orden solo a propósito.
 - **Navegación asíncrona / iteraciones de región:** mapas de `NavigationServer` que sincronizan en varios frames, agentes que esperan un camino, regiones horneadas que terminan en momentos distintos. Esperá a que el mapa esté listo antes de tickear y mantené las consultas de camino dentro del tick.
 - **Hilos de evasión (avoidance):** las velocidades de evasión llegan por callback, calculadas en un hilo. Aplicalas en un punto fijo del tick; apagá el threading de evasión en los ajustes del proyecto si los resultados varían.
+- **El motor de física:** el de Godot no es determinista, con GodotPhysics ni con Jolt. Si dos máquinas tienen que dar la misma simulación física, está Godot Rapier (skill [godot-rapier](../godot-rapier/SKILL.md)); si no, que decida una sola (el host) y mande el resultado.
 - **Timing de física:** `physics_ticks_per_second` distinto entre editor y banco, `max_physics_steps_per_frame` que recorta pasos en `stress`, cuerpos que duermen. Mantené los ajustes del proyecto idénticos en todos los modos.
 - **Diccionarios / Arrays de objetos:** hash por id de objeto, iteración de conjuntos sin orden armados con `instance_id`.
 - **Hilos y `await`:** trabajo que termina «cuando termina». Unilo dentro del tick, o registralo solo tras una demora fija en ticks.

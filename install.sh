@@ -52,6 +52,14 @@ SKILL_NAMES=(
   godot-hair-kit
   godot-filter-kit
   godot-material-maker
+  godot-infinigen
+  godot-blender-skills
+  godot-blender-mcp
+  godot-unirig
+  godot-meshoptimizer
+  godot-rapier
+  godot-lygia
+  godot-hyperframes
   godot-feature-research
   godot-visual-qa
   godot-studio-memory
@@ -722,6 +730,8 @@ install_harness() {
     echo "  pelo:         godot-hair-kit"
     echo "  look:         godot-filter-kit"
     echo "  materiales:   godot-material-maker"
+    echo "  modelos 3D:   godot-infinigen, godot-blender-skills, godot-blender-mcp, godot-unirig, godot-meshoptimizer"
+    echo "  herramientas: godot-rapier (física), godot-lygia (shaders), godot-hyperframes (tráiler)"
     echo "  investigar:   godot-feature-research"
   fi
 
