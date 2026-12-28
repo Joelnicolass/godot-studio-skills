@@ -1,5 +1,5 @@
 ---
-description: "Una pantalla de carga que precalienta shaders y assets (addon WarmupKit): un Warmup dibuja una vez, detrás de la pantalla, lo que el nivel muestra después, así nada traba la primera vez que aparece; una WarmupScreen tapa el cambio desde el menú y carga el nivel en un hilo."
+description: "Agrega una pantalla de carga que evita el tirón la primera vez que aparece un efecto (WarmupKit)."
 ---
 
 Agregá **una pantalla de carga que precalienta el nivel** al **proyecto Godot del juego** con el addon WarmupKit:
@@ -16,7 +16,7 @@ Cargar: `godot-warmup-kit`, `godot-composition-first`.
 Si falta `addons/warmup_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT warmup_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT warmup_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **WarmupKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -50,7 +50,7 @@ Arrancá desde `addons/warmup_kit/examples/minimal/menu.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-warmup-kit](../skills/godot-warmup-kit/SKILL.md) y `addons/warmup_kit/README.md`.
+Seguí `godot-warmup-kit` y `addons/warmup_kit/README.md`.
 
 - Un `Warmup` por nivel, en el nivel. `scan` prendido; apretá **List what it warms** y comparalo con lo que trababa; listá en `scenes` / `materials` / `environments` lo que falte.
 - Un material que el juego asigna en `_ready`: guardalo en la escena o listalo.

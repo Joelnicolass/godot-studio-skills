@@ -1,20 +1,12 @@
 ---
 name: godot-warmup-kit
 description: >-
-  Una pantalla de carga que precalienta shaders y assets en un juego Godot 4,
-  con el addon WarmupKit: un nodo Warmup dibuja una vez, detrás de la pantalla
-  y frente a la cámara, lo que el nivel muestra después (efectos, partículas,
-  balas, enemigos, cinemáticas, materiales que tu código cambia), como copias
-  que no corren nada del código del juego, así la primera vez que aparece no
-  hay tirón mientras se compila su shader. Peor en la web y con el renderer
-  Compatibility. Encuentra qué precalentar en los exports del juego (scan),
-  avisa cuánto lleva, y una WarmupScreen tapa un cambio de escena y carga el
-  nivel en un hilo. Usar cuando el usuario cuenta un tirón, trabón, congelada
-  o caída de frames la primera vez que aparece algo, stutter por compilación
-  de shaders, una pantalla de carga, precargar o precompilar shaders,
-  precalentar materiales o partículas, un primer frame lento en la web, o
-  /add-warmup. No es la carga de partidas guardadas, los menús, la red ni lo
-  que pasa cuando arranca el nivel.
+  El juego se traba la primera vez que aparece un efecto: precalienta shaders en la pantalla de
+  carga. Addon WarmupKit, 2D o 3D: un nodo Warmup dibuja una vez, detrás de la pantalla, lo que el
+  nivel va a mostrar (efectos, partículas, enemigos, materiales), sin correr código del juego;
+  encuentra solo qué precalentar y avisa cuánto lleva; WarmupScreen tapa el cambio de escena y carga
+  en un hilo. Usar para tirones, stutter, una congelada al primer disparo, una pantalla de carga, un
+  primer frame lento en la web o /add-warmup. No es cargar partidas guardadas, menús ni la red.
 ---
 
 # Godot — precalentar shaders detrás de una pantalla de carga (WarmupKit)
@@ -24,7 +16,7 @@ Addon `addons/warmup_kit/` en el proyecto del **juego**. Referencia: `addons/war
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project warmup_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project warmup_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **WarmupKit** (`Warmup` y `WarmupScreen` en Crear nodo). Pedido acotado: `/add-warmup`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

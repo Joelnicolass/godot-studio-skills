@@ -1,5 +1,5 @@
 ---
-description: "Percepción (addon PerceptionKit): actores que ven dentro de un cono y pierden de vista más lejos, notan lo que tienen cerca, son tapados por muros, oyen los ruidos del juego y recuerdan la última posición conocida, en 2D o 3D, con manijas para arrastrar la vista en el editor."
+description: "Agrega vista y oído a enemigos o guardias: cono de visión, ruidos, memoria, sigilo; 2D y 3D (PerceptionKit)."
 ---
 
 Dale **sentidos a un actor** en el **proyecto Godot del juego** con el addon PerceptionKit: un `PerceptionSensor3D` (o 2D) en su cabeza, un `PerceptionTarget3D` (o 2D) en lo que tiene que ver, los bandos como capas de física y los ruidos del juego llamando a `hear()`. Después la persona dimensiona la vista arrastrando sus manijas en la escena del actor; el agente arma y explica.
@@ -11,7 +11,7 @@ Cargar: `godot-perception-kit`, `godot-composition-first` (y `godot-fsm` para lo
 Si falta `addons/perception_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT perception_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT perception_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **PerceptionKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -43,7 +43,7 @@ Arrancá desde `addons/perception_kit/examples/minimal_3d` (un guardia que gira 
 
 ## 3. Implementar
 
-Seguí [godot-perception-kit](../skills/godot-perception-kit/SKILL.md) y `addons/perception_kit/README.md`.
+Seguí `godot-perception-kit` y `addons/perception_kit/README.md`.
 
 - Poné el sensor en lo que gira para mirar; su cuerpo se encuentra solo (`body`). El objetivo donde se lo ve.
 - Nombrá una capa por bando; los objetivos en la capa de su bando, las máscaras de los sensores en los bandos que ven; `occlusion_mask` en los muros.

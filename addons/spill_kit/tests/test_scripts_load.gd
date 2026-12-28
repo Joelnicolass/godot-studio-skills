@@ -26,6 +26,9 @@ func test_no_other_kit() -> void:
 		"mist_kit", "MistField3D", "MistStirrer3D", "roto_kit", "Rotoscope", "RotoBeat",
 		"hair_kit", "HairLocks3D", "HairShells3D", "HairCardMesh", "HairStrands",
 		"filter_kit", "ScreenFilter", "FilterStyle",
+		"graph_kit", "LinkGraph", "LinkCurves", "LinkLayout",
+		"ground_kit", "SoftGround3D", "GroundLayer", "GroundMark", "GroundSteps3D", "GroundBlocks",
+		"impostor_kit", "Impostor3D", "ImpostorSet",
 	]
 	var seen := 0
 	for path in _kit_files(["gd", "tscn", "tres", "gdshader", "cfg"], false):

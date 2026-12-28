@@ -1,5 +1,5 @@
 ---
-description: "Jugadas validadas (addon CommandKit): do_<nombre> en tu juego con can_ (el motivo) y undo_ (deshacer), un nodo GameCommands y un historial que se guarda, se manda y se repite."
+description: "Agrega deshacer, historial de jugadas, repetición y jugadas validadas con su motivo (CommandKit)."
 ---
 
 Agregá **jugadas validadas con historial** en el **proyecto Godot del juego** con el addon CommandKit:
@@ -17,7 +17,7 @@ Cargar: `godot-command-kit`, `godot-composition-first`.
 Si falta `addons/command_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT command_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT command_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **CommandKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -49,7 +49,7 @@ Arrancá desde `addons/command_kit/examples/minimal` (fichas en un tablero con r
 
 ## 3. Implementar
 
-Seguí [godot-command-kit](../skills/godot-command-kit/SKILL.md) y `addons/command_kit/README.md`.
+Seguí `godot-command-kit` y `addons/command_kit/README.md`.
 
 - Las funciones en el nodo del juego (o en un `RefCounted` de reglas con `CommandLog.new(self)` y `use_log` en la escena). `seat` primero; el estado tipado, sin diccionarios sueltos.
 - `can_<nombre>` devuelve `""` o el motivo y no cambia nada; el chequeo común va en `can_run(seat, command, args)`.

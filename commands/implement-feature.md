@@ -11,7 +11,7 @@ Si está cargada `godot-studio-workflow`, el **orquestador** (este chat) no impl
 
 Cuando vuelva el playtester, clasificá: criterio roto → developer, una corrección; la escena de debug ya muestra el resultado → reviewer; cache o CLI → este chat reimporta y relanza; falta la escena → `NEED_SETUP`, no un tech lead nuevo.
 
-Cargar `godot-layered-architecture`, `godot-composition-first` y `godot-code-quality`. Motion: `godot-animation`. Feel jugoso de un evento ya existente: `/add-juicy` + `godot-juicy`. FSM: `/add-state-machine` + `godot-fsm`. Plataformas 2D: `/add-platformer-2d` + `godot-platformer-2d`. Materiales / texturas: `/create-material` + `godot-material-maker`. Mecánica “como en X”: `/research-feature` + `godot-feature-research` antes de planificar. Si hay MP: `godot-mp-kit`. Si no hay MP: no cargues el kit.
+Cargar `godot-layered-architecture`, `godot-composition-first` y `godot-code-quality`. Motion: `godot-animation`. Feel jugoso de un evento ya existente: `/add-juicy` + `godot-juicy`. FSM: `/add-state-machine` + `godot-fsm`. Plataformas 2D: `/add-platformer-2d` + `godot-platformer-2d`. Materiales / texturas: `/create-material` + `godot-material-maker`. Mecánica “como en X”: `/research-feature` + `godot-feature-research` antes de planificar. Si hay MP: `godot-mp-kit`. Si no hay MP: no cargues el kit. Antes de planificar, buscá en la skill `godot-kits` si un kit ya cubre algo de lo pedido, y cargá su skill.
 
 ## 1. Acotar (antes de código)
 
@@ -44,11 +44,12 @@ Autoridad si hay conflicto: PRD.md > FEATURES.md > RULES.md > VISUAL.md > RFC > 
 
 `studio-tech-lead` (o este chat si el corte es 1–3 archivos):
 
-- Árbol con `[+]` / `[~]` / `[-]` + mapa de responsabilidades ([file-tree.md](../skills/godot-studio-workflow/file-tree.md))
+- Árbol con `[+]` / `[~]` / `[-]` + mapa de responsabilidades (`file-tree.md` de la skill `godot-studio-workflow`)
+- Qué kit cubre qué pieza, o que ninguno aplica (skill `godot-kits`)
 - Escena de prueba en `res://debug/`: estado inicial fácil, resultado todavía no ocurrido, acción de InputMap. Queda escrita en el `F<n>` (o en el RFC si hay contrato).
 - Dónde vive cada número (regla 0: un dueño, el tipo o la raíz), con sus filas de `docs/tuning.md`, y qué patrón usa cada comunicación
 - Motion: evaluar Tween vs `AnimationPlayer` (skill `godot-animation`); perillas y curva en el inspector o en la timeline
-- Checklist de [adding-features.md](../skills/godot-layered-architecture/adding-features.md)
+- Checklist de `adding-features.md` de la skill `godot-layered-architecture`
 
 Mostrar el árbol. **Esperar OK** (¿más/menos piezas?).
 

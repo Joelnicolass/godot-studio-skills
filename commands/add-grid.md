@@ -1,5 +1,5 @@
 ---
-description: "Tableros de hexágonos o de cuadrados (addon GridKit): la grilla como datos, el mapa guardado como un GridLayout que se pinta en la vista 3D del editor, una escena por casilla con clic y hover, cursores que marcan casillas o un camino, y paredes alrededor del tablero."
+description: "Agrega un tablero de hexágonos o cuadrados: alcance, caminos, niebla de guerra y pincel de mapas (GridKit)."
 ---
 
 Agregá un **tablero de hexágonos o de cuadrados** en el **proyecto Godot del juego** con el addon GridKit:
@@ -19,7 +19,7 @@ Cargar: `godot-grid-kit`, `godot-composition-first`.
 Si falta `addons/grid_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT grid_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT grid_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **GridKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -54,7 +54,7 @@ Arrancá desde `addons/grid_kit/examples/minimal_3d` (hexágonos, mapa en un `Gr
 
 ## 3. Implementar
 
-Seguí [godot-grid-kit](../skills/godot-grid-kit/SKILL.md) y `addons/grid_kit/README.md`.
+Seguí `godot-grid-kit` y `addons/grid_kit/README.md`.
 
 - El `GridBoard` con su forma o con `layout`; el `GridView3D` con `tiles`, `default_tile` y `value_key`.
 - Las losetas son escenas con un `Node3D` de raíz; `cell_size` es el ancho de lado a lado (hexágonos) o el lado (cuadrados).

@@ -4,7 +4,7 @@ description: "Scaffoldea un actor de MpKit (escena con MpActor + MpInput y su sc
 
 Creá **un** actor multiplayer en el **proyecto Godot del juego** (no en este repo de skills), con la capa de nodos de MpKit: lo mismo que hace una persona con Proyecto › Herramientas › *MpKit: Make selection a network actor* y la plantilla de script **MpKit actor**.
 
-Si no hay `addons/mp_kit` en el juego, pará y pedí instalar el addon. Si el juego todavía no es multijugador (no hay `game.tres`, boot ni `MpWorld`), proponé primero *Setup game* (o copiar `addons/mp_kit/examples/minimal_2d/`).
+Si no hay `addons/mp_kit` en el juego, pará y pedí instalar el addon (cómo, en la skill `godot-kits`, §5). Si el juego todavía no es multijugador (no hay `game.tres`, boot ni `MpWorld`), proponé primero *Setup game* (o copiar `addons/mp_kit/examples/minimal_2d/`).
 
 Cargar: `godot-mp-kit`.
 

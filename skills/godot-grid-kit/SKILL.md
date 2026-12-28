@@ -1,22 +1,13 @@
 ---
 name: godot-grid-kit
 description: >-
-  Tableros de hexágonos o de cuadrados en un juego Godot 4 3D, con el addon
-  GridKit: la grilla como datos puros (CellGrid: HexGrid y SquareGrid, con
-  valores por casilla, vecinos, distancia, rango, caminos con costo y flood), el
-  mapa como un recurso que se guarda (GridLayout), un GridBoard que lo muestra,
-  un GridView3D que dibuja una escena por casilla y reporta clics y hover sin
-  colliders, GridCursor para marcar casillas, GridPathCursor para mostrar un
-  camino con flechas, GridOutline para dibujar paredes o un cerco alrededor del
-  tablero, niebla de guerra por jugador
-  (CellFog y GridFog: oculta, explorada, visible) y un pincel en la vista 3D
-  del editor para pintar el terreno, subir y bajar la altura de cada casilla y
-  agregar o quitar casillas con deshacer. Usar
-  cuando el usuario quiere un tablero, una grilla de hexágonos o de cuadrados,
-  un juego de estrategia por turnos, táctico, de mesa o un puzzle sobre una
-  grilla, pintar un mapa en el editor, caminos o rangos de movimiento sobre una
-  grilla, niebla de guerra o casillas exploradas, o /add-grid. No son las reglas
-  del juego, las unidades, los turnos ni la red.
+  Tablero de hexágonos o cuadrados: alcance, caminos, niebla de guerra; lo dibuja en 3D, datos en
+  2D. Addon GridKit: la grilla como datos puros (HexGrid, SquareGrid: vecinos, distancia, rango,
+  caminos con costo), el mapa como recurso (GridLayout), un GridBoard y un GridView3D que muestran
+  una escena por casilla con clics y hover, cursores, contornos, niebla por jugador (oculta,
+  explorada, visible) y un pincel en la vista 3D para pintar terreno y alturas. Usar para una
+  grilla, un juego táctico, de mesa o de estrategia por turnos, rangos de movimiento o /add-grid. No
+  son las unidades, los turnos ni la red. Salas o rutas sin casillas: GraphKit.
 ---
 
 # Godot — tableros de hexágonos o de cuadrados (GridKit)
@@ -26,7 +17,7 @@ Addon `addons/grid_kit/` en el proyecto del **juego**. Referencia: `addons/grid_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project grid_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project grid_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **GridKit** (la barra del pincel en la vista 3D; los nodos andan sin él). Pedido acotado: `/add-grid`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).
@@ -119,3 +110,4 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 - Sumar la altura a mano (`position.y = height * …`) o mover las losetas desde el juego: poné `height_key` en el `GridBoard` y usá `cell_to_position`.
 - Una niebla propia (un diccionario de casillas vistas por jugador, losetas escondidas a mano): usá `CellFog` en las reglas y `GridFog` en la escena.
 - Llamar a `reveal` cada turno sin limpiar: lo que se dejó de ver sigue visible. `see` deja visibles solo las casillas que se ven ahora.
+- Una grilla para salas, ciudades o senderos que no son casillas: es un grafo, [godot-graph-kit](../godot-graph-kit/SKILL.md).

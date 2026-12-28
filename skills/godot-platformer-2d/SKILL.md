@@ -1,10 +1,10 @@
 ---
 name: godot-platformer-2d
 description: >-
-  Agrega perdón de plataformas 2D en Godot 4 (PlatKit): coyote time, jump
-  buffer, gravedad reducida en el apex, corrección de esquina, memoria de
-  lift. Usar cuando el usuario quiere un player de plataformas, coyote, jump
-  buffer, feel tipo Celeste o /add-platformer-2d. No dash/stamina. No 3D.
+  Saltos de plataformas 2D que se sienten bien: coyote time, jump buffer, esquinas, tipo Celeste.
+  Addon PlatKit: gravedad reducida en el apex, corrección de esquina y memoria de lift. Usar para un
+  player de plataformas, saltos que fallan por poco, coyote, jump buffer o /add-platformer-2d. No es
+  dash ni stamina. No 3D.
 ---
 
 # Godot — plataformas 2D (perdón)
@@ -16,7 +16,7 @@ Addon `addons/plat_kit/` (`PlatMotor` hijo de `CharacterBody2D`). Artículo de r
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project plat_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project plat_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Enable **PlatKit**. Pedido acotado: `/add-platformer-2d`. Estados: [godot-fsm](../godot-fsm/SKILL.md). Juicy de land/jump: `/add-juicy`. Motion de squash: [godot-animation](../godot-animation/SKILL.md).

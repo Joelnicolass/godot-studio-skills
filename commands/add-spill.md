@@ -1,5 +1,5 @@
 ---
-description: "Sangre y otras sustancias (addon SpillKit): cada golpe salpica y mancha el piso, al morir crece un charco; cada sustancia es un tipo con el aspecto húmedo del kit, PBR propio o el shader del juego, en 3D, con una sola propiedad para la red."
+description: "Agrega sangre 3D (o aceite, baba, tinta): salpicaduras, manchas en el piso y charcos al morir (SpillKit)."
 ---
 
 Agregá **lo que derrama un cuerpo** en el **proyecto Godot del juego** con el addon SpillKit:
@@ -17,7 +17,7 @@ Cargar: `godot-spill-kit`, `godot-composition-first`.
 Si falta `addons/spill_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT spill_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT spill_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **SpillKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -54,7 +54,7 @@ Arrancá desde `addons/spill_kit/examples/minimal_3d` (un muñeco que sangra) o 
 
 ## 3. Implementar
 
-Seguí [godot-spill-kit](../skills/godot-spill-kit/SKILL.md) y `addons/spill_kit/README.md`.
+Seguí `godot-spill-kit` y `addons/spill_kit/README.md`.
 
 - Un tipo por sustancia; el componente en el pecho con su tipo; el pool en el nivel con los tipos en `types`.
 - `hit(damage, max_hp, from)` donde se saca vida (`from`: el punto del impacto o el atacante), `heavy = true` para un remate; `die()` al morir.

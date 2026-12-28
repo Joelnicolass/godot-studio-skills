@@ -1,5 +1,18 @@
 # Changelog de PropKit
 
+## 0.4.0
+
+- **Ocho árboles listos para plantar** en `trees/`: dos gigantes con contrafuertes, dos rectos, dos inclinados y dos de varios troncos, cada uno con su enredadera. Se arrastran a la escena o van en las variantes de un `PropScatter3D`.
+  - `PropTree3D` (nodo): muestra la malla de cerca o la liviana según la distancia, una se funde con la otra, y da sombra con una malla aparte mucho más liviana. Trae el collider del tronco y el grupo `prop_obstruction`.
+  - `PropTreeLevels` (Resource): hasta dónde llega cada nivel. Uno solo para todos: `trees/levels.tres`.
+  - **Las copas toman la luz por masas de hojas**: la normal de cada hoja es la de su masa, guardada en el modelo. La luz atraviesa las hojas a contraluz.
+  - Sirven en Forward+ y en Compatibility.
+- **`PropBatch3D` deja afuera a los `PropTree3D`:** cada árbol necesita su propia distancia, y el motor ya junta las mallas iguales.
+- **Ejemplo `trees_3d`:** un bosque con los ocho. Espacio planta otro.
+- **Tests:** `test_trees.gd`.
+
+Nada que actualizar en tu proyecto. El kit pesa 56 MB más: si no usás los árboles, borrá `trees/`, `examples/trees_3d/` y `tests/test_trees.gd`.
+
 ## 0.3.0
 
 - **Datos por instancia en los lotes.** `PropBatch3D.custom_data_of`: `func(prop, part) -> Color`, el INSTANCE_CUSTOM de cada parte dibujada en lote, para un shader que lo lee (cómo se mece un tipo de árbol en el viento, un tinte por tipo). Con él, los lotes llevan datos propios y colores por instancia en blanco (en Compatibility, Godot 4.7 le pasa los datos propios de un MultiMesh a COLOR cuando no tiene colores por instancia). Sin él, nada cambia.

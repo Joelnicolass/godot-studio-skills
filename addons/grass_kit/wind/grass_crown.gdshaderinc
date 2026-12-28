@@ -29,6 +29,12 @@
 // faces out of it, so every leaf of a side gets the same light, front or back.
 // Material uniforms only, none per instance: it runs on Compatibility and WebGL 2, and the
 // MultiMesh custom data stays free (each instance of a model shares its model's crown).
+//
+// A crown baked in the mesh (GrassKit's «Bake crown», GrassCrown.bake) is lit clump by clump: the
+// mesh's normals are the ones of its clumps of leaves, and the red of its vertex colour is the light
+// that gets in there. `crown_baked` says so; then the ball is not used, and in fragment():
+//       colour *= grasskit_crown_shade(light);   // the vertex colour's red, in a varying
+//       NORMAL = grasskit_crown_sides(NORMAL, FRONT_FACING, VERTEX);
 
 #ifndef GRASSKIT_CROWN
 #define GRASSKIT_CROWN
@@ -36,13 +42,17 @@
 #include "res://addons/grass_kit/field/grass_color.gdshaderinc"
 
 group_uniforms crown;
+// The mesh brings its crown baked in its normals («Bake crown» sets it): both sides of a card take
+// the mesh's normal, and crown_center and crown_size are not read. It also suits a model whose
+// author already gave its leaves the normals of the crown.
+uniform bool crown_baked = false;
 // The centre of the crown's box, in the model's space (m). «Fit crown» writes it.
 uniform vec3 crown_center = vec3(0.0);
 // The size of the crown's box (m); the ball fills it. 0 on any axis: no crown, each card lit on its
 // own. «Fit crown» writes it.
 uniform vec3 crown_size = vec3(0.0);
-// 0: each card lit by its own normal; 1: the whole crown lit as one ball, the painted look (a little
-// less lets each card's own light show through).
+// 0: each card lit by its own normal; 1: the whole crown lit as one ball, the painted look, or clump
+// by clump when it is baked (a little less lets each card's own light show through).
 uniform float crown_soften : hint_range(0.0, 1.0, 0.01) = 1.0;
 // The leaves deep inside the crown: darker and cooler (it multiplies their colour).
 uniform vec4 crown_inner : source_color = vec4(0.58, 0.68, 0.76, 1.0);
@@ -58,9 +68,9 @@ const float GRASSKIT_CROWN_LIFT = 0.25;
 const float GRASSKIT_CROWN_SHELL = 0.25;
 const float GRASSKIT_CROWN_RIM = 0.95;
 
-// True when the material has a crown (a size on every axis).
+// True when the material lights its crown as one ball (a size on every axis, and none baked).
 bool grasskit_crown_on() {
-	return min(crown_size.x, min(crown_size.y, crown_size.z)) > 0.0;
+	return !crown_baked && min(crown_size.x, min(crown_size.y, crown_size.z)) > 0.0;
 }
 
 // In vertex(), with VERTEX before the wind moves it: where the leaf is in the crown's ball, scaled
@@ -111,6 +121,32 @@ vec3 grasskit_crown_tint(vec3 spot) {
 	}
 	float rim = smoothstep(GRASSKIT_CROWN_SHELL, GRASSKIT_CROWN_RIM, length(spot));
 	return mix(grasskit_to_linear(crown_inner.rgb), grasskit_to_linear(crown_outer.rgb), rim);
+}
+
+// In fragment(), for a baked crown: the mesh's normal on both sides of the card (Godot turned it on
+// the back), mixed with the card's own face by `crown_soften`. `front_facing` is FRONT_FACING and
+// `vertex` is VERTEX, both as fragment() has them. With none baked, `normal` as it came.
+vec3 grasskit_crown_sides(vec3 normal, bool front_facing, vec3 vertex) {
+	if (!crown_baked) {
+		return normal;
+	}
+	vec3 clump = normalize(front_facing ? normal : -normal);
+	if (crown_soften >= 1.0) {
+		return clump;
+	}
+	vec3 face = normalize(cross(dFdx(vertex), dFdy(vertex)));
+	// The side of the card that faces out of its clump, as in grasskit_crown_normal().
+	vec3 card = face * clamp(dot(face, clump) * 4.0, -1.0, 1.0);
+	return normalize(mix(card, clump, crown_soften));
+}
+
+// In fragment(), for a baked crown: what the crown does to a leaf's colour where `light` (0..1, the
+// red of the vertex colour) gets to it, in linear. White with none baked.
+vec3 grasskit_crown_shade(float light) {
+	if (!crown_baked) {
+		return vec3(1.0);
+	}
+	return mix(grasskit_to_linear(crown_inner.rgb), grasskit_to_linear(crown_outer.rgb), clamp(light, 0.0, 1.0));
 }
 
 #endif

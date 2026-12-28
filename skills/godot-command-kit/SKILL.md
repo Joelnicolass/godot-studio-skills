@@ -1,17 +1,12 @@
 ---
 name: godot-command-kit
 description: >-
-  Jugadas validadas en un juego Godot 4, con el addon CommandKit: cada jugada es
-  una función del juego con nombre (do_place, y opcionalmente can_place con el
-  motivo de rechazo y undo_place para deshacer), un nodo GameCommands que las
-  encuentra y las corre, y un historial que se deshace, se guarda, se manda y se
-  repite sobre un estado nuevo con la misma semilla. Los argumentos se validan
-  contra la firma y solo corren las funciones do_*, así que sirve para recibir
-  jugadas de la red. Usar cuando el usuario quiere deshacer, un historial de
-  jugadas, repetir una partida, validar jugadas con un motivo («no es tu turno»,
-  «casilla ocupada»), un juego por turnos o un puzzle con undo, jugadas por red
-  sin confiar en el cliente o /add-commands. No son las reglas del juego, el
-  azar ni la red.
+  Deshacer jugadas, repetir una partida y rechazar jugadas inválidas con su motivo; 2D o 3D. Addon
+  CommandKit: cada jugada es una función del juego (do_place, y si querés can_place con el motivo y
+  undo_place), y un historial que se deshace, se guarda, se manda y se repite sobre un estado nuevo
+  con la misma semilla. Los argumentos se validan y solo corren las do_*, así que sirve para jugadas
+  que llegan por red. Usar para undo, historial, replay, «no es tu turno», «casilla ocupada», un
+  juego por turnos o un puzzle, o /add-commands. No son las reglas del juego, el azar ni la red.
 ---
 
 # Godot — jugadas validadas con historial (CommandKit)
@@ -21,7 +16,7 @@ Addon `addons/command_kit/` en el proyecto del **juego**. Referencia: `addons/co
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project command_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project command_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **CommandKit** (el tipo `GameCommands` en Create Node; el nodo anda sin él). Pedido acotado: `/add-commands`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

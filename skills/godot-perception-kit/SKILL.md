@@ -1,17 +1,13 @@
 ---
 name: godot-perception-kit
 description: >-
-  Le da sentidos a un actor de Godot 4 con el addon PerceptionKit, en 2D y 3D: un
-  cono de vista que empieza a ver a una distancia y sigue viendo hasta otra más
-  lejana, conciencia de lo cercano en todas las direcciones, muros que tapan,
-  ruidos oídos por distancia, cualquier sentido propio del juego (luz, alarmas,
-  golpes), una memoria que olvida con la última posición conocida, bandos como
-  capas de física, y manijas para arrastrar la vista en el editor. Usar cuando el
-  usuario quiere enemigos o guardias que ven u oyen al jugador, sigilo, conos de
-  visión, línea de visión, oír ruidos, conciencia o alerta de la IA, investigar
-  la última posición conocida, oscuridad o luz que cambian la detección, o
-  /add-perception. No es lo que hace el actor con eso (su máquina de estados,
-  perseguir, combate) ni la red.
+  Enemigos y guardias que ven, oyen y recuerdan dónde te vieron: sigilo, cono de visión; 2D y 3D.
+  Addon PerceptionKit: un cono que empieza a ver a una distancia y pierde de vista más lejos, muros
+  que tapan, ruidos por distancia, sentidos propios del juego (luz, alarmas), una memoria con la
+  última posición conocida, bandos como capas de física y manijas en el editor. Usar para línea de
+  visión, alerta de la IA, investigar un ruido, oscuridad que esconde o /add-perception. No es lo
+  que hace el actor con eso (perseguir, atacar: FsmKit o el juego) ni la red. Rivales que juegan
+  como jugadores: BotKit.
 ---
 
 # Godot — percepción (PerceptionKit)
@@ -21,7 +17,7 @@ Addon `addons/perception_kit/` en el proyecto del **juego**. Referencia: `addons
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project perception_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project perception_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **PerceptionKit** (las manijas del editor; los nodos andan sin él). Pedido acotado: `/add-perception`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); los estados del actor: [godot-fsm](../godot-fsm/SKILL.md).

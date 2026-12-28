@@ -1,26 +1,13 @@
 ---
 name: godot-hair-kit
 description: >-
-  Pelo y pelaje para personajes 3D en un juego Godot 4 con el addon HairKit:
-  cards de pelo (tiras pintadas con muchos pelos, como dibujan el pelo los
-  juegos) puestas sobre cualquier personaje por el script de Blender del kit
-  con los huesos que las balancean, o hechas en Godot (HairCardMesh);
-  texturas de pelos pintadas a partir de unos pocos números (lacio,
-  ondulado, con rulos, crespo, en mechones, una trenza, cejas, pestañas,
-  barba de días) y horneadas en el editor (HairStrands); shaders de cards
-  que no necesitan ordenar, en todos los renderers y en la web (Kajiya-Kay,
-  pelo físico con el color de la melanina y la luz de los lóbulos de
-  Marschner, pelo toon con anillo de ángel y contorno, versiones de borde
-  suave para cejas y pestañas); capas de pelaje sobre cualquier malla con
-  UVs, con esqueleto o sin él (HairShells3D); mechones que se balancean con
-  spring bones, se mantienen fuera de la cabeza y de los hombros y vuelan
-  con un viento con ráfagas (HairLocks3D). Usar cuando el usuario quiere pelo, un
-  peinado, cards de pelo, una cola de caballo, una trenza, un afro,
-  flequillo, cejas, pestañas, barba de días, pelaje, un animal peludo,
-  terciopelo, pelo que se mueve o vuela con el viento, pelo de anime o
-  toon, pelo teñido o canoso, o /add-hair. No es el modelo de la cabeza o
-  del cuerpo, la ropa, la animación, ni lo que significa el pelo para el
-  juego.
+  Pelo y pelaje 3D: peinados, cola de caballo, trenza, barba, cejas, animales peludos, pelo al
+  viento. Addon HairKit: cards de pelo puestas sobre un personaje por un script de Blender, o hechas
+  en Godot; texturas de pelos a partir de unos números (lacio, con rulos, crespo); shaders de pelo
+  físico y toon que no necesitan ordenar; capas de pelaje sobre cualquier malla (HairShells3D) y
+  mechones con huesos que se balancean y no atraviesan la cabeza (HairLocks3D). Anda en la web. Usar
+  para pelo, flequillo, afro, pestañas, terciopelo, pelo de anime o /add-hair. No es el modelo del
+  cuerpo ni la ropa. Orejas o un sombrero que tiemblan: JiggleKit.
 ---
 
 # Godot — pelo y pelaje (HairKit)
@@ -30,7 +17,7 @@ Addon `addons/hair_kit/` en el proyecto del **juego**. Referencia: `addons/hair_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project hair_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project hair_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **HairKit** (al seleccionar un HairLocks3D vuelve a encontrar sus mechones, al seleccionar un HairShells3D vuelve a hacer sus copias; las clases y sus botones andan sin él). El script de Blender es `addons/hair_kit/blender/hair_cards.py` (Blender 4.2 o más nuevo). Pedido acotado: `/add-hair`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); modelos con Blender: preguntá antes de usar un MCP de Blender, como dice esa skill.

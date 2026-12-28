@@ -48,6 +48,7 @@ Generá el RULES.md así:
    - **No** inventes reglas propias que el estándar ya cubre o contradice: topes de líneas por script, un lint con grep, citas a fuentes en `##`, carpetas `scenes/` / `scripts/` / `resources/` / `assets/`, READMEs largos por carpeta. Una regla propia solo para lo que el estándar no cubre, y dice por qué existe.
    - En un juego Godot, RULES.md **abre** con la sección «Dónde está cada cosa»:
      - el tamaño elegido (por entidad, o sistemas + contenido; Clean solo si el repo ya lo declara) y el árbol de carpetas **real** del proyecto, con una línea por carpeta (skill `godot-layered-architecture`);
+     - los kits que usa el juego: carpeta en `addons/`, versión, para qué se usa y su skill; y la regla «antes de escribir un sistema, buscarlo en la skill `godot-kits`»;
      - la tabla de sufijos de archivo (`_type.tres`, `_material.tres`, …; `godot-code-quality` §1);
      - el enlace a `docs/tuning.md` (qué abrir para cambiar cada cosa) y a `docs/architecture.md`;
      - dónde van los textos del jugador (`locale/`) y las escenas de prueba (`debug/`, fuera del export).

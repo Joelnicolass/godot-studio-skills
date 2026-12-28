@@ -1,21 +1,12 @@
 ---
 name: godot-dice-kit
 description: >-
-  Dados en un juego Godot 4 con el addon DiceKit: dados con cualquier cara
-  (números, íconos, uno o varios símbolos como hit, blank o crit), tirados con
-  el RandomNumberGenerator del juego, con la suma y cuántas veces salió cada
-  símbolo; los más altos y los más bajos (ventaja, desventaja, sacar el más
-  bajo), volver a tirar algunos dados, dados listos (d4 a d20), dados
-  mezclados desde el inspector (2d6 + 1d8), la misma semilla para las mismas
-  tiradas, tiradas que se guardan o se mandan por red como índices, un botón
-  Roll en el inspector para probar los dados y una bandeja 3D (cubos o tu
-  malla, en filas) donde los dados giran y caen con la cara que salió. Un
-  DieData y un DiceRoll de datos puros para las reglas, un nodo DiceRoller
-  para el editor y un DiceTray3D opcional. Usar cuando el usuario quiere
-  dados, tirar dados, un 2d6, dados de ataque con símbolos, aciertos y
-  críticos, ventaja, volver a tirar, tiradas que se repiten con una semilla o
-  /add-dice. No son las reglas del juego (qué hace un acierto), la física de
-  los dados ni la red.
+  Dados: tirar 2d6 o dados con símbolos, sumar, contar aciertos, ventaja, volver a tirar; bandeja
+  3D. Addon DiceKit: caras con números, íconos o símbolos (hit, blank, crit), d4 a d20 listos, dados
+  mezclados, tiradas con el rng del juego que se repiten con la semilla y se guardan o se mandan por
+  red. DieData y DiceRoll de datos puros, un nodo DiceRoller con botón Roll en el inspector y un
+  DiceTray3D donde caen con la cara que salió. Usar para dados, críticos, ventaja, o /add-dice. No
+  son las reglas del juego (qué hace un acierto), la física de los dados ni la red.
 ---
 
 # Godot — dados (DiceKit)
@@ -25,7 +16,7 @@ Addon `addons/dice_kit/` en el proyecto del **juego**. Referencia: `addons/dice_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project dice_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project dice_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **DiceKit** (tipos `DiceRoller` y `DiceTray3D` en Create Node; `DieData` y `DieFace` en New Resource). Pedido acotado: `/add-dice`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

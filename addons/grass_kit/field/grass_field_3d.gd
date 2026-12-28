@@ -467,6 +467,7 @@ func _apply_ground() -> void:
 	var fade := Vector2(cos(deg_to_rad(ground.slope_fade.x)), cos(deg_to_rad(ground.slope_fade.y)))
 	_set_all(&"slope_fade_cos", fade)
 	_set_all(&"density_map", ground.density_texture)
+	_set_all(&"sparse_cut", ground.sparse_cut)
 	_set_all(&"size_map", ground.size_texture)
 	_set_all(&"has_size_map", ground.size_texture != null)
 	_set_all(&"ground_colors", ground.color_texture)

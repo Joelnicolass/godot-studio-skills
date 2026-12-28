@@ -21,6 +21,8 @@ Acompañante de [godot-layered-architecture](../godot-layered-architecture/SKILL
 
 Prioridad: simple y predecible, composición, nodos y editor, reuso. Dónde vive cada número, carpetas, patrones y review: [godot-code-quality](../godot-code-quality/SKILL.md). Tests: [godot-testing](../godot-testing/SKILL.md).
 
+
+**¿Lo hace un kit?** Antes de armar un sistema con nodos propios, mirá la skill [godot-kits](../godot-kits/SKILL.md): qué kit cubre cada necesidad (tableros, grafos de salas y rutas, turnos, suelo con huellas, pasto, cielo, bots…).
 ## 1. Composición gana a herencia
 
 El actor es un **contenedor delgado**: física + orquestación. El comportamiento vive en hijos.

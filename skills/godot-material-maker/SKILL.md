@@ -17,7 +17,7 @@ Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Ot
 
 ## Cuándo ofrecerlo
 
-El slice necesita una superficie que ya no puede ser placeholder (piso, pared, roca, metal, madera, tela, terreno 3D; fondo o tile 2D) y el usuario no trajo textura. Decí que se puede crear con Material Maker. **No** lo instales ni generes nada sin OK.
+El slice necesita una superficie que ya no puede ser placeholder (piso, pared, roca, metal, madera, tela, terreno 3D; fondo o tile 2D) y el usuario no trajo textura. Decí que se puede crear con Material Maker. **No** lo instales ni generes nada sin OK. Si es barro, nieve o arena donde tienen que quedar huellas y el juego usa Forward+, primero [godot-ground-kit](../godot-ground-kit/SKILL.md): el material va en una de sus capas.
 
 ## Antes (obligatorio)
 

@@ -1,5 +1,5 @@
 ---
-description: "Dados (addon DiceKit): dados con números, íconos y símbolos tirados con el rng del juego, suma y conteo por símbolo, los más altos y los más bajos, volver a tirar, dados mezclados desde el inspector, la misma semilla para las mismas tiradas, botón Roll en el inspector y una bandeja 3D opcional."
+description: "Agrega dados: números o símbolos, sumas, aciertos, ventaja, volver a tirar y una bandeja 3D (DiceKit)."
 ---
 
 Agregá **dados** en el **proyecto Godot del juego** con el addon DiceKit:
@@ -17,7 +17,7 @@ Cargar: `godot-dice-kit`, `godot-composition-first`.
 Si falta `addons/dice_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT dice_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT dice_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **DiceKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -49,7 +49,7 @@ Arrancá desde `addons/dice_kit/examples/minimal/minimal.tscn` (un dado propio, 
 
 ## 3. Implementar
 
-Seguí [godot-dice-kit](../skills/godot-dice-kit/SKILL.md) y `addons/dice_kit/README.md`.
+Seguí `godot-dice-kit` y `addons/dice_kit/README.md`.
 
 - Un `.tres` por dado propio; las caras repetidas van dos veces en `faces`.
 - `die`, `count`, `extra_dice` y `rng_seed` en el inspector del `DiceRoller`; con un rng de la partida, `roller.rng = match_rng`.

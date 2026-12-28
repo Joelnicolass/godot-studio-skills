@@ -1,5 +1,5 @@
 ---
-description: "Pelo y pelaje (addon HairKit): cards de pelo puestas sobre un personaje por un script de Blender, texturas de pelos a partir de unos pocos números, shaders de pelo de cards, físico y toon sin ordenar, capas de pelaje sobre cualquier malla con UVs, y mechones que se balancean con spring bones y viento."
+description: "Agrega pelo o pelaje 3D a un personaje: peinado, cola de caballo, barba, pelo al viento (HairKit)."
 ---
 
 Agregá **pelo o pelaje** al **proyecto Godot del juego** con el addon HairKit:
@@ -17,7 +17,7 @@ Cargar: `godot-hair-kit`, `godot-composition-first`.
 Si falta `addons/hair_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT hair_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT hair_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **HairKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -52,7 +52,7 @@ Arrancá desde `addons/hair_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-hair-kit](../skills/godot-hair-kit/SKILL.md) y `addons/hair_kit/README.md`.
+Seguí `godot-hair-kit` y `addons/hair_kit/README.md`.
 
 - Cards: corré `blender/hair_cards.py` sobre el personaje (`--head`, `--armature`, `--style`, `--seed`, `--out`), o revisá las cards de otro programa contra el contrato de cards del README.
 - Un preset en el **Material Override** de cada malla de pelo; los looks ajustados guardados como `.tres` del juego.

@@ -18,7 +18,7 @@ Si falta, preguntá en un solo lote (`AskUserQuestion` en Claude Code / `AskQues
 
 ## 2. Investigar
 
-Buscá en la web: la wiki y las guías del juego, devlogs y charlas de sus desarrolladores, código fuente (juegos open source, mods, repos de la comunidad), páginas de frame data y de speedrun, video de gameplay, artículos que analizan la mecánica. Si el usuario tiene el juego y se puede abrir, ofrecé decompilarlo (preguntá antes de instalar una herramienta). Tabla de fuentes en [godot-feature-research](../skills/godot-feature-research/SKILL.md). Cada conclusión con su fuente (un link, un minuto del video, un frame contado, un archivo del juego). Lo que ninguna fuente muestra queda **desconocido**, no supuesto.
+Buscá en la web: la wiki y las guías del juego, devlogs y charlas de sus desarrolladores, código fuente (juegos open source, mods, repos de la comunidad), páginas de frame data y de speedrun, video de gameplay, artículos que analizan la mecánica. Si el usuario tiene el juego y se puede abrir, ofrecé decompilarlo (preguntá antes de instalar una herramienta). Tabla de fuentes en `godot-feature-research`. Cada conclusión con su fuente (un link, un minuto del video, un frame contado, un archivo del juego). Lo que ninguna fuente muestra queda **desconocido**, no supuesto.
 
 ## 3. Deducir
 

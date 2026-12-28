@@ -1,5 +1,5 @@
 ---
-description: "Bots (addon BotKit): un nodo en tu personaje que juega como una persona, apretando sus teclas; ve, apunta con límites humanos, elige arma, recorre el navmesh, con conductas propias y presets de dificultad, en 3D. O un bot por turnos, de cartas o de estrategia que elige por puntaje (BotBrain)."
+description: "Agrega bots o una IA rival: un shooter 3D jugado como una persona, o un bot por turnos que puntúa (BotKit)."
 ---
 
 Agregá **bots que juegan a un personaje como una persona** en el **proyecto Godot del juego** con el addon BotKit:
@@ -20,7 +20,7 @@ Cargar: `godot-bot-kit`, `godot-composition-first`.
 Si falta `addons/bot_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT bot_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT bot_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **BotKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -71,7 +71,7 @@ Arrancá desde `addons/bot_kit/examples/minimal_3d` (un robot que te caza), `are
 
 ## 3. Implementar
 
-Seguí [godot-bot-kit](../skills/godot-bot-kit/SKILL.md) y `addons/bot_kit/README.md`.
+Seguí `godot-bot-kit` y `addons/bot_kit/README.md`.
 
 - El bot hijo del personaje, `head` en lo que mira arriba y abajo, las acciones del juego en «Controls».
 - El personaje lee `bot.input` (o una variable `input` que vale `Input` para una persona). Con `turn_body` apagado, aplica `input.get_value(&"yaw")` y `&"pitch"`.

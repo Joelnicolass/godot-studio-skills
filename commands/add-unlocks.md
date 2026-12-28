@@ -1,5 +1,5 @@
 ---
-description: "Árboles de tecnologías, talentos o habilidades (addon UnlockKit): entradas anidadas en el editor, enlaces cruzados con requires y «uno de» con requires_any, comprar con buy(id, pay), por qué no con why_not, deshacer con lock, un grafo por jugador con new_graph, una vista que dibuja el árbol y guardar con unlocked_ids."
+description: "Agrega un árbol de tecnologías, talentos, perks o mejoras permanentes (UnlockKit)."
 ---
 
 Agregá un **árbol de desbloqueos** (tecnologías, talentos, habilidades, progresión de metajuego) en el **proyecto Godot del juego** con el addon UnlockKit:
@@ -17,7 +17,7 @@ Cargar: `godot-unlock-kit`, `godot-composition-first`.
 Si falta `addons/unlock_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT unlock_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT unlock_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **UnlockKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -51,7 +51,7 @@ Arrancá desde `addons/unlock_kit/examples/minimal/minimal.tscn` (tres ramas, un
 
 ## 3. Implementar
 
-Seguí [godot-unlock-kit](../skills/godot-unlock-kit/SKILL.md) y `addons/unlock_kit/README.md`.
+Seguí `godot-unlock-kit` y `addons/unlock_kit/README.md`.
 
 - Una `UnlockEntry` por entrada, anidada bajo la que necesita; un `Node` común por rama; `requires` solo para los enlaces cruzados; `requires_any` para «una de varias».
 - `cost`, `title`, `description` e `icon` en el inspector de cada entrada; `id` escrito a mano si se guardan partidas.

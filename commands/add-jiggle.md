@@ -1,5 +1,5 @@
 ---
-description: "Mallas blandas que tiemblan (addon JiggleKit): un Jiggle3D dobla en su shader un sombrero, orejas, una cola, una panza o una gelatina mientras se mueve, con resortes, un lado sostenido y esferas para dejarlo fuera del cuerpo; push() para los golpes."
+description: "Agrega temblor a partes blandas 3D: orejas, sombrero, panza, antena, gelatina, slime (JiggleKit)."
 ---
 
 Agregá **partes blandas que tiemblan** al **proyecto Godot del juego** con el addon JiggleKit:
@@ -16,7 +16,7 @@ Cargar: `godot-jiggle-kit`, `godot-composition-first`.
 Si falta `addons/jiggle_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT jiggle_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT jiggle_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **JiggleKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -49,7 +49,7 @@ Arrancá desde `addons/jiggle_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-jiggle-kit](../skills/godot-jiggle-kit/SKILL.md) y `addons/jiggle_kit/README.md`.
+Seguí `godot-jiggle-kit` y `addons/jiggle_kit/README.md`.
 
 - Un `Jiggle3D` por parte blanda, con sus mallas debajo; `held_side` según el alcance; un preset en `profile`, ajustado con **Wobble** y guardado como `.tres` del juego si se comparte.
 - El material de las mallas: el shader del juego con el include y `jiggle_bend()`, o `jiggle_standard.gdshader`. Subdividí una malla que tiene pocos vértices.

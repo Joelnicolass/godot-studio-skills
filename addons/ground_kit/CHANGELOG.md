@@ -1,0 +1,23 @@
+# Cambios de GroundKit
+
+## 0.3.0
+
+- **Arreglado: las huellas salían dadas vuelta**, con los dedos hacia atrás. Ahora el frente de cada marca va hacia donde se camina. Si habías girado una imagen tuya para compensarlo, volvela a poner con el frente hacia arriba.
+- `SoftGround3D.marks`: las marcas del suelo, con `count()`, `clear()` y `near(at)`. Reemplaza a `clear_marks()` y `mark_count()`.
+- `GroundSteps3D.ground`: qué suelo pisa, para las escenas con más de uno.
+- Aviso en el editor cuando el proyecto usa Compatibility, que no puede dibujar este suelo.
+- Un icono para cada clase.
+- **Tests:** 19.
+
+Qué actualizar: `ground.clear_marks()` pasa a `ground.marks.clear()` y `ground.mark_count()` a `ground.marks.count()`.
+
+## 0.2.0
+
+- `set_shade(image)`: oscurece el suelo al pie de lo que tiene encima (pasto, árboles, paredes). Es la sombra de contacto, y no cuesta sombras reales.
+- `shade_feet(places, radii)`: suma a esa sombra el pie de cada árbol, poste o roca.
+- La humedad va por manchones: una capa mojada ya no brilla pareja, y se lee también cuando le llega poca luz.
+- Arreglado: con suavizado temporal (TAA, FSR 2, MetalFX) el suelo titilaba al caminar, porque el salto de la malla se tomaba como movimiento.
+
+## 0.1.0
+
+- Primera versión: `SoftGround3D` (el suelo), `GroundLayer` (barro, arena y nieve de muestra), `GroundMark` (borcego, pie descalzo y redonda), `GroundSteps3D` (las huellas de quien camina), marcas que aparecen de a poco, charcos, un ejemplo con tres superficies y tests.

@@ -52,6 +52,13 @@ const MAX_MAP_SIZE := 2048
 	set(value):
 		density_texture = value
 		emit_changed()
+## Grass that would grow thinner than this part of the density map is thinned out faster, down to none
+## at a quarter of it: a few blades alone on bare ground look like sticks. 0 = as the map says; 0.4
+## suits a map that fades slowly from grass to a path.
+@export_range(0.0, 1.0, 0.01) var sparse_cut := 0.0:
+	set(value):
+		sparse_cut = value
+		emit_changed()
 ## How tall the blades grow (red): 0.5 = as the look says, black = flat, white = twice (short grass
 ## on paths). Null = as the look says everywhere. The «Height» brush paints it.
 @export var size_texture: Texture2D:
@@ -450,6 +457,81 @@ func import_map(map: StringName, image: Image) -> void:
 	set_map_texture(map, GrassMap.from(copy))
 
 
+## Colours the roots from a ground made of layers (a splat map): red, green, blue and alpha of
+## `weights`, stretched over `area`, say how much of each of `colors` there is. It makes the colour
+## map, with a texel every `texel` metres. `mean_color()` gives the colour of a layer's texture.
+func set_layer_colors(weights: Image, colors: PackedColorArray, texel := 1.0) -> void:
+	var amounts := weights.duplicate() as Image
+	if amounts.is_compressed():
+		amounts.decompress()
+	amounts.clear_mipmaps()
+	amounts.convert(Image.FORMAT_RGBA8)
+	var size := Vector2i((area.size / maxf(texel, 0.01)).ceil()).clampi(1, MAX_MAP_SIZE)
+	amounts.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
+	var count := mini(colors.size(), 4)
+	var linear: Array[Color] = []
+	for i in count:
+		linear.append(colors[i].srgb_to_linear())
+	for y in size.y:
+		for x in size.x:
+			var amount := amounts.get_pixel(x, y)
+			var mixed := Color(0.0, 0.0, 0.0, 0.0)
+			var total := 0.0
+			for i in count:
+				mixed += linear[i] * amount[i]
+				total += amount[i]
+			mixed /= maxf(total, 0.001)
+			mixed.a = minf(total, 1.0)
+			amounts.set_pixel(x, y, mixed.linear_to_srgb())
+	import_map(COLOR, amounts)
+
+
+## The mean colour of `texture`: what a ground made of it looks like from afar.
+static func mean_color(texture: Texture2D) -> Color:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.resize(1, 1, Image.INTERPOLATE_TRILINEAR)
+	return image.get_pixel(0, 0)
+
+
+## How much light the grass hides from the ground under it (red, 0 to 1), stretched over `area`: its
+## contact shade, for any ground shader or terrain that takes an image. It follows the density map,
+## and short grass hides less. A ground shader that includes grass_ground.gdshaderinc has it already
+## (the look's `under_shade`).
+func shade_image() -> Image:
+	var shade := export_map(DENSITY)
+	if shade == null:
+		shade = Image.create_empty(1, 1, false, Image.FORMAT_R8)
+		shade.fill(Color.WHITE)
+	shade.clear_mipmaps()
+	shade.convert(Image.FORMAT_R8)
+	var bytes := shade.get_data()
+	var heights := PackedByteArray()
+	var tall := export_map(SIZE)
+	if tall != null:
+		tall.clear_mipmaps()
+		tall.convert(Image.FORMAT_R8)
+		tall.resize(shade.get_width(), shade.get_height(), Image.INTERPOLATE_BILINEAR)
+		heights = tall.get_data()
+	var kept := PackedByteArray()
+	for value in 256:
+		kept.append(int(density_kept(value / 255.0) * 255.0))
+	for i in bytes.size():
+		var hidden := kept[bytes[i]]
+		if hidden > 0 and tall != null:
+			hidden = mini(hidden * heights[i] / 127, hidden)
+		bytes[i] = hidden
+	return Image.create_from_data(shade.get_width(), shade.get_height(), false, Image.FORMAT_R8, bytes)
+
+
+## What `sparse_cut` leaves of a `density` of the map: the same the blades' shader keeps.
+func density_kept(density: float) -> float:
+	if sparse_cut <= 0.0:
+		return density
+	return density * smoothstep(sparse_cut * 0.25, sparse_cut, density)
+
+
 ## A copy of `map` as an image (null when it is not painted): to save as a PNG and edit elsewhere.
 func export_map(map: StringName) -> Image:
 	var image := _image_of(map, false)
@@ -577,7 +659,13 @@ func map_empty_in(map: StringName, rect: Rect2) -> bool:
 	if not span.has_area():
 		return true
 	var texels := image.get_region(span).get_data()
-	return texels.count(0) == texels.size()
+	if map != DENSITY or sparse_cut <= 0.0:
+		return texels.count(0) == texels.size()
+	var least := sparse_cut * 0.25 * 255.0
+	for texel_value in texels:
+		if texel_value > least:
+			return false
+	return true
 
 
 ## The kinds' map names painted here.

@@ -30,7 +30,7 @@ Sin OK: placeholder y seguí. No instales nada.
 
 ## 3. Implementar
 
-Seguí [godot-material-maker](../skills/godot-material-maker/SKILL.md). Export por CLI o desde la app, asigná el `.tres`, ajustá tiling en el material.
+Seguí `godot-material-maker`. Export por CLI o desde la app, asigná el `.tres`, ajustá tiling en el material.
 
 ## 4. Listo cuando
 

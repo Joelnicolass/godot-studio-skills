@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://addons/prop_kit/draw/prop_tree_3d.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/models/leaning_b.glb" id="2"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/models/leaning_b_vines.glb" id="3"]
+[ext_resource type="Resource" path="res://addons/prop_kit/trees/levels.tres" id="4"]
+
+[sub_resource type="CylinderShape3D" id="Trunk"]
+height = 3.0
+radius = 0.23
+
+[node name="LeaningB" type="StaticBody3D" groups=["prop_obstruction"]]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1")
+model = ExtResource("2")
+vines = ExtResource("3")
+levels = ExtResource("4")
+
+[node name="Trunk" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.8774, -0.4622, 0.1286, 0.4798, 0.8453, -0.2352, 0.0, 0.268, 0.9634, -0.6792, 1.2679, 0.4114)
+shape = SubResource("Trunk")

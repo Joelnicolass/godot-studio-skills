@@ -1,18 +1,12 @@
 ---
 name: godot-stat-kit
 description: >-
-  Estadísticas con bonus en un juego Godot 4 con el addon StatKit: una base
-  por estadística (ataque, defensa, comida, movimientos), un mínimo y un
-  máximo, y modificadores que suman, suman un porcentaje, multiplican o fijan
-  el valor, en un orden fijo (ADD, PERCENT, MUL, y el último SET gana), cada
-  uno con su fuente para sacar de una vez todo lo que dio un ítem, un buff o
-  una tecnología. Un `StatSheet` de datos puros para las reglas, recursos
-  `StatModifier` y un nodo `StatBlock` que muestra los valores finales en el
-  inspector sin correr el juego; guardar con `to_dict`. Usar cuando el
-  usuario quiere estadísticas, atributos, bonus de equipo, buffs y debuffs,
-  porcentajes o multiplicadores, un terreno que fija un valor, topes de una
-  estadística, bonus de tecnologías o /add-stats. No son ítems, inventario,
-  la duración de un buff, UI ni la red.
+  Estadísticas con bonus: ataque, defensa, equipo, buffs y debuffs, porcentajes y topes; 2D o 3D.
+  Addon StatKit: una base con mínimo y máximo, y modificadores que suman, suman un porcentaje,
+  multiplican o fijan el valor, en un orden fijo y con su fuente, para sacar de una vez lo que dio
+  un ítem. StatSheet de datos puros para las reglas y StatBlock que muestra los valores finales en
+  el inspector. Usar para atributos de RPG, bonus de equipo o de tecnologías, un terreno que fija un
+  valor o /add-stats. No son ítems, inventario, la duración de un buff, UI ni la red.
 ---
 
 # Godot — estadísticas con bonus (StatKit)
@@ -22,7 +16,7 @@ Addon `addons/stat_kit/` en el proyecto del **juego**. Referencia: `addons/stat_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project stat_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project stat_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **StatKit** (tipo `StatBlock` en Create Node; `StatModifier` en New Resource). Pedido acotado: `/add-stats`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

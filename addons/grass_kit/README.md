@@ -8,6 +8,7 @@ Pasto para mundos 3D, dibujado en la GPU alrededor de la cámara:
 - **El viento:** un viento compartido las mueve, y el suelo, los árboles o las partículas del juego pueden leer el mismo viento.
 - **Manchas:** pintura, sangre, aceite, nieve o barro que caen durante el juego y tiñen las hojas y el suelo en el mismo lugar.
 - **Copas de un solo volumen:** un árbol cuya copa son tarjetas de hojas se ilumina como una sola bola, con un lado de luz y uno de sombra, en vez de tarjeta por tarjeta.
+- **Copas por masas:** o cada masa de hojas con su luz y su sombra, horneadas en la malla con un botón, y hojas que brillan a contraluz.
 - **Las hojas:** la hoja propia del kit, o cualquier malla con texturas PBR, mezcladas por peso.
 
 No tiene red, reglas de juego ni autoload, y GrassKit no depende de ningún otro kit.
@@ -30,6 +31,8 @@ Habilitá el plugin **GrassKit**. Trae las herramientas de la vista 3D, y agrega
 
 `examples/stains_3d/stains_3d.tscn` mancha el pasto: clic mancha, arrastrar salpica para ese lado, Shift + clic deja un charco que crece, 1 a 5 cambian la sustancia y Espacio limpia.
 
+`examples/crown_3d/crown_3d.tscn` pone el mismo árbol cuatro veces: tarjeta por tarjeta, una bola, por masas, y por masas con la luz que atraviesa las hojas. Espacio pasa el sol de adelante a atrás.
+
 Teclas de `grass_3d`:
 - **1 2 3:** calidad.
 - **L:** el look siguiente (verano, otoño, flores).
@@ -50,7 +53,7 @@ Teclas de `grass_3d`:
 3. **Pintá.** Elegí un pincel y pintá sobre el suelo; Ctrl (Cmd en Mac) borra. El pasto sigue al pincel, así ves lo que pintás donde sea.
 4. **Guardá la escena.** Los mapas pintados quedan dentro del archivo del suelo, `<escena>_grass_ground.res`.
 
-Para cambiar el look, elegí otro `.tres` de `addons/grass_kit/looks/` (meadow, autumn, lush, steppe), o duplicá uno y editalo. Para cambiar el costo, apretá **Low**, **Medium** o **High** en el inspector de la calidad y leé la línea de costo debajo de los botones.
+Para cambiar el look, elegí otro `.tres` de `addons/grass_kit/looks/` (meadow, autumn, lush, silvergrass, steppe), o duplicá uno y editalo. Para cambiar el costo, apretá **Low**, **Medium** o **High** en el inspector de la calidad y leé la línea de costo debajo de los botones.
 
 ## Ejemplo mínimo
 
@@ -188,10 +191,16 @@ Dónde crece el pasto y qué tan alto está el suelo, sobre `area`.
 - **Pendientes.** `slope_fade` (grados): desde el primero, las hojas ralean y se acortan; pasado el segundo, ninguna. Las hojas crecen por la normal del suelo en su base (`look.align_to_normal`) y se enderezan hacia la punta. Su ancho queda sobre la pendiente, así ninguna base se hunde en una ladera.
 - **Mapas pintados**, estirados sobre `area` (los pintan los pinceles; desde código `paint()`, `fill_map()`, `clear_map()`, `import_map()`, `export_map()`):
   - `density_texture` (rojo): blanco = pasto, negro = nada.
+    - `sparse_cut` corta el pasto donde el mapa lo deja más ralo que ese valor, hasta nada en un cuarto de él. Sin eso, un borde que se desvanece de a poco deja hojas solas sobre la tierra, que parecen palitos.
   - `size_texture` (rojo): 0,5 = como dice el look, negro = plano, blanco = el doble de alto.
   - `color_texture`: el color del suelo, que va a la base de las hojas. Su alfa es cuánto cubre el `ground_color` del look. Tiene que ser el suelo **tal como se ve con el color de GrassKit bajo el pasto** (más abajo), así las raíces coinciden con lo que se ve entre ellas:
     - **GrassKit ▸ Bake ground colour**, o `await field.bake_ground_color()`, lo renderiza desde arriba. Ve las capas de render de `color_layers` (dejá los props, las unidades y los árboles fuera de ellas), sin luz ni niebla, y con las hojas del propio campo ocultas.
     - Un juego que renderiza su propia vista pone `field.ground_bake_view = true` alrededor de ese render. Antes de que dibuje cualquier campo, llama a `GrassGlobals.write_bake_view(look, ground)`. En los dos casos el shader de suelo del juego muestra el color bajo el pasto, y el juego nunca escribe él mismo los globales de GrassKit.
+    - Un suelo por capas (un splat map) lo hace sin renderizar nada: `ground.set_layer_colors(weights, colors)`, con el color de cada capa. `GrassGround.mean_color(texture)` lo saca de su textura:
+
+      ```gdscript
+      ground.set_layer_colors(splat_map, [GrassGround.mean_color(mud), GrassGround.mean_color(leaves)])
+      ```
     - Cualquier otra textura también sirve, como el mapa de albedo del juego.
   - `kind_maps`: dónde crece cada tipo con un `map_name` (rojo).
 - **Mover el área.** `resize_area(rect)` mueve sus bordes dejando las alturas y los mapas donde están en el mundo. Es lo que usan Fit area y las asas.
@@ -199,7 +208,17 @@ Dónde crece el pasto y qué tan alto está el suelo, sobre `area`.
 
 ## El look (`GrassLook`)
 
-Un `.tres` para duplicar y editar en el inspector; un juego tiene varios (una pradera, un desierto, nieve, flores) y los cambia en el juego. `looks/` trae cuatro para empezar: meadow, autumn, lush y steppe.
+Un `.tres` para duplicar y editar en el inspector; un juego tiene varios (una pradera, un desierto, nieve, flores) y los cambia en el juego. `looks/` trae cinco para empezar: meadow, autumn, lush, steppe y silvergrass.
+
+**silvergrass** es pasto alto, fino y ondeante, con espigas. Las hojas miden 1 cm de ancho, así que pide otra calidad y otro viento que los demás looks:
+
+| Recurso | Valores para empezar |
+|---|---|
+| `GrassQuality` | `density` 420, `near_radius` 4, `far_density` 0,2, `cell_size` 4, `min_blade_pixels` 1,2, y el `radius` más corto que sirva (12 m en un bosque) |
+| `GrassWind` | `strength` 0,5, `speed` 2,5, `scale` 14 |
+| `GrassGround` | `sparse_cut` 0,4 si el pasto termina de a poco contra un camino |
+
+Con 700 hojas de 0,8 cm por m² se ve igual que con 420 de 1,1 cm, y cuesta casi el doble.
 
 - **Forma:** `height_range` (de 0,25 a 0,8 m por defecto, justo para un RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Las hojas de una mata son más altas cerca de su centro, se inclinan hacia afuera y comparten su tono. Cuatro más bajo **Advanced**, todos en 0 (apagados) por defecto, evitan que las hojas se vean solas y rígidas; todos juntos hacen que el pasto se vea desprolijo, así que subilos de a uno:
   - `clump_pull`: las hojas se juntan hacia el centro de su mata y crecen parecidas en altura, así se leen como matas;
@@ -282,6 +301,7 @@ for i in spots.size():
 **Los shaders.** El pie del modelo tiene que estar en su origen: la curva crece desde ahí. Sirve cualquier escala, incluso distinta en cada eje.
 
 - `sway_leaves.gdshader`: hojas, pétalos, maíz, matas (tarjetas recortadas por el alfa de la textura, dibujadas de los dos lados). `recolor` opcional con dos colores; con `gust_lighten`, las ráfagas que pasan se ven como bandas claras. Las hojas también tienen, como uniforms del material, `branch_sway` (las partes de afuera de la copa se mecen alrededor del tronco) y `flutter` (un temblor rápido a lo largo de la planta). Los dos son una parte de la curva de cada tipo, así un material que comparten un tipo alto y uno bajo queda liviano en el bajo.
+- `sway_leaves_backlit.gdshader`: las mismas hojas y los mismos uniforms, con la luz que las atraviesa (abajo, [La luz de las hojas](#la-luz-de-las-hojas-grass_leaf_lightgdshaderinc)).
 - `sway_solid.gdshader`: corteza, tallos, alambrados, piedras, con musgo opcional en las caras que miran arriba. Ramas y temblor quedan en 0, así la corteza se mueve igual que sus hojas.
 - `grass_sway.gdshaderinc` para los shaders propios del juego: `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);` y `grasskit_sway_shade(MODEL_MATRIX)` (un tono por modelo). Con `bend_from_color`, una mata se dobla según el rojo de su color de vértice (0 raíz, 1 punta) en vez de su altura. Doblado, la punta baja un poco, así hace un arco.
 - La fase y el tono salen de dónde está parado el modelo, a un cuarto de metro: para props quietos (uno que se mueve cambia de fase mientras avanza).
@@ -316,6 +336,8 @@ Cada aprieto es un paso del historial (Ctrl+Z), y la copa se guarda con el mater
 - **Un `.glb`:** las hojas traen el material del modelo, guardado adentro del archivo importado, donde lo que se le escribe no se guarda. Dales tu material de copa como un archivo propio en las opciones de importación: el material, **Use External**, con un `.tres` que use `sway_leaves.gdshader`. También sirve el override de superficie de la malla en una escena heredada. Si un material de copa vive adentro del `.glb` (lo puso un script de importación), **Fit crown** no lo toca y lo dice.
 - **Un material que vive adentro de otra escena** (el árbol es una escena instanciada y su material está guardado en ella): **Fit crown** no lo toca, porque guardar esta escena no lo guardaría. Abrí esa escena y ajustalo ahí.
 - **Un material guardado adentro de la malla** (un `.tres` de malla con su material adentro): **Fit crown** lo ajusta, y guardar la escena lo guarda en el archivo de la malla.
+
+Para una copa grande, de muchas tarjetas, mirá también [La copa por masas](#la-copa-por-masas-bake-crown).
 
 | Uniform del material | |
 |---|---|
@@ -363,6 +385,85 @@ void fragment() {
 - **La luz envolvente sigue.** `sway_leaves` conserva `diffuse_lambert_wrap`; su `roughness` (0,9) dice cuánto envuelve la luz, así que bajarlo marca más el borde entre luz y sombra.
 - **Web.** Solo uniforms del material: corre en Compatibility y WebGL 2, y los datos propios del MultiMesh quedan libres para el juego.
 
+### La copa por masas (**Bake crown**)
+
+Un árbol real no es una bola: es un montón de masas de hojas, cada una con su lado de luz y su sombra. **Bake crown** busca esas masas y las deja en la malla: la normal de cada hoja sale de su masa, y el rojo del color de vértice dice cuánta luz llega hasta ahí.
+
+**Cuál conviene:**
+
+| | |
+|---|---|
+| Tarjeta por tarjeta (sin copa) | Matas y arbustos chicos, de pocas tarjetas |
+| Una bola (**Fit crown**) | Copas redondas, árboles chicos o lejanos, un aspecto pintado. No toca la malla. Un material por modelo |
+| Por masas (**Bake crown**) | Árboles grandes que se ven de cerca, copas irregulares, cientos de tarjetas. Muchos modelos con un solo material. También con un StandardMaterial3D |
+
+**En el editor:**
+1. Guardá la escena. Seleccioná el árbol (lo mismo que con **Fit crown**).
+2. Al lado del botón, poné el tamaño de una masa en metros: el ancho de las hojas alrededor de la punta de una rama. Arranca en un cuarto de la copa.
+3. Apretá **Bake crown**. La malla nueva queda en un archivo al lado de la escena (`<escena>_<nodo>_crown.res`), el árbol pasa a usarla y su material prende `crown_baked`. La malla importada no se toca.
+4. Para que se note más, poné `sway_leaves_backlit.gdshader` en el material. Con `sway_leaves.gdshader` la luz es más envolvente y las masas se ven suaves; bajar `roughness` las marca. En Mobile, además, `sway_leaves.gdshader` deja la sombra un poco más celeste que en los otros renderers; la versión backlit no.
+
+Ctrl+Z vuelve a la malla de antes (el archivo queda). Apretarlo otra vez con otro tamaño escribe el mismo archivo. **Fit crown** después de hornear vuelve a una sola bola.
+
+- **Un `.glb` instanciado:** lo de adentro no se guarda en tu escena, así que el botón no lo toca y lo dice. Lo mejor es hornearlo al importar: en Import, **Import Script › Path**, poné `addons/grass_kit/editor/grass_crown_import.gd` y reimportá. Lo toman todas las copias. Para otro tamaño de masa, un script tuyo que lo extienda y cambie `clump_m`. Para una sola copia, prendé **Editable Children**.
+- **Con un StandardMaterial3D** (recortado por alfa y con **Cull Mode** en Disabled): anda, sin viento y con un límite. Godot da vuelta la normal del dorso de cada tarjeta, así que algunas hojas del borde se iluminan al revés. Para oscurecer el interior, prendé **Vertex Color › Use as Albedo**.
+- **El color de vértice:** si la malla no tenía, o era gris, la luz va en los tres canales. Si guardaba otra cosa en verde, azul o alfa, eso queda y solo cambia el rojo. Un material con `bend_from_color` necesita ese rojo para doblarse: sus hojas no se hornean.
+- **Pocas tarjetas grandes** (unas cien): no alcanzan para dibujar masas, y se ve casi como una bola.
+- **Una copa partida en varias mallas:** cada malla se hornea sola, y las masas de una no le dan sombra a la otra. Juntá las hojas en un objeto.
+- **Un modelo que ya trae las normales de la copa** (hechas en Blender, por ejemplo): prendé `crown_baked` a mano, sin hornear.
+
+**Desde código:** `GrassCrown.bake_node(tree, 1.2)` hornea el árbol en masas de 1,2 m.
+
+| `GrassCrown` | |
+|---|---|
+| `bake_node(node, clump_m = 0.0) -> int` | Hornea las mallas de hojas del nodo y de los de abajo, las pone en su lugar y prende `crown_baked`. Una malla que usan varios nodos se hornea una vez |
+| `bake(mesh, clump_m = 0.0, surfaces = []) -> ArrayMesh` | Una copia horneada de la malla (esas superficies, o todas). Conserva materiales, nombres, niveles de detalle y canales propios. La misma malla da siempre lo mismo |
+| `leaf_nodes(node, at_most = 0)`, `leaf_surfaces(node)` | Los nodos con hojas que se pueden hornear, y cuáles de sus superficies lo son |
+| `clump_of(mesh) -> float`, `reads_baked(material) -> bool` | El tamaño de masa de una malla horneada (0: no lo está), y si un material la lee |
+| `mesh_of(node)`, `set_mesh_of(node, mesh)` | La malla que dibuja un MeshInstance3D o un MultiMeshInstance3D |
+
+Una copa de 8.000 triángulos tarda alrededor de una décima de segundo en un Mac M4: horneala en el editor o en una carga, no en medio del juego. Dibujarla no suma texturas ni draws.
+
+**En el shader propio del juego**, sobre las líneas de la copa de arriba:
+
+```glsl
+varying float crown_light;  // en vertex(): crown_light = COLOR.r;
+
+void fragment() {
+	...
+	color *= grasskit_crown_shade(crown_light);
+	NORMAL = grasskit_crown_sides(NORMAL, FRONT_FACING, VERTEX);
+}
+```
+
+Con `crown_baked` apagado (el valor por defecto) las dos líneas no cambian nada. Si de día la copa horneada se ve con un velo celeste, es el reflejo del cielo en las hojas que miran para otro lado: `SPECULAR = 0.0;` lo saca.
+
+### La luz de las hojas (`grass_leaf_light.gdshaderinc`)
+
+Una hoja con el sol atrás brilla, y una que mira al cielo recibe más cielo. `sway_leaves_backlit.gdshader` ya lo tiene. En un shader propio son tres líneas:
+
+```glsl
+#include "res://addons/grass_kit/wind/grass_leaf_light.gdshaderinc"
+varying vec3 leaf_face;
+
+void fragment() {
+	...
+	leaf_face = grasskit_leaf_face(VERTEX, VIEW);  // después de escribir NORMAL
+	AO = grasskit_leaf_sky(NORMAL, leaf_face, VIEW_MATRIX);
+}
+
+void light() {
+	DIFFUSE_LIGHT += grasskit_leaf_light(NORMAL, leaf_face, LIGHT, VIEW) * ATTENUATION * LIGHT_COLOR / PI;
+}
+```
+
+| Uniform del material | |
+|---|---|
+| `leaf_through` | Cuánta luz atraviesa la hoja, más al mirar hacia la luz (0,9) |
+| `leaf_sky` | Cuánto depende la luz del cielo de hacia dónde mira la hoja (1; 0: igual en todas) |
+
+Corre en Forward+, Mobile y Compatibility. En `sway_leaves_backlit.gdshader`, `roughness` no hace nada.
+
 ### Recortes finos de lejos
 
 Las agujas de pino, los helechos o las ramitas recortadas por el alfa de una textura desaparecen con la distancia: cada mipmap más chico las promedia hasta que nada pasa el corte. En la importación de la textura (Godot 4.8 o posterior), prendé **Mipmaps › Preserve Alpha Test Coverage**, con **Alpha Test Threshold** en tu corte (`alpha_cut` o `alpha_scissor`, 0,5 por defecto). Medido con agujas de pino que cubren el 20 % de la textura: a 16 píxeles quedaba el 4 % sin la opción y el 21 % con ella. Las hojas anchas y los pétalos, como los del kit, conservan su cobertura solos.
@@ -389,6 +490,8 @@ ALBEDO = grasskit_from_linear(colour * (1.0 + grasskit_ground_bands(xz, 0.12)));
 - `grasskit_ground_stain(xz, ALBEDO, ROUGHNESS, SPECULAR)`: las manchas de un `GrassStainMap3D`, al final de `fragment()` ([Manchas](#manchas-grassstainmap3d)).
 
 Las lomas del ejemplo usan las tres primeras.
+
+**Un suelo que no puede incluirlo** (un terreno de otro addon, por ejemplo) puede tomar la sombra de contacto como imagen: `ground.shade_image()` da, sobre `area`, cuánta luz tapa el pasto (rojo, de 0 a 1). Con eso el suelo oscurece su `AO` o su `ALBEDO`, y el pasto deja de verse flotando. No cuesta sombras reales, que además casi no se notan entre hojas tan finas.
 
 Los valores son uniforms globales de shader:
 - `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`;
@@ -575,6 +678,7 @@ El resultado es `GRASSKIT TESTS PASS (n)`. Los tests cubren:
   - cambios en un cuadro subidos una vez;
   - el costo del horneado;
   - un rayo que lo encuentra;
+  - el pasto ralo que se corta, la sombra que deja en el suelo y el color sacado de un suelo por capas;
 - **pintar**:
   - un toque y su caída;
   - borrar, suavizar, y un ruido que es el mismo cada vez;
@@ -599,6 +703,7 @@ El resultado es `GRASSKIT TESTS PASS (n)`. Los tests cubren:
   - nada headless;
 - **los looks listos**, el `changed` de un claro;
 - **la copa**: qué materiales dibujan una copa (también el shader propio de un juego), la caja de una superficie o de toda la malla (toda la malla es la suma de sus superficies), escribir y sacar la copa, una copa plana con profundidad, una caja con un lado en cero como ninguna copa, `material_override`, el material de una superficie y el de la malla, un MultiMesh; un árbol de varios nodos ajustado desde su raíz, partido en dos objetos (una copa), dos del mismo modelo en otro lugar y otra escala (la misma copa) y dos modelos con un material (no se toca); dónde están las hojas (un nodo `top_level`, y el mismo nodo de vuelta en el lugar de su padre); la copa leída antes del viento; las tarjetas del ejemplo con el frente del lado de su normal;
+- **la copa por masas**: cada hoja mira hacia afuera de su masa, adentro llega menos luz que arriba, y las tarjetas muestran el frente hacia afuera; la malla de origen no cambia, hornear dos veces da lo mismo, y hornear lo horneado también; lo que conserva (el tronco, materiales, nombres, canales propios, niveles de detalle, colores); triángulos sin índice y una copa de una sola pieza; un nodo con mallas y materiales compartidos, un MultiMesh, un StandardMaterial3D, y un material con `bend_from_color` que no se toca; **Fit** después de hornear; cuánto tarda una copa de 8.000 triángulos;
 - **las manchas**:
   - los mismos datos dan la misma mancha, y a 10 cm otra;
   - el tope saca la más vieja, y hasta 16 sustancias;
@@ -608,7 +713,7 @@ El resultado es `GRASSKIT TESTS PASS (n)`. Los tests cubren:
   - los botones del inspector, y ninguna mancha guardada en la escena;
 - **ningún instance uniform** en los shaders, y 10 texturas en el de las hojas;
 - **un suelo pintado en el juego se libera** como cualquier recurso;
-- **los cuatro ejemplos, de punta a punta** (`wind_3d` con sus copas y la tecla C, `stains_3d` con el mouse).
+- **los cinco ejemplos, de punta a punta** (`wind_3d` con sus copas y la tecla C, `stains_3d` con el mouse, `crown_3d` con sus cuatro copas y Espacio).
 
 Un test que corta con un error de script, o que no llega a chequear nada, falla.
 

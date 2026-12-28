@@ -1,23 +1,13 @@
 ---
 name: godot-roto-kit
 description: >-
-  Movimiento a pasos, rotoscopiado, en un juego Godot 4 (2D o 3D) con el
-  addon RotoKit: un Rotoscope al lado del AnimationPlayer o del
-  AnimationTree de un personaje reproduce sus animaciones suaves a unas
-  pocas poses por segundo, cada pose sostenida uno o más pasos (en unos, en
-  dos, en tres, al azar o con un patrón, con jitter), mientras la cámara y
-  el resto de la imagen siguen suaves y cada animación mantiene su
-  velocidad. Los modificadores del esqueleto (IK, look-at, spring bones),
-  los visuales que mueven el código o la física (held) y el root motion van
-  a pasos con él; ritmos como presets (RotoBeat), una tira de las poses y
-  una vista previa a pasos en el editor, una señal stepped y un RotoClock
-  para llevar a pasos cualquier otra cosa (el tiempo de un shader, una
-  luz). Usar cuando el usuario quiere rotoscopia, rotoscopiado, animación
-  en dos o en tres, stop motion, animación entrecortada o limitada, un
-  aspecto dibujado a mano o tipo Spider-Verse, una criatura de terror que
-  se mueve a tirones, un frame rate bajo para un solo personaje, o
-  /add-rotoscope. No es la animación en sí, la cámara, un tope de frames
-  para todo el juego, ni lo que significa la animación para el juego.
+  Animación a pasos para un personaje, tipo Spider-Verse o stop motion, 2D o 3D. Addon RotoKit: un
+  Rotoscope al lado del AnimationPlayer o del AnimationTree sostiene cada pose uno o más pasos (en
+  dos, en tres, al azar o con un patrón) mientras la cámara y el resto siguen suaves y la velocidad
+  no cambia. IK, look-at, spring bones y root motion van con él; ritmos como presets y vista previa
+  en el editor. Usar para rotoscopia, animación entrecortada o en doses, un aspecto dibujado a mano,
+  una criatura que se mueve a tirones o /add-rotoscope. No es la animación en sí ni un tope de
+  frames para todo el juego.
 ---
 
 # Godot — movimiento a pasos, rotoscopiado (RotoKit)
@@ -27,7 +17,7 @@ Addon `addons/roto_kit/` en el proyecto del **juego**. Referencia: `addons/roto_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project roto_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project roto_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **RotoKit** (la tira de poses y **Preview in steps** en el inspector del Rotoscope; `Rotoscope` está en Crear nodo sin él). Pedido acotado: `/add-rotoscope`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); timing y poses: [godot-animation](../godot-animation/SKILL.md) (principio 9, timing).
