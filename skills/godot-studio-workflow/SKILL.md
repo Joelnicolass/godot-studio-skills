@@ -57,6 +57,7 @@ Orden para un **juego nuevo**:
    - **2D**: sprites vía Aseprite MCP **solo** si el usuario quiere (referencias). Skill [godot-animation](../godot-animation/SKILL.md) (12 principios; Tween o AnimationPlayer según el clip).
    - **3D**: **preguntá** si quiere el MCP de Blender ([docs oficiales](https://www.blender.org/lab/mcp-server/)). Si sí: instalalo, pedí referencias, y el modelo entra como `.blend` directo o como `.glb`. Si no: placeholder 3D. Guía: [assets.md](../godot-composition-first/assets.md).
    - **Materiales / texturas** (2D o 3D): cuando una superficie deja de ser placeholder y no hay textura del usuario, decí que se puede crear con **Material Maker** (procedural, export PNG + `.tres`). Solo con OK + referencias. Skill [godot-material-maker](../godot-material-maker/SKILL.md) / `/create-material`.
+   - **Muchas variantes de un prop 3D realista** (rocas, muebles): decí que se pueden generar con **Infinigen**. Solo con OK + referencias. Skill [godot-infinigen](../godot-infinigen/SKILL.md). Otras herramientas de afuera, y cuáles no aplican: [tools.md](../godot-composition-first/tools.md).
 4. Slice vertical: `/implement-feature` (o un RFC-001 si piden contrato). Pilares + loop + una escena. No hace falta FEATURES de todo el juego.
 5. Si quieren un GDD escrito: `/create-prd` → `PRD.md` **corto y vivo** (solo el slice + no-goals). No definas sistemas futuros.
 6. Si ya hay estilo o refs: `/create-visual-guide` → `VISUAL.md`. Si no, **preguntá** antes de cualquier pase visual.
@@ -122,7 +123,7 @@ Sin [árbol](file-tree.md) no hay “OK, implementá”. **Siempre**, incluso pa
 - Meter puntaje, copy o netcode de título en `addons/mp_kit`.
 - Un segundo OK para playtest: el árbol ya incluía `res://debug/` y la acción. El pase visual sí se pregunta, y sin `VISUAL.md` no hay look.
 - Pase visual sin estilo/referencias: no inventar look.
-- Instalar MCP (Aseprite, Blender, Engram), Material Maker, un decompilador, o crear arte sin preguntar.
+- Instalar MCP (Aseprite, Blender, Engram), Material Maker, Infinigen, otra herramienta de `tools.md`, un decompilador, o crear arte sin preguntar.
 - Traer assets del original al juego sin preguntar.
 - Feel hardcodeado. Elegí Tween o `AnimationPlayer` por clip, no por costumbre. Feel jugoso: `/add-juicy`, no un `World.gd` de partículas.
 - `enum` + `match` de estados en el actor: `/add-state-machine`.

@@ -52,6 +52,7 @@ SKILL_NAMES=(
   godot-hair-kit
   godot-filter-kit
   godot-material-maker
+  godot-infinigen
   godot-feature-research
   godot-visual-qa
   godot-studio-memory
@@ -722,6 +723,7 @@ install_harness() {
     echo "  pelo:         godot-hair-kit"
     echo "  look:         godot-filter-kit"
     echo "  materiales:   godot-material-maker"
+    echo "  modelos 3D:   godot-infinigen"
     echo "  investigar:   godot-feature-research"
   fi
 
