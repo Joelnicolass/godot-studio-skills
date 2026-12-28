@@ -28,6 +28,7 @@ Todo está en `addons/prop_kit/`. Los puntos del plano del suelo son `Vector2`: 
 | `PropField3D` (@tool, Node3D) | Miles de props puestos por código, sin nodos: `square_m` (0: cada uno solo), `levels`, `moved_m`. `add(model, place, closest_m = 0, data = Color(0, 0, 0, 0))`, `build()`, `clear()`, `prop_count()`, `draw_count()`, `materials() -> Array[Material]`. Sin colisión ni scripts |
 | `PropTree3D` (@tool, StaticBody3D) | Un árbol listo (`trees/*.tscn`): `model` (una escena con mallas `Near`, `Middle`, `Crown`, `Far`, `Shadow`), `vines`, `has_vines`, `levels`, `models()`. `PropBatch3D` lo deja afuera |
 | `PropTreeLevels` (Resource, `trees/levels.tres`) | Uno para todos los árboles: `near_m` (11), `far_m` (0: siempre), `melt_m` (6), `shadow_m` (40; 0: sin sombras). Medidos al pie, por el nombre de la malla |
+| Huecos de luz (`trees/shadow_leaves.tres`) | `gaps` (0: cerrado; 0,4 deja manchas de sol en el piso) y `gap_size_m` (5), con `set_shader_parameter()`. Sólo en la sombra de un `DirectionalLight3D`. Árboles propios: `trees/light_gaps.gdshaderinc` |
 
 ## Navmesh (`nav/`)
 
