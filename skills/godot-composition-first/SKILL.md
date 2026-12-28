@@ -7,7 +7,7 @@ description: >-
   the editor preview. Prefer reusing components in shared/addons. Use when creating or editing .tscn,
   GDScript, shaders (Godot Shaders / Shadertoy), 2D sprites (Aseprite MCP),
   image pixel fonts, 3D models (Blender MCP), procedural materials (Material Maker),
-  external tools (Infinigen, Rapier, LYGIA, gltfpack, UniRig: which ones are useful for Godot), FSM, HUD,
+  which external tools are useful for Godot, FSM, HUD,
   touch controls (VirtualJoystick, TouchScreenButton, drag to look), a day cycle, a phone's graphics
   caps, a presentation queue, or choosing between inheritance, constants, Resources, and the inspector.
 ---
@@ -122,7 +122,7 @@ Shaders: one effect, one file. **Do not invent** the FX if a catalog exists: [Go
 
 2D sprites: **ask** if they want MCP/sprites and ask for **references**. Skill [godot-animation](../godot-animation/SKILL.md). If yes: [Aseprite](https://github.com/diivi/aseprite-mcp) MCP ([assets.md](assets.md)). If no: placeholder. Do not invent a sprite.
 
-3D: **ask** if they want the [Blender](https://www.blender.org/lab/mcp-server/) MCP. If yes: install it, ask for references, and the model comes in as the `.blend` itself or as a `.glb`. If no: placeholder. Details in [assets.md](assets.md). Many variants of a realistic prop: skill [godot-infinigen](../godot-infinigen/SKILL.md). If the user names another tool (UniRig, Rapier, LYGIA, Lottie, three.js…), check [tools.md](tools.md) for whether it is useful for Godot before answering.
+3D: **ask** if they want the [Blender](https://www.blender.org/lab/mcp-server/) MCP. If yes: install it, ask for references, and the model comes in as the `.blend` itself or as a `.glb`. If no: placeholder. Details in [assets.md](assets.md). Many variants of a realistic prop: skill [godot-infinigen](../godot-infinigen/SKILL.md). If the user names another tool (UniRig, Rapier, LYGIA, Lottie, three.js…), [tools.md](tools.md) says whether it is useful for Godot and which skill covers it.
 
 Materials / textures (floor, wall, terrain, 2D tile): **ask** if they want them created with [Material Maker](https://github.com/RodZill4/material-maker) and ask for references. Each surface is a `_material.tres` picked in the inspector; on an imported model, in its import: **Advanced…** › the material › **Use External** with the `.tres` path, not in code or by the slot name at runtime. Skill [godot-material-maker](../godot-material-maker/SKILL.md).
 
