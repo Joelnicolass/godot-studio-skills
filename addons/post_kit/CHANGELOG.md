@@ -1,5 +1,11 @@
 # PostKit changes
 
+## 0.4.1
+
+- A test (`test_compatibility_gets_the_tonemapper`) failed in a project whose `rendering/scaling_3d/scale` is not 1. The kit does not change.
+
+What to update: nothing.
+
 ## 0.4.0
 
 - **Transparent things stay over the blurs.** The depth of field, the speed blur and the kicks' rings and lens pulse moved to a third full-screen pass, the blur pass (`shaders/post_blur.gdshader`), drawn first among the transparent things, right after the shade pass. Godot copies the screen once, after the opaque scene, and a pass that blurs draws from that copy. 0.3.0 drew it last, over mist, particles and glass, so they vanished wherever the background blurred, inside a ring and at speed. Now they are drawn over what the blur pass blurs or bends, as they are (not blurred, not bent). Checked in every renderer: a mixed and an added quad over a blurred, bent or shaded background are that quad over it, within 2.4 / 255 (0.3.0 was 30 to 110 / 255 off).
