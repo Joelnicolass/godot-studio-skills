@@ -92,6 +92,62 @@ func test_every_shader_that_the_wind_moves_says_so() -> void:
 		check("float now = TIME;" in body, "%s names TIME in vertex()" % path.get_file())
 
 
+## Drawn the plain way no shader names TIME, and its clock is the wind's: the gusts stay in step with the sharp ones.
+func test_a_sway_draws_its_materials_sharp_or_plain() -> void:
+	var leaves := ShaderMaterial.new()
+	leaves.shader = load(LEAVES) as Shader
+	var twin := ShaderMaterial.new()
+	twin.shader = leaves.shader
+	var sway := GrassSway.new()
+	sway.bend_m = 0.6
+	sway.materials = [leaves, twin]
+	check(leaves.shader.resource_path == LEAVES, "sharp unless asked")
+	sway.sharp_in_wind = false
+	check(leaves.shader.resource_path != LEAVES, "plain: another shader")
+	check(leaves.shader == twin.shader, "the same one for the materials that shared theirs")
+	check(leaves.shader.code.begins_with("#define TIME grasskit_wind_flow.z"), "with the wind's clock in place of TIME")
+	check(not leaves.shader.get_shader_uniform_list().is_empty(), "it compiles, with its uniforms")
+	check(near(float(leaves.get_shader_parameter(&"sway_bend_m")), 0.6), "a material keeps its numbers")
+	sway.wobble_hz = 1.1
+	sway.sharp_in_wind = true
+	check(leaves.shader.resource_path == LEAVES and twin.shader == leaves.shader, "and back to its own")
+
+
+## A shader of the game's own: saved in a file next to what it includes, inside of a scene, or nowhere.
+func test_any_shader_with_the_sway_can_be_drawn_plain() -> void:
+	const CODE := """shader_type spatial;
+#include "%sgrass_sway.gdshaderinc"
+void vertex() {
+	float now = TIME;
+	float gust = 0.0;
+	VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);
+}"""
+	const WIND := "res://addons/grass_kit/wind/"
+	for path: String in [WIND + "own.gdshader", WIND + "own.tscn::Shader_1", ""]:
+		var own := Shader.new()
+		own.resource_path = path
+		own.code = CODE % ("" if path else WIND)
+		var material := ShaderMaterial.new()
+		material.shader = own
+		var sway := GrassSway.new()
+		sway.sharp_in_wind = false
+		sway.apply_to(material)
+		check(material.shader != own, "'%s': plain" % path)
+		check(own.resource_path == path, "it keeps its path")
+		check(not material.shader.get_shader_uniform_list().is_empty(), "and the plain one compiles")
+		sway.sharp_in_wind = true
+		sway.apply_to(material)
+		check(material.shader == own, "and back")
+	var still := ShaderMaterial.new()
+	still.shader = Shader.new()
+	still.shader.code = "shader_type spatial;\nvoid fragment() { ALBEDO = vec3(sin(TIME)); }"
+	var before := still.shader
+	var plain_sway := GrassSway.new()
+	plain_sway.sharp_in_wind = false
+	plain_sway.apply_to(still)
+	check(still.shader == before, "a shader with no sway is left alone")
+
+
 func test_the_clock_waits_for_a_display() -> void:
 	var wind := GrassWind.new()
 	wind.tick(0.1)

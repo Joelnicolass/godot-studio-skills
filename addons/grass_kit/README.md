@@ -271,6 +271,7 @@ The world's wind, shared: the field ticks it, and any shader can read it.
 - **In the blades.** A steady breeze plus gusts where the noise's bands crest. Each blade also shivers across the wind at its own phase, and gusts lighten the tips they pass.
 - **For other shaders.** `field/grass_wind.gdshaderinc` gives `grasskit_wind_wave(xz)` (0..1), `grasskit_wind_gust(xz)` and `grasskit_wind_push(xz)`.
 - **Sharp with TAA and MetalFX.** Those kinds of smoothing use the frames before and need to know how far each thing moved; if they do not, the leaves leave a trail. The kit tells them by itself (Forward+; `GrassClock`). A shader of your own needs one line, `float now = TIME;`, written in `vertex()` itself: if `TIME` is only inside a function, Godot does not find out that the mesh moves. It adds work for the graphics card: measured in a dense wood at 1600×900 (Apple M4), 3.5 ms for 225,000 blades of grass. What hardly sways, like a trunk, does not need it: if its shader names `TIME` nowhere, not in `fragment()` either, Godot draws it only once and no trail is seen.
+- **Sharp or cheap, for the player to choose.** `sharp_in_wind` turns that double work off: in the quality of the grass (`GrassQuality`) and in each kind of prop (`GrassSway`, for its `materials`). The gusts are still the same for all. It can change in play, from an options menu: `field.quality.sharp_in_wind = false`, `tree_type.sway.sharp_in_wind = false`. The first change compiles the shaders and may stall for an instant. It only changes something in Forward+, where those kinds of smoothing exist, and the editor always draws sharp. Off, the `TIME` of a shader of your own becomes the wind's clock: it is 0 with the wind frozen (`time_override`).
 - **With no field.** A world whose trees or particles sway with no GrassField3D: a `GrassWindTicker` node with the wind moves it every frame (in the editor too).
 
 ## Trees, plants and particles in the wind (`wind/`)
@@ -285,6 +286,7 @@ The same wind moves the rest of the world: trees, bushes, maize, flowers and fen
 | `height_m` | The height where it moves fully; lower parts move less (by the square). The lean is capped at `max_lean` (a material uniform, 0.45) of this height |
 | `wobble_m`, `wobble_hz` | A back-and-forth of its own at strength 1 (up to half again in a gust), each model at its own phase |
 | `branch_sway`, `branch_hz`, `branch_reach_m` | Only for `materials`: how far the branches sway around the trunk, their beat, and how far from the trunk they move fully. Written to all of them, so the wood goes with its leaves. With `branch_sway` at −1 each material keeps its own |
+| `sharp_in_wind` | Only for `materials`: sharp in the wind with TAA, FSR 2 or MetalFX (the default), or cheaper and with a soft trail. See "Sharp or cheap" in The wind |
 | `materials` | Materials of models of this kind drawn on their own: it writes its numbers to them, in the editor too |
 | `custom_data() -> Color` | What the shaders read: x wobble, y rate, z bend, w height |
 | `static prepare(multimesh)`, `write_to(multimesh, i)` | Many models: the sway per instance, so a tree's bark and leaves (two materials) bend as one |
@@ -518,6 +520,7 @@ The plugin adds the missing ones to Project Settings each time the editor starts
 | `min_blade_pixels` | Far blades widen rather than shrink under this many pixels (no shimmer) |
 | `near_fade` | Blades this close to the lens shrink to the ground, so none fills the screen |
 | `cast_shadows` | Blades cast shadows |
+| `sharp_in_wind` | Sharp in the wind with TAA, FSR 2 or MetalFX (the default), or cheaper and with a soft trail. See "Sharp or cheap" in The wind |
 | `gi_mode` | How global illumination (SDFGI, VoxelGI, LightmapGI) takes the blades, as a `GeometryInstance3D`'s. Disabled (the default) keeps the cells out of it, and with SDFGI or a VoxelGI they still receive its light; Static lets SDFGI or a VoxelGI bake take cells that come and go with the camera; with a LightmapGI, Dynamic lights them from its probes |
 | `lod_bias` | How soon a kind's own mesh takes its coarser levels of detail, as a `GeometryInstance3D`'s: 1 (the default) is Godot's, lower takes them sooner, higher later. Godot picks the level by the mesh's own size, not the blade height the kit draws it at, so a mesh made taller than its blades keeps its detail too long; the blade height over the mesh's height gives what Godot picks for a mesh made at blade size. Each cell takes one level for all its blades of a kind and switches whole, with no blend. Only a mesh with levels of detail has any (**Generate LODs** on import, on by default); the kit's blade has none |
 
