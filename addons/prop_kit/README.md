@@ -191,6 +191,19 @@ The melt is a dither. With temporal smoothing (TAA, FSR 2 or temporal MetalFX) i
 
 **The colour** is in the materials of `trees/`: `crown_leaves`, `vine_leaves` and `bark_a`, `bark_b`, `bark_c` (moss, lichen, water, splashed mud). On the leaves, `see_through` is how much light comes through them and `sky` how much they get from the sky.
 
+**Gaps of light in the crowns.** A thick forest covers all of the sun and the ground is left even. With `gaps` at 0.4 the light comes in through gaps and leaves patches on the ground, and shafts if there is volumetric fog:
+
+```gdscript
+var leaves: ShaderMaterial = load("res://addons/prop_kit/trees/shadow_leaves.tres")
+leaves.set_shader_parameter(&"gaps", 0.4)
+```
+
+- `gaps` is about the part that opens (0, as it comes, changes nothing) and `gap_size_m` how far it is from one gap to the next on the ground (5). They change in the inspector too, in `trees/shadow_leaves.tres`; from the game, the change outlives a new version of the kit.
+- They open only in the shadow: no leaf is missing from the crowns. All the crowns on the way of a ray open at the same place, so the light gets all the way down.
+- The patches stay where they are as the sun moves, and close when it reaches the horizon. That holds for ground near height 0 of the world: the higher it is, the more they shift.
+- It is only for the light of a sun or a moon (`DirectionalLight3D`), in Forward+ and in Compatibility. It is worked out per vertex.
+- For the shadow of your own trees, include `trees/light_gaps.gdshaderinc` in their shader, as `trees/tree_shadow.gdshader` does.
+
 **A tree of your own:** a scene with those mesh names (the ones you have) in the `model` of a `PropTree3D`. With another material, the levels switch without melting.
 
 `PropBatch3D` leaves these trees out: each one needs its own distance, and the engine already joins equal meshes. For thousands, plant them with a `PropField3D` (`square_m` at 0) and replace them far away with `far_m`.

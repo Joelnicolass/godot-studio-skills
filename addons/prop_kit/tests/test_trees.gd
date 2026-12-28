@@ -100,6 +100,16 @@ func test_leaves_look_where_their_mass_does() -> void:
 	planted.free()
 
 
+## The shadow of the leaves can open, and comes closed.
+func test_the_crowns_come_without_gaps() -> void:
+	var leaves := load(DIR + "shadow_leaves.tres") as ShaderMaterial
+	var names := leaves.shader.get_shader_uniform_list().map(func(one: Dictionary) -> String: return one.name)
+	check("gaps" in names and "gap_size_m" in names, "its shader has them (%s)" % [names])
+	check(leaves.get_shader_parameter(&"gaps") == null, "and the material leaves them as the shader says")
+	var closed: Variant = RenderingServer.shader_get_parameter_default(leaves.shader.get_rid(), &"gaps")
+	check(closed == null or is_zero_approx(closed), "which is closed (%s)" % closed)
+
+
 func test_batches_leave_them_alone() -> void:
 	PropBatch3D.draw_anywhere = true
 	var props := Node3D.new()
