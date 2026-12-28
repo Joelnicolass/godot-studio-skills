@@ -2,6 +2,7 @@
 // same wind as the blades (grass_wind.gdshaderinc), so grass, props and particles move as one.
 // Include it in a spatial shader and move the vertex in vertex():
 //   #include "res://addons/grass_kit/wind/grass_sway.gdshaderinc"
+//   float now = TIME;  // so that Godot knows that it moves (see grass_wind.gdshaderinc)
 //   float gust = 0.0;
 //   VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);
 // The model's foot must be at its origin: it bends from there. It moves in layers:
@@ -14,6 +15,11 @@
 //   3. Branches (`branch_sway`, for leaves): the crown's outer parts bob around the trunk, each
 //      side at its own beat.
 //   4. Flutter (`flutter`, for leaves): a quick ripple along the plant, stronger in a gust.
+// The branches move by where they are in the model, so wood and leaves with the same `branch_*` stay
+// together (a GrassSway can write them to all its materials).
+// Leaves drawn as cards, in a mesh that knows where each one grows from, can shake around that point
+// instead of bending (`leaf_shake`): grasskit_leaf_sway() moves that point with the plant and turns
+// the card around it.
 // How far each kind bends and wobbles comes from its GrassSway: in a MultiMesh, through the
 // instance custom data (GrassSway.write_to), so a tree's bark and leaves, two materials, bend as
 // one; a model drawn on its own (no custom data) takes the material's sway_* uniforms, which its
@@ -41,12 +47,12 @@ uniform float sway_wobble_m : hint_range(0.0, 2.0, 0.01) = 0.0;
 uniform float sway_wobble_hz : hint_range(0.0, 3.0, 0.01) = 0.5;
 // The farthest the model leans sideways, as a share of its height: past it a shape would break.
 uniform float max_lean : hint_range(0.05, 1.0, 0.01) = 0.45;
-// Leaves: how far the crown's outer parts sway around the trunk, as a share of the bend, at
-// `branch_reach_m` from it.
+// Leaves, and the wood of their branches: how far the crown's outer parts sway around the trunk, as a
+// share of the bend, at `branch_reach_m` from it.
 uniform float branch_sway : hint_range(0.0, 0.5, 0.005) = 0.0;
-// Leaves: the branches' beat (Hz).
+// The branches' beat (Hz).
 uniform float branch_hz : hint_range(0.0, 4.0, 0.05) = 0.7;
-// Leaves: distance from the trunk where the branches sway fully (m).
+// Distance from the trunk where the branches sway fully (m).
 uniform float branch_reach_m : hint_range(0.1, 20.0, 0.1) = 4.0;
 // Leaves: a quick ripple of their own, as a share of the bend, at the top in a full gust.
 uniform float flutter : hint_range(0.0, 0.5, 0.005) = 0.0;
@@ -54,6 +60,10 @@ uniform float flutter : hint_range(0.0, 0.5, 0.005) = 0.0;
 uniform float flutter_hz : hint_range(0.0, 8.0, 0.05) = 2.5;
 // Leaves: the length of one ripple along the plant (m); shorter = busier leaves.
 uniform float flutter_wavelength_m : hint_range(0.1, 10.0, 0.05) = 1.5;
+// grasskit_leaf_sway(): how far each leaf turns around where it grows, in a full gust at strength 1.
+uniform float leaf_shake : hint_range(0.0, 90.0, 0.5) = 0.0;
+// How many times a second it shakes, more or less: each leaf has its own beat.
+uniform float leaf_shake_hz : hint_range(0.0, 8.0, 0.05) = 1.6;
 // Bend by the red of the vertex colour (0 root, 1 tip) instead of by height.
 uniform bool bend_from_color = false;
 group_uniforms;
@@ -99,11 +109,8 @@ float grasskit_sway_shade(mat4 model) {
 	return grasskit_hash(grasskit_spot(model) + vec2(17.3, 5.1));
 }
 
-// `vertex` (model space) moved by the wind, for a model at `model` with vertex colour `color` and
-// MultiMesh custom data `custom` (vec4(0.0) for a model drawn on its own). `gust_out` gets the gust
-// at the vertex (0..1, times the wind's strength and how high up the model it is), for a shader
-// that lightens its leaves in a gust. Any scale, even different on each axis (no shear).
-vec3 grasskit_sway(vec3 vertex, vec4 color, mat4 model, vec4 custom, out float gust_out) {
+// grasskit_sway() in a gust that was already read.
+vec3 grasskit_sway_in(float gust, vec3 vertex, vec4 color, mat4 model, vec4 custom, out float gust_out) {
 	gust_out = 0.0;
 	vec4 data = grasskit_sway_data(custom);
 	float bend_m = data.z;
@@ -117,18 +124,16 @@ vec3 grasskit_sway(vec3 vertex, vec4 color, mat4 model, vec4 custom, out float g
 	vec3 local_m = vertex * sqrt(scale2);
 	float h = clamp(local_m.y / height_m, 0.0, 1.0);
 	float weight = bend_from_color ? color.r : h * h;
-	vec3 world = (model * vec4(vertex, 1.0)).xyz;
 	float phase = grasskit_hash(grasskit_spot(model)) * TAU;
-	float t = grasskit_wind_time;
+	float t = grasskit_wind_clock();
 	float strength = grasskit_wind.z;
 	vec2 dir = grasskit_wind.xy;
 	vec2 across = vec2(-dir.y, dir.x);
-	float gust = grasskit_wind_gust(world.xz);
 	gust_out = gust * strength * (bend_from_color ? color.r : h);
 
 	// 1. Bend: the breeze plus the gusts, read where the vertex stands; bend_m in a full gust at
 	// strength 1.
-	vec2 push = grasskit_wind_push(world.xz) * bend_m / GRASSKIT_FULL_PUSH;
+	vec2 push = grasskit_wind_push_of(gust) * bend_m / GRASSKIT_FULL_PUSH;
 	// 2. Wobble: back and forth along the wind, a little across it, livelier in a gust.
 	float wobble_rad = t * data.y * TAU + phase;
 	float swell = strength * (0.5 + gust);
@@ -141,9 +146,10 @@ vec3 grasskit_sway(vec3 vertex, vec4 color, mat4 model, vec4 custom, out float g
 	if (branch_sway > 0.0) {
 		float reach = clamp(length(local_m.xz) / branch_reach_m, 0.0, 1.5);
 		float side = atan(local_m.z, local_m.x);
-		float beat = t * branch_hz * TAU + phase + side * 2.0;
-		vec3 bob = vec3(dir.x, 0.0, dir.y) * sin(beat)
-				+ vec3(0.0, GRASSKIT_BRANCH_BOB, 0.0) * sin(beat * GRASSKIT_BRANCH_BOB_RATE + 0.9);
+		// Whole turns of `side` only: no seam where the angle goes back to its start.
+		float beat = t * branch_hz * TAU + phase;
+		vec3 bob = vec3(dir.x, 0.0, dir.y) * sin(beat + side * 2.0)
+				+ vec3(0.0, GRASSKIT_BRANCH_BOB, 0.0) * sin(beat * GRASSKIT_BRANCH_BOB_RATE + side * 3.0 + 0.9);
 		offset += bob * branch_sway * bend_m * reach * h * swell;
 	}
 	// 4. Flutter: a ripple that runs along the plant, flapping up and across.
@@ -169,6 +175,47 @@ vec3 grasskit_sway(vec3 vertex, vec4 color, mat4 model, vec4 custom, out float g
 	offset.y -= lean * lean / height_m * 0.5;
 	// The world offset in the model's space: M = R S, so M^-1 d = S^-1 R^T d = (M^T d) / scale^2.
 	return vertex + (transpose(mat3(model)) * offset) / scale2;
+}
+
+// `vertex` (model space) moved by the wind, for a model at `model` with vertex colour `color` and
+// MultiMesh custom data `custom` (vec4(0.0) for a model drawn on its own). `gust_out` gets the gust
+// at the vertex (0..1, times the wind's strength and how high up the model it is), for a shader
+// that lightens its leaves in a gust. Any scale, even different on each axis (no shear).
+vec3 grasskit_sway(vec3 vertex, vec4 color, mat4 model, vec4 custom, out float gust_out) {
+	vec4 data = grasskit_sway_data(custom);
+	// What stands still reads no wind.
+	float gust = data.x > 0.0 || data.z > 0.0 ? grasskit_wind_gust((model * vec4(vertex, 1.0)).xz) : 0.0;
+	return grasskit_sway_in(gust, vertex, color, model, custom, gust_out);
+}
+
+// The same for a card of leaves that grows from `anchor` (model space): it goes where the plant takes
+// that point, and there it turns, lifted and twisted by the wind (`leaf_shake`). It moves whole, so it
+// neither stretches nor leaves its branch. `turn` (0..1) is a random number of the card: its own beat.
+vec3 grasskit_leaf_sway(vec3 vertex, vec3 anchor, float turn, vec4 color, mat4 model, vec4 custom, out float gust_out) {
+	float gust = grasskit_wind_gust((model * vec4(anchor, 1.0)).xz);
+	vec3 held = grasskit_sway_in(gust, anchor, color, model, custom, gust_out);
+	vec3 arm = vertex - anchor;
+	if (leaf_shake <= 0.0) {
+		return held + arm;
+	}
+	// The wind and its side, as the model sees them.
+	mat3 to_model = transpose(mat3(model));
+	vec3 along = normalize(to_model * vec3(grasskit_wind.x, 0.0, grasskit_wind.y));
+	vec3 up = normalize(to_model * vec3(0.0, 1.0, 0.0));
+	vec3 side = cross(up, along);
+	float beat = grasskit_wind_clock() * leaf_shake_hz * TAU * mix(0.75, 1.25, turn) + turn * 97.0;
+	float quick = sin(beat * 2.7 + turn * 31.0);
+	// It leans over with the gust, and flaps and twists around there.
+	float lift = 0.45 * gust + (sin(beat) * 0.4 + quick * 0.15) * (0.3 + 0.7 * gust);
+	float twist = (sin(beat * 0.83 + 2.0) * 0.4 + quick * 0.2) * (0.3 + 0.7 * gust);
+	vec3 axis = side * lift + up * twist;
+	float angle = length(axis);
+	if (angle < 1e-5) {
+		return held + arm;
+	}
+	axis /= angle;
+	angle *= radians(leaf_shake) * grasskit_wind.z;
+	return held + arm * cos(angle) + cross(axis, arm) * sin(angle) + axis * dot(axis, arm) * (1.0 - cos(angle));
 }
 
 #endif

@@ -23,6 +23,7 @@ group_uniforms;
 varying float v_shade;
 
 void vertex() {
+	float now = TIME; // So that Godot knows that it moves (grass_wind.gdshaderinc).
 	v_shade = grasskit_sway_shade(MODEL_MATRIX);
 	float gust = 0.0;
 	VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);

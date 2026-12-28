@@ -44,6 +44,7 @@ varying vec3 v_crown_ball;
 varying vec3 v_crown_spot;
 
 void vertex() {
+	float now = TIME; // So that Godot knows that it moves (grass_wind.gdshaderinc).
 	v_shade = grasskit_sway_shade(MODEL_MATRIX);
 	// Where the card rests, before the wind: a crown that swayed would flicker.
 	v_crown_ball = grasskit_crown_ball(VERTEX, MODEL_MATRIX);
