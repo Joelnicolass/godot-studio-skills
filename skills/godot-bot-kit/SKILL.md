@@ -1,19 +1,13 @@
 ---
 name: godot-bot-kit
 description: >-
-  Bots que juegan a un personaje como una persona en un juego Godot 4 3D, con el
-  addon BotKit: un nodo en el personaje que aprieta las teclas de un jugador (un
-  Input propio que el personaje lee), ve al enemigo más cercano sin muros en el
-  medio, gira y apunta con límites humanos (reacción, error, cono, ráfagas,
-  adelantar el tiro, granadas en parábola), elige el arma por la distancia,
-  mantiene su distancia, recorre el navmesh hacia pickups o a donde vio al
-  enemigo y sale de donde se traba. Conductas propias como nodos hijos, presets
-  de dificultad, la vista y las manijas en el editor. Y un cerebro sin cuerpo
-  (BotBrain) que elige por puntaje, con ruido y semilla, para un bot por turnos,
-  de cartas o de estrategia. Usar cuando el usuario quiere bots, enemigos que
-  juegan como jugadores, rellenar asientos vacíos con bots, IA de shooter, una
-  IA por turnos o por puntaje (utility AI) o /add-bots. No es el personaje, sus
-  armas ni su vida, la red ni las reglas del juego.
+  Bots rivales: juegan un shooter 3D como una persona, o eligen jugadas por puntaje (cartas,
+  turnos). Addon BotKit: un nodo que aprieta las teclas del personaje, ve al enemigo sin muros en el
+  medio, apunta con errores humanos, elige arma, recorre el navmesh y sale de donde se traba;
+  conductas propias y presets de dificultad. BotBrain, sin cuerpo y con semilla, puntúa opciones
+  para un bot por turnos. Usar para bots, enemigos que juegan como jugadores, rellenar asientos
+  vacíos, IA de shooter, utility AI o /add-bots. No es el personaje, sus armas, la red ni las
+  reglas. Guardias que ven y oyen: PerceptionKit.
 ---
 
 # Godot — bots que juegan como una persona (BotKit)
@@ -23,7 +17,7 @@ Addon `addons/bot_kit/` en el proyecto del **juego**. Referencia: `addons/bot_ki
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project bot_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project bot_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **BotKit** (la vista, el cono y las manijas en la vista 3D; los nodos andan sin él). Pedido acotado: `/add-bots`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

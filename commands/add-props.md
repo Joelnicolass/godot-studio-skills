@@ -1,5 +1,5 @@
 ---
-description: "Planta props (addon PropKit): árboles, rocas o arbustos sobre el suelo, dibujados en lotes, que cortan un navmesh horneado por zonas."
+description: "Agrega árboles (trae ocho), rocas o arbustos plantados sobre el suelo, y el navmesh que cortan (PropKit)."
 ---
 
 Plantá **props** en el **proyecto Godot del juego** con el addon PropKit:
@@ -15,7 +15,7 @@ Cargar: `godot-prop-kit`, `godot-composition-first`.
 Si no está `addons/prop_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT prop_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT prop_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **PropKit**. Si está cargado `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -46,7 +46,7 @@ Arrancá desde `addons/prop_kit/examples/minimal_3d` (scatter + lotes), `forest_
 
 ## 3. Implementar
 
-Seguí [godot-prop-kit](../skills/godot-prop-kit/SKILL.md) y `addons/prop_kit/README.md`.
+Seguí `godot-prop-kit` y `addons/prop_kit/README.md`.
 
 - Apretá «Scatter» y después «Bake» (el inspector avisa cuando el horneado ya no coincide con los props).
 - Durante el juego, liberar o agregar un prop es todo: el navmesh rehornea sus zonas (`follow_props`). Un prop que se movió: `rebake_prop(prop)`. Cambió el suelo o un edificio: `rebake(position, radius)`.

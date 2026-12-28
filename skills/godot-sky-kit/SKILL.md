@@ -1,25 +1,13 @@
 ---
 name: godot-sky-kit
 description: >-
-  Cielos de cualquier tipo para un juego Godot 4 3D, con el addon SkyKit: un
-  SkyComposer apila capas en un solo shader de cielo (un degradado, una
-  atmósfera física, una panorámica, el espacio, el sol, la luna con fases,
-  estrellas, auroras, planetas, nubes 2D en estilo realista, toon, pintado o
-  pixel, nubes volumétricas, colinas, bruma, rayos de sol, relámpagos), con 14
-  recetas listas; un SkyDayCycle mueve el sol y la luna a lo largo del día con
-  una paleta y pone la luz, la niebla y la exposición según la hora; SkyWeather
-  trae tormentas y relámpagos iguales en todas las máquinas; SkyCloudShadows
-  proyecta las sombras de las nubes en el suelo; SkyCloudPuffs3D dibuja nubes de
-  malla; SkyCloudPass dibuja nubes volumétricas delante del mundo para volar a
-  través de ellas; SkyCloudBuffer las marcha de a poco en cada frame (sin grano,
-  muchos menos rayos). Compatibility (WebGL 2), Forward+ y Mobile, se ve en el
-  editor. Usar cuando el usuario quiere un cielo, un skybox, un ciclo de día y
-  noche, el amanecer y el atardecer, una luna, estrellas, una aurora, un cielo
-  espacial, nubes, nubes volumétricas, volar entre las nubes, sombras de nubes,
-  rayos de sol (god rays) en el cielo, clima, una tormenta, relámpagos, un cielo
-  toon, pintado o pixel, o /add-sky. No es lo que decide el reloj del juego (qué
-  pasa de noche), ni las partículas de lluvia o nieve, ni el postproceso sobre
-  el mundo.
+  Cielo 3D con día y noche, nubes, tormentas y relámpagos (sin partículas de lluvia); web incluida.
+  Addon SkyKit: un SkyComposer apila capas en un shader de cielo (atmósfera, sol, luna, estrellas,
+  auroras, nubes 2D o volumétricas, planetas) con 14 recetas; SkyDayCycle mueve el sol y pone la luz
+  y la niebla según la hora; SkyWeather trae tormentas iguales en todas las máquinas; sombras de
+  nubes y nubes para volar a través. Usar para un cielo, skybox, amanecer, cielo espacial, toon o
+  pixel, clima o /add-sky. No es un fondo 2D, ni lluvia o nieve cayendo, ni lo que pasa de noche en
+  el juego.
 ---
 
 # Godot — cielos de cualquier tipo (SkyKit)
@@ -29,7 +17,7 @@ Addon `addons/sky_kit/` en el proyecto del **juego**. Referencia: `addons/sky_ki
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project sky_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project sky_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **SkyKit** (agrega los uniforms globales de shader del kit a Project Settings). Pedido acotado: `/add-sky`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

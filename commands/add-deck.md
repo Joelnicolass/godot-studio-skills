@@ -1,5 +1,5 @@
 ---
-description: "Cartas (addon DeckKit): CardData por carta, un Deck con semilla o el rng de la partida, CardPile para la mano y el descarte, robar, mover por índice (copias), mezclar con tu RandomNumberGenerator, rellenar, un HandView en abanico con una escena por carta y guardar con to_dict."
+description: "Agrega un mazo, una mano y un descarte: robar, mezclar con semilla, mostrar la mano (DeckKit)."
 ---
 
 Agregá **cartas** en el **proyecto Godot del juego** con el addon DeckKit:
@@ -17,7 +17,7 @@ Cargar: `godot-deck-kit`, `godot-composition-first`.
 Si falta `addons/deck_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT deck_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT deck_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **DeckKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -52,7 +52,7 @@ Arrancá desde `addons/deck_kit/examples/minimal/minimal.tscn` (robar, descartar
 
 ## 3. Implementar
 
-Seguí [godot-deck-kit](../skills/godot-deck-kit/SKILL.md) y `addons/deck_kit/README.md`.
+Seguí `godot-deck-kit` y `addons/deck_kit/README.md`.
 
 - Un `.tres` por carta en una carpeta del juego, cada una con su `id`. Los números del juego en una subclase de `CardData` con `@export` tipados.
 - `start_cards`, `max_size` y `face_up` en el inspector de cada pila; `rng_seed` y `shuffle_at_start` en el `Deck`.

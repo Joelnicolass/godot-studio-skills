@@ -1,19 +1,12 @@
 ---
 name: godot-unlock-kit
 description: >-
-  Árboles de tecnologías, de talentos o de habilidades en un juego Godot 4 con
-  el addon UnlockKit: qué se puede desbloquear ahora, qué necesita qué y cuánto
-  cuesta. El árbol se arma en el editor anidando nodos `UnlockEntry` (una
-  entrada adentro de otra la necesita; `requires` agrega enlaces cruzados,
-  `requires_any` los de «uno de»; `start_unlocked` marca las del principio),
-  un `UnlockTreeView` lo dibuja en el editor y en el juego (o instancia una
-  escena tuya por entrada), y se compra con una llamada, `buy(id, pay)`.
-  Motivos de rechazo (`why_not`, `missing`), deshacer con `lock`, guardar con
-  `unlocked_ids` / `restore`, un grafo por jugador con `new_graph`, y un
-  `UnlockGraph` de datos puros para las reglas. Usar cuando el usuario quiere
-  un árbol de tecnologías, talentos, habilidades, perks, investigación,
-  progresión de metajuego, mejoras que se desbloquean o /add-unlocks. No
-  conoce la moneda ni aplica los efectos, ni es la red.
+  Árbol de tecnologías, talentos o habilidades: qué se desbloquea, qué necesita, cuánto cuesta.
+  Addon UnlockKit, 2D o 3D: el árbol se arma en el editor anidando nodos UnlockEntry, UnlockTreeView
+  lo dibuja y se compra con una llamada, buy(id, pay); motivos de rechazo, deshacer, guardar y un
+  UnlockGraph de datos puros para las reglas. Usar para perks, investigación, mejoras permanentes,
+  progresión entre partidas o /add-unlocks. No conoce la moneda (WalletKit) ni aplica los efectos
+  (StatKit). Un diálogo con ramas o un mapa que se recorre: GraphKit.
 ---
 
 # Godot — árboles de desbloqueos (UnlockKit)
@@ -23,7 +16,7 @@ Addon `addons/unlock_kit/` en el proyecto del **juego**. Referencia: `addons/unl
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project unlock_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project unlock_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **UnlockKit** (tipos `UnlockTree`, `UnlockEntry` y `UnlockTreeView` en Create Node). Pedido acotado: `/add-unlocks`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

@@ -1,20 +1,12 @@
 ---
 name: godot-deck-kit
 description: >-
-  Cartas en un juego Godot 4 con el addon DeckKit: qué cartas hay dónde (el
-  mazo, la mano, el descarte, la mesa). Cada carta es un recurso `CardData`
-  (id, título, texto, arte, tags) que el juego extiende con campos tipados;
-  un `CardStack` de datos puros con el índice 0 arriba roba, mueve entre
-  pilas, mezcla con tu `RandomNumberGenerator` (misma semilla, mismo orden),
-  rellena el mazo con el descarte y se guarda con `to_dict`; las copias de una
-  carta se distinguen por índice (`move_at`). Nodos `CardPile` y `Deck` (con
-  `rng_seed` o el `rng` de la partida) para el editor y un `HandView` que
-  muestra una mano en abanico, dibujada o con una escena por carta
-  (`card_scene`), también en el editor, con mouse, teclado, mando y
-  arrastrar entre vistas. Usar cuando el usuario quiere un
-  mazo, una mano, robar cartas, un descarte, mezclar, un deckbuilder, un
-  solitario, un juego de cartas, un mazo de eventos o /add-deck. No son las
-  reglas de las cartas, los costos, los turnos ni la red.
+  Cartas: mazo, mano, descarte, robar, mezclar con semilla, mano en abanico; deckbuilder o
+  solitario. Addon DeckKit: cada carta es un recurso CardData que el juego extiende; un CardStack de
+  datos puros roba, mueve, mezcla con el rng de la partida, rellena el mazo con el descarte y se
+  guarda. Nodos CardPile y Deck para el editor, y un HandView que dibuja la mano con mouse, teclado,
+  mando y arrastrar. Usar para un juego de cartas, un mazo de eventos o /add-deck. No son las reglas
+  de las cartas, los costos, los turnos ni la red.
 ---
 
 # Godot — cartas, mazos y manos (DeckKit)
@@ -24,7 +16,7 @@ Addon `addons/deck_kit/` en el proyecto del **juego**. Referencia: `addons/deck_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project deck_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project deck_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **DeckKit** (tipos `CardPile`, `Deck` y `HandView` en Create Node; `CardData` en New Resource). Pedido acotado: `/add-deck`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

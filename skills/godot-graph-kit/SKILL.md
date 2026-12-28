@@ -1,19 +1,14 @@
 ---
 name: godot-graph-kit
 description: >-
-  Laberintos que cambian, mapas de nodos, rutas entre ciudades, salas
-  conectadas y diálogos con ramas en un juego Godot 4, con el addon GraphKit:
-  un LinkGraph guarda puntos y conexiones, en los dos sentidos o en uno,
-  que se abren y se cierran durante la partida sin dejar a nadie aislado. Un
-  mapa orgánico o una grilla con una llamada, caminos por cantidad, largo o
-  costo propio, a dónde se llega, guardar y cargar, y el azar siempre del rng
-  de la partida. LinkGraph2D y LinkGraph3D ponen una escena tuya en cada punto
-  y en cada conexión, LinkCurves hace senderos curvos que no se tocan, y
-  LinkGraphMap dibuja el mapa. Usar cuando el usuario quiere un grafo, un
-  laberinto, un mapa de nodos (estilo roguelike), rutas entre ciudades,
-  habitaciones conectadas, senderos generados, un diálogo con ramas, puertas
-  que se abren y se cierran sin cortar el paso, un minimapa, o /add-graph. No es un tablero de celdas (GridKit), ni un árbol
-  de compras con requisitos (UnlockKit), ni el movimiento por el mundo.
+  Laberintos, mapa de nodos (roguelike), rutas entre ciudades, salas conectadas, diálogos con ramas.
+  Addon GraphKit, 2D, 3D o solo datos: un LinkGraph guarda puntos y conexiones que se abren y se
+  cierran durante la partida sin dejar a nadie aislado; un mapa orgánico o una grilla con una
+  llamada, caminos por largo o costo propio, guardar, y el azar del rng de la partida. LinkGraph2D y
+  LinkGraph3D ponen una escena tuya en cada punto y conexión, LinkCurves hace senderos curvos y
+  LinkGraphMap dibuja el grafo. Usar para un grafo, senderos generados, puertas que cambian o
+  /add-graph. No es un tablero de casillas (GridKit), ni un árbol de compras (UnlockKit), ni un
+  minimapa del mundo.
 ---
 
 # Godot — grafos (GraphKit)
@@ -23,7 +18,7 @@ Addon `addons/graph_kit/` en el proyecto del **juego**. Referencia: `addons/grap
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project graph_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project graph_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 No hay nada que habilitar. Pedido acotado: `/add-graph`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

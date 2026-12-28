@@ -1,14 +1,12 @@
 ---
 name: godot-rts-kit
 description: >-
-  Agrega controles de RTS a un juego Godot 4, 2D o 3D, con el addon RtsKit:
-  unidades (RtsUnit), selección y grupos, órdenes tipadas en formación, clic
-  derecho según el contexto, órdenes armadas, un panel de comandos o menú radial
-  (opcionales), señales del cursor, cámaras de RTS con táctil (arrastrar,
-  pellizcar, girar). Usar cuando el usuario quiere un RTS, seleccionar unidades,
-  rectángulo de selección, grupos de control, formaciones, attack-move, un panel
-  de comandos, una cámara de mapa de estrategia o táctil, o /add-rts-controls. No es
-  pathfinding ni combate (son del juego). Sin red adentro: MpKit lo conecta el juego.
+  Controles de RTS, 2D o 3D: seleccionar unidades con un rectángulo, órdenes, formaciones, cámara.
+  Addon RtsKit: RtsUnit, grupos de control, órdenes tipadas en formación, clic derecho según el
+  contexto, attack-move, panel de comandos o menú radial, señales del cursor y cámaras de mapa con
+  táctil (arrastrar, pellizcar, girar). Usar para un RTS, un MOBA, una cámara de estrategia o
+  /add-rts-controls. No es pathfinding ni combate (son del juego), ni la red. Un tablero por
+  casillas: GridKit.
 ---
 
 # Godot — controles de RTS (RtsKit)
@@ -19,7 +17,7 @@ Si el addon no está:
 
 ```bash
 # Copia el addon al proyecto del juego.
-./install.sh --addon /path/to/godot-project rts_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project rts_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **RtsKit**. Pedido acotado: `/add-rts-controls`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

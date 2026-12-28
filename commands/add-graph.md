@@ -1,5 +1,5 @@
 ---
-description: "Laberintos, mapas de nodos, rutas y diálogos con ramas (addon GraphKit): puntos unidos por conexiones que se abren y se cierran durante la partida sin aislar a nadie; un mapa orgánico o una grilla con una llamada, caminos, senderos curvos, un minimapa y guardar, con el rng de la partida."
+description: "Agrega un laberinto, un mapa de nodos, rutas, salas conectadas o un diálogo con ramas (GraphKit)."
 ---
 
 Agregá un **grafo** al **proyecto Godot del juego** con el addon GraphKit:
@@ -14,7 +14,7 @@ Cargar: `godot-graph-kit`, `godot-composition-first`.
 Si falta `addons/graph_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT graph_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT graph_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -45,7 +45,7 @@ Arrancá desde `addons/graph_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-graph-kit](../skills/godot-graph-kit/SKILL.md) y `addons/graph_kit/README.md`.
+Seguí `godot-graph-kit` y `addons/graph_kit/README.md`.
 
 - El rng es el de la partida: `LinkGraph.organic(count, spacing, rng)`, o `rng` en el nodo.
 - Lo del juego va en `point_data` y `link_data`, no en las escenas de las copias.

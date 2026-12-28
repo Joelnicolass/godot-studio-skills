@@ -1,6 +1,6 @@
 # <img src="icons/graph_kit.svg" width="32" height="32" alt=""> GraphKit
 
-Puntos unidos por conexiones, para cualquier juego: habitaciones y puertas, ciudades y rutas, las líneas de un diálogo, un árbol de habilidades. Las conexiones van en los dos sentidos o en uno solo, y se abren y se cierran durante la partida.
+Puntos unidos por conexiones, para cualquier juego: habitaciones y puertas, ciudades y rutas, las líneas de un diálogo. Las conexiones van en los dos sentidos o en uno solo, y se abren y se cierran durante la partida.
 
 GraphKit **no tiene** reglas de juego, red ni autoload: qué significa cada punto y cuándo se cierra algo lo decide tu juego.
 
@@ -87,7 +87,7 @@ LinkCurves.sides(graph.line_of(link), 2.0, 5.0)  # dónde van las dos paredes
 - **`close` hace lo que le pedís**, aunque corte el paso. Si te importa, preguntá antes `can_close`: dice que no cuando no queda otro camino o cuando un punto quedaría con menos salidas que `min_exits`. `close_some` y `change_one` ya preguntan.
 - **`weight` dice qué es más probable** en `close_some` y `change_one`: un `func(link: int) -> float` donde 2 es el doble que 1, y 0 es nunca. Sirve para no tocar la conexión donde está el jugador.
 - **La misma semilla da siempre lo mismo**, el grafo y los cambios. El nodo arma su generador con `rng_seed` (0: una semilla propia, distinta cada vez). Para usar el de tu partida, asignalo en `rng`: desde ahí, `rng_seed` no lo toca.
-- **Al guardar**, `to_dict()` no incluye el `rng`, porque es de tu partida: guardá su `seed` y su `state` con lo demás, y pasalo al cargar, `LinkGraph.from_dict(saved, rng)`.
+- **Al guardar**, `to_dict()` no incluye el `rng`, porque es de tu partida: guardá su `seed` y su `state` con lo demás, y pasalo al cargar, `LinkGraph.from_dict(saved, rng)`. En JSON guardalos como texto (`str(rng.state)`): son números muy largos y JSON los redondea.
 - **Curvas.** `bend` usa la curva más suave que tape la vista sin acercarse a otro punto ni a otra conexión. Si ninguna la tapa, usa la más suave que entre. Devuelve las conexiones donde no entró ninguna: quedan rectas aunque toquen algo, y vos decidís si las sacás. El nodo las deja.
 - **La copia de una conexión** va en el medio de ella, con su X hacia el segundo punto. Si su script tiene `func build(map, number)`, recibe su número; con `map.sides_of(number)` tiene las paredes vistas desde ahí. Si tiene `is_open`, sigue a la conexión.
 - **Las copias se rehacen** cuando se agrega, se saca o se mueve un punto o una conexión: lo que guardes en ellas se pierde, así que guardalo en `point_data` y `link_data`. Abrir y cerrar no las rehace.

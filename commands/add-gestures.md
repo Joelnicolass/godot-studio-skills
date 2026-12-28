@@ -1,5 +1,5 @@
 ---
-description: "Gestos táctiles (addon GestureKit): tocar con varios dedos, doble toque, mantener apretado, swipe, arrastrar y lanzar, pellizcar y girar, con un GestureArea que avisa con señales o aprieta acciones, y el mouse como un dedo (Alt + arrastrar son dos) para probar sin teléfono."
+description: "Agrega gestos táctiles: swipe, doble toque, mantener apretado, pellizcar, girar con dos dedos (GestureKit)."
 ---
 
 Agregá **gestos táctiles** al **proyecto Godot del juego** con el addon GestureKit:
@@ -16,7 +16,7 @@ Cargar: `godot-gesture-kit`, `godot-composition-first`.
 Si falta `addons/gesture_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT gesture_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT gesture_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **GestureKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -46,7 +46,7 @@ Arrancá desde `addons/gesture_kit/examples/minimal/minimal.tscn` (arrastrar, la
 
 ## 3. Implementar
 
-Seguí [godot-gesture-kit](../skills/godot-gesture-kit/SKILL.md) y `addons/gesture_kit/README.md`.
+Seguí `godot-gesture-kit` y `addons/gesture_kit/README.md`.
 
 - Un `GestureArea` por zona; los controles del HUD más abajo en el árbol (encima del área).
 - Un gesto que es apretar una tecla una vez: la acción en el inspector (la ven `is_action_just_pressed` y `_unhandled_input`, no `get_axis`). Uno que mueve algo: la señal, con `relative`, `ratio`, `radians` y `center`.

@@ -37,6 +37,7 @@ Generá los archivos RFC bajo una carpeta RFCs así:
    - **CRÍTICO**: Cada RFC debe ser plenamente implementable una vez que sus PREDECESORES DECLARADOS estén completos — no necesariamente todos los RFCs de número menor. Indicá los predecesores verdaderos de cada RFC, para que un equipo pueda paralelizar ramas independientes mientras un implementador solo sigue los números en orden.
 
 2. AGRUPACIÓN DE FEATURES:
+   - En un juego Godot, antes de agrupar cargá la skill `godot-kits`. Si un kit cubre una pieza, el RFC nombra el kit y lo que se configura; no describe su algoritmo
    - Agrupar features relacionadas que deban implementarse juntas en un solo RFC
    - Asegurar que cada RFC represente una unidad lógica y cohesiva de funcionalidad
    - Equilibrar el tamaño del RFC — ni demasiado pequeño (trivial) ni demasiado grande (inmanejable)

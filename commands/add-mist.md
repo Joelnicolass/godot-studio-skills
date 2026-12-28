@@ -1,5 +1,5 @@
 ---
-description: "Bruma baja que reacciona (addon MistKit): una alfombra MistField3D que los cuerpos abren al caminar a través de ella, que los efectos (un barrido, una ráfaga, un torbellino) empujan, en bancos que lleva el viento, solo donde una máscara pintada la deja, siguiendo al jugador sobre un mundo grande."
+description: "Agrega niebla baja al ras del suelo que los cuerpos abren al caminar; 3D y web (MistKit)."
 ---
 
 Agregá **bruma baja que reacciona** al **proyecto Godot del juego** con el addon MistKit:
@@ -17,7 +17,7 @@ Cargar: `godot-mist-kit`, `godot-composition-first`.
 Si falta `addons/mist_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT mist_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT mist_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **MistKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -50,7 +50,7 @@ Arrancá desde `addons/mist_kit/examples/minimal/minimal.tscn` o `examples/roami
 
 ## 3. Implementar
 
-Seguí [godot-mist-kit](../skills/godot-mist-kit/SKILL.md) y `addons/mist_kit/README.md`.
+Seguí `godot-mist-kit` y `addons/mist_kit/README.md`.
 
 - El campo: `size` para un lugar, o `follow` para un mundo grande con la niebla de la escena más allá de la ventana; `height` y `density` según el alcance; `coverage`, `bank_size` y `evolve` para los bancos. El suelo en `ground_mask`; los cuerpos que se mueven, no.
 - La máscara: seleccioná el campo, **MistKit ▸ New mask over the window** (o sobre los colliders del suelo; con la escena guardada antes), pintá con **Mask** (Ctrl borra).

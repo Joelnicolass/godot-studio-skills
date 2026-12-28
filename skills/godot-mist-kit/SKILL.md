@@ -1,22 +1,12 @@
 ---
 name: godot-mist-kit
 description: >-
-  Bruma baja sobre el suelo que reacciona, en un juego Godot 4 3D, con el addon
-  MistKit: un MistField3D simula una alfombra de bruma en la GPU y Godot la
-  ilumina como cualquier material; un cuerpo que la cruza caminando abre un
-  surco que se vuelve a llenar, amontona la bruma a sus costados y deja
-  remolinos; los efectos que el juego reproduce o crea (el barrido de una
-  espada, una ráfaga, un torbellino, un hechizo que la levanta) la empujan.
-  Forma bancos que el viento lleva y que cambian de forma, solo donde una
-  máscara pintada la deja, en una ventana que sigue al jugador sobre un mundo de
-  cualquier tamaño. Compatibility y WebGL 2, Forward+, Mobile. Usar cuando el
-  usuario quiere niebla al ras del suelo, bruma baja, neblina de la mañana, una
-  alfombra de niebla, bruma que se abre alrededor del jugador, remolinos detrás
-  de una espada o de un vehículo, bancos de niebla, niebla de pantano o de
-  cementerio, niebla que reacciona al viento, o /add-mist. No es la niebla de
-  distancia o de altura de la escena (el Environment), la niebla volumétrica de
-  todo un cielo, las nubes (un cielo), partículas de humo o de fuego, ni lo que
-  significa la bruma para el juego (esconderse, frenar).
+  Niebla baja al ras del suelo que se abre cuando alguien camina; 3D, también en la web. Addon
+  MistKit: un MistField3D simula una alfombra de bruma en la GPU; un cuerpo abre un surco que se
+  vuelve a llenar y una espada, una ráfaga o un hechizo la empujan. Forma bancos que lleva el
+  viento, solo donde una máscara la deja, sobre un mundo de cualquier tamaño. Usar para bruma,
+  neblina, niebla de pantano o de cementerio, remolinos, o /add-mist. No es la niebla de distancia
+  ni la volumétrica (el Environment), las nubes (SkyKit), humo, ni la niebla de guerra (GridKit).
 ---
 
 # Godot — bruma baja que reacciona (MistKit)
@@ -26,7 +16,7 @@ Addon `addons/mist_kit/` en el proyecto del **juego**. Referencia: `addons/mist_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project mist_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project mist_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **MistKit** (la ventana y el área de la máscara en la vista 3D, la barra «MistKit» y el pincel **Mask** con un campo seleccionado). Pedido acotado: `/add-mist`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); la niebla y la luz propias del juego: el `Environment` (y, para un día y un cielo, [godot-sky-kit](../godot-sky-kit/SKILL.md) al lado).

@@ -20,6 +20,7 @@ local kits = {
 	{ id = "grid_kit", name = "GridKit", color = "#2fc4cc" }, -- cyan
 	{ id = "ground_kit", name = "GroundKit", color = "#a35a3a" }, -- sienna
 	{ id = "hair_kit", name = "HairKit", color = "#e6b56e" }, -- honey
+	{ id = "impostor_kit", name = "ImpostorKit", color = "#a08c82" }, -- taupe
 	{ id = "jiggle_kit", name = "JiggleKit", color = "#e3e84f" }, -- lemon
 	{ id = "mist_kit", name = "MistKit", color = "#c9d6e3" }, -- pearl
 	{ id = "mp_kit", name = "MpKit", color = "#3d8ef5" }, -- blue
@@ -117,6 +118,11 @@ local icons = {
 	HairShells3D = { "fur_shells" },
 	HairStrandKind = { "strands_wavy" },
 	HairStrands = { "strand_atlas" },
+
+	-- impostor_kit
+	Impostor3D = { "tree_photo" },
+	ImpostorSet = { "photo_stack" },
+	ImpostorStudio = { "photo_camera" },
 
 	-- jiggle_kit
 	Jiggle3D = { "jelly" },

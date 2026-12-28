@@ -1,5 +1,5 @@
 ---
-description: "Turnos (addon TurnKit): de quién es el turno, acciones, fases, tiempo por turno, rondas, ciclos, jugador inicial que rota, iniciativa y asientos que comparten un turno; un TurnClock con un TurnSeat por jugador, o un TurnCycle en las reglas."
+description: "Agrega turnos: a quién le toca, acciones, fases, reloj por turno, rondas, iniciativa (TurnKit)."
 ---
 
 Agregá **turnos** al **proyecto Godot del juego** con el addon TurnKit:
@@ -16,7 +16,7 @@ Cargar: `godot-turn-kit`, `godot-composition-first`.
 Si falta `addons/turn_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT turn_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT turn_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **TurnKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -48,7 +48,7 @@ Arrancá desde `addons/turn_kit/examples/minimal`: tres asientos, fases, tiempo 
 
 ## 3. Implementar
 
-Seguí [godot-turn-kit](../skills/godot-turn-kit/SKILL.md) y `addons/turn_kit/README.md`.
+Seguí `godot-turn-kit` y `addons/turn_kit/README.md`.
 
 - Un `TurnClock` con un `TurnSeat` hijo por jugador, en el orden en que juegan; los valores en el inspector (grupos Turn, Round, Phases, Time).
 - Con reglas propias: un `TurnCycle` en el estado del juego, mostrado con `clock.use_cycle(...)`; nunca lo reinicies.

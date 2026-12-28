@@ -1,5 +1,5 @@
 ---
-description: "Movimiento a pasos, rotoscopiado (addon RotoKit): un Rotoscope reproduce las animaciones suaves de un personaje a unas pocas poses por segundo (en dos, en tres, dibujado a mano, stop motion) mientras el resto de la imagen sigue suave; los modificadores, los visuales sostenidos y el root motion van a pasos con él."
+description: "Agrega animación a pasos a un personaje: stop motion, en dos o en tres, tipo Spider-Verse (RotoKit)."
 ---
 
 Agregá **movimiento a pasos** al **proyecto Godot del juego** con el addon RotoKit:
@@ -16,7 +16,7 @@ Cargar: `godot-roto-kit`, `godot-composition-first`, `godot-animation`.
 Si falta `addons/roto_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT roto_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT roto_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **RotoKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -47,7 +47,7 @@ Arrancá desde `addons/roto_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-roto-kit](../skills/godot-roto-kit/SKILL.md) y `addons/roto_kit/README.md`.
+Seguí `godot-roto-kit` y `addons/roto_kit/README.md`.
 
 - Un `Rotoscope` al lado del mixer de cada personaje que va a pasos (uno arriba de un grupo que posa junto); un preset en `beat`, o el `.tres` del juego.
 - `held` para mallas bajo cuerpos que mueven el código o la física; `root_motion_body` para un cuerpo que sigue el root motion (`root_motion_mover` para uno que choca).

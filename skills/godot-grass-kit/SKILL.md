@@ -1,21 +1,13 @@
 ---
 name: godot-grass-kit
 description: >-
-  Dibuja pasto sobre un mundo 3D de Godot 4 con el addon GrassKit: hojas en la GPU
-  alrededor de la cámara en celdas que se mueven con ella, pintado a mano con
-  pinceles en la vista 3D (dónde crece, qué tan alto, el color del suelo, dónde
-  crecen las flores), un suelo leído de los colliders (alturas exactas, normales,
-  pendiente), cualquier malla como hoja con texturas PBR, un viento compartido que
-  también mece árboles, arbustos, maíz y flores (GrassSway, shaders de balanceo) y
-  lleva polen, hojas y estelas (partículas de viento), copas de tarjetas
-  iluminadas como un volumen (Fit crown) o por masas de hojas horneadas en la
-  malla (Bake crown), hojas a contraluz, claros, pisoteo que se
-  recupera, manchas en el pasto (sangre, pintura, aceite, nieve, barro) y looks que cambian en el juego. Usar cuando el usuario quiere pasto,
-  una pradera, flores entre el pasto, senderos en el pasto, pintar pasto, árboles o
-  plantas que se mecen con el viento, partículas de viento, copas moteadas,
-  pasto en laderas, pasto
-  pisado, sangre en el pasto, pasto manchado, pasto que cuesta demasiado o /add-grass. No es ubicar props como árboles
-  y rocas (PropKit) ni lo que significa el pasto para el juego.
+  Pasto 3D, y árboles y plantas que se mecen con el viento; pasto pisado o manchado. Addon GrassKit:
+  hojas en la GPU alrededor de la cámara, pintadas con pinceles en el editor, sobre los colliders
+  del suelo; looks que cambian en el juego; un viento compartido que mece árboles, arbustos y maíz y
+  lleva polen y hojas; copas de árboles iluminadas como un volumen (Fit crown) o por masas (Bake
+  crown); claros, pisoteo que se recupera y manchas (sangre, pintura, nieve). Anda en la web. Usar
+  para pasto, una pradera, flores, senderos en el pasto, plantas con viento, copas moteadas o
+  /add-grass. No ubica árboles ni rocas (PropKit) ni hunde el suelo (GroundKit).
 ---
 
 # Godot — pasto (GrassKit)
@@ -25,7 +17,7 @@ Addon `addons/grass_kit/` en el proyecto del **juego**. Referencia: `addons/gras
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project grass_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project grass_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **GrassKit**. Pedido acotado: `/add-grass`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

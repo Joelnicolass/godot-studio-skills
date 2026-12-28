@@ -1,21 +1,13 @@
 ---
 name: godot-gesture-kit
 description: >-
-  Gestos táctiles que Godot 4 no trae, con el addon GestureKit: tocar con
-  uno, dos o tres dedos, doble toque (y un toque confirmado que no fue
-  doble), mantener apretado con un anillo que se llena, swipe en 4, 8 o
-  cualquier dirección, arrastrar con cualquier cantidad de dedos y la
-  velocidad al soltar para lanzar algo, pellizcar para hacer zoom y girar con
-  dos dedos, en Android, iOS, la web y pantallas táctiles. Un
-  GestureArea (Control) que avisa con señales y puede apretar acciones del
-  Mapa de entrada sin código, un GestureReader de datos puros que se testea
-  con tiempos exactos, y el mouse como un dedo (Alt + arrastrar son dos) para
-  probar sin teléfono. Usar cuando el usuario quiere swipe, gestos,
-  pinch to zoom, pellizcar, rotar con dos dedos, doble toque, mantener
-  apretado, long press, tocar con dos dedos, lanzar con el dedo, controles
-  táctiles por gestos o /add-gestures. No es un stick ni botones
-  (Godot trae VirtualJoystick y TouchScreenButton), ni la cámara, ni lo que
-  hace cada gesto en el juego.
+  Gestos táctiles: swipe, doble toque, mantener apretado, pellizcar para zoom, girar con dos dedos.
+  Addon GestureKit, para Android, iOS, la web y pantallas táctiles: también tocar con dos o tres
+  dedos y lanzar con la velocidad del dedo. Un GestureArea (Control) avisa con señales o aprieta
+  acciones del mapa de entrada sin código; un GestureReader de datos puros se testea con tiempos
+  exactos; el mouse hace de dedo para probar sin teléfono. Usar para gestos, long press, pinch o
+  /add-gestures. No es un stick ni botones (Godot trae VirtualJoystick y TouchScreenButton), ni la
+  cámara de un RTS (RtsKit).
 ---
 
 # Godot — gestos táctiles (GestureKit)
@@ -25,7 +17,7 @@ Addon `addons/gesture_kit/` en el proyecto del **juego**. Referencia: `addons/ge
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project gesture_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project gesture_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **GestureKit** (tipo `GestureArea` en Create Node). Pedido acotado: `/add-gestures`. Stick, botones y mirar arrastrando, con nodos de Godot: [touch.md](../godot-composition-first/touch.md). Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

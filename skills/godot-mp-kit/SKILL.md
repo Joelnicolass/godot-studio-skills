@@ -1,13 +1,12 @@
 ---
 name: godot-mp-kit
 description: >-
-  Implementa multiplayer host-authoritative en Godot 4 con el addon informal
-  MpKit (ENet, slots, handshake, snapshots) más el código del juego. Preguntá
-  antes el tipo: sin MP (no copies el addon), local/WiFi (listen-server), u
-  online (dedicated server, mismo proyecto, VPS). Usar al copiar addons/mp_kit,
-  host/host_dedicated/join, RPCs submit_*, túnel Dictionary, MultiplayerSpawner,
-  1P offline, rejoin, un juego por turnos o de cartas sin peones (MpOrders),
-  export dedicated, scaffold de feature, o al extraer netcode a otro proyecto.
+  Multijugador: LAN o WiFi, online con servidor dedicado, salas, reconexión, turnos por red; 2D o
+  3D. Addon MpKit (ENet, el host manda) más el código del juego. Preguntá antes el tipo: sin MP (no
+  copies el addon), local/WiFi (listen-server), u online (dedicated server, mismo proyecto, VPS).
+  Usar al copiar addons/mp_kit, host/host_dedicated/join, RPCs submit_*, túnel Dictionary,
+  MultiplayerSpawner, 1P offline, rejoin, un juego por turnos o de cartas sin peones (MpOrders),
+  export dedicated o al extraer netcode a otro proyecto.
 ---
 
 # Godot — MpKit y multiplayer

@@ -1,5 +1,5 @@
 ---
-description: "Huellas en el barro, la nieve o la arena (addon GroundKit): un suelo que cede, en hasta cuatro capas, con marcas que lo hunden de verdad, terrones, charcos y humedad para la lluvia. Para Forward+ (Mobile también; la web no)."
+description: "Agrega un suelo 3D de barro, nieve o arena con huellas que se hunden y charcos; no para la web (GroundKit)."
 ---
 
 Agregá un **suelo que cede** al **proyecto Godot del juego** con el addon GroundKit:
@@ -16,7 +16,7 @@ Cargar: `godot-ground-kit`, `godot-composition-first`.
 Si falta `addons/ground_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT ground_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT ground_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -47,7 +47,7 @@ Arrancá desde `addons/ground_kit/examples/surfaces/surfaces.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-ground-kit](../skills/godot-ground-kit/SKILL.md) y `addons/ground_kit/README.md`.
+Seguí `godot-ground-kit` y `addons/ground_kit/README.md`.
 
 - Capas y marcas: copias de las del kit en las carpetas del juego, ajustadas en el inspector mientras se ven en el editor.
 - Una marca propia: vista desde arriba, el frente hacia arriba, el pie derecho.

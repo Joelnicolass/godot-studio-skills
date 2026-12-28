@@ -1,14 +1,12 @@
 ---
 name: godot-prop-kit
 description: >-
-  Planta props (árboles, rocas, arbustos) sobre un mundo Godot 4, 2D o 3D, con el
-  addon PropKit, dibuja miles en lotes (3D) y hornea el navmesh por zonas con los
-  props como obstrucciones baratas que rehornean solo lo que cambió, en hilos de
-  trabajo. Trae ocho árboles realistas listos para plantar, con niveles de
-  distancia. Usar cuando el usuario quiere un bosque, árboles, props plantados, ubicar
-  vegetación, zonas prohibidas, un navmesh que los props cortan, rehorneados de
-  navmesh lentos, regiones conexas de un navmesh o /add-props. No es pasto
-  (GrassKit) ni lo que hace un prop en el juego.
+  Árboles, rocas y arbustos: ocho árboles 3D listos, plantar un bosque y su navmesh; 2D o 3D. Addon
+  PropKit: reparte props sobre el suelo como nodos guardados (bosques, claros, zonas prohibidas, una
+  máscara pintada), dibuja miles en lotes y hornea el navmesh por zonas, que se rehornean solas
+  donde algo cambió. Usar para un bosque, vegetación, props plantados, un navmesh que cortan los
+  props, rehorneados lentos, regiones conexas o /add-props. No es pasto ni el viento de las hojas
+  (GrassKit), ni lo que hace un prop en el juego. Árboles hasta el horizonte: ImpostorKit.
 ---
 
 # Godot — props y su navmesh (PropKit)
@@ -18,7 +16,7 @@ Addon `addons/prop_kit/` en el proyecto del **juego**. Referencia: `addons/prop_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project prop_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project prop_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **PropKit**. Pedido acotado: `/add-props`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).
@@ -26,7 +24,7 @@ Habilitá el plugin **PropKit**. Pedido acotado: `/add-props`. Composición: [go
 ## Reglas
 
 - **Tres piezas, cada una por su cuenta.** Scatter (`PropScatter3D` / `PropScatter2D`), dibujo en lotes (`PropBatch3D`) y el navmesh por zonas (`PropNavZones3D` / `PropNavZones2D`). Un juego usa una, dos o las tres.
-- **Si el juego no tiene árboles, el kit trae ocho.** `trees/*.tscn` (`buttress`, `straight`, `leaning`, `stems`, de a dos) van en las variantes de un `PropScatter3D`, con collider del tronco y el grupo `prop_obstruction` puestos. Hasta dónde llega cada nivel se cambia en `trees/levels.tres` (`near_m`, `far_m`, `melt_m`, `shadow_m`), uno para todos. No los pongas en un `PropBatch3D`: los deja afuera, porque cada uno necesita su propia distancia. Un árbol propio: una escena con mallas llamadas `Near`, `Middle`, `Crown` y `Shadow` en el `model` de un `PropTree3D`. Pesan 56 MB: un juego que no los usa borra `trees/`, `examples/trees_3d/` y `tests/test_trees.gd`.
+- **Si el juego no tiene árboles, el kit trae ocho.** `trees/*.tscn` (`buttress`, `straight`, `leaning`, `stems`, de a dos) van en las variantes de un `PropScatter3D`, con collider del tronco y el grupo `prop_obstruction` puestos. Hasta dónde llega cada nivel se cambia en `trees/levels.tres` (`near_m`, `far_m`, `melt_m`, `shadow_m`), uno para todos. No los pongas en un `PropBatch3D`: los deja afuera, porque cada uno necesita su propia distancia. Un árbol propio: una escena con mallas llamadas `Near`, `Middle`, `Crown` y `Shadow` en el `model` de un `PropTree3D`. Pesan 56 MB: un juego que no los usa borra `trees/`, `examples/trees_3d/` y `tests/test_trees.gd`. Árboles hasta el horizonte, en Forward+: `far_m` donde empiezan las fotos de [godot-impostor-kit](../godot-impostor-kit/SKILL.md).
 - **Los props son nodos de la escena.** Un scatter planta hijos guardados: se editan con el gizmo, y se vuelve a plantar solo para reemplazarlos todos. Nunca generes props en el juego "para ahorrar la escena" cuando tienen que chocar o cortar el navmesh igual en todos los peers; el scatter ya es determinista.
 - **El suelo es un contrato.** `PropFlatGround`, `PropRayGround` (3D, cualquier collider) o un script del juego que `extends PropGround` con `@tool`. El kit nunca nombra una clase del juego: las zonas prohibidas son grupos (`PropKeepOut`).
 - **Los props cortan el navmesh como obstrucciones, no como geometría.** Cada escena de prop pone el grupo `prop_obstruction`, y su capa de colisión queda fuera de la máscara de colisión de la plantilla del navmesh.

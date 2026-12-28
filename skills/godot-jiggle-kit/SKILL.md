@@ -1,21 +1,12 @@
 ---
 name: godot-jiggle-kit
 description: >-
-  Mallas blandas que tiemblan en un juego Godot 4 3D, con el addon JiggleKit:
-  un Jiggle3D arma una grilla chica de partículas con resortes sobre una malla
-  y la dobla en su shader, así cuando un personaje corre, salta, gira o cae
-  su sombrero se queda atrás y se acomoda, sus orejas o su cola se bambolean,
-  su panza rebota, y una gelatina tiembla cuando la tocan. Un lado queda
-  quieto (la banda de un sombrero, la raíz de una oreja), esferas lo dejan
-  fuera de una cabeza o de un cuerpo, push() para los golpes, perfiles para
-  firme o blando, un botón Wobble para verlo en el editor; sin huesos, sin
-  cuerpos de física, Compatibility y WebGL 2. Usar cuando el usuario quiere
-  jiggle, wobble, temblor, soft body, mallas blandas o que rebotan,
-  movimiento secundario en un sombrero, pelo, orejas, cola, antena, panza,
-  mochila, una tela que sigue a un personaje, una gelatina o un slime, un
-  prop que tiembla al golpearlo, o /add-jiggle. No es una tela que vuela
-  suelta o se rompe, ragdolls, física de mallas con skinning, ni lo que hace
-  el golpe en el juego.
+  Partes blandas que tiemblan o rebotan en 3D: orejas, sombrero, panza, antena, gelatina, un slime.
+  Addon JiggleKit: un Jiggle3D dobla la malla en su shader con una grilla de resortes; un lado queda
+  quieto, esferas lo dejan fuera del cuerpo, push() para los golpes, perfiles firme o blando y un
+  botón Wobble en el editor. Sin huesos ni física, anda en la web. Usar para jiggle, wobble, soft
+  body, movimiento secundario, un prop que tiembla al golpearlo o /add-jiggle. No es tela suelta,
+  ragdolls ni mallas con skinning. Pelo, una cola de caballo o una trenza: HairKit.
 ---
 
 # Godot — mallas blandas que tiemblan (JiggleKit)
@@ -25,7 +16,7 @@ Addon `addons/jiggle_kit/` en el proyecto del **juego**. Referencia: `addons/jig
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project jiggle_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project jiggle_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **JiggleKit** (`Jiggle3D` y `JiggleSphere3D` en Crear nodo, la grilla dibujada en la vista 3D). Pedido acotado: `/add-jiggle`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); el movimiento al que reacciona: [godot-animation](../godot-animation/SKILL.md) (secondary action, follow through).

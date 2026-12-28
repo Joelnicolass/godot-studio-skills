@@ -32,6 +32,7 @@ Inspeccioná el proyecto actual para determinar el progreso del flujo:
 3. Qué RFCs fueron revisados? Revisá `reviews/` en busca de un reporte por cada RFC implementado — un RFC implementado sin review es el hueco más común en el mundo real, y los reviews son exactamente lo que se salta bajo deadline.
 4. ¿Hay change requests abiertos en `changes/` cuyas decisiones siguen pendientes?
 5. ¿Algún signo de drift: código que contradice el PRD o RULES.md, features en el codebase sin RFC, RFCs salteados fuera de orden?
+6. ¿Qué kits tiene el juego y en qué versión (`grep -H '^version=' addons/*/plugin.cfg`)? Marcá código propio que repite un kit de la skill `godot-kits`.
 
 Si no podés inspeccionar archivos de forma directa, pedime que describa o pegue los artefactos antes de reportar.
 

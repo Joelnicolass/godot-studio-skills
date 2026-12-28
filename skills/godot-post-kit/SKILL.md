@@ -1,29 +1,13 @@
 ---
 name: godot-post-kit
 description: >-
-  Postproceso para un juego Godot 4 3D que también corre en la web, con el
-  addon PostKit: un PostStack dibuja profundidad de campo suave en lo
-  lejano, un desenfoque radial de velocidad, encandilamiento anamórfico en
-  el sol y las lámparas, ondas de choque con un pulso de lente y bordes de
-  color, rayos de sol, oclusión ambiental solo con la profundidad y sombras
-  de contacto hacia el sol que dejan claro el piso al sol, y una viñeta, en
-  tres pasadas a pantalla completa (los desenfoques debajo de la bruma, las
-  partículas y el vidrio, la lente encima), en Compatibility (WebGL 2),
-  Forward+ y Mobile. Presets low, medium y high, un material de look con todos los
-  números, fire() para explosiones y golpes, se ve en la vista 3D del
-  editor, y el tonemapper de Compatibility deshecho para que los colores no
-  cambien. Usar cuando el usuario quiere postproceso, post-processing,
-  efectos de pantalla, profundidad de campo, tilt-shift, motion blur o
-  desenfoque de velocidad, encandilamiento tipo bloom, estelas de lens
-  flare, ondas de choque, distorsión de pantalla en explosiones, aberración
-  cromática, rayos de sol, haces de luz (god rays), SSAO en la web, sombras
-  de contacto (cosas que flotan, pasto o piedritas sin sombra), una viñeta,
-  presets de calidad de los efectos o /add-post. No es el temblor de
-  cámara, el hit-stop, las partículas, el color grading con LUTs, ni lo que
-  hace una explosión en el juego; tampoco un estilo de toda la pantalla que
-  no lee la profundidad (una paleta, píxeles grandes, tramado, un televisor
-  de tubo, película, un grade sobre un juego 2D): eso es FilterKit
-  (/add-filter).
+  Fondo desenfocado, rayos de sol entre árboles, ondas de explosión, oclusión, viñeta (3D y web).
+  Addon PostKit: un PostStack dibuja profundidad de campo, desenfoque de velocidad, destellos en el
+  sol y las lámparas, ondas de choque, bordes de color, rayos de sol, oclusión ambiental y sombras
+  de contacto, con presets low, medium y high y fire() para golpes y explosiones. Se ve en el
+  editor. Usar para postproceso, motion blur, bloom, god rays, SSAO en la web, cosas que parecen
+  flotar, aberración cromática o /add-post. No es el temblor de cámara ni el hit-stop (godot-juicy),
+  ni un estilo de imagen sin profundidad (FilterKit).
 ---
 
 # Godot — postproceso en todos los renderers (PostKit)
@@ -33,7 +17,7 @@ Addon `addons/post_kit/` en el proyecto del **juego**. Referencia: `addons/post_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project post_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project post_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **PostKit**. Pedido acotado: `/add-post`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md); el resto del feel (temblor, hit-stop, partículas): [godot-juicy](../godot-juicy/SKILL.md).

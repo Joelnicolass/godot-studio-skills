@@ -1,19 +1,13 @@
 ---
 name: godot-ground-kit
 description: >-
-  Huellas en el barro, la nieve o la arena: un suelo que cede en un juego
-  Godot 4 3D, con el addon GroundKit. Un SoftGround3D dibuja hasta cuatro
-  capas (barro, nieve, arena, hojarasca, roca), con terrones que mueven la malla, charcos en lo bajo y huellas que
-  hunden el suelo de verdad y quedan. Un GroundSteps3D en el personaje deja las
-  huellas al caminar; cualquier otra cosa marca con press(). El terreno sale de
-  dos imágenes (alturas y capas), la humedad se cambia para la lluvia, y una
-  imagen de sombra lo oscurece al pie de lo que tiene encima. Cada material es un
-  recurso (GroundLayer) y cada marca otro (GroundMark). Para Forward+; Mobile
-  también lo dibuja y Compatibility (la web) no. Usar cuando el usuario quiere
-  huellas, pisadas en la nieve o en el barro, un suelo deformable, un terreno con
-  barro, arena o nieve, charcos, un camino embarrado, rastros de un barril o de
-  una rueda, o /add-ground. No es pasto (GrassKit), ni manchas de sangre en el
-  piso (SpillKit), ni un editor de terrenos.
+  Huellas que se hunden en barro, nieve o arena: suelo 3D para Forward+ y Mobile, no para la web.
+  Addon GroundKit: un SoftGround3D dibuja hasta cuatro capas con terrones que mueven la malla,
+  charcos en lo bajo y huellas que quedan; un GroundSteps3D en el personaje las deja al caminar y
+  press() marca con cualquier otra cosa (un barril, una rueda). El terreno sale de dos imágenes, la
+  humedad cambia con la lluvia. Usar para pisadas, un suelo deformable, un camino embarrado,
+  charcos, rastros o /add-ground. No es pasto (GrassKit), ni manchas de sangre (SpillKit), ni un
+  editor de terrenos.
 ---
 
 # Godot — suelo que cede (GroundKit)
@@ -23,7 +17,7 @@ Addon `addons/ground_kit/` en el proyecto del **juego**. Referencia: `addons/gro
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project ground_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project ground_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 No hay nada que habilitar. Pedido acotado: `/add-ground`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

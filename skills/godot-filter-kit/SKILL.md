@@ -1,25 +1,13 @@
 ---
 name: godot-filter-kit
 description: >-
-  Estilos de pantalla para un juego Godot 4, 2D o 3D, con el addon
-  FilterKit: un ScreenFilter vuelve a dibujar la imagen terminada debajo del
-  HUD con una paleta (NEAREST en OKLab, una rampa tramada de oscuro a claro,
-  o paletas elegidas por zona), píxeles grandes, tramado ordenado, un
-  contorno, una corrección de color, una franja de desenfoque (maqueta),
-  resplandor, líneas de televisor de tubo, grano de película y una viñeta,
-  cada etapa apagada en 0, mezclado con la imagen por amount. 22 estilos (8
-  bits, portátiles, PICO-8, 1 bit, sepia, noir, película, televisor de tubo,
-  maqueta), overrides sobre todos los estilos (un juego de pixel art
-  conserva sus propios píxeles), Load palette desde un PNG de Lospec, .hex,
-  .txt o .gpl, se ve en las vistas 2D y 3D del editor, en Compatibility (WebGL 2),
-  Forward+ y Mobile. Usar cuando el usuario quiere un look retro, una paleta,
-  un filtro de color, pixelado, tramado (dithering), un CRT o líneas de
-  barrido, un look de Game Boy o de NES, 1 bit, sepia o blanco y negro, grano
-  de película, una corrección de color sobre un juego 2D, una maqueta
-  tilt-shift, un shader de pantalla sobre todo el juego, opciones de look en
-  un menú, o /add-filter. No es el postproceso que lee la profundidad
-  (PostKit: profundidad de campo, oclusión ambiental, rayos de sol), ni el
-  arte propio de un juego.
+  Look retro en toda la pantalla, 2D o 3D: pixelado, paleta, Game Boy, CRT, sepia, película,
+  maqueta. Addon FilterKit: un ScreenFilter vuelve a dibujar la imagen debajo del HUD con una paleta
+  (de Lospec, por ejemplo), píxeles grandes, tramado, contorno, corrección de color, resplandor,
+  líneas de televisor, grano y viñeta; 22 estilos listos, se ve en el editor y anda en la web. Usar
+  para un filtro de color, dithering, 1 bit, noir, blanco y negro, tilt-shift, un shader de
+  pantalla, opciones de look en un menú o /add-filter. No lee la profundidad: desenfoque de fondo,
+  oclusión y rayos de sol son PostKit.
 ---
 
 # Godot — estilos de pantalla (FilterKit)
@@ -29,7 +17,7 @@ Addon `addons/filter_kit/` en el proyecto del **juego**. Referencia: `addons/fil
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project filter_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project filter_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **FilterKit** (solo para **Load palette**). Pedido acotado: `/add-filter`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

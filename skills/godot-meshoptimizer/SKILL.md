@@ -25,6 +25,7 @@ Al importar un `.glb`, `.blend` o `.fbx`, **Generate LODs** (encendido por defec
 | Que un objeto lejano no se dibuje | **Visibility Range** del nodo |
 
 - Baja triángulos, **no llamadas de dibujo**. Cien rocas sueltas siguen siendo cien: para eso, [godot-prop-kit](../godot-prop-kit/SKILL.md).
+- Miles de modelos lejanos, en Forward+: fotos en lugar de mallas, [godot-impostor-kit](../godot-impostor-kit/SKILL.md).
 - Una malla armada por código no tiene niveles. Se arma con `ImporterMesh`, `generate_lods(60.0, 25.0, [])` y `get_mesh()`.
 - El editor muestra qué nivel usa: menú de la vista 3D › **Display Wireframe**.
 

@@ -1,5 +1,5 @@
 ---
-description: "Recursos y monedas (addon WalletKit): un entero por clave con topes, pagar todo o nada, sustitutos con tasa que cubren lo que falta, payment_for para mostrar el costo, guardar con to_dict."
+description: "Agrega recursos y monedas: costos, topes de almacén y sustitutos (WalletKit)."
 ---
 
 Agregá **recursos y monedas** en el **proyecto Godot del juego** con el addon WalletKit:
@@ -17,7 +17,7 @@ Cargar: `godot-wallet-kit`, `godot-composition-first`.
 Si falta `addons/wallet_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT wallet_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT wallet_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **WalletKit**. Si `godot-studio-workflow` está cargado: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -49,7 +49,7 @@ Arrancá desde `addons/wallet_kit/examples/minimal/minimal.tscn` (cosechar, tope
 
 ## 3. Implementar
 
-Seguí [godot-wallet-kit](../skills/godot-wallet-kit/SKILL.md) y `addons/wallet_kit/README.md`.
+Seguí `godot-wallet-kit` y `addons/wallet_kit/README.md`.
 
 - `start_amounts`, `limits` y `substitutes` en el inspector del `Wallet`, en orden de prioridad (el más específico primero).
 - Las reglas llaman `can_pay(cost)` y `pay(cost)`; `add(gains)` devuelve lo perdido por el tope.

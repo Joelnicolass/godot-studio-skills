@@ -17,15 +17,7 @@ flowchart TB
     skills[Skills Godot]
     cmds[Commands PRD / RFC]
     agents[Subagentes]
-    mpkit[MpKit addon]
-    fsmkit[FsmKit addon]
-    platkit[PlatKit addon]
-    rtskit[RtsKit addon]
-    propkit[PropKit addon]
-    grasskit[GrassKit addon]
-    perceptionkit[PerceptionKit addon]
-    spillkit[SpillKit addon]
-    botkit[BotKit addon]
+    kits[Kits: addons para copiar al juego]
   end
 
   subgraph playtest [godot-studio-playtest]
@@ -42,16 +34,8 @@ flowchart TB
   cmds --> arts
   orch --> agents
   agents --> code
-  mpkit -.-> code
+  kits -.-> code
   agentkit -.-> code
-  fsmkit -.-> code
-  platkit -.-> code
-  rtskit -.-> code
-  propkit -.-> code
-  grasskit -.-> code
-  perceptionkit -.-> code
-  spillkit -.-> code
-  botkit -.-> code
 ```
 
 Roles (tool de subagentes — `Agent` en Claude Code, `Task` en Cursor — → `subagent_type`):
@@ -164,9 +148,11 @@ Diagrama interactivo de este flujo y de cómo entra un kit a tu juego: [docs/dia
 
 ## Los kits en tu juego
 
-Cada kit es un addon que se copia al juego con `./install.sh --addon <proyecto> <kit>`, sin depender de otro kit. El orquestador lo ofrece cuando la feature lo pide, con su command, y el árbol incluye la carpeta del addon (`[+] addons/<kit>/`).
+Cada kit es un addon que se copia al juego con `./install.sh --addon-only <proyecto> <kit>`, sin depender de otro kit. El orquestador lo ofrece cuando la feature lo pide, con su command, y el árbol incluye la carpeta del addon (`[+] addons/<kit>/`).
 
-Qué kit corresponde a cada necesidad, con su skill, su command y su ejemplo: [kits.md](../skills/godot-composition-first/kits.md). Es la misma tabla que leen el orquestador y el tech lead antes de planificar.
+Qué kit corresponde a cada necesidad, con su skill, su command y su ejemplo: la skill [godot-kits](../skills/godot-kits/SKILL.md). Es la misma tabla que leen el orquestador y el tech lead antes de planificar. Dice también qué no tiene kit y desde dónde se instala cada uno.
+
+Al sumar un kit a este repo, corré `python3 tools/check_kits.py`: avisa en qué lista falta (la tabla, el instalador, los README, su skill o su command).
 
 El ejemplo mínimo es la integración más chica que anda; el README de cada kit explica su código y suma tips y recomendaciones. Lo que el kit no hace (las reglas, el puntaje, el movimiento de una unidad de RTS) queda en el juego.
 

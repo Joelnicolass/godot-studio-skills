@@ -1,5 +1,5 @@
 ---
-description: "Estilos de pantalla (addon FilterKit): un ScreenFilter vuelve a dibujar la imagen debajo del HUD con una paleta, píxeles grandes, tramado, un contorno, una corrección de color, una franja de desenfoque, resplandor, líneas de televisor de tubo, grano o una viñeta; 22 estilos, overrides sobre todos los estilos, Load palette, 2D y 3D."
+description: "Agrega un look a toda la pantalla: pixelado, paleta, CRT, Game Boy, sepia, película, 2D o 3D (FilterKit)."
 ---
 
 Agregá **estilos de pantalla** al **proyecto Godot del juego** con el addon FilterKit:
@@ -16,7 +16,7 @@ Cargar: `godot-filter-kit`, `godot-composition-first`.
 Si falta `addons/filter_kit/`:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT filter_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT filter_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **FilterKit**. Si está cargada `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -46,7 +46,7 @@ Arrancá desde `addons/filter_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implementar
 
-Seguí [godot-filter-kit](../skills/godot-filter-kit/SKILL.md) y `addons/filter_kit/README.md`.
+Seguí `godot-filter-kit` y `addons/filter_kit/README.md`.
 
 - Un `ScreenFilter` por vista: `layer` −1 en 3D, 1 en 2D con el HUD en 2 o más.
 - Estilos: los del kit, o copias en las carpetas del juego ajustadas en el inspector mientras la vista las muestra; paletas con **Load palette**.

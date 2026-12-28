@@ -1,5 +1,5 @@
 ---
-description: "Agrega controles de RTS (addon RtsKit): unidades, selección y grupos, órdenes en formación, entrada de comandos, cámara de RTS."
+description: "Agrega controles de RTS: selección, grupos, órdenes en formación, panel y cámara de mapa (RtsKit)."
 ---
 
 Agregá **controles de RTS** al **proyecto Godot del juego** con el addon RtsKit: `RtsUnit` en las unidades, el equipo de mando (un nodo: selección, órdenes, entrada), una cámara, y una interfaz de comandos si el juego la quiere.
@@ -12,7 +12,7 @@ Si no está `addons/rts_kit/`:
 
 ```bash
 # Copia el addon al proyecto del juego.
-./install.sh --addon /ABS/GODOT_ROOT rts_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT rts_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá **RtsKit**. Si está cargado `godot-studio-workflow`: orquestador → árbol (este chat si son 1–3 archivos; si no, `studio-tech-lead`) → OK → `studio-developer`. Sin subagente extra.
@@ -42,7 +42,7 @@ Seguí `addons/rts_kit/GUIDE.md` (secciones 2–6). El equipo es un nodo: instan
 
 ## 3. Implementar
 
-Seguí [godot-rts-kit](../skills/godot-rts-kit/SKILL.md). La lógica de la unidad escucha `order_started` y avisa `complete()` / `fail()`; las unidades muertas apagan `selectable` / `orderable` / `targetable`. Una regla de unidad (pacifista) = `extends RtsUnit`. Una orden nueva = un `RtsCommandType` en el catálogo del juego.
+Seguí `godot-rts-kit`. La lógica de la unidad escucha `order_started` y avisa `complete()` / `fail()`; las unidades muertas apagan `selectable` / `orderable` / `targetable`. Una regla de unidad (pacifista) = `extends RtsUnit`. Una orden nueva = un `RtsCommandType` en el catálogo del juego.
 
 ## 4. Listo cuando
 

@@ -1,17 +1,13 @@
 ---
 name: godot-spill-kit
 description: >-
-  Sangre y cualquier otra sustancia que derrama un cuerpo en un juego Godot 4 3D,
-  con el addon SpillKit: cada golpe salpica gotas y deja manchas en el piso que
-  quedan toda la partida, y al morir crece un charco que sigue la pendiente y no
-  se sube a un cordón. Cada sustancia es un tipo en el inspector (sangre, icor,
-  aceite, baba, tinta) con el aspecto húmedo del kit, texturas PBR propias
-  (albedo, normal, ORM) o el shader del juego (PS1). Reglas como valores (golpe
-  fuerte al 40 %, salpicaduras cada 0,25 s), una sola propiedad para la red,
-  Compatibility y WebGL 2, nada en un servidor dedicado, botones para probarlo
-  en el editor. Usar cuando el usuario quiere sangre, gore, salpicaduras,
-  manchas en el piso, charcos al morir, icor de bichos, aceite que pierde un
-  barril, o /add-spill. No es la vida ni el daño del juego, ni su red.
+  Sangre 3D: salpica con cada golpe, mancha el piso y deja un charco al morir; también aceite o
+  baba. Addon SpillKit: las manchas quedan toda la partida y el charco sigue la pendiente. Cada
+  sustancia es un tipo en el inspector (sangre, icor, aceite, baba, tinta) con su aspecto húmedo,
+  texturas PBR propias o el shader del juego. Una sola propiedad para la red, anda en la web,
+  botones para probarlo en el editor. Usar para sangre, gore, manchas en el piso, un barril que
+  pierde o /add-spill. No es 2D, ni la vida o el daño. Huellas que se hunden: GroundKit. Manchas en
+  el pasto: GrassKit.
 ---
 
 # Godot — lo que derrama un cuerpo (SpillKit)
@@ -21,7 +17,7 @@ Addon `addons/spill_kit/` en el proyecto del **juego**. Referencia: `addons/spil
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project spill_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project spill_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **SpillKit** (la línea de costo del inspector; los nodos, sus botones y sus avisos andan sin él). Pedido acotado: `/add-spill`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).

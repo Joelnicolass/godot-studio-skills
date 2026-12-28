@@ -1,18 +1,12 @@
 ---
 name: godot-turn-kit
 description: >-
-  Turnos para un juego Godot 4 con el addon TurnKit: de quién es el turno, cuántas
-  acciones le quedan, fases dentro del turno (robar, jugar, descartar), tiempo por
-  turno, rondas, ciclos (eras, años), el fin de la partida, un jugador inicial que
-  rota, un orden de ronda propio (iniciativa), asientos que se saltean y
-  asientos que comparten un turno y pasan cada uno (el grupo contra el dungeon
-  master). Un
-  TurnCycle en datos puros que las reglas usan directo y un TurnClock en la
-  escena con un TurnSeat por jugador. Usar cuando el usuario quiere turnos,
-  rondas, fases de turno, un límite de tiempo por turno, iniciativa, estrategia
-  o juegos de mesa o de cartas por turnos, un RPG táctico, quién juega ahora o
-  /add-turns. No son las reglas del juego (qué cuesta una acción, qué hace una
-  fase), ni los bots, ni la red.
+  Turnos: a quién le toca, acciones por turno, fases, reloj por turno, rondas, iniciativa; 2D o 3D.
+  Addon TurnKit: también ciclos (eras, años), fin de la partida, jugador inicial que rota, asientos
+  que se saltean o que comparten un turno. TurnCycle en datos puros para las reglas y TurnClock en
+  la escena con un TurnSeat por jugador. Usar para un juego por turnos, de mesa o de cartas, un RPG
+  táctico, un límite de tiempo por turno o /add-turns. No son las reglas del juego, los bots
+  (BotKit), deshacer jugadas (CommandKit) ni la red.
 ---
 
 # Godot — turnos (TurnKit)
@@ -22,7 +16,7 @@ Addon `addons/turn_kit/` en el proyecto del **juego**. Referencia: `addons/turn_
 Si el addon no está:
 
 ```bash
-./install.sh --addon /path/to/godot-project turn_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project turn_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
 ```
 
 Habilitá el plugin **TurnKit** (tipos `TurnClock` y `TurnSeat` en Create Node). Pedido acotado: `/add-turns`. Composición: [godot-composition-first](../godot-composition-first/SKILL.md).
