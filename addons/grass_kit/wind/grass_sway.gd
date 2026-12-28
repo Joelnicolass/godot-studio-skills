@@ -37,6 +37,25 @@ extends Resource
 	set(value):
 		wobble_hz = value
 		_changed()
+@export_group("Branches")
+## For `materials` only: how far the outer parts of a crown sway around the trunk, as a share of the
+## bend. Written to all of them, so the wood of the branches goes with its leaves. Below 0 each
+## material keeps its own `branch_*`.
+@export_range(-1.0, 0.5, 0.005) var branch_sway := -1.0:
+	set(value):
+		branch_sway = value
+		_changed()
+## How many times a second the branches go back and forth.
+@export_range(0.0, 4.0, 0.05, "suffix:Hz") var branch_hz := 0.7:
+	set(value):
+		branch_hz = value
+		_changed()
+## How far from the trunk they sway fully.
+@export_range(0.1, 20.0, 0.1, "suffix:m") var branch_reach_m := 4.0:
+	set(value):
+		branch_reach_m = value
+		_changed()
+@export_group("")
 ## Materials of models of this kind drawn on their own (no MultiMesh): it writes its numbers to their
 ## sway_* uniforms whenever they change.
 @export var materials: Array[ShaderMaterial] = []:
@@ -75,6 +94,10 @@ func apply_to(material: ShaderMaterial) -> void:
 	material.set_shader_parameter(&"sway_height_m", height_m)
 	material.set_shader_parameter(&"sway_wobble_m", wobble_m)
 	material.set_shader_parameter(&"sway_wobble_hz", wobble_hz)
+	if branch_sway >= 0.0:
+		material.set_shader_parameter(&"branch_sway", branch_sway)
+		material.set_shader_parameter(&"branch_hz", branch_hz)
+		material.set_shader_parameter(&"branch_reach_m", branch_reach_m)
 
 
 func _changed() -> void:

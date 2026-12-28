@@ -61,6 +61,7 @@ func tick(delta: float) -> void:
 		time = time_override
 		offset = current_direction * speed * time_override
 	else:
+		delta += GrassClock.missed
 		time += delta
 		offset += current_direction * speed * delta
 	write()
@@ -76,5 +77,7 @@ func write() -> void:
 	)
 	RenderingServer.global_shader_parameter_set(&"grasskit_wind_offset", offset)
 	RenderingServer.global_shader_parameter_set(&"grasskit_wind_time", time)
+	if time_override < 0.0:
+		GrassClock.flow(blowing * speed)
 	if noise != null:
 		RenderingServer.global_shader_parameter_set(&"grasskit_wind_noise", noise)

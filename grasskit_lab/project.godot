@@ -76,6 +76,10 @@ grasskit_grass={
 "type": "vec4",
 "value": Vector4(0.3, 0.45, 0.12, 0)
 }
+grasskit_wind_flow={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 grasskit_stain_map={
 "type": "sampler2D",
 "value": "res://addons/grass_kit/core/grass_full.tres"

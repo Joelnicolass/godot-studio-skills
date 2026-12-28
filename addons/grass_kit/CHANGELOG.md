@@ -1,5 +1,15 @@
 # Changelog de GrassKit
 
+## 0.10.0
+
+- **Viento nítido con TAA, FSR 2 y MetalFX.** El pasto, los árboles y las plantas que mueve el viento le dicen al renderer dónde estaban en el cuadro anterior, y dejan de verse con estela en una tormenta. `GrassClock` lleva el `TIME` de los shaders del lado de los scripts, y el global nuevo `grasskit_wind_flow` lo reparte. No hay nada que prender. Solo trabaja en Forward+, donde existen esos suavizados.
+- **`grasskit_leaf_sway()`** en `grass_sway.gdshaderinc`: cada tarjeta de hojas se sacude alrededor del punto de la rama donde nace, con su propio ritmo. Uniforms `leaf_shake` y `leaf_shake_hz`.
+- **`GrassSway.branch_sway`, `branch_hz` y `branch_reach_m`**: el movimiento de las ramas en un solo lugar para todos los `materials`, así la madera de una rama no se separa de sus hojas.
+- **Arreglo:** el movimiento de las ramas tenía una costura detrás del tronco, donde dos hojas vecinas iban para lados opuestos.
+- **Tests:** 99.
+
+Qué actualizar: abrí el proyecto una vez en el editor, para que el plugin agregue `grasskit_wind_flow` a Project Settings. En un shader propio que use el viento del kit, sumá `float now = TIME;` en su `vertex()`; sin esa línea anda como antes, con estela si usás TAA o MetalFX.
+
 ## 0.9.0
 
 - **Look `silvergrass`**: pasto alto y fino que se dobla en masa y ondea con el viento, con espigas entre las hojas. La espiga es `looks/seed_head.obj` (la hace `tools/make_seed_head.py`) y sirve en cualquier otro look, como un `GrassMesh`.

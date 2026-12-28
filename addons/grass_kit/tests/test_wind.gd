@@ -6,6 +6,12 @@ extends "res://addons/grass_kit/tests/grass_test.gd"
 ## their root, each copy on its own.
 
 const SOLID := "res://addons/grass_kit/wind/sway_solid.gdshader"
+const LEAVES := "res://addons/grass_kit/wind/sway_leaves.gdshader"
+const MOVED: Array[String] = [
+	SOLID,
+	"res://addons/grass_kit/wind/sway_leaves_body.gdshaderinc",
+	"res://addons/grass_kit/field/grass_body.gdshaderinc",
+]
 const PARTICLES := "res://addons/grass_kit/wind/wind_particles.tscn"
 
 
@@ -55,6 +61,43 @@ func test_a_sway_prepares_a_multimesh_and_writes_its_materials() -> void:
 	sway.apply_to(bare)
 	sway.apply_to(null)
 	check(true, "a material with no sway shader, or none: nothing breaks")
+
+
+## The wood and the leaves of a crown are different materials: one place says how their branches move.
+func test_a_sway_moves_the_branches_of_all_its_materials() -> void:
+	var wood := ShaderMaterial.new()
+	wood.shader = load(SOLID) as Shader
+	var leaves := ShaderMaterial.new()
+	leaves.shader = load(LEAVES) as Shader
+	leaves.set_shader_parameter(&"branch_sway", 0.12)
+	var sway := GrassSway.new()
+	sway.materials = [wood, leaves]
+	check(near(float(leaves.get_shader_parameter(&"branch_sway")), 0.12), "untouched, a material keeps its own")
+	sway.branch_sway = 0.4
+	sway.branch_hz = 0.55
+	sway.branch_reach_m = 3.0
+	for material: ShaderMaterial in [wood, leaves]:
+		check(near(float(material.get_shader_parameter(&"branch_sway")), 0.4), "how far they sway")
+		check(near(float(material.get_shader_parameter(&"branch_hz")), 0.55), "their beat")
+		check(near(float(material.get_shader_parameter(&"branch_reach_m")), 3.0), "and from where")
+
+
+## Godot tells the renderer that a mesh moves only when its own vertex() names TIME: without that, TAA and MetalFX
+## leave a trail behind the leaves.
+func test_every_shader_that_the_wind_moves_says_so() -> void:
+	for path in MOVED:
+		var code := FileAccess.get_file_as_string(path)
+		var body := code.substr(code.find("void vertex() {"))
+		body = body.substr(0, body.find("\n}"))
+		check("float now = TIME;" in body, "%s names TIME in vertex()" % path.get_file())
+
+
+func test_the_clock_waits_for_a_display() -> void:
+	var wind := GrassWind.new()
+	wind.tick(0.1)
+	check(GrassGlobals.ALL.has(&"grasskit_wind_flow"), "the shaders have where to read the flow")
+	if DisplayServer.get_name() == "headless":
+		check(GrassClock.time < 0.0 and GrassClock.missed == 0.0, "with no display there is no TIME, and no harm")
 
 
 ## The shader turns a world offset into model space as (M^T d) / scale², per axis: the same as M^-1 d

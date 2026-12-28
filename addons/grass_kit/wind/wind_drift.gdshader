@@ -81,7 +81,7 @@ void start() {
 void process() {
 	CUSTOM.y = clamp(CUSTOM.y + DELTA / max(LIFETIME, 0.001), 0.0, 1.0);
 	vec3 at = TRANSFORM[3].xyz;
-	float t = grasskit_wind_time + CUSTOM.x * 50.0;
+	float t = grasskit_wind_clock() + CUSTOM.x * 50.0;
 	vec2 push = grasskit_wind_push(at.xz) * wind_push;
 	vec2 wander = vec2(sin(t * 0.7), cos(t * 0.53 + 1.7)) * wander_m_s;
 	VELOCITY = vec3(push.x + wander.x, rise_m_s + sin(t * 1.3) * wander_m_s * 0.5, push.y + wander.y);
@@ -100,7 +100,7 @@ void process() {
 		float len = size + length(VELOCITY) * stretch_s;
 		basis = mat3(along * len, side * size * aspect, cross(along, side) * size);
 	} else if (tumble_turns_s > 0.0) {
-		float a = (grasskit_wind_time * tumble_turns_s + CUSTOM.x) * TAU;
+		float a = (grasskit_wind_clock() * tumble_turns_s + CUSTOM.x) * TAU;
 		vec3 axis = normalize(vec3(CUSTOM.w - 0.5, 0.6, 0.5 - CUSTOM.x));
 		float c = cos(a);
 		float s = sin(a);

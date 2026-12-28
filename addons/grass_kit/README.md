@@ -270,6 +270,7 @@ El viento del mundo, compartido: el campo lo hace avanzar y cualquier shader lo 
 - **Compartido.** Varios campos pueden compartir un viento; avanza una vez por cuadro.
 - **En las hojas.** Una brisa pareja más ráfagas donde crestan las bandas del ruido. Cada hoja también tiembla a través del viento con su propia fase, y las ráfagas aclaran las puntas que pasan.
 - **Para otros shaders.** `field/grass_wind.gdshaderinc` da `grasskit_wind_wave(xz)` (0..1), `grasskit_wind_gust(xz)` y `grasskit_wind_push(xz)`.
+- **Nítido con TAA y MetalFX.** Esos suavizados usan los cuadros anteriores y necesitan saber cuánto se movió cada cosa; si no, las hojas dejan una estela. El kit se lo dice solo (Forward+; `GrassClock`). En un shader propio hace falta una línea, `float now = TIME;`, escrita en el mismo `vertex()`: Godot sólo mira ahí si la malla se mueve. Agrega trabajo a la placa: medido en un monte denso a 1600×900 (Apple M4), 3,5 ms para 225.000 hojas de pasto.
 - **Sin campo.** Un mundo cuyos árboles o partículas se mueven sin un GrassField3D: un nodo `GrassWindTicker` con el viento lo hace avanzar en cada frame (también en el editor).
 
 ## Árboles, plantas y partículas en el viento (`wind/`)
@@ -283,6 +284,7 @@ El mismo viento mueve el resto del mundo: árboles, arbustos, maíz, flores y al
 | `bend_m` | Cuánto se dobla la punta en una ráfaga plena con el viento a fuerza 1 (menos en una brisa; 0: quieto, como una piedra) |
 | `height_m` | La altura donde se mueve del todo; lo de abajo se mueve menos (al cuadrado). La inclinación tiene tope en `max_lean` (un uniform del material, 0,45) de esta altura |
 | `wobble_m`, `wobble_hz` | Un vaivén propio a fuerza 1 (hasta la mitad más en una ráfaga), cada modelo a su fase |
+| `branch_sway`, `branch_hz`, `branch_reach_m` | Sólo para `materials`: cuánto se mecen las ramas alrededor del tronco, su ritmo y a qué distancia del tronco se mueven del todo. Se escribe en todos, así la madera va con sus hojas. Con `branch_sway` en −1 cada material conserva el suyo |
 | `materials` | Materiales de modelos de este tipo dibujados solos: les escribe sus números, también en el editor |
 | `custom_data() -> Color` | Lo que leen los shaders: x vaivén, y frecuencia, z curva, w altura |
 | `static prepare(multimesh)`, `write_to(multimesh, i)` | Muchos modelos: el balanceo por instancia, así el tronco y las hojas de un árbol (dos materiales) se doblan juntos |
@@ -304,6 +306,7 @@ for i in spots.size():
 - `sway_leaves_backlit.gdshader`: las mismas hojas y los mismos uniforms, con la luz que las atraviesa (abajo, [La luz de las hojas](#la-luz-de-las-hojas-grass_leaf_lightgdshaderinc)).
 - `sway_solid.gdshader`: corteza, tallos, alambrados, piedras, con musgo opcional en las caras que miran arriba. Ramas y temblor quedan en 0, así la corteza se mueve igual que sus hojas.
 - `grass_sway.gdshaderinc` para los shaders propios del juego: `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);` y `grasskit_sway_shade(MODEL_MATRIX)` (un tono por modelo). Con `bend_from_color`, una mata se dobla según el rojo de su color de vértice (0 raíz, 1 punta) en vez de su altura. Doblado, la punta baja un poco, así hace un arco.
+- `grasskit_leaf_sway(VERTEX, anchor, turn, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust)`, del mismo archivo: para hojas en tarjetas cuya malla sabe de dónde nace cada una (`anchor`, por ejemplo en `CUSTOM0`). Ese punto va con la planta y la tarjeta gira alrededor de él, así la hoja se sacude sin despegarse de la rama. `turn` es un número al azar por hoja (0 a 1); `leaf_shake` (grados) y `leaf_shake_hz`, uniforms del material.
 - La fase y el tono salen de dónde está parado el modelo, a un cuarto de metro: para props quietos (uno que se mueve cambia de fase mientras avanza).
 
 **Partículas de viento.** Poné `wind/wind_particles.tscn` debajo de la cámara: polen, hojitas y estelas que nacen en una caja alrededor de ella, en el espacio del mundo (la cámara las atraviesa), van a la deriva con el empuje del viento y se ven más en una ráfaga. La caja gira con el rumbo de la cámara, nunca con su inclinación, así una cámara que mira hacia abajo no la pierde; las estelas miran a la cámara. Su raíz, un `GrassWindParticles`, fija para los tres emisores `box_center_m`, `box_half_m` (x derecha, y arriba, z atrás: -z es adelante) y `amount_ratio`, que un ajuste de calidad puede escalar; cada copia tiene los suyos. El material `wind_drift.gdshader` de cada emisor guarda su aspecto: velocidades, tamaño, color (tal cual se elige) y fundido; las tarjetas usan `soft_dot.png`.
@@ -368,6 +371,7 @@ varying vec3 crown_spot;
 void vertex() {
 	crown_ball = grasskit_crown_ball(VERTEX, MODEL_MATRIX);  // antes de que el viento mueva VERTEX
 	crown_spot = grasskit_crown_spot(VERTEX);
+	float now = TIME;  // así Godot sabe que se mueve
 	float gust = 0.0;
 	VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);
 }
@@ -494,7 +498,7 @@ Las lomas del ejemplo usan las tres primeras.
 **Un suelo que no puede incluirlo** (un terreno de otro addon, por ejemplo) puede tomar la sombra de contacto como imagen: `ground.shade_image()` da, sobre `area`, cuánta luz tapa el pasto (rojo, de 0 a 1). Con eso el suelo oscurece su `AO` o su `ALBEDO`, y el pasto deja de verse flotando. No cuesta sombras reales, que además casi no se notan entre hojas tan finas.
 
 Los valores son uniforms globales de shader:
-- `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`;
+- `grasskit_wind`, `grasskit_wind_offset`, `grasskit_wind_time`, `grasskit_wind_noise`, `grasskit_wind_flow`;
 - `grasskit_field`, `grasskit_grass`, `grasskit_under`;
 - `grasskit_density`, `grasskit_area`;
 - `grasskit_stain_map`, `grasskit_stain_area` (los escribe el `GrassStainMap3D`).
