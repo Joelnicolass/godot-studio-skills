@@ -1,5 +1,13 @@
 # GrassKit changelog
 
+## 0.10.1
+
+- **The seed head of `silvergrass` weighs half as much** (`looks/seed_head.obj`: 148 vertices instead of 232), with the same seeds.
+- **The sway of the branches is worked out with no angles** (`grass_sway.gdshaderinc`): the same movement with fewer sums per vertex.
+- The README tells when it is better not to name `TIME` in a shader of your own.
+
+Nothing to update in your project.
+
 ## 0.10.0
 
 - **Sharp wind with TAA, FSR 2 and MetalFX.** The grass, the trees and the plants that the wind moves tell the renderer where they were in the frame before, and no longer leave a trail in a storm. `GrassClock` keeps the shaders' `TIME` on the side of the scripts, and the new global `grasskit_wind_flow` hands it out. There is nothing to turn on. It only works in Forward+, where those kinds of smoothing exist.

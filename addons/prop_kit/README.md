@@ -3,7 +3,7 @@
 Props for 2D and 3D worlds, in three independent pieces, and eight trees ready to plant ([Trees](#trees-ready-to-plant)):
 
 1. **Scatter.** Plants props over any ground as saved, editable nodes: clusters from a noise, keep-outs around the game's own nodes, a painted mask, weighted variants.
-2. **Batch drawing (3D).** Draws thousands of them in a few draw calls.
+2. **Batch drawing (3D).** Draws thousands of them in a few draw calls, be they nodes of the scene or places that the game works out.
 3. **Navmesh in zones.** Bakes the navmesh in square zones with the props as cheap projected obstructions, so a change re-bakes only the zones it touches, on worker threads.
 
 There is no network, no game rule and no autoload, and PropKit depends on no other kit. Each piece works without the others.
@@ -130,6 +130,28 @@ Add a **PropBatch3D** and set **props** to the parents of the props (the PropSca
 
 In 2D there is no batch: Godot already batches sprites.
 
+### Props set by code (`PropField3D`)
+
+For thousands of props that your game works out (a forest from a map, the plants of a path) and that nobody will edit by hand. It creates no nodes:
+
+```gdscript
+@onready var field: PropField3D = %Field
+
+func _ready() -> void:
+	for place in places:            # your Transform3Ds
+		field.add(TREE, place)      # any scene with meshes, or a tree of the kit
+	field.build()
+```
+
+- **`square_m`** chooses how they are drawn. At 0, each prop goes by itself and changes level at its own distance: for big things, like trees. With a number, the ones in the same square go together in a batch: for small things, like ferns or stones.
+- **`levels`** (`PropTreeLevels`) says how far each mesh is seen, by its name: the table is in [How far each level is seen](#levels).
+- **`add(model, place, closest_m, data)`**: `closest_m` is the closest anybody can get to that prop, and leaves out the meshes that would never be seen. `data` reaches the shader as INSTANCE_CUSTOM (only with `square_m`).
+- **`moved_m`**: how far your shader moves the props, with the wind for instance, so that they do not disappear at the edge of the screen.
+- **`materials()`** gives the materials of all that was added, to hand them what your shaders ask for.
+- **`clear()`** takes everything out. It shows in the editor too; on a dedicated or headless server it draws nothing.
+
+It only draws: there is no collision and the scripts of the scene do not run. If the props have to be hit, chopped or edited by hand, they go as nodes, with `PropScatter3D` and `PropBatch3D`.
+
 ## Trees ready to plant
 
 `trees/` brings eight realistic trees with their vines. Drag one into your scene, or put them in the **variants** of a `PropScatter3D`:
@@ -145,7 +167,8 @@ Each one is a `PropTree3D`: a `StaticBody3D` with the trunk's collider, on layer
 
 **The crowns take the light by clumps of leaves.** The normal of each leaf is its clump's, not its card's: each clump has a lit side and a shaded side, and against the light the leaves glow. It is saved in the model, so there is nothing to adjust.
 
-**How far each level is seen** changes in a single place, `trees/levels.tres` (`PropTreeLevels`):
+<a id="levels"></a>
+**How far each level is seen** changes in a single place, `trees/levels.tres` (`PropTreeLevels`). Everything is measured from the camera to the foot:
 
 | | |
 |---|---|
@@ -154,13 +177,23 @@ Each one is a `PropTree3D`: a `StaticBody3D` with the trunk's collider, on layer
 | `melt_m` | How many metres a level takes to melt into the other (6) |
 | `shadow_m` | Up to here they cast a shadow (40) |
 
+The name of each mesh of the scene says its level:
+
+| Mesh | Seen |
+|---|---|
+| `Near` | up to `near_m` |
+| `Middle` | from `near_m` to `far_m` |
+| `Far` | from `far_m` on: what takes its place far away, like a photo |
+| `Shadow` | never: it only casts the shadow of the whole prop, up to `shadow_m` |
+| any other, like `Crown` | always, up to `far_m` |
+
 The melt is a dither. With temporal smoothing (TAA, FSR 2 or temporal MetalFX) it does not show; without it, a fine stipple shows over those metres.
 
 **The colour** is in the materials of `trees/`: `crown_leaves`, `vine_leaves` and `bark_a`, `bark_b`, `bark_c` (moss, lichen, water, splashed mud). On the leaves, `see_through` is how much light comes through them and `sky` how much they get from the sky.
 
-**A tree of your own:** a scene with meshes named `Near`, `Middle`, `Crown` and `Shadow` (the ones you have) in the `model` of a `PropTree3D`. With another material, the levels switch without melting.
+**A tree of your own:** a scene with those mesh names (the ones you have) in the `model` of a `PropTree3D`. With another material, the levels switch without melting.
 
-`PropBatch3D` leaves these trees out: each one needs its own distance, and the engine already joins equal meshes. For thousands, thin them out or replace them far away with `far_m`.
+`PropBatch3D` leaves these trees out: each one needs its own distance, and the engine already joins equal meshes. For thousands, plant them with a `PropField3D` (`square_m` at 0) and replace them far away with `far_m`.
 
 **Licence of the textures:** the barks are from Poly Haven (CC0). The moss and the earth (`moss_*`, `earth_color`) are Megascans scans licensed to the kit's author: they are not handed out on their own.
 
@@ -287,7 +320,9 @@ The result is `PROPKIT TESTS PASS (n)`. The tests cover:
 - **the zone grid**;
 - **the 3D and 2D zones**: zones that meet, props that block, ready and updated, freed, added and moved props followed, partial = full, `follow_props` off, MANUAL apply of changes in play while the kit's own bakes apply at once, joined changes, saved and stale bakes (props, settings or the game's fingerprint), merging, a seam after the ground went lower, a fixed height range, `can_reach` near the navmesh, the closest point on the plane and past islands, the 2D weld, synchronous navigation iterations;
 - **the batch**;
-- **the three examples, end to end.**
+- **the props set by code** (`PropField3D`): one by one or by squares, the levels by name, the distance to the foot, what nobody sees is left out;
+- **the trees**: whole, with their materials, the levels and the light of the crowns;
+- **the examples, end to end.**
 
 A test that stops on a script error, or never gets to check anything, fails.
 

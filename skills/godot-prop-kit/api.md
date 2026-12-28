@@ -25,8 +25,9 @@ Everything is in `addons/prop_kit/`. Ground-plane points are `Vector2`: (x, z) i
 | Class | What |
 |---|---|
 | `PropBatch3D` | `props` (parents), `chunk_size`, `build_on_ready`, `mesh_of: Callable(prop, part) -> Mesh`. `rebuild_all()`, `refresh(prop)`, `clear()`, `batch_count()`, `instance_count()`, `can_draw()` |
-| `PropTree3D` (@tool, StaticBody3D) | A ready-made tree (`trees/*.tscn`): `model` (a scene with meshes `Near`, `Middle`, `Crown`, `Shadow`), `vines`, `has_vines`, `levels`. `PropBatch3D` leaves it out |
-| `PropTreeLevels` (Resource, `trees/levels.tres`) | One for all the trees: `near_m` (11), `far_m` (0: always), `melt_m` (6), `shadow_m` (40) |
+| `PropField3D` (@tool, Node3D) | Thousands of props set by code, with no nodes: `square_m` (0: each one by itself), `levels`, `moved_m`. `add(model, place, closest_m = 0, data = Color(0, 0, 0, 0))`, `build()`, `clear()`, `prop_count()`, `draw_count()`, `materials() -> Array[Material]`. No collision, no scripts |
+| `PropTree3D` (@tool, StaticBody3D) | A ready-made tree (`trees/*.tscn`): `model` (a scene with meshes `Near`, `Middle`, `Crown`, `Far`, `Shadow`), `vines`, `has_vines`, `levels`, `models()`. `PropBatch3D` leaves it out |
+| `PropTreeLevels` (Resource, `trees/levels.tres`) | One for all the trees: `near_m` (11), `far_m` (0: always), `melt_m` (6), `shadow_m` (40; 0: no shadows). Measured to the foot, by the name of the mesh |
 
 ## Navmesh (`nav/`)
 

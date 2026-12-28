@@ -25,15 +25,24 @@ def strip(points, side, widths, up):
             faces.append(t if out >= 0 else (t[0], t[2], t[1]))
 
 
+def seed(points, side, wide, up):
+    """A seed: a leaf of two triangles, widest in the middle."""
+    first = len(p)
+    p.extend([points[0], points[1] - side * wide * .5, points[1] + side * wide * .5, points[2]])
+    n.extend([up / np.linalg.norm(up)] * 4)
+    for t in ((first, first + 2, first + 1), (first + 1, first + 2, first + 3)):
+        out = np.dot(np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]), up)
+        faces.append(t if out >= 0 else (t[0], t[2], t[1]))
+
+
 def stem(t):
     """The stem: it arches towards x."""
     t = np.asarray(t, float)
     return np.stack([.30 * t ** 2.6, t - .10 * t ** 4, .02 * np.sin(t * 5)], -1)
 
 
-t = np.linspace(0, 1, 7)
-strip(stem(t), np.array([0, 0, 1.]), .007 * (1 - .6 * t), np.array([-.4, .9, 0]))
-strip(stem(t), np.array([.8, -.3, 0]), .007 * (1 - .6 * t), np.array([0, .5, .85]))
+t = np.linspace(0, 1, 6)
+strip(stem(t), np.array([.5, 0, .8]), .007 * (1 - .6 * t), np.array([-.4, .9, .3]))
 for i in range(34):
     f = i / 33
     base = stem(.70 + .30 * f)
@@ -44,7 +53,7 @@ for i in range(34):
     fall = np.array([.25, -.5, 0]) * long
     points = [base, base + out * long * .55 + fall * .15, base + out * long + fall * .6]
     side = np.cross(out, [0, 1, 0]) + luck.normal(0, .25, 3)
-    strip(points, side / np.linalg.norm(side), [.004, .013 * (1 - .3 * f), .002], out * .5 + np.array([0, .8, 0]))
+    seed(points, side / np.linalg.norm(side), .016 * (1 - .3 * f), out * .5 + np.array([0, .8, 0]))
 p, n = np.array(p), np.array(n)
 p /= p[:, 1].max()
 with open(f'{OUT}/seed_head.obj', 'w') as f:

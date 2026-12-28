@@ -108,9 +108,6 @@ vec3 turned(vec2 uv, vec2 dx, vec2 dy, mat3 ways, vec3 normal) {
 }
 
 void fragment() {
-	if (is_other_level(share, FRAGCOORD.xy, TIME)) {
-		discard;
-	}
 	float away = length(VERTEX);
 	float near = 1.0 - smoothstep(relief_reach_m * 0.3, relief_reach_m, away);
 	vec3 normal = normalize(NORMAL);
@@ -196,4 +193,7 @@ void fragment() {
 	SPECULAR = mix(0.35, 0.5, wet);
 	AO = patches.r * open;
 	AO_LIGHT_AFFECT = 0.55;
+	if (is_other_level(share, FRAGCOORD.xy, frame_turn(PROJECTION_MATRIX, VIEWPORT_SIZE))) {
+		discard;
+	}
 }

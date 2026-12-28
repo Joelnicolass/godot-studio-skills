@@ -1,5 +1,18 @@
 # PropKit changelog
 
+## 0.5.0
+
+- **`PropField3D`** (node): draws thousands of props that the game sets by code, without a node for each one. `add(scene, place)` for each prop and `build()` at the end. With `square_m` at 0 each prop changes level at its own distance (trees); with a number, they go in batches by square (ferns, stones). It shows in the editor.
+- **`Far` level:** a mesh with that name is seen from `far_m` on, for what takes the place of the prop far away. `shadow_m` at 0 turns all the shadows off.
+- **The levels stop right where they end.** The engine measured to the middle of the mesh and the shader to the foot: a tall tree was still drawn for several metres after it had melted, with nothing to see.
+- **The vines no longer cast a shadow of their own:** the one of the whole tree is the `Shadow` mesh, as the README says.
+- **New meshes for the eight trees:** the crown weighs half as much (two triangles per twig instead of four), and the roots and the `Middle` mesh have more detail. With that `Middle`, `near_m` can go down to 8 m without it showing.
+- **The trees no longer name `TIME` in their shaders.** That was enough for Forward+ to work out their vertices twice, even though they do not move. The melt takes the change of frame from the smoothing itself (`frame_turn()` in `tree_fade.gdshaderinc`), so it also follows the player who changes the smoothing in the middle of a game. The `smooth_over_time` uniform is gone.
+- **Fix in Compatibility** (the renderer of the web): while one level melted into the other, the leaves of the vines went away almost completely.
+- **Tests:** 86, with `test_field.gd`.
+
+What to update: nothing, unless a shader of your own includes `tree_fade.gdshaderinc`. There, `is_other_level(share, FRAGCOORD.xy, TIME)` becomes `is_other_level(share, FRAGCOORD.xy, frame_turn(PROJECTION_MATRIX, VIEWPORT_SIZE))`.
+
 ## 0.4.0
 
 - **Eight trees ready to plant** in `trees/`: two giants with buttresses, two straight, two leaning and two with several trunks, each with its vine. Drag them into the scene or put them in the variants of a `PropScatter3D`.

@@ -52,9 +52,6 @@ void vertex() {
 }
 
 void fragment() {
-	if (is_other_level(share, FRAGCOORD.xy, TIME)) {
-		discard;
-	}
 	// The mipmap is chosen by hand: the smallest ones, or the ones that a slanted card would get, have no holes left and
 	// the card would show its straight edges.
 	vec2 texels = UV * vec2(textureSize(leaf_color, 0));
@@ -65,6 +62,9 @@ void fragment() {
 	vec2 patch = floor(UV * 90.0);
 	float turn = fract(sin(dot(patch, vec2(12.9898, 78.233)) + leaf.b * 17.0) * 43758.5453);
 	ALPHA = sheet.a * step(turn, smoothstep(0.06, 0.34, abs(dot(across, VIEW))) * 1.01);
+	if (is_other_level(share, FRAGCOORD.xy, frame_turn(PROJECTION_MATRIX, VIEWPORT_SIZE))) {
+		ALPHA = 0.0;
+	}
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 
 	// Both faces of a card take the light of the mass.
