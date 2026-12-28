@@ -56,6 +56,13 @@ extends Resource
 		branch_reach_m = value
 		_changed()
 @export_group("")
+## For `materials` only: they stay sharp while the wind moves them with TAA, FSR 2 or MetalFX: Godot works out
+## each vertex twice. Off, a frame costs less and a strong wind leaves a soft trail behind them. It can change
+## in play (a graphics option). Only for Forward+; the editor always draws them sharp.
+@export var sharp_in_wind := true:
+	set(value):
+		sharp_in_wind = value
+		_changed()
 ## Materials of models of this kind drawn on their own (no MultiMesh): it writes its numbers to their
 ## sway_* uniforms whenever they change.
 @export var materials: Array[ShaderMaterial] = []:
@@ -98,6 +105,7 @@ func apply_to(material: ShaderMaterial) -> void:
 		material.set_shader_parameter(&"branch_sway", branch_sway)
 		material.set_shader_parameter(&"branch_hz", branch_hz)
 		material.set_shader_parameter(&"branch_reach_m", branch_reach_m)
+	GrassMotion.apply(material, sharp_in_wind)
 
 
 func _changed() -> void:

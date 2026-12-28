@@ -430,6 +430,8 @@ func _apply_quality() -> void:
 	_set_all(&"jitter", 1.0 / sqrt(_quality.density))
 	_set_all(&"morph_ends", _quality.morph_ends())
 	_set_all(&"morph_band", _quality.cell_size * 0.4)
+	for material in _materials:
+		GrassMotion.apply(material, _quality.sharp_in_wind)
 
 
 ## The look's uniforms on every material; other meshes in it build the field again.
