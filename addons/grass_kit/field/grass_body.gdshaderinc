@@ -173,6 +173,7 @@ vec3 turn_up_to(vec3 v, vec3 axis) {
 }
 
 void vertex() {
+	float now = TIME; // So that Godot knows that it moves (grass_wind.gdshaderinc).
 	vec3 local = VERTEX;
 	vec3 root = MODEL_MATRIX[3].xyz;
 	vec2 xz = root.xz + (hash22(root.xz * 3.17) - 0.5) * jitter;
@@ -265,11 +266,11 @@ void vertex() {
 			// The wind (shared with the world), the rest lean, and the trampling tilt the tip.
 			float gust = grasskit_wind_gust(xz);
 			vec2 across = vec2(-grasskit_wind.y, grasskit_wind.x);
-			float shiver = sin(grasskit_wind_time * 6.3 + seed.x * 6.2832) * 0.6
-				+ sin(grasskit_wind_time * 10.7 + seed.y * 6.2832) * 0.4;
+			float beat = grasskit_wind_clock();
+			float shiver = sin(beat * 6.3 + seed.x * 6.2832) * 0.6 + sin(beat * 10.7 + seed.y * 6.2832) * 0.4;
 			float leaning = lean * 0.6 * mix(1.0 - lean_variation, 1.0 + lean_variation, own.x);
 			float taking = wind_response * mix(1.0 - wind_variation, 1.0 + wind_variation, own.y);
-			vec2 tilt = lean_dir * leaning + grasskit_wind_push(xz) * taking;
+			vec2 tilt = lean_dir * leaning + grasskit_wind_push_of(gust) * taking;
 			// A long blade's tip falls under its own weight.
 			tilt += lean_dir * droop * clamp(h / 0.8, 0.0, 1.5) * (0.4 + 0.6 * own.x);
 			tilt += across * flutter * grasskit_wind.z * shiver * (0.3 + gust);
