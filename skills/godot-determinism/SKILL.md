@@ -120,6 +120,7 @@ The bench is a smoke test:
 - **Node order:** `get_children()`, groups, signals fired in tree order, `_physics_process` order between siblings. Sort by a stable key (name, id) before iterating; change order only on purpose.
 - **Async navigation / region iterations:** `NavigationServer` maps sync over several frames, agents that wait for a path, baked regions finishing at different times. Wait for the map to be ready before ticking, and keep path queries inside the tick.
 - **Avoidance threads:** avoidance velocities arrive on a callback, computed on a thread. Apply them at a fixed point of the tick; turn avoidance threading off in the project settings if results vary.
+- **The physics engine:** Godot's is not deterministic, with GodotPhysics or with Jolt. If two machines must give the same physics simulation, there is Godot Rapier (skill [godot-rapier](../godot-rapier/SKILL.md)); if not, let a single one (the host) decide and send the result.
 - **Physics timing:** variable `physics_ticks_per_second` in the editor vs bench, `max_physics_steps_per_frame` capping steps in `stress`, bodies that sleep. Keep project settings identical in every mode.
 - **Dictionary / Array of objects:** hashing on object ids, iteration of unordered sets built from `instance_id`.
 - **Threads and `await`:** work that finishes "when it finishes". Join it inside the tick, or record it only after a fixed delay in ticks.
