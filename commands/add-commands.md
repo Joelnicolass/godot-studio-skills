@@ -1,5 +1,5 @@
 ---
-description: "Validated moves (CommandKit addon): do_<name> in your game with can_ (the reason) and undo_ (take it back), a GameCommands node and a history you save, send and replay."
+description: "Adds undo, a history of moves, replays and moves validated with a reason (CommandKit)."
 ---
 
 Add **validated moves with a history** to the **game's Godot project** with the CommandKit addon:
@@ -17,7 +17,7 @@ Load: `godot-command-kit`, `godot-composition-first`.
 If `addons/command_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT command_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT command_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **CommandKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat for 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -49,7 +49,7 @@ Start from `addons/command_kit/examples/minimal` (stones on a board with rejecti
 
 ## 3. Implement
 
-Follow [godot-command-kit](../skills/godot-command-kit/SKILL.md) and `addons/command_kit/README.md`.
+Follow `godot-command-kit` and `addons/command_kit/README.md`.
 
 - The functions on the game's node (or on a rules `RefCounted` with `CommandLog.new(self)` and `use_log` in the scene). `seat` first; typed state, no loose dictionaries.
 - `can_<name>` returns `""` or the reason and changes nothing; the common check goes in `can_run(seat, command, args)`.

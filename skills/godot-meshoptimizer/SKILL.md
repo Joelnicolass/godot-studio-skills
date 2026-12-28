@@ -25,6 +25,7 @@ When importing a `.glb`, `.blend` or `.fbx`, **Generate LODs** (on by default) s
 | A distant object not to be drawn | The node's **Visibility Range** |
 
 - It cuts triangles, **not draw calls**. A hundred loose rocks are still a hundred: for that, [godot-prop-kit](../godot-prop-kit/SKILL.md).
+- Thousands of distant models, in Forward+: photos instead of meshes, [godot-impostor-kit](../godot-impostor-kit/SKILL.md).
 - A mesh built from code has no levels. Build it with `ImporterMesh`, `generate_lods(60.0, 25.0, [])` and `get_mesh()`.
 - The editor shows which level it uses: the 3D view's menu › **Display Wireframe**.
 

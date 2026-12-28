@@ -6,6 +6,7 @@
 set -euo pipefail
 
 SKILL_NAMES=(
+  godot-kits
   godot-layered-architecture
   godot-composition-first
   godot-code-quality
@@ -42,6 +43,7 @@ SKILL_NAMES=(
   godot-filter-kit
   godot-graph-kit
   godot-ground-kit
+  godot-impostor-kit
   godot-material-maker
   godot-infinigen
   godot-blender-skills
@@ -93,6 +95,7 @@ COMMAND_FILES=(
   add-filter.md
   add-graph.md
   add-ground.md
+  add-impostors.md
   create-material.md
   research-feature.md
   manage-changes.md

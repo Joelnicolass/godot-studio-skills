@@ -1,20 +1,13 @@
 ---
 name: godot-gesture-kit
 description: >-
-  Touch gestures Godot 4 does not have, with the GestureKit addon: tapping with
-  one, two or three fingers, double tap (and a confirmed tap that was not a
-  double), long press with a ring that fills up, swipe in 4, 8 or any
-  direction, dragging with any number of fingers and the velocity on release
-  to throw something, pinching to zoom and twisting with two fingers, on
-  Android, iOS, the web and desktop touch screens. A GestureArea (Control)
-  that reports with signals and can press Input Map actions without code, a
-  plain-data GestureReader that tests with exact times, and the mouse as a
-  finger (Alt + drag is two) to test without a phone. Use when the user wants
-  swipe, swiping, sliding, gestures, pinch to zoom, pinch, rotate with two
-  fingers, double tap, tap and hold, long press, two-finger tap, flicking or
-  throwing with a finger, gesture touch controls or /add-gestures. Not a stick
-  or touch buttons (Godot has VirtualJoystick and TouchScreenButton), nor the
-  camera, nor what each gesture does in the game.
+  Touch gestures: swipe, double tap, press and hold, pinch to zoom, rotate with two fingers.
+  GestureKit addon, for Android, iOS, the web and touch screens: also taps with two or three fingers
+  and flinging with the finger's speed. A GestureArea (Control) reports with signals or presses
+  input map actions with no code; a GestureReader of plain data is tested with exact times; the
+  mouse acts as a finger to try it without a phone. Use for gestures, long press, pinch or
+  /add-gestures. Not a stick or buttons (Godot has VirtualJoystick and TouchScreenButton), and not
+  an RTS camera (RtsKit).
 ---
 
 # Godot — touch gestures (GestureKit)
@@ -24,7 +17,7 @@ Addon `addons/gesture_kit/` in the **game's** project. Reference: `addons/gestur
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project gesture_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project gesture_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **GestureKit** plugin (type `GestureArea` in Create Node). Scoped request: `/add-gestures`. Stick, buttons and looking by dragging, with Godot's nodes: [touch.md](../godot-composition-first/touch.md). Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

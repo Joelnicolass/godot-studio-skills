@@ -1,19 +1,12 @@
 ---
 name: godot-ground-kit
 description: >-
-  Footprints in mud, snow or sand: a ground that gives way in a Godot 4 3D
-  game, with the GroundKit addon. A SoftGround3D draws up to four layers (mud,
-  snow, sand, leaf litter, rock), with lumps that move the mesh, puddles in the
-  low spots and footprints that really sink the ground and stay. A GroundSteps3D
-  on the character leaves the footprints as it walks; anything else marks with
-  press(). The terrain comes from two images (heights and layers), the wetness
-  changes for rain, and a shade image darkens it at the foot of what stands on
-  it. Each material is a resource (GroundLayer) and each mark another
-  (GroundMark). For Forward+; Mobile draws it too and Compatibility (the web)
-  does not. Use when the user wants footprints, tracks in the snow or the mud, a
-  deformable ground, a terrain with mud, sand or snow, puddles, a muddy path,
-  the trail of a barrel or a wheel, or /add-ground. Not grass (GrassKit), not
-  blood stains on the floor (SpillKit), and not a terrain editor.
+  Footprints that sink in mud, snow or sand: a 3D ground for Forward+ and Mobile, not for the web.
+  GroundKit addon: a SoftGround3D draws up to four layers with lumps that move the mesh, puddles in
+  the low spots and footprints that stay; a GroundSteps3D on the character leaves them as it walks
+  and press() marks with anything else (a barrel, a wheel). The terrain comes from two images, the
+  wetness changes with rain. Use for tracks, a deformable ground, a muddy path, puddles, trails or
+  /add-ground. Not grass (GrassKit), not blood stains (SpillKit), and not a terrain editor.
 ---
 
 # Godot — a ground that gives way (GroundKit)
@@ -23,7 +16,7 @@ Addon `addons/ground_kit/` in the **game** project. Reference: `addons/ground_ki
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project ground_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project ground_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 There is nothing to enable. Bounded request: `/add-ground`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

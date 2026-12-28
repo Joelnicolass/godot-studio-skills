@@ -1,19 +1,12 @@
 ---
 name: godot-warmup-kit
 description: >-
-  A loading screen that warms shaders and assets in a Godot 4 game, with the
-  WarmupKit addon: a Warmup node draws once, behind the screen and in front of
-  the camera, what the level shows later (effects, particles, bullets,
-  enemies, cutscenes, materials your code swaps in), as copies that run none
-  of the game's code, so the first time it appears there is no hitch while
-  its shader compiles. Worst on the web and the Compatibility renderer. It
-  finds what to warm in the game's exports (scan), says how far it got, and a
-  WarmupScreen covers a scene change and loads the level on a thread. Use
-  when the user reports a hitch, stutter, freeze or frame drop the first time
-  something appears, shader compilation stutter, a loading screen, preloading
-  or precompiling shaders, warming up materials or particles, a slow first
-  frame on the web, or /add-warmup. Not the game's loading of save data, its
-  menus, its network, nor what happens when the level starts.
+  The game hitches the first time an effect shows up: warms shaders on the loading screen. WarmupKit
+  addon, 2D or 3D: a Warmup node draws once, behind the screen, what the level will show (effects,
+  particles, enemies, materials), running none of the game's code; it finds by itself what to warm
+  and reports its progress; WarmupScreen covers the scene change and loads on a thread. Use for
+  hitches, stutter, a freeze on the first shot, a loading screen, a slow first frame on the web or
+  /add-warmup. Not loading saved games, menus or the network.
 ---
 
 # Godot — warming shaders behind a loading screen (WarmupKit)
@@ -23,7 +16,7 @@ Addon `addons/warmup_kit/` in the **game's** project. Reference: `addons/warmup_
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project warmup_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project warmup_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **WarmupKit** plugin (`Warmup` and `WarmupScreen` in Create Node). Scoped request: `/add-warmup`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

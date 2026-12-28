@@ -1,5 +1,5 @@
 ---
-description: "Low mist that reacts (MistKit addon): a MistField3D carpet that bodies part as they walk through, effects (a sweep, a gust, a whirl) push around, in banks the wind carries, only where a painted mask lets it, following the player over a big world."
+description: "Adds low fog on the ground that bodies open as they walk; 3D and web (MistKit)."
 ---
 
 Add **low mist that reacts** to the **game's Godot project** with the MistKit addon:
@@ -17,7 +17,7 @@ Load: `godot-mist-kit`, `godot-composition-first`.
 If `addons/mist_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT mist_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT mist_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **MistKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -50,7 +50,7 @@ Start from `addons/mist_kit/examples/minimal/minimal.tscn` or `examples/roaming/
 
 ## 3. Implement
 
-Follow [godot-mist-kit](../skills/godot-mist-kit/SKILL.md) and `addons/mist_kit/README.md`.
+Follow `godot-mist-kit` and `addons/mist_kit/README.md`.
 
 - The field: `size` for a place, or `follow` for a big world with the scene's fog past the window; `height` and `density` from the scope; `coverage`, `bank_size` and `evolve` for banks. The ground on `ground_mask`, the moving bodies off it.
 - The mask: select the field, **MistKit ▸ New mask over the window** (or over the ground's colliders; the scene saved first), paint with **Mask** (Ctrl erases).

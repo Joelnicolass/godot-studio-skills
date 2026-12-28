@@ -2,7 +2,7 @@
 class_name LinkGraph
 extends RefCounted
 
-## Points joined by links: rooms and doors, cities and roads, the lines of a dialogue, a skill tree. A link goes both
+## Points joined by links: rooms and doors, cities and roads, the lines of a dialogue. A link goes both
 ## ways or only one, and it can open and close while the game runs.
 ##
 ##     var graph := LinkGraph.new()

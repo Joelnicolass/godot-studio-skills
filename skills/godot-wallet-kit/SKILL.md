@@ -1,15 +1,11 @@
 ---
 name: godot-wallet-kit
 description: >-
-  Resources and coins in a Godot 4 game with the WalletKit addon: a whole
-  number per key (wood, gold, food), with limits that return what is lost,
-  all-or-nothing payments, substitutes with a rate that cover what is missing
-  (gold covers anything 1 to 1; 2 food cover 1 wood) with a fixed payment plan
-  and `payment_for` to show the cost before taking it, and saving and
-  restoring with `to_dict`. A plain-data `Purse` for the rules and a `Wallet`
-  node for the editor. Use when the user wants resources, coins, a cost that
-  is paid, storage limits, a wildcard or a coin that stands in for another, or
-  /add-wallet. Not prices, shops or UI, nor the network.
+  Resources and currencies: wood, gold, food; paying a cost, storage caps, wildcards; 2D or 3D.
+  WalletKit addon: one integer per key, paying all or nothing, substitutes with a rate (gold covers
+  what is missing), payment_for to show the cost before charging, saving and restoring. Purse as
+  plain data for the rules and a Wallet node for the editor. Use for an economy, coins, costs, a
+  storehouse or /add-wallet. Not prices, shops or UI, or the network.
 ---
 
 # Godot — resources and coins (WalletKit)
@@ -19,7 +15,7 @@ Addon `addons/wallet_kit/` in the **game's** project. Reference: `addons/wallet_
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project wallet_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project wallet_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **WalletKit** plugin (type `Wallet` in Create Node; `WalletSubstitute` in New Resource). Scoped request: `/add-wallet`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

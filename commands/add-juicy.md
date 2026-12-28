@@ -6,7 +6,7 @@ Add **juicy** feel to an event that already exists in the **game’s Godot proje
 
 This is **not** a rules feature (`/implement-feature`). **Not** a UI pass vs `VISUAL.md` (`studio-visual`). **Does not** invent new gameplay.
 
-Load: `godot-juicy` (how + [catalog.md](../skills/godot-juicy/catalog.md)), `godot-animation` (12 principles; Tween or `AnimationPlayer` per clip), `godot-composition-first` (one pass = packed scene). If there is MP: juicy is **local presentation**; the server does not “simulate” shake.
+Load: `godot-juicy` (how + `catalog.md` in the skill `godot-juicy`), `godot-animation` (12 principles; Tween or `AnimationPlayer` per clip), `godot-composition-first` (one pass = packed scene). If there is MP: juicy is **local presentation**; the server does not “simulate” shake.
 
 If `godot-studio-workflow` is loaded: orchestrator → juicy piece tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer` → ask playtest. No extra subagent.
 
@@ -28,7 +28,7 @@ Juicy does not read HP or spawn simulation actors.
 
 ## 3. Implement
 
-Follow [godot-juicy](../skills/godot-juicy/SKILL.md). The container calls `play_*` on the event gameplay **already** validates.
+Follow `godot-juicy`. The container calls `play_*` on the event gameplay **already** validates.
 
 ## 4. Done when
 

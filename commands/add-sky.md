@@ -1,5 +1,5 @@
 ---
-description: "Skies of any kind (SkyKit addon): a SkyComposer stacks layers into one sky shader from a recipe (realistic, volumetric, toon, painted, pixel, space, storm), a SkyDayCycle moves the sun and the moon through the day, SkyWeather brings storms and lightning, and the clouds cast shadows on the ground."
+description: "Adds a 3D sky: day and night, clouds, moon, stars, storms, lightning (SkyKit)."
 ---
 
 Add a **sky** to the **game's Godot project** with the SkyKit addon:
@@ -16,7 +16,7 @@ Load: `godot-sky-kit`, `godot-composition-first`.
 If `addons/sky_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT sky_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT sky_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **SkyKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -47,7 +47,7 @@ Start from `addons/sky_kit/examples/minimal/minimal.tscn` (saved into the game, 
 
 ## 3. Implement
 
-Follow [godot-sky-kit](../skills/godot-sky-kit/SKILL.md) and `addons/sky_kit/README.md`.
+Follow `godot-sky-kit` and `addons/sky_kit/README.md`.
 
 - A `SkyComposer` with the game's copy of the closest recipe (never the kit's file: **Make Unique (Recursive)** in the inspector, or a file of the game's from the FileSystem dock's **Duplicate...**), tuned in the inspector while the 3D view shows it; its `wind` carries the clouds and its `cloud_evolution` changes their shape (0 for both only if the sky should look painted).
 - A `SkyDayCycle` with its sun and moon lights and a palette (empty: its own copy of `palettes/earth.tres`; or the game's copy of `toon.tres` or another); the game's clock sets `hour` with `running` off, or `running` with `day_length`; `sync()` in multiplayer; `latitude` and `season` for the world's place.

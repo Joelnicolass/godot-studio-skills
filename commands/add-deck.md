@@ -1,5 +1,5 @@
 ---
-description: "Cards (DeckKit addon): a CardData per card, a Deck with a seed or the match's rng, CardPiles for the hand and the discard, drawing, moving by index (copies), shuffling with your RandomNumberGenerator, refilling, a fanned HandView with a scene per card and saving with to_dict."
+description: "Adds a deck, a hand and a discard: drawing, seeded shuffles, showing the hand (DeckKit)."
 ---
 
 Add **cards** to the **game's Godot project** with the DeckKit addon:
@@ -17,7 +17,7 @@ Load: `godot-deck-kit`, `godot-composition-first`.
 If `addons/deck_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT deck_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT deck_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **DeckKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -52,7 +52,7 @@ Start from `addons/deck_kit/examples/minimal/minimal.tscn` (drawing, discarding 
 
 ## 3. Implement
 
-Follow [godot-deck-kit](../skills/godot-deck-kit/SKILL.md) and `addons/deck_kit/README.md`.
+Follow `godot-deck-kit` and `addons/deck_kit/README.md`.
 
 - One `.tres` per card in a game folder, each with its `id`. The game's numbers in a `CardData` subclass with typed `@export`s.
 - `start_cards`, `max_size` and `face_up` in each pile's inspector; `rng_seed` and `shuffle_at_start` on the `Deck`.

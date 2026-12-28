@@ -1,19 +1,12 @@
 ---
 name: godot-unlock-kit
 description: >-
-  Tech trees, talent trees or skill trees in a Godot 4 game with the UnlockKit
-  addon: what can be unlocked now, what needs what and what it costs. The tree
-  is built in the editor by nesting `UnlockEntry` nodes (an entry inside
-  another requires it; `requires` adds cross links, `requires_any` the "one
-  of" ones; `start_unlocked` marks the starting ones), an `UnlockTreeView`
-  draws it in the editor and in the game (or instances a scene of yours per
-  entry), and buying takes one call, `buy(id, pay)`. Rejection reasons
-  (`why_not`, `missing`), undo with `lock`, saving with `unlocked_ids` /
-  `restore`, one graph per player with `new_graph`, and a plain-data
-  `UnlockGraph` for the rules. Use when the user wants a tech tree, talents,
-  skills, perks, research, metagame progression, upgrades that unlock, or
-  /add-unlocks. It does not know the currency or apply the effects, nor is it
-  the network.
+  Technology, talent or skill tree: what can be unlocked, what it needs, what it costs. UnlockKit
+  addon, 2D or 3D: the tree is built in the editor by nesting UnlockEntry nodes, UnlockTreeView
+  draws it and you buy with one call, buy(id, pay); reasons for a refusal, undo, saving and an
+  UnlockGraph of plain data for the rules. Use for perks, research, permanent upgrades, progress
+  between matches or /add-unlocks. It does not know the currency (WalletKit) or apply the effects
+  (StatKit). A branching dialogue or a map that is travelled: GraphKit.
 ---
 
 # Godot — unlock trees (UnlockKit)
@@ -23,7 +16,7 @@ Addon `addons/unlock_kit/` in the **game's** project. Reference: `addons/unlock_
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project unlock_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project unlock_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **UnlockKit** plugin (types `UnlockTree`, `UnlockEntry` and `UnlockTreeView` in Create Node). Scoped request: `/add-unlocks`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

@@ -1,19 +1,13 @@
 ---
 name: godot-graph-kit
 description: >-
-  Mazes that change, node maps, roads between cities, connected rooms and
-  branching dialogues in a Godot 4 game, with the GraphKit addon: a LinkGraph
-  holds points and links, both ways or one way, that open and close during the
-  game without cutting anybody off. An organic map or a grid with one call,
-  paths by count, length or a cost of your own, what can be reached, saving and
-  loading, and the chance always from the game's rng. LinkGraph2D and
-  LinkGraph3D put a scene of yours on each point and each link, LinkCurves makes
-  curved trails that do not touch, and LinkGraphMap draws the map. Use when the
-  user wants a graph, a maze, a node map (roguelike style), roads between
-  cities, connected rooms, generated trails, a branching dialogue, doors that
-  open and close without blocking the way, a minimap, or /add-graph. Not a board
-  of cells (GridKit), not a tree of purchases with requirements (UnlockKit), and
-  not the movement through the world.
+  Mazes, node maps (roguelike), roads between cities, connected rooms, branching dialogues. GraphKit
+  addon, 2D, 3D or only data: a LinkGraph holds points and links that open and close during the game
+  without cutting anybody off; an organic map or a grid with one call, paths by length or a cost of
+  your own, saving, and the chance from the match's rng. LinkGraph2D and LinkGraph3D put a scene of
+  yours on each point and link, LinkCurves makes curved trails and LinkGraphMap draws the graph. Use
+  for a graph, generated trails, doors that change or /add-graph. Not a board of cells (GridKit),
+  not a tree of purchases (UnlockKit), and not a minimap of the world.
 ---
 
 # Godot — graphs (GraphKit)
@@ -23,7 +17,7 @@ Addon `addons/graph_kit/` in the **game** project. Reference: `addons/graph_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project graph_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project graph_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 There is nothing to enable. Bounded request: `/add-graph`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

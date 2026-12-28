@@ -1,5 +1,5 @@
 ---
-description: "Footprints in mud, snow or sand (GroundKit addon): a ground that gives way, in up to four layers, with marks that really sink it, lumps, puddles and wetness for rain. For Forward+ (Mobile too; not the web)."
+description: "Adds a 3D ground of mud, snow or sand with footprints that sink and puddles; not for the web (GroundKit)."
 ---
 
 Add a **ground that gives way** to the **game's Godot project** with the GroundKit addon:
@@ -16,7 +16,7 @@ Load: `godot-ground-kit`, `godot-composition-first`.
 If `addons/ground_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT ground_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT ground_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -47,7 +47,7 @@ Start from `addons/ground_kit/examples/surfaces/surfaces.tscn`.
 
 ## 3. Implement
 
-Follow [godot-ground-kit](../skills/godot-ground-kit/SKILL.md) and `addons/ground_kit/README.md`.
+Follow `godot-ground-kit` and `addons/ground_kit/README.md`.
 
 - Layers and marks: copies of the kit's in the game's folders, adjusted in the inspector while they are seen in the editor.
 - A mark of your own: seen from above, the front pointing up, the right foot.

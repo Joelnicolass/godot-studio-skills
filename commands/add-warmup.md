@@ -1,5 +1,5 @@
 ---
-description: "A loading screen that warms shaders and assets (WarmupKit addon): a Warmup draws once, behind the screen, what the level shows later, so nothing hitches the first time it appears; a WarmupScreen covers the change from the menu and loads the level on a thread."
+description: "Adds a loading screen that avoids the hitch the first time an effect shows up (WarmupKit)."
 ---
 
 Add **a loading screen that warms the level** to the **game's Godot project** with the WarmupKit addon:
@@ -16,7 +16,7 @@ Load: `godot-warmup-kit`, `godot-composition-first`.
 If `addons/warmup_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT warmup_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT warmup_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **WarmupKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -50,7 +50,7 @@ Start from `addons/warmup_kit/examples/minimal/menu.tscn`.
 
 ## 3. Implement
 
-Follow [godot-warmup-kit](../skills/godot-warmup-kit/SKILL.md) and `addons/warmup_kit/README.md`.
+Follow `godot-warmup-kit` and `addons/warmup_kit/README.md`.
 
 - One `Warmup` per level, in the level. `scan` on; press **List what it warms** and compare with what hitched; list in `scenes` / `materials` / `environments` what is missing.
 - A material the game assigns in `_ready`: save it in the scene, or list it.

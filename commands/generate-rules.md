@@ -48,6 +48,7 @@ Generate the RULES.md by:
    - **Do not** invent home-made rules that the standard already covers or contradicts: script line caps, a grep-based lint, source citations in `##`, `scenes/` / `scripts/` / `resources/` / `assets/` folders, long per-folder READMEs. A home-made rule only for what the standard does not cover, and it says why it exists.
    - For a Godot game, RULES.md **opens** with the section "Where each thing is":
      - the size chosen (by entity, or systems + content; Clean only if the repo already declares it) and the project's **real** folder tree, one line per folder (skill `godot-layered-architecture`);
+     - the kits the game uses: folder in `addons/`, version, what for, and its skill; and the rule "before writing a system, look it up in the skill `godot-kits`";
      - the table of file suffixes (`_type.tres`, `_material.tres`, …; `godot-code-quality` §1);
      - the link to `docs/tuning.md` (what to open to change each thing) and to `docs/architecture.md`;
      - where player text goes (`locale/`) and where test scenes go (`debug/`, out of the export).

@@ -1,26 +1,13 @@
 ---
 name: godot-post-kit
 description: >-
-  Post-process for a Godot 4 3D game that also runs on the web, with the
-  PostKit addon: one PostStack draws soft far depth of field, a radial speed
-  blur, anamorphic glare on the sun and lamps, shockwave rings with a lens
-  pulse and colour fringes, god rays from the sun, depth-only ambient
-  occlusion and contact shadows toward the sun that leave the sunlit
-  ground bright, and a vignette, in three full-screen passes (the blurs
-  under mist, particles and glass, the lens over them), in
-  Compatibility (WebGL 2), Forward+ and Mobile. Presets low, medium and high, a look
-  material with every number, fire() for blasts and hits, shown in the
-  editor's 3D view, and Compatibility's tonemapper undone so the colours do
-  not shift. Use when the user wants post-process, post-processing, screen
-  effects, depth of field, tilt-shift, motion or speed blur, bloom-like
-  glare, lens flare streaks, shockwaves, screen distortion on explosions,
-  chromatic aberration, god rays, light shafts, SSAO on the web, contact
-  shadows (things that float, grass or pebbles with no shadow), a vignette,
-  quality presets for effects, or /add-post. Not camera shake, hit-stop,
-  particles, colour grading LUTs, nor what an explosion does in the game;
-  nor a whole-screen style that reads no depth (a palette, big pixels,
-  dithering, a tube TV, film, a grade over a 2D game): that is FilterKit
-  (/add-filter).
+  Blurred background, god rays through trees, explosion waves, occlusion, vignette (3D and web).
+  PostKit addon: a PostStack draws depth of field, speed blur, glare on the sun and lamps, shock
+  waves, colour fringes, god rays, ambient occlusion and contact shadows, with low, medium and high
+  presets and fire() for hits and explosions. Seen in the editor. Use for post-processing, motion
+  blur, bloom, god rays, SSAO on the web, things that seem to float, chromatic aberration or
+  /add-post. Not camera shake or hit-stop (godot-juicy), and not a picture style with no depth
+  (FilterKit).
 ---
 
 # Godot — post-process on every renderer (PostKit)
@@ -30,7 +17,7 @@ Addon `addons/post_kit/` in the **game's** project. Reference: `addons/post_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project post_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project post_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **PostKit** plugin. Scoped request: `/add-post`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); the rest of the feel (shake, hit-stop, particles): [godot-juicy](../godot-juicy/SKILL.md).

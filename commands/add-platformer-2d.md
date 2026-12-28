@@ -1,17 +1,17 @@
 ---
-description: "Add 2D platformer forgiveness (coyote, jump buffer, apex, corner, lift) with PlatKit."
+description: "Adds forgiving 2D jumps: coyote time, jump buffer, apex, corners, lift (PlatKit)."
 ---
 
 Add **2D platformer forgiveness** (coyote, jump buffer, apex, corner, lift) to the player that already exists — or scaffold a thin `CharacterBody2D` + `PlatMotor`.
 
 This is **not** a score/level feature (`/implement-feature` if the scope is “world 1-1”). **Not** juicy (`/add-juicy` is squash/VFX). **Do not** copy Celeste dash/stamina unless the product asks.
 
-Load: `godot-platformer-2d` (+ [forgiveness.md](../skills/godot-platformer-2d/forgiveness.md)), `godot-composition-first`. States: `/add-state-machine` if the actor splits into Idle/Air/Wall. InputMap: `move_left` / `move_right` / `jump`.
+Load: `godot-platformer-2d` (+ `forgiveness.md` in the skill `godot-platformer-2d`), `godot-composition-first`. States: `/add-state-machine` if the actor splits into Idle/Air/Wall. InputMap: `move_left` / `move_right` / `jump`.
 
 If `addons/plat_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT plat_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT plat_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **PlatKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -38,7 +38,7 @@ Knobs in the inspector. If there is an FSM, `read_input = false` and the state f
 
 ## 3. Implement
 
-Follow [godot-platformer-2d](../skills/godot-platformer-2d/SKILL.md). Do not duplicate `move_and_slide` on the body and the motor.
+Follow `godot-platformer-2d`. Do not duplicate `move_and_slide` on the body and the motor.
 
 ## 4. Done when
 

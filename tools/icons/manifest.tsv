@@ -11,6 +11,7 @@ grass_kit	GrassKit	emblem			addons/grass_kit/icons/grass_kit.svg	grass_kit
 grid_kit	GridKit	emblem			addons/grid_kit/icons/grid_kit.svg	grid_kit	
 ground_kit	GroundKit	emblem			addons/ground_kit/icons/ground_kit.svg	ground_kit	
 hair_kit	HairKit	emblem			addons/hair_kit/icons/hair_kit.svg	hair_kit	
+impostor_kit	ImpostorKit	emblem			addons/impostor_kit/icons/impostor_kit.svg	impostor_kit	
 jiggle_kit	JiggleKit	emblem			addons/jiggle_kit/icons/jiggle_kit.svg	jiggle_kit	
 mist_kit	MistKit	emblem			addons/mist_kit/icons/mist_kit.svg	mist_kit	
 mp_kit	MpKit	emblem			addons/mp_kit/icons/mp_kit.svg	mp_kit	
@@ -82,6 +83,9 @@ hair_kit	HairLocks3D	node	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks
 hair_kit	HairShells3D	node	MeshInstance3D	addons/hair_kit/nodes/hair_shells_3d.gd	addons/hair_kit/icons/hair_shells_3d.svg	fur_shells	
 hair_kit	HairStrandKind	resource	Resource	addons/hair_kit/resources/hair_strand_kind.gd	addons/hair_kit/icons/hair_strand_kind.svg	strands_wavy	
 hair_kit	HairStrands	resource	Resource	addons/hair_kit/resources/hair_strands.gd	addons/hair_kit/icons/hair_strands.svg	strand_atlas	
+impostor_kit	Impostor3D	node	MeshInstance3D	addons/impostor_kit/nodes/impostor_3d.gd	addons/impostor_kit/icons/impostor_3d.svg	tree_photo	
+impostor_kit	ImpostorSet	resource	Resource	addons/impostor_kit/photos/impostor_set.gd	addons/impostor_kit/icons/impostor_set.svg	photo_stack	
+impostor_kit	ImpostorStudio	node	Node	addons/impostor_kit/photos/photo_studio.gd	addons/impostor_kit/icons/photo_studio.svg	photo_camera	
 jiggle_kit	Jiggle3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd	addons/jiggle_kit/icons/jiggle_3d.svg	jelly	
 jiggle_kit	JiggleProfile	resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd	addons/jiggle_kit/icons/jiggle_profile.svg	spring	
 jiggle_kit	JiggleSphere3D	node	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd	addons/jiggle_kit/icons/jiggle_sphere_3d.svg	ball	

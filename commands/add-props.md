@@ -1,5 +1,5 @@
 ---
-description: "Scatter props (PropKit addon): trees, rocks or bushes over the ground, drawn in batches, cutting a navmesh baked in zones."
+description: "Adds trees (it brings eight), rocks or bushes planted on the ground, and the navmesh they cut (PropKit)."
 ---
 
 Scatter **props** in the **game's Godot project** with the PropKit addon:
@@ -15,7 +15,7 @@ Load: `godot-prop-kit`, `godot-composition-first`.
 If `addons/prop_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT prop_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT prop_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **PropKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -46,7 +46,7 @@ Start from `addons/prop_kit/examples/minimal_3d` (scatter + batches), `forest_3d
 
 ## 3. Implement
 
-Follow [godot-prop-kit](../skills/godot-prop-kit/SKILL.md) and `addons/prop_kit/README.md`.
+Follow `godot-prop-kit` and `addons/prop_kit/README.md`.
 
 - Press «Scatter», then «Bake» (the inspector warns when the bake no longer matches the props).
 - In play, freeing or adding a prop is all: the navmesh re-bakes its zones (`follow_props`). A prop that moved: `rebake_prop(prop)`. The ground or a building changed: `rebake(position, radius)`.

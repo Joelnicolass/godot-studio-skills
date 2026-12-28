@@ -5,6 +5,7 @@ extends "res://addons/ground_kit/tests/ground_test.gd"
 const ROOT := "res://addons/ground_kit"
 const OTHER_KITS: Array[String] = [
 	"graph_kit",
+	"impostor_kit",
 	"mp_kit",
 	"fsm_kit",
 	"rts_kit",
@@ -77,6 +78,8 @@ const OTHER_KITS: Array[String] = [
 	"PostStack",
 	"ScreenFilter",
 	"FilterStyle",
+	"Impostor3D",
+	"ImpostorSet",
 	"LinkGraph",
 	"LinkCurves",
 	"LinkLayout",

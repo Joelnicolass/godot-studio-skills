@@ -7,7 +7,7 @@ Target RFC: the ID provided after this command in my message — substitute it f
 
 If skill `godot-studio-workflow` is loaded, the **orchestrator** (this chat) does not implement alone: `studio-tech-lead` (plan **with a file tree** and `res://debug/` when needed) → the user approves the cut **once** → `studio-developer` → `studio-reviewer` (one pass) → `studio-playtester` on the scene named by the RFC. Do not ask again whether to play. If UI changed, a visual pass is still asked (`studio-visual`; without `VISUAL.md`/refs, ask for them first). When the playtester returns, classify the FAIL (developer / reviewer / this chat). GUT tester only if the user or RULES.md asks. One RFC at a time. A typo or 1–3 file bug: this chat, no new RFC.
 
-Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality` (shaders/sprites: `assets.md`; animation: `godot-animation`; 3D: Blender MCP only with OK). If there is MP: `godot-mp-kit` (local = listen; online = dedicated, see `dedicated.md`). If no MP: do not load the kit. If tests: `godot-testing`. Before planning, look in [kits.md](../skills/godot-composition-first/kits.md) for a kit that already covers part of the request, and load its skill.
+Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality` (shaders/sprites: `assets.md`; animation: `godot-animation`; 3D: Blender MCP only with OK). If there is MP: `godot-mp-kit` (local = listen; online = dedicated, see `dedicated.md`). If no MP: do not load the kit. If tests: `godot-testing`. Before planning, look in the skill `godot-kits` for a kit that already covers part of the request, and load its skill.
 
 # Implementation Prompt for RFC-[ID]: [Title]
 
@@ -37,6 +37,7 @@ Order of authority: PRD.md > FEATURES.md > RULES.md > VISUAL.md > RFCs > generat
 2. Present a comprehensive implementation plan covering:
    - File tree with `[+]` new / `[~]` modified / `[-]` deleted + responsibility map (one job per piece; why it is not merged)
    - Files to create or modify
+   - Which kit covers which piece, or that none applies (skill `godot-kits`)
    - Where each number lives (rule 0: one owner, the type's `.tres` or the scene root), its `docs/tuning.md` rows, and how many files you open to change it
    - Proposed implementation sequence
    - Technical decisions and trade-offs

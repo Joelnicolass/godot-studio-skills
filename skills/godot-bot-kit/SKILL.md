@@ -1,19 +1,12 @@
 ---
 name: godot-bot-kit
 description: >-
-  Bots that play a character like a person in a Godot 4 3D game, with the BotKit
-  addon: a node on the character that presses a player's keys (an Input of its
-  own the character reads), sees the nearest enemy with no wall in between,
-  turns and aims with a person's limits (reaction, error, a fire cone, bursts,
-  leading the shot, grenades in an arc), picks the weapon by distance, keeps its
-  distance, walks the navmesh to pickups or to where it saw the enemy, and gets
-  out of where it is stuck. Your own behaviours as child nodes, difficulty
-  presets, its sight and handles in the editor. And a brain with no body
-  (BotBrain) that picks by score, with noise and a seed, for a turn-based, card
-  or strategy bot. Use when the user wants bots, enemies that play like players,
-  bots filling empty seats, shooter AI, a turn-based or score-based AI (utility
-  AI) or /add-bots. Not the character, its weapons or health, the network or the
-  game's rules.
+  Rival bots: they play a 3D shooter like a person, or pick moves by score (cards, turns). BotKit
+  addon: a node that presses the character's keys, sees the enemy with no walls between, aims with
+  human error, picks a weapon, walks the navmesh and gets itself unstuck; behaviours of your own and
+  difficulty presets. BotBrain, bodiless and seeded, scores options for a turn-based bot. Use for
+  bots, enemies that play like players, filling empty seats, shooter AI, utility AI or /add-bots.
+  Not the character, its weapons, the network or the rules. Guards that see and hear: PerceptionKit.
 ---
 
 # Godot — bots that play like a person (BotKit)
@@ -23,7 +16,7 @@ Addon `addons/bot_kit/` in the **game's** project. Reference: `addons/bot_kit/RE
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project bot_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project bot_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **BotKit** plugin (the sight, cone and handles in the 3D view; the nodes work without it). Scoped request: `/add-bots`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

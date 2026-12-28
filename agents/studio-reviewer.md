@@ -11,6 +11,7 @@ model: inherit
 readonly: true
 disallowedTools: Write, Edit, NotebookEdit
 skills:
+  - godot-kits
   - godot-composition-first
   - godot-layered-architecture
   - godot-code-quality
@@ -25,14 +26,15 @@ When invoked:
 2. Match **every** RFC acceptance criterion with evidence (file + behavior). A criterion without evidence = not done.
 3. Godot checklist:
    - One node does not paint, spawn, score, and change scene at once.
+   - Code of its own that repeats what a kit in the skill `godot-kits` does, with no reason in the plan = **NEEDS WORK**. So is editing anything inside `addons/`.
    - **How many files do you open to change a number in this feature?** Count them in the report. More than 2 = **NEEDS WORK**.
    - `docs/tuning.md` has a row for each new design `@export`. One missing = **NEEDS WORK**.
    - One owner per number (the type, or the root); each data `.tres` meets one of the three conditions of rule 0; typed catalogs, not blind tables. No pointers through tags, strings, or built paths that are not painted data.
-   - Folders and names per RULES.md: the place and the suffix of each new file ([godot-code-quality](../skills/godot-code-quality/SKILL.md) §1). In systems + content, the `rg` checks of [systems-content.md](../skills/godot-layered-architecture/systems-content.md). Nothing names `res://debug`.
+   - Folders and names per RULES.md: the place and the suffix of each new file (`godot-code-quality` §1). In systems + content, the `rg` checks of `systems-content.md` in the skill `godot-layered-architecture`. Nothing names `res://debug`.
    - Readable inspector: each new `@export` with a `##`, a range, and a unit. List the ones without. A design `@export` with no tooltip = **NEEDS WORK**.
    - Look in the editor: list each node, mesh, or material created or assigned in `_ready`, and whether it has a preview (`@tool`) or why not. The curve of a Tween in code = **NEEDS WORK**.
    - Communication through proven patterns: signal up, call down, `Events` only for what crosses systems; no `get_node("../../")` across systems. A new registry, locator, manager, or autoload = **NEEDS WORK**.
-   - The rest of the §8 questions of [godot-code-quality](../skills/godot-code-quality/SKILL.md): real typing, `##` only on the API, logs in English, player text in the translation file, `gdformat` / `gdlint` / GUT green if the project has them. Run that section's commands and paste the output.
+   - The rest of the §8 questions of `godot-code-quality`: real typing, `##` only on the API, logs in English, player text in the translation file, `gdformat` / `gdlint` / GUT green if the project has them. Run that section's commands and paste the output.
    - If no MP: MpKit and RPCs must not appear.
    - If local/Wi-Fi MP: listen-server authority, handshake, same 1P offline code; game code outside the addon.
    - If online: dedicated (`host_dedicated`, `local_slot() == 0` on the server, spawn `occupied_slots()`); clients `join` a public IP or `127.0.0.1` in dev. Not a listen behind NAT faked as online.

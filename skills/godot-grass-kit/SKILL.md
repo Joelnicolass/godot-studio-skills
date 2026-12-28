@@ -1,21 +1,13 @@
 ---
 name: godot-grass-kit
 description: >-
-  Draws grass over a Godot 4 3D world with the GrassKit addon: blades on the GPU
-  around the camera in cells that move with it, painted by hand with brushes in the
-  3D view (where it grows, how tall, the ground's colour, where flowers grow), a
-  ground read from the colliders (exact heights, normals, slope fade), any mesh as
-  a blade with PBR textures, a shared wind that also bends trees, bushes, maize
-  and flowers (GrassSway, sway shaders) and drifts pollen, leaves and streaks
-  (wind particles), crowns of cards lit as one volume (Fit crown) or by clumps of
-  leaves baked into the mesh (Bake crown), backlit leaves, clearings,
-  trampling that recovers, stains on the grass (blood, paint, oil, snow, mud), and looks that change in
-  play. Use when the user wants grass, a meadow, flowers in grass, paths through
-  grass, painting grass, trees or plants that sway in the wind, wind particles,
-  mottled crowns, grass on slopes, trampled grass, blood on the
-  grass, stained grass, grass that costs too much, or /add-grass. Not
-  placing props such as trees and rocks (PropKit) and not what grass means to the
-  game.
+  3D grass, and trees and plants that sway in the wind; trampled or stained grass. GrassKit addon:
+  blades on the GPU around the camera, painted with brushes in the editor, over the ground's
+  colliders; looks that change in play; a shared wind that sways trees, bushes and maize and carries
+  pollen and leaves; tree crowns lit as one volume (Fit crown) or by clumps (Bake crown); clearings,
+  trampling that recovers and stains (blood, paint, snow). It runs on the web. Use for grass, a
+  meadow, flowers, paths through grass, plants in the wind, mottled crowns or /add-grass. It does
+  not place trees or rocks (PropKit) or sink the ground (GroundKit).
 ---
 
 # Godot — grass (GrassKit)
@@ -25,7 +17,7 @@ Addon `addons/grass_kit/` in the **game** project. Reference: `addons/grass_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project grass_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project grass_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable plugin **GrassKit**. Bounded request: `/add-grass`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

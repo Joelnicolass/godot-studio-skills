@@ -36,6 +36,6 @@ Code found in a source or in the game can be used: adapt it to the project's fol
 2. **Research**: the orchestrator (this chat) runs it, not `studio-developer`. Web first; if the user has the game and it can be opened, offer to decompile it. Summarize for the user with the links; do not paste whole pages.
 3. **Deduce** the model: a formula, a value table or a state machine that explains what the sources show (or the code found), and the unknowns.
 4. **Report** in the `F<n>` of `FEATURES.md` (or `research/<slug>.md` if it is long): what it does, the model or the code, the sources, and what becomes `@export` / `.tres`.
-5. **Implementation**: `/implement-feature`. The tech lead plans pieces that fit the project's folders (each number on its owner, with its row in `docs/tuning.md`); the developer writes or adapts the code. If a kit already does part of the mechanic ([kits.md](../godot-composition-first/kits.md)), the findings are the numbers it is set up with.
+5. **Implementation**: `/implement-feature`. The tech lead plans pieces that fit the project's folders (each number on its owner, with its row in `docs/tuning.md`); the developer writes or adapts the code. If a kit already does part of the mechanic ([godot-kits](../godot-kits/SKILL.md)), the findings are the numbers it is set up with.
 
 Playtest criteria use the values found ("6-frame coyote time", "knockback doubles at max speed").

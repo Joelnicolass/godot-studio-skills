@@ -1,5 +1,5 @@
 ---
-description: "Soft meshes that jiggle (JiggleKit addon): a Jiggle3D bends a hat, ears, a tail, a belly or a jelly in its shader as it moves, with springs, a held side and spheres to keep it out of the body; push() for hits."
+description: "Adds wobble to soft 3D parts: ears, a hat, a belly, an antenna, a jelly, a slime (JiggleKit)."
 ---
 
 Add **soft parts that jiggle** to the **game's Godot project** with the JiggleKit addon:
@@ -16,7 +16,7 @@ Load: `godot-jiggle-kit`, `godot-composition-first`.
 If `addons/jiggle_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT jiggle_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT jiggle_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **JiggleKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -49,7 +49,7 @@ Start from `addons/jiggle_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implement
 
-Follow [godot-jiggle-kit](../skills/godot-jiggle-kit/SKILL.md) and `addons/jiggle_kit/README.md`.
+Follow `godot-jiggle-kit` and `addons/jiggle_kit/README.md`.
 
 - One `Jiggle3D` per soft part, its meshes under it; `held_side` from the scope; a preset in `profile`, tuned with **Wobble** and saved as the game's `.tres` if shared.
 - The meshes' material: the game's shader with the include and `jiggle_bend()`, or `jiggle_standard.gdshader`. Subdivide a mesh that only has a few vertices.

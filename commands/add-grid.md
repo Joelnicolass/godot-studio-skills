@@ -1,5 +1,5 @@
 ---
-description: "Boards of hexagons or squares (GridKit addon): the grid as data, the saved map as a GridLayout painted in the editor's 3D view, one scene per cell with click and hover, cursors that mark cells or a path, and walls around the board."
+description: "Adds a board of hexagons or squares: reach, paths, fog of war and a map brush (GridKit)."
 ---
 
 Add a **board of hexagons or squares** to the **game's Godot project** with the GridKit addon:
@@ -19,7 +19,7 @@ Load: `godot-grid-kit`, `godot-composition-first`.
 If `addons/grid_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT grid_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT grid_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **GridKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat for 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -54,7 +54,7 @@ Start from `addons/grid_kit/examples/minimal_3d` (hexagons, map in a `GridLayout
 
 ## 3. Implement
 
-Follow [godot-grid-kit](../skills/godot-grid-kit/SKILL.md) and `addons/grid_kit/README.md`.
+Follow `godot-grid-kit` and `addons/grid_kit/README.md`.
 
 - The `GridBoard` with its shape or with `layout`; the `GridView3D` with `tiles`, `default_tile` and `value_key`.
 - Tiles are scenes with a `Node3D` root; `cell_size` is the width, side to side (hexagons), or the side (squares).

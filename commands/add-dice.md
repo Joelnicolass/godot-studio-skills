@@ -1,5 +1,5 @@
 ---
-description: "Dice (DiceKit addon): dice with numbers, icons and symbols rolled with the game's rng, sum and count by symbol, the highest and the lowest, rerolls, mixed dice from the inspector, the same seed for the same rolls, a Roll button in the inspector and an optional 3D tray."
+description: "Adds dice: numbers or symbols, sums, hits, advantage, rerolls and a 3D tray (DiceKit)."
 ---
 
 Add **dice** to the **game's Godot project** with the DiceKit addon:
@@ -17,7 +17,7 @@ Load: `godot-dice-kit`, `godot-composition-first`.
 If `addons/dice_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT dice_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT dice_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **DiceKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -49,7 +49,7 @@ Start from `addons/dice_kit/examples/minimal/minimal.tscn` (a die of its own, Ro
 
 ## 3. Implement
 
-Follow [godot-dice-kit](../skills/godot-dice-kit/SKILL.md) and `addons/dice_kit/README.md`.
+Follow `godot-dice-kit` and `addons/dice_kit/README.md`.
 
 - One `.tres` per die of your own; repeated faces go twice in `faces`.
 - `die`, `count`, `extra_dice` and `rng_seed` in the `DiceRoller`'s inspector; with a match rng, `roller.rng = match_rng`.

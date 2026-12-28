@@ -1,23 +1,13 @@
 ---
 name: godot-hair-kit
 description: >-
-  Hair and fur for 3D characters in a Godot 4 game with the HairKit addon:
-  hair cards (ribbons painted with many strands, the way games draw hair)
-  laid on any character by the kit's Blender script with the bones that
-  swing them, or made in Godot (HairCardMesh); strand textures painted from
-  a few numbers (straight, wavy, curly, coily, clumped, a braid, brows,
-  lashes, stubble) and baked in the editor (HairStrands); card shaders that
-  need no sorting in every renderer and on the web (Kajiya-Kay, physical
-  hair coloured by melanin and lit by Marschner's lobes, toon hair with an
-  angel ring and an outline, soft-edged ones for brows and lashes); fur
-  shells over any mesh with UVs, skinned or not (HairShells3D); locks that
-  swing on spring bones, keep out of the head and shoulders and blow in a
-  wind with gusts (HairLocks3D). Use when the user wants hair, a hairstyle, hair
-  cards, a ponytail, a braid, an afro, bangs, brows, lashes, a beard's
-  stubble, fur, a pelt, a furry animal, velvet, hair that moves or blows in
-  the wind, anime or toon hair, dyed or grey hair, or /add-hair. Not the
-  head or body model, cloth, the animation, nor what the hair means for the
-  game.
+  3D hair and fur: hairstyles, ponytail, braid, stubble, eyebrows, furry animals, hair in the wind.
+  HairKit addon: hair cards set on a character by a Blender script, or made in Godot; strand
+  textures out of a few numbers (straight, curly, coily); physical and toon hair shaders that need
+  no sorting; fur shells over any mesh (HairShells3D) and locks with bones that sway and stay out of
+  the head (HairLocks3D). It runs on the web. Use for hair, a fringe, an afro, eyelashes, velvet,
+  anime hair or /add-hair. Not the model of the body or the clothes. Ears or a hat that wobble:
+  JiggleKit.
 ---
 
 # Godot — hair and fur (HairKit)
@@ -27,7 +17,7 @@ Addon `addons/hair_kit/` in the **game's** project. Reference: `addons/hair_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project hair_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project hair_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **HairKit** plugin (selecting a HairLocks3D finds its locks again, selecting a HairShells3D remakes its copies; the classes and their buttons work without it). The Blender script is `addons/hair_kit/blender/hair_cards.py` (Blender 4.2+). Scoped request: `/add-hair`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); models through Blender: ask before using a Blender MCP, as that skill says.

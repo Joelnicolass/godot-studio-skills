@@ -15,7 +15,7 @@ Actor (CharacterBody2D)
 └── MultiplayerSynchronizer
 ```
 
-Prefer the `fsm_kit` addon (`./install.sh --addon … fsm_kit`) over copying a class. `/add-state-machine`.
+Prefer the `fsm_kit` addon (installed as the skill `godot-kits` says) over copying a class. `/add-state-machine`.
 
 ```gdscript
 class_name IdleState

@@ -1,6 +1,6 @@
 # <img src="icons/graph_kit.svg" width="32" height="32" alt=""> GraphKit
 
-Points joined by links, for any game: rooms and doors, cities and roads, the lines of a dialogue, a skill tree. Links go both ways or only one, and they open and close during the game.
+Points joined by links, for any game: rooms and doors, cities and roads, the lines of a dialogue. Links go both ways or only one, and they open and close during the game.
 
 GraphKit has **no** game rules, network or autoload: what each point means and when something closes is up to your game.
 
@@ -87,7 +87,7 @@ LinkCurves.sides(graph.line_of(link), 2.0, 5.0)  # where the two walls go
 - **`close` does what you ask**, even if it cuts the way. If you care, ask `can_close` first: it says no when there is no other way or when a point would be left with fewer exits than `min_exits`. `close_some` and `change_one` already ask.
 - **`weight` says what is likelier** in `close_some` and `change_one`: a `func(link: int) -> float` where 2 is twice as likely as 1, and 0 is never. It serves to leave alone the link where the player is.
 - **The same seed always gives the same**, the graph and its changes. The node makes its generator with `rng_seed` (0: a seed of its own, different each time). To use your game's, set it in `rng`: from then on, `rng_seed` does not touch it.
-- **When saving**, `to_dict()` leaves the `rng` out, because it is your game's: save its `seed` and its `state` with the rest, and pass it when loading, `LinkGraph.from_dict(saved, rng)`.
+- **When saving**, `to_dict()` leaves the `rng` out, because it is your game's: save its `seed` and its `state` with the rest, and pass it when loading, `LinkGraph.from_dict(saved, rng)`. In JSON save them as text (`str(rng.state)`): they are very long numbers and JSON rounds them.
 - **Curves.** `bend` uses the gentlest curve that hides the view without coming near another point or another link. If none hides it, it uses the gentlest that fits. It returns the links where none fitted: they stay straight even if they touch something, and you decide whether to take them out. The node leaves them.
 - **The copy of a link** stands in the middle of it, with its X towards the second point. If its script has `func build(map, number)`, it gets its number; with `map.sides_of(number)` it has the walls as seen from there. If it has `is_open`, it follows the link.
 - **The copies are made again** when a point or a link is added, taken out or moved: whatever you keep in them is lost, so keep it in `point_data` and `link_data`. Opening and closing does not remake them.

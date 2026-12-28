@@ -1,5 +1,5 @@
 ---
-description: "Mazes, node maps, roads and branching dialogues (GraphKit addon): points joined by links that open and close during the game without cutting anybody off; an organic map or a grid with one call, paths, curved trails, a minimap and saving, with the game's rng."
+description: "Adds a maze, a node map, roads, connected rooms or a branching dialogue (GraphKit)."
 ---
 
 Add a **graph** to the **game's Godot project** with the GraphKit addon:
@@ -14,7 +14,7 @@ Load: `godot-graph-kit`, `godot-composition-first`.
 If `addons/graph_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT graph_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT graph_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -45,7 +45,7 @@ Start from `addons/graph_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implement
 
-Follow [godot-graph-kit](../skills/godot-graph-kit/SKILL.md) and `addons/graph_kit/README.md`.
+Follow `godot-graph-kit` and `addons/graph_kit/README.md`.
 
 - The rng is the game's: `LinkGraph.organic(count, spacing, rng)`, or `rng` on the node.
 - What belongs to the game goes in `point_data` and `link_data`, not in the scenes of the copies.

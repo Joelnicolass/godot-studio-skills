@@ -17,15 +17,7 @@ flowchart TB
     skills[Godot skills]
     cmds[PRD / RFC commands]
     agents[Subagents]
-    mpkit[MpKit addon]
-    fsmkit[FsmKit addon]
-    platkit[PlatKit addon]
-    rtskit[RtsKit addon]
-    propkit[PropKit addon]
-    grasskit[GrassKit addon]
-    perceptionkit[PerceptionKit addon]
-    spillkit[SpillKit addon]
-    botkit[BotKit addon]
+    kits[Kits: addons copied into the game]
   end
 
   subgraph playtest [godot-studio-playtest]
@@ -42,16 +34,8 @@ flowchart TB
   cmds --> arts
   orch --> agents
   agents --> code
-  mpkit -.-> code
+  kits -.-> code
   agentkit -.-> code
-  fsmkit -.-> code
-  platkit -.-> code
-  rtskit -.-> code
-  propkit -.-> code
-  grasskit -.-> code
-  perceptionkit -.-> code
-  spillkit -.-> code
-  botkit -.-> code
 ```
 
 Roles (subagent tool — `Agent` in Claude Code, `Task` in Cursor — → `subagent_type`):
@@ -164,9 +148,11 @@ Interactive diagram of this flow and of how a kit enters your game: [docs/diagra
 
 ## The kits in your game
 
-Each kit is an addon copied into the game with `./install.sh --addon <project> <kit>`, depending on no other kit. The orchestrator offers it when the feature needs it, with its command, and the tree includes the addon's folder (`[+] addons/<kit>/`).
+Each kit is an addon copied into the game with `./install.sh --addon-only <project> <kit>`, depending on no other kit. The orchestrator offers it when the feature needs it, with its command, and the tree includes the addon's folder (`[+] addons/<kit>/`).
 
-Which kit answers each need, with its skill, its command and its example: [kits.md](../skills/godot-composition-first/kits.md). It is the same table the orchestrator and the tech lead read before planning.
+Which kit answers each need, with its skill, its command and its example: the skill [godot-kits](../skills/godot-kits/SKILL.md). It is the same table the orchestrator and the tech lead read before planning. It also says what has no kit and where each one is installed from.
+
+When you add a kit to this repo, run `python3 tools/check_kits.py`: it says which list is missing it (the table, the installer, the READMEs, its skill or its command).
 
 The minimal example is the smallest integration that works; each kit's README explains its code and adds tips and recommendations. What the kit does not do (the rules, the score, how an RTS unit moves) stays in the game.
 
