@@ -67,6 +67,13 @@ const _PRESET_VALUES := [&"density", &"radius", &"near_radius", &"segments"]
 	set(value):
 		cast_shadows = value
 		emit_changed()
+## The blades stay sharp while the wind moves them with TAA, FSR 2 or MetalFX: Godot works out each one twice.
+## Off, a frame costs less and a strong wind leaves a soft trail behind them. It can change in play (a
+## graphics option). Only for Forward+; the editor always draws them sharp.
+@export var sharp_in_wind := true:
+	set(value):
+		sharp_in_wind = value
+		emit_changed()
 ## How global illumination (SDFGI, VoxelGI, LightmapGI) takes the blades, as a GeometryInstance3D's.
 ## Disabled keeps the cells out of it: they come and go with the camera, and Static lets SDFGI or a
 ## VoxelGI bake take them. With SDFGI or a VoxelGI, Disabled blades still receive its light; with a
@@ -93,8 +100,7 @@ const _PRESET_VALUES := [&"density", &"radius", &"near_radius", &"segments"]
 @export_tool_button("Medium", "Node") var medium_button := _apply.bind(Level.MEDIUM)
 @export_tool_button("High", "Add") var high_button := _apply.bind(Level.HIGH)
 ## What these settings instance: read it while tuning them.
-@export_custom(PROPERTY_HINT_MULTILINE_TEXT, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY)
-var cost: String:
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY) var cost: String:
 	get:
 		return describe()
 	set(_value):
@@ -232,6 +238,7 @@ func blades_in_ring() -> int:
 
 ## One line for a log: the settings and what a ring instances.
 func describe() -> String:
-	return "%d blades/m² to %d m (full to %d m, %d%% at the edge), %d m cells, %d blades a ring" % [
-		density, radius, near_radius, roundi(far_density * 100.0), cell_size, blades_in_ring()
-	]
+	return (
+		"%d blades/m² to %d m (full to %d m, %d%% at the edge), %d m cells, %d blades a ring"
+		% [density, radius, near_radius, roundi(far_density * 100.0), cell_size, blades_in_ring()]
+	)

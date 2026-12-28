@@ -146,6 +146,22 @@ func test_a_new_look_rebuilds_nothing() -> void:
 	_after()
 
 
+func test_blades_drawn_sharp_or_plain() -> void:
+	var field := _field()
+	await _frames()
+	var sharp := (_kind(_cells(field)[0]).material_override as ShaderMaterial).shader
+	check(sharp == GrassField3D.SHADER, "sharp in the wind unless asked")
+	field.quality.sharp_in_wind = false
+	await _frames()
+	var cells := _cells(field)
+	check(not cells.is_empty(), "the field is still there")
+	check((_kind(cells[0]).material_override as ShaderMaterial).shader != sharp, "plain: another shader")
+	field.quality.sharp_in_wind = true
+	await _frames()
+	check((_kind(_cells(field)[0]).material_override as ShaderMaterial).shader == sharp, "and back, in play")
+	_after()
+
+
 func test_a_changed_part_of_the_ground() -> void:
 	var field := _field()
 	var body := StaticBody3D.new()

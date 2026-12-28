@@ -1,5 +1,13 @@
 # GrassKit changelog
 
+## 0.11.0
+
+- **`sharp_in_wind`**, in `GrassQuality` (the grass) and in `GrassSway` (its `materials`): on, as until now, what the wind moves looks sharp with TAA, FSR 2 and MetalFX. Off, Godot works out each vertex only once and a soft trail is left in the gusts. It can change in play, for a graphics options menu.
+  It works for the kit's shaders and for your own with the kit's sway, be they in a file or inside a scene. It only changes something in Forward+.
+- **Tests:** 102.
+
+Nothing to update in your project.
+
 ## 0.10.1
 
 - **The seed head of `silvergrass` weighs half as much** (`looks/seed_head.obj`: 148 vertices instead of 232), with the same seeds.
