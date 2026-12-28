@@ -1,6 +1,6 @@
 # <img src="icons/filter_kit.svg" width="32" height="32" alt=""> FilterKit
 
-Estilos de pantalla para un juego 2D o 3D: la imagen terminada dibujada otra vez con una paleta (la de una consola de 8 bits, los cuatro verdes de una portátil, tinta negra sobre papel), píxeles grandes, tramado, un contorno, una corrección de color, una franja de desenfoque (una maqueta), resplandor, líneas de televisor de tubo, grano de película o una viñeta. Un `ScreenFilter` lo dibuja en una sola pasada a pantalla completa debajo del HUD, en Compatibility (WebGL 2), Forward+ y Mobile, y en las vistas 2D y 3D del editor.
+Estilos de pantalla para un juego 2D o 3D: la imagen terminada dibujada otra vez con una paleta (la de una consola de 8 bits, los cuatro verdes de una portátil, tinta negra sobre papel), píxeles grandes, tramado, un contorno, una corrección de color, una franja de desenfoque (una maqueta), resplandor, líneas de televisor de tubo, grano de película, una viñeta, o lo que le hace a la imagen una cámara de verdad (lente, obturador, compresión). Un `ScreenFilter` lo dibuja en una sola pasada a pantalla completa debajo del HUD, en Compatibility (WebGL 2), Forward+ y Mobile, y en las vistas 2D y 3D del editor.
 
 - **`ScreenFilter`** (Node): va en cualquier lugar de la escena. Dibuja su `style` en una capa de canvas propia (`layer`, −1 por defecto): encima de la imagen 3D y de las capas de canvas debajo de esa capa, debajo del resto (el HUD). `amount` lo mezcla con la imagen. `overrides` cambian un valor sobre todos los estilos: un juego de pixel art conserva sus propios píxeles con `pixel_size` 0.
 - **`FilterStyle`** (Resource): cómo se ve. Cada etapa está apagada en 0 y entonces no cuesta nada. `styles/` trae 22.
@@ -14,7 +14,8 @@ Sin estilo, con `amount` 0 o con un estilo que no cambia nada, el filtro se ocul
 | Un shader que lee la pantalla | Un `ColorRect` con un shader `canvas_item` que lee `hint_screen_texture`: el shader lo escribís vos | El shader, cada etapa apagada en 0, y 22 estilos para arrancar |
 | Paletas | — | Hasta 64 colores, elegidos como el ojo juzga los colores (OKLab), como una rampa de oscuro a claro, o en filas elegidas por zona de la pantalla; tramado ordenado entre los dos colores alrededor de cada píxel; leídas de un PNG de Lospec, un `.hex`, un `.txt` de paint.net o un `.gpl` con **Load palette** |
 | Pixelado | Dibujar el juego en un SubViewport chico y agrandarlo (todo el juego, el HUD también, a ese tamaño) | Píxeles grandes de píxeles enteros de pantalla sobre la imagen terminada, medidos en píxeles a 1080 líneas; ninguno para un juego que tiene los suyos |
-| Corrección de color | Los ajustes del `Environment` (brillo, contraste, saturación, una LUT) sobre la imagen 3D | Exposición, contraste, saturación, gamma, temperatura, tinte, virado partido, un solo color, negros lavados; también sobre 2D |
+| Corrección de color | Los ajustes del `Environment` (brillo, contraste, saturación, una LUT) sobre la imagen 3D | Exposición, contraste, saturación, gamma, temperatura, tinte, virado partido, un solo color (con un tono que se salva), negros lavados; también sobre 2D |
+| La lente y el sensor | — | Curva de gran angular sin esquinas negras, aberración que crece hacia los bordes, barrido y filas atrasadas al girar la cámara 3D, bloques y ruido en lo oscuro |
 | El editor | Un shader que lee la pantalla se ve en la vista 2D; la vista 3D no dibuja capas de canvas | El estilo en la vista 2D y en las cuatro vistas 3D |
 | HDR 2D | Forward+ y Mobile guardan el 2D en luz lineal entonces | El filtro la lee y la escribe como la muestra la pantalla, así un estilo se ve igual |
 
@@ -71,7 +72,7 @@ func _on_look_picked(id: String) -> void:
 ## Cómo funciona
 
 - **Una pasada.** La capa de canvas del filtro tiene un rectángulo sobre toda la pantalla con `shaders/screen_filter.gdshader`. Lee la pantalla como está dibujada hasta ahí (la imagen 3D y las capas de canvas debajo de `layer`) y la vuelve a escribir en el estilo; las capas de canvas encima se dibujan después, como son. La capa y su rectángulo son del nodo (hijos internos): no se agrega nada a la escena ni se guarda con ella.
-- **Las etapas**, en este orden, cada una apagada en 0: curva del tubo → píxeles grandes (y bordes de color) → `pixel_smooth` → franja de desenfoque y resplandor → contorno → corrección de color → paleta o niveles, con tramado → el color del contorno → líneas de barrido y las columnas del tubo, `crt_brightness` → grano → viñeta → `amount`. Las líneas del tubo, el grano y la viñeta vienen después de la paleta, así que oscurecen o mueven sus colores. El contorno compara la imagen misma, no el desenfoque ni el resplandor.
+- **Las etapas**, en este orden, cada una apagada en 0: curva del tubo → píxeles grandes (y bordes de color) → la lente y el obturador de la cámara → `pixel_smooth` → compresión → franja de desenfoque y resplandor → contorno → corrección de color → paleta o niveles, con tramado → el color del contorno → líneas de barrido y las columnas del tubo, `crt_brightness` → grano → viñeta → `amount`. Las líneas del tubo, el grano y la viñeta vienen después de la paleta, así que oscurecen o mueven sus colores. El contorno compara la imagen misma, no el desenfoque ni el resplandor.
 - **Los tamaños siguen la altura de la pantalla.** Van en píxeles a 1080 líneas: `pixel_size` 4 son 4 píxeles de pantalla a 1080 líneas, 2 a 540 y 8 a 2160. Un píxel grande y una línea del tubo se redondean a píxeles enteros de pantalla, así todos tienen el mismo tamaño; una línea del tubo mide por lo menos 2 (una prendida, una oscura). `crt_mask_size` va en píxeles de pantalla.
 - **Paletas.** El estilo ordena sus colores una vez en la CPU y se los pasa al shader (hasta 64, `MAX_COLORS`). **NEAREST** toma el color más cercano al de cada píxel en OKLab, donde las distancias son las que ve el ojo. **BRIGHTNESS** toma la paleta como una rampa de oscuro a claro (ordenada por la luminosidad sRGB, 0.299 R + 0.587 G + 0.114 B): la luminosidad de la imagen se reparte sobre la de la rampa, cae entre dos de sus colores, y el tramado elige uno de los dos. **ZONES** toma la paleta en filas de `palette_row_size` colores, cada una una rampa: cada zona cuadrada de la pantalla (`palette_zone_size`) toma la fila cuyo color medio está más cerca del de la zona, y después sus píxeles recorren esa fila como en BRIGHTNESS. Una última fila incompleta queda afuera, y también las filas después de la 16 (`MAX_ROWS`); una paleta más corta que una fila no dibuja paleta, y el filtro avisa. Pasados los 64 colores, quedan los primeros 64.
 - **Leer la imagen.** `palette_keep_light` acerca la luminosidad de cada color elegido a la de la imagen (OKLab): con una paleta corta, las formas siguen separadas en vez de volverse manchas planas. Entonces los colores ya no son solo los de la paleta. `levels` posteriza cuando no hay paleta: cada canal se queda con esa cantidad de valores, contando el negro y el blanco (2: cada canal apagado o lleno).
@@ -81,7 +82,11 @@ func _on_look_picked(id: String) -> void:
 - **Una pantalla lineal.** En Forward+ y Mobile con HDR 2D prendido, la pantalla guarda luz lineal: el filtro codifica lo que lee a los valores de la pantalla, trabaja ahí (`amount` también mezcla ahí, así la mitad se ve a mitad de camino), y decodifica lo que escribe. Compatibility guarda los valores de la pantalla también con HDR 2D. Sigue el HDR 2D aunque cambie mientras corre el juego.
 - **Alfa.** Devuelve el alfa de la pantalla: en Compatibility un SubViewport transparente sigue transparente. Forward+ y Mobile leen el alfa de la pantalla como 1, así que ahí lo que tapa queda opaco.
 - **Dos filtros** se encadenan: el de la capa más alta (en la misma capa, el que va después en el árbol) dibuja sobre el resultado del otro.
-- **Trabajo en cada frame.** Solo mientras dibuja, el filtro revisa el HDR 2D y cuenta los frames del grano (`grain_fps`; el grano se detiene mientras el juego está en pausa). `enabled` en false, `amount` en 0 o sin estilo lo esconden y cortan eso.
+- **La lente.** `lens_curve` curva las líneas hacia los bordes. Las esquinas quedan en su lugar y el centro crece, así nunca hay esquinas negras; a cambio entra menos mundo y el centro pierde algo de nitidez (0.08 le deja el 78 % de sus píxeles; 0.25, el 52 %). `lens_fov(fov, aspect)` da el `fov` para la `Camera3D` con el que se sigue viendo lo mismo de arriba a abajo (62° pasan a unos 67° con 0.08). `lens_fringe` separa el rojo y el azul: nada en el centro, más cuanto más lejos.
+- **El obturador** sigue a la `Camera3D` del viewport del filtro, sin que el juego le avise nada: con `shutter_open` la imagen se barre por donde gira, y con `shutter_roll` cada fila se lee un poco después que la de arriba, así lo vertical se inclina al girar y tiembla con un golpe. Van en segundos reales: dan lo mismo a 30 que a 144 frames, y en cámara lenta. Sigue a la cámara como se dibuja, también con interpolación de física. Solo cuenta el giro, no caminar. Un giro de más de 45° en un frame es un corte y no barre nada; una cámara ortogonal, tampoco. En el editor y en la pausa queda quieto.
+- **La compresión** trabaja solo en lo oscuro: el detalle débil se pierde y quedan bloques de casi un tono, como en un video guardado.
+- **Un tono que se salva.** Con `mono`, los colores cerca de `mono_keep_color` se quedan como son (`mono_keep`): sangre en una noche en blanco y negro. Se juzga el color de la imagen antes de los bordes de color, así la aberración no se salva por roja.
+- **Trabajo en cada frame.** Solo mientras dibuja, el filtro revisa el HDR 2D, mira cuánto giró la cámara (con el obturador prendido) y cuenta los frames del grano (`grain_fps`; el grano se detiene mientras el juego está en pausa). `enabled` en false, `amount` en 0 o sin estilo lo esconden y cortan eso.
 
 ## Los números (el estilo)
 
@@ -91,6 +96,11 @@ func _on_look_picked(id: String) -> void:
 | | `amount` | 1 | Cuánto del estilo se dibuja sobre la imagen: 0 la imagen como es, 1 el estilo entero |
 | Pixels | `pixel_size` | 0 | Tamaño de un píxel grande, en píxeles a 1080 líneas (4: 270 filas). 0: ninguno |
 | | `pixel_smooth` | 0 | 0: cada píxel grande toma el color de su centro (nítido, titila cuando la imagen se mueve); 1: el promedio de cuatro muestras adentro |
+| Lens | `lens_curve` | 0 | Cuánto curva la imagen una lente ancha (0.08 una cámara chica, 0.25 un ojo de pez), sin esquinas negras |
+| | `lens_fringe` | 0 | Cuánto se separan el rojo y el azul en las esquinas, en píxeles a 1080 líneas; nada en el centro |
+| Shutter | `shutter_open` | 0 | Segundos que el obturador queda abierto: cuánto se barre la imagen al girar (0.02 cine, 0.008 nítido) |
+| | `shutter_roll` | 0 | Segundos que el sensor tarda en leer de arriba a abajo: cuánto se inclina lo vertical al girar (0.015 un teléfono) |
+| Compression | `compression_strength`, `compression_size` | 0, 8 | Cuánto perdió en lo oscuro un video guardado, y el lado de un bloque en píxeles a 1080 líneas |
 | Blur band | `blur_size` | 0 | Cuánto se desenfoca la imagen lejos de una franja nítida (una maqueta, tilt-shift), en píxeles a 1080 líneas |
 | | `blur_center`, `blur_band`, `blur_falloff` | 0.55, 0.15, 0.3 | Dónde está la franja (0 arriba, 1 abajo), la mitad de su alto, y a qué distancia de ella el desenfoque es pleno (fracciones de la pantalla) |
 | Bloom | `bloom_strength` | 0 | Cuánto brillan las partes claras sobre lo que tienen alrededor |
@@ -101,6 +111,7 @@ func _on_look_picked(id: String) -> void:
 | | `temperature`, `tint` | 0, 0 | −1 frío, 1 cálido; −1 verde, 1 magenta |
 | | `split_strength`, `split_balance`, `shadow_tint`, `highlight_tint` | 0, 0.5, gris, gris | Virado partido: las sombras se inclinan a un color, las luces a otro (gris medio: ninguno) |
 | | `mono`, `mono_tint` | 0, blanco | La imagen en un solo color (blanco: blanco y negro; ocre: sepia) |
+| | `mono_keep`, `mono_keep_color`, `mono_keep_range` | 0, rojo, 45° | Con `mono`: cuánto se salvan los colores de ese tono, cuál es, y cuánto se puede alejar un color de él en la rueda de colores |
 | | `fade`, `fade_color` | 0, gris cálido | Los negros suben hacia un color (película lavada) |
 | Palette | `palette_colors` | vacía | Los colores (hasta 64); vacía: sin paleta. **Load palette** los lee de un archivo |
 | | `palette_mode` | NEAREST | NEAREST, BRIGHTNESS o ZONES (arriba) |
@@ -113,7 +124,8 @@ func _on_look_picked(id: String) -> void:
 | | `crt_mask`, `crt_mask_size` | 0, 2 | Cuánto se ven las columnas roja, verde y azul del tubo, y el ancho de una columna en píxeles de pantalla |
 | | `crt_fringe` | 0 | Cuánto se separan el rojo y el azul, en píxeles grandes (píxeles a 1080 líneas sin pixelado) |
 | | `crt_brightness` | 1 | Multiplica la luz, para compensar lo que oscurecen las líneas |
-| Grain | `grain_strength`, `grain_size`, `grain_fps` | 0, 2, 24 | Grano de película, más fuerte en los tonos medios: cuánto, qué tan grande, grano nuevo por segundo (quieto en el editor) |
+| Grain | `grain_strength`, `grain_size`, `grain_fps` | 0, 2, 24 | Grano: cuánto, qué tan grande, grano nuevo por segundo (quieto en el editor) |
+| | `grain_shadows` | 0 | Dónde se ve más: 0 en los tonos medios (película), 1 en lo oscuro (el sensor de una cámara de noche) |
 | Vignette | `vignette_strength`, `vignette_radius` | 0, 0.4 | Qué tan oscuras quedan las esquinas, y desde dónde empieza a partir del centro |
 
 ## Los 22 estilos
@@ -138,7 +150,9 @@ Los títulos están en inglés, como el resto del kit; un juego traducido los us
 
 ## Cuánto cuesta cada etapa
 
-Lecturas de pantalla por píxel, donde la etapa está prendida: la imagen y su celda 2, los bordes de color 2, `pixel_smooth` 4, la franja de desenfoque 12 (donde desenfoca), el resplandor 12, el contorno 4, ZONES 5. La paleta compara cada píxel con cada color (NEAREST, hasta 64) o recorre la rampa (BRIGHTNESS y ZONES), sin lecturas. La corrección de color, el tramado, las líneas de pantalla, el grano y la viñeta son aritmética. Cada etapa apagada se saltea. Sin medir en una GPU: el estilo más pesado, `diorama_polished` (franja de desenfoque y resplandor), lee la pantalla 26 veces por píxel.
+Lecturas de pantalla por píxel, donde la etapa está prendida: la imagen y su celda 2, los bordes de color 2 (los del tubo y los de la lente son las mismas), el barrido del obturador 8 (solo mientras la cámara gira), la compresión 4, `pixel_smooth` 4, la franja de desenfoque 12 (donde desenfoca), el resplandor 12, el contorno 4, ZONES 5. La paleta compara cada píxel con cada color (NEAREST, hasta 64) o recorre la rampa (BRIGHTNESS y ZONES), sin lecturas. La corrección de color, la curva de la lente, las filas atrasadas, el tramado, las líneas de pantalla, el grano y la viñeta son aritmética. Cada etapa apagada se saltea. El estilo más pesado, `diorama_polished` (franja de desenfoque y resplandor), lee la pantalla 26 veces por píxel; no está medido.
+
+Medido en una M4, Forward+, 1600 × 900 (mediana de 40 frames, dos rondas iguales hasta 0,02 ms): la pasada con una sola etapa de aritmética **0,38 ms**, y encima de eso la curva de la lente 0,00, `lens_fringe` 0,08, la compresión 0,06, `mono` con un tono que se salva 0,02, el grano 0,01, el obturador 0,00 quieto y 0,10 girando. Todas juntas, 0,55 ms quieto y 0,65 girando.
 
 ## API
 
@@ -155,17 +169,18 @@ Lecturas de pantalla por píxel, donde la etapa está prendida: la imagen y su c
 | `preview_in_editor` | Muestra el estilo en las vistas 2D y 3D del editor (true) |
 | `drawn_style() -> FilterStyle` | Lo que dibuja: sin overrides, el estilo mismo (compartido: un cambio en él cambia todos los filtros que lo usan), o una copia con ellos |
 | `material() -> ShaderMaterial` | El material del filtro, para leerlo. Lo que le escribas se pierde en el próximo cambio y nunca llega a las vistas 3D del editor |
+| `picture_turn(before, after, delta, projection) -> Vector3` (static) | Cómo mueve la imagen una cámara que giró de una `Basis` a otra: lo que usa el obturador |
 | `linear_screen(viewport) -> bool` (static) | Si el 2D de ese viewport está en luz lineal (HDR 2D en Forward+ o Mobile) |
 | `SHADER` | `shaders/screen_filter.gdshader` |
 | Avisos | Sin estilo; un override que no es un valor del estilo o tiene el tipo equivocado; una paleta ZONES más corta que una fila; nodos 2D en la capa 0 con `layer` 0 o menos |
 
 ### `FilterStyle` (Resource)
 
-Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no dibuja nada). `amount` queda entre 0 y 1. `draws()` (false cuando `amount` es 0, todas las etapas están apagadas o una paleta ZONES es más corta que una fila), `uniforms() -> Dictionary` (los uniforms del shader; los arrays son copias), `palette_order()` (los colores como los recibe el shader). Asigná a `palette_colors` un array nuevo: un color agregado en el lugar llega a los filtros en su próximo cambio. Static: `read_palette(path, limit = 64)` (una imagen, un `.hex`, un `.txt` de paint.net o un `.gpl`; vacía si no se puede leer), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
+Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no dibuja nada). `amount` queda entre 0 y 1. `draws()` (false cuando `amount` es 0, todas las etapas están apagadas o una paleta ZONES es más corta que una fila), `uniforms() -> Dictionary` (los uniforms del shader; los arrays son copias), `palette_order()` (los colores como los recibe el shader), `lens_fov(fov, aspect) -> float` (cuánto abrir la cámara para ver lo mismo a través de la lente). Asigná a `palette_colors` un array nuevo: un color agregado en el lugar llega a los filtros en su próximo cambio. Static: `read_palette(path, limit = 64)` (una imagen, un `.hex`, un `.txt` de paint.net o un `.gpl`; vacía si no se puede leer), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
 
 ### Shader
 
-`shaders/screen_filter.gdshader` incluye `filter_color.gdshaderinc` (luminosidad, sRGB a lineal y de vuelta, OKLab, los patrones de tramado, un hash). Sus uniforms son los valores del estilo con los mismos nombres (menos `title` y `grain_fps`), más `amount`, `linear_screen` y `grain_frame`, que escribe el filtro. No lee `TIME`: un filtro quieto no le cuesta nada al editor.
+`shaders/screen_filter.gdshader` incluye `filter_color.gdshaderinc` (luminosidad, sRGB a lineal y de vuelta, OKLab, los patrones de tramado, un hash). Sus uniforms son los valores del estilo con los mismos nombres (menos `title` y `grain_fps`), más `amount`, `linear_screen`, `grain_frame` y `turn`, que escribe el filtro. No lee `TIME`: un filtro quieto no le cuesta nada al editor.
 
 ## Querés → escribís
 
@@ -187,6 +202,9 @@ Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no 
 | Un televisor de tubo | `styles/crt.tres`; `crt_curve` 0 para una pantalla plana |
 | Una maqueta | `styles/diorama.tres`; `blur_center` donde está la acción |
 | Blanco y negro | `styles/noir.tres`, o `mono` 1 en cualquier estilo |
+| Blanco y negro donde se ve la sangre | `mono` 1, `mono_keep` 1 y el tono en `mono_keep_color` |
+| La cámara de un cuerpo o de un teléfono | `lens_curve` 0.08, `lens_fringe` 2.5, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grano con `grain_shadows` 1 y una viñeta; `camera.fov = style.lens_fov(62.0, aspect)` |
+| Que la imagen no se barra al girar (una opción para quien se marea) | `set_override(&"shutter_open", 0.0)`, y lo mismo con `shutter_roll` y `lens_curve` |
 
 ## Consejos
 
@@ -197,6 +215,8 @@ Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no 
 - **Los píxeles grandes siguen la altura de la pantalla**: un estilo conserva su look cuando la ventana crece o se achica, redondeado a píxeles enteros de pantalla (en una ventana chica un píxel grande o una línea pueden correrse un píxel, y las líneas del tubo nunca miden menos de 2 píxeles). Para una cantidad fija de filas, poné `pixel_size` en 1080 / filas.
 - **Un juego de pixel art con el modo de estiramiento `viewport`** dibuja en su propio tamaño y se escala después: el filtro trabaja en ese tamaño, así `dither_size` 1 y `pixel_size` 0 siguen los píxeles propios del juego. Con `canvas_items` trabaja en el tamaño de la ventana.
 - **Un estilo cambiado en el juego** cambia todos los filtros que lo usan, y su archivo en el editor. Para retocar un filtro, usá `overrides`, o una copia del estilo (`style.duplicate()`).
+- **La lente mueve la imagen, no el mundo.** El centro de la pantalla no se corre, así una mira anda igual; un cartel dibujado en el HUD con `unproject_position()` o un clic del mouse caen un poco corridos cerca de los bordes.
+- **La lente estira el centro**: con el 3D ya dibujado a media resolución, un `lens_curve` alto se nota blando.
 - **Un servidor dedicado** no dibuja nada: no hay pantalla que leer.
 
 ## Créditos

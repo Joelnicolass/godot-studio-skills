@@ -19,6 +19,12 @@ extends Node
 ##   two         two filters on one layer: the later in the tree draws over the other's result.
 ##   hud         the HUD on a higher layer is the same under every style.
 ##   layers      at layer -1 it draws the 3D half and leaves the 2D half (layer 0) alone.
+##   lens        the picture where `lens_curve` says (the corners in their place, the middle bigger), and with a ZONES
+##               palette the same as the palette over a picture the lens had already bent.
+##   mono_keep   with `mono`, the red band keeps its colour and the cyan one turns grey.
+##   shutter     still, the picture to the bit; turning, `shutter_open` smears it, and `shutter_roll` moves the top one
+##               way and the bottom the other, and not the middle row.
+##   compression the light parts stay as they are and the dark ones do not.
 
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
@@ -121,6 +127,8 @@ func _ready() -> void:
 	)
 	second.free()
 
+	await _camera_cases(reference)
+
 	var worst := 0.0
 	for file in ResourceLoader.list_directory("res://addons/filter_kit/styles/"):
 		if not file.ends_with(".tres"):
@@ -142,6 +150,67 @@ func _ready() -> void:
 
 	print("FILTER CHECK %s (%s, %dx%d)" % ["PASS" if _fails == 0 else "FAIL", _renderer(), size.x, size.y])
 	get_tree().quit(0 if _fails == 0 else 1)
+
+
+# What a camera does to the picture.
+func _camera_cases(reference: Image) -> void:
+	var bent := _style({"lens_curve": 0.25})
+	_filter.style = bent
+	await _case("lens", reference, func(img: Image) -> float: return _off_lens(img, reference, bent), 0.02)
+
+	var rows := PackedColorArray(
+		[Color.BLACK, Color(0.4, 0.4, 0.4), Color.WHITE, Color("203010"), Color("40a030"), Color("c0f0a0")]
+	)
+	var zones := {"palette_colors": rows, "palette_mode": 2, "palette_row_size": 3, "palette_zone_size": 32.0}
+	var second := ScreenFilter.new()
+	second.layer = 1
+	second.style = _style(zones)
+	add_child(second)
+	await _frames(3)
+	var in_two := await _shot()
+	second.free()
+	zones["lens_curve"] = 0.25
+	_filter.style = _style(zones)
+	await _case("lens under ZONES", reference, func(img: Image) -> float: return _share_off(img, in_two, _all()), 0.03)
+
+	_filter.style = _style({"mono": 1.0, "mono_keep": 1.0, "mono_keep_color": Color(1.0, 0.1, 0.1)})
+	await _frames(3)
+	var kept := await _shot()
+	var size := kept.get_size()
+	var red := Rect2i(size.x / 4 + 8, 4, size.x / 4 - 16, size.y / 6 - 8)
+	var cyan := Rect2i(8, size.y / 2 + 4, size.x / 2 - 16, size.y / 6 - 8)
+	_report("mono_keep: the red band stays", _max_diff(kept, reference, red), 2.0 * TOLERANCE)
+	_report("mono_keep: the cyan one turns grey", _most_colour(kept, cyan), 2.0 * TOLERANCE)
+
+	_filter.style = _style({"shutter_open": 0.05, "shutter_roll": 0.05})
+	await _case("shutter, still", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
+	# The check's camera stands: the turn is written by hand, and the filter does not write its own.
+	_filter.set_process(false)
+	_filter.style = _style({"shutter_open": 0.05})
+	_filter.set_process(false)
+	_filter.material().set_shader_parameter(&"turn", Vector3(1.0, 0.0, 0.0))
+	await _frames(3)
+	# The picture is smooth: only the edges of its patches and stripes change.
+	_report("shutter_open: smeared", -_share_off(await _shot(), reference, _all()), -0.02)
+	_filter.style = _style({"shutter_roll": 0.05})
+	_filter.set_process(false)
+	await _frames(3)
+	var rolled := await _shot()
+	# The picture goes right: at the top it has not moved so far, at the bottom it has moved on.
+	var shift := roundi(size.x * 0.05 * 0.4)
+	_report("shutter_roll: the top", _share_shifted(rolled, reference, size.y / 10, -shift), 0.02)
+	_report("shutter_roll: the middle", _share_shifted(rolled, reference, size.y / 2, 0), 0.02)
+	_report("shutter_roll: the bottom", _share_shifted(rolled, reference, size.y * 9 / 10, shift), 0.02)
+	_filter.material().set_shader_parameter(&"turn", Vector3.ZERO)
+	_filter.set_process(true)
+
+	_filter.style = _style({"compression_strength": 1.0})
+	await _frames(3)
+	var packed := await _shot()
+	var light := Rect2i(size.x * 3 / 8, size.y / 6 + 16, size.x / 16, size.y / 6 - 32)
+	var dark := Rect2i(8, size.y * 2 / 6 + 16, size.x / 8, size.y * 3 / 6 - 32)
+	_report("compression: the light parts", _max_diff(packed, reference, light), 2.0 * TOLERANCE)
+	_report("compression: the dark ones", -_max_diff(packed, reference, dark), -0.01)
 
 
 func _build(size: Vector2i) -> void:
@@ -402,6 +471,65 @@ func _half_off(img: Image, picture: Image, full: Image) -> float:
 			var p := img.get_pixel(x, y)
 			var half := picture.get_pixel(x, y).lerp(full.get_pixel(x, y), 0.5)
 			worst = maxf(worst, maxf(absf(p.r - half.r), maxf(absf(p.g - half.g), absf(p.b - half.b))))
+	return worst
+
+
+# The share of pixels in `area` more than a few steps away from another image's (outside the HUD).
+func _share_off(a: Image, b: Image, area: Rect2i) -> float:
+	var off := 0
+	var count := 0
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			if not _hud.has_point(Vector2i(x, y)):
+				count += 1
+				off += int(_apart(a.get_pixel(x, y), b.get_pixel(x, y)))
+	return float(off) / count
+
+
+# The share of pixels that are not what the lens reads there in the picture.
+func _off_lens(img: Image, picture: Image, style: FilterStyle) -> float:
+	var size := Vector2(img.get_size())
+	var aspect := size.x / size.y
+	var corner := style._lens_bend((aspect * aspect + 1.0) * 0.25)
+	var off := 0
+	var count := 0
+	for y in range(0, int(size.y), STEP):
+		for x in range(0, int(size.x), STEP):
+			if _hud.has_point(Vector2i(x, y)):
+				continue
+			var from_middle := (Vector2(x, y) + Vector2(0.5, 0.5)) / size - Vector2(0.5, 0.5)
+			var bend := style._lens_bend((from_middle * Vector2(aspect, 1.0)).length_squared()) / corner
+			var there := Vector2i(((from_middle * bend + Vector2(0.5, 0.5)) * size).floor())
+			if _hud.has_point(there):
+				continue
+			count += 1
+			off += int(_apart(img.get_pixel(x, y), picture.get_pixelv(there)))
+	return float(off) / count
+
+
+# The share of pixels of one row of the 2D half that are not the picture's `shift` pixels to the left.
+func _share_shifted(img: Image, picture: Image, row: int, shift: int) -> float:
+	var off := 0
+	var count := 0
+	for x in range(img.get_width() / 8, img.get_width() * 3 / 8, STEP):
+		if _hud.has_point(Vector2i(x, row)) or _hud.has_point(Vector2i(x - shift, row)):
+			continue
+		count += 1
+		var there := picture.get_pixel(x - shift, row)
+		off += int(_apart(img.get_pixel(x, row), there, 2.0 * TOLERANCE))
+	return float(off) / maxi(count, 1)
+
+
+func _apart(p: Color, q: Color, limit := 0.05) -> bool:
+	return maxf(absf(p.r - q.r), maxf(absf(p.g - q.g), absf(p.b - q.b))) > limit
+
+
+func _most_colour(img: Image, area: Rect2i) -> float:
+	var worst := 0.0
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			var p := img.get_pixel(x, y)
+			worst = maxf(worst, maxf(p.r, maxf(p.g, p.b)) - minf(p.r, minf(p.g, p.b)))
 	return worst
 
 

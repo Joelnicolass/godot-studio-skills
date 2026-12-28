@@ -10,6 +10,9 @@ extends Node
 
 ## The shader every filter draws with.
 const SHADER := preload("res://addons/filter_kit/shaders/screen_filter.gdshader")
+## How fast the shutter follows a change in the camera's turn (per second), and the turn in one frame that is a cut.
+const TURN_EASE := 45.0
+const CUT_ANGLE := PI / 4.0
 
 # FilterStyle's values and their types, read once (for the overrides).
 static var _names := {}
@@ -62,6 +65,10 @@ var _rect: ColorRect
 var _drawn: FilterStyle
 var _shown := false
 var _grain_frame := -1.0
+# The shutter follows the turn of the viewport's 3D camera: the camera and how it stood a frame ago, and the turn.
+var _camera: Camera3D
+var _camera_basis := Basis.IDENTITY
+var _turn := Vector3.ZERO
 # The editor's 3D views each get a rectangle of their own over the picture, and its own material (a view's screen
 # may be linear when the game's is not).
 var _overlays: Array[ColorRect] = []
@@ -91,11 +98,19 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_forget_turn()
 	_drop_overlays()
 
 
-# Only while it draws: HDR 2D can be turned on or off while the game runs, and the grain counts its frames.
-func _process(_delta: float) -> void:
+func _notification(what: int) -> void:
+	# A paused game would keep the smear of the last turn for the whole pause.
+	if what == NOTIFICATION_PAUSED:
+		_forget_turn()
+
+
+# Only while it draws: HDR 2D can be turned on or off while the game runs, the grain counts its frames, and the
+# shutter follows the camera.
+func _process(delta: float) -> void:
 	_follow_screen(_material, _rect)
 	for overlay in _overlays:
 		if is_instance_valid(overlay):
@@ -109,6 +124,8 @@ func _process(_delta: float) -> void:
 			for overlay in _overlays:
 				if is_instance_valid(overlay):
 					(overlay.material as ShaderMaterial).set_shader_parameter(&"grain_frame", fmod(frame, 4096.0))
+	if _drawn != null and not Engine.is_editor_hint():
+		_follow_turn(delta)
 
 
 ## What it draws: `style` with `overrides` over it. With no overrides it is `style` itself, shared with every filter
@@ -152,6 +169,24 @@ static func linear_screen(viewport: Viewport) -> bool:
 		and viewport.use_hdr_2d
 		and RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	)
+
+
+## How a camera that turned from `before` to `after` in `delta` seconds moves the picture: x and y in screens per
+## second at the middle (right and down), z in radians per second around it (clockwise). INF for a cut.
+static func picture_turn(before: Basis, after: Basis, delta: float, projection: Projection) -> Vector3:
+	var turned := (before.inverse() * after).get_rotation_quaternion()
+	if turned.w < 0.0:
+		turned = -turned
+	# Not get_axis(): under half a degree (a slow turn, or many frames a second) what it returns is not one long.
+	var axis := Vector3(turned.x, turned.y, turned.z)
+	var half_sine := axis.length()
+	if half_sine < 0.000001 or delta <= 0.0:
+		return Vector3.ZERO
+	var angle := 2.0 * atan2(half_sine, turned.w)
+	if angle > CUT_ANGLE:
+		return Vector3.INF
+	var speed := axis / half_sine * angle / delta
+	return Vector3(speed.y * projection.x.x * 0.5, speed.x * projection.y.y * 0.5, speed.z)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -198,6 +233,8 @@ func _show(rewrite := false) -> void:
 	if _rect != null:
 		_rect.visible = showing
 	_shown = showing
+	if not showing:
+		_forget_turn()
 	if is_inside_tree():
 		set_process(showing)
 	_sync_overlays(showing, rewrite, mixed)
@@ -216,6 +253,42 @@ func _follow_screen(target: ShaderMaterial, rect: CanvasItem) -> void:
 	var linear := linear_screen(viewport)
 	if linear != target.get_shader_parameter(&"linear_screen"):
 		target.set_shader_parameter(&"linear_screen", linear)
+
+
+# How the camera's turn moves the picture now. Eased over a few frames, so a mouse's uneven steps do not flicker; a
+# new camera, or a jump no hand makes (a cut), starts from still.
+func _follow_turn(delta: float) -> void:
+	var viewport := _rect.get_viewport()
+	if viewport == null or (_drawn.shutter_open <= 0.0 and _drawn.shutter_roll <= 0.0):
+		_forget_turn()
+		return
+	var camera := viewport.get_camera_3d()
+	var turn := Vector3.ZERO
+	if camera != null:
+		# As it is drawn: between two physics ticks, with physics interpolation.
+		var basis := camera.get_global_transform_interpolated().basis.orthonormalized()
+		# The shutter is open for real seconds: a hand turns as fast in slow motion.
+		var seconds := delta / Engine.time_scale if Engine.time_scale > 0.0 else 0.0
+		if camera == _camera and seconds > 0.0 and camera.projection != Camera3D.PROJECTION_ORTHOGONAL:
+			var now := picture_turn(_camera_basis, basis, seconds, camera.get_camera_projection())
+			turn = _turn.lerp(now, 1.0 - exp(-seconds * TURN_EASE)) if now != Vector3.INF else Vector3.ZERO
+			if turn.length_squared() < 0.0001:
+				turn = Vector3.ZERO
+		_camera_basis = basis
+	_camera = camera
+	_set_turn(turn)
+
+
+# How the camera stood is old by the time the filter follows it again.
+func _forget_turn() -> void:
+	_camera = null
+	_set_turn(Vector3.ZERO)
+
+
+func _set_turn(turn: Vector3) -> void:
+	if turn != _turn:
+		_turn = turn
+		_material.set_shader_parameter(&"turn", turn)
 
 
 func _apply_overrides() -> FilterStyle:

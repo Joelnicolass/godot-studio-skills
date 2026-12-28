@@ -156,3 +156,127 @@ func test_not_saved() -> void:
 	check(twin.material() != filter.material(), "with its own material")
 	twin.free()
 	drop(filter)
+
+
+func test_picture_turn() -> void:
+	var lens := Projection.create_perspective(62.0, 16.0 / 9.0, 0.1, 100.0)
+	var still := ScreenFilter.picture_turn(Basis.IDENTITY, Basis.IDENTITY, 0.1, lens)
+	check(still == Vector3.ZERO, "a camera that stands moves nothing: %s" % still)
+	var left := ScreenFilter.picture_turn(Basis.IDENTITY, Basis(Vector3.UP, 0.1), 0.1, lens)
+	check(left.x > 0.0 and absf(left.y) < 0.001 and absf(left.z) < 0.001, "turning left moves it right: %s" % left)
+	# A turn of `angle` moves the middle of the picture tan(angle) of the way the projection shows.
+	check(absf(left.x - lens.x.x * 0.5) < 0.001, "one radian a second, in screens: %s" % left.x)
+	var up := ScreenFilter.picture_turn(Basis.IDENTITY, Basis(Vector3.RIGHT, 0.1), 0.1, lens)
+	check(up.y > 0.0 and absf(up.x) < 0.001, "looking up moves it down: %s" % up)
+	var roll := ScreenFilter.picture_turn(Basis.IDENTITY, Basis(Vector3.BACK, 0.1), 0.1, lens)
+	check(absf(roll.z - 1.0) < 0.001, "tilting left turns it clockwise: %s" % roll)
+	var cut := ScreenFilter.picture_turn(Basis.IDENTITY, Basis(Vector3.UP, 2.0), 0.1, lens)
+	check(cut == Vector3.INF, "a jump of 115 degrees in a frame is a cut: %s" % cut)
+	check(
+		ScreenFilter.picture_turn(Basis.IDENTITY, Basis(Vector3.UP, 0.1), 0.0, lens) == Vector3.ZERO, "no time: still"
+	)
+
+
+func test_a_turn_is_the_same_at_every_frame_rate() -> void:
+	var lens := Projection.create_perspective(62.0, 16.0 / 9.0, 0.1, 100.0)
+	var start := Basis.from_euler(Vector3(0.3, 1.1, 0.0))
+	for degrees: float in [2.0, 10.0, 40.0, 200.0]:
+		var expected := deg_to_rad(degrees) * lens.x.x * 0.5
+		for fps: float in [30.0, 60.0, 144.0, 240.0]:
+			var after := start * Basis(Vector3.UP, deg_to_rad(degrees) / fps)
+			var got := ScreenFilter.picture_turn(start, after, 1.0 / fps, lens).x
+			check(absf(got - expected) < expected * 0.02 + 0.0005, "%d at %d fps: %f" % [degrees, fps, got])
+
+
+func test_shutter_follows_the_camera() -> void:
+	var camera := Camera3D.new()
+	tree.root.add_child(camera)
+	camera.make_current()
+	var filter := filter_in_tree()
+	filter.style = style_with({"shutter_open": 0.01})
+	await frames(3)
+	check(_turn_of(filter) == Vector3.ZERO, "still while the camera is: %s" % _turn_of(filter))
+	for i in 4:
+		camera.rotate_y(0.02)
+		await frames(1)
+	check(_turn_of(filter).x > 0.0, "it follows a turn: %s" % _turn_of(filter))
+	filter.enabled = false
+	check(_turn_of(filter) == Vector3.ZERO, "and forgets it when it stops drawing: %s" % _turn_of(filter))
+	filter.enabled = true
+	filter.style = style_with({"grain_strength": 0.1})
+	for i in 3:
+		camera.rotate_y(0.02)
+		await frames(1)
+	check(_turn_of(filter) == Vector3.ZERO, "a style with no shutter does not look at the camera")
+	drop(filter)
+	camera.free()
+
+
+func test_the_shutter_starts_from_still() -> void:
+	var camera := Camera3D.new()
+	tree.root.add_child(camera)
+	camera.make_current()
+	var filter := filter_in_tree()
+	filter.style = style_with({"shutter_open": 0.01})
+	filter.set_process(false)
+	filter._follow_turn(0.02)
+	camera.rotate_y(0.02)
+	filter._follow_turn(0.02)
+	var turn := _turn_of(filter)
+	check(turn.x > 0.0, "turning: %s" % turn)
+	# Slow motion: the same turn of the hand, in the same real time.
+	filter._forget_turn()
+	Engine.time_scale = 0.05
+	filter._follow_turn(0.001)
+	camera.rotate_y(0.02)
+	filter._follow_turn(0.001)
+	Engine.time_scale = 1.0
+	check(_turn_of(filter).is_equal_approx(turn), "slow motion smears no more: %s" % _turn_of(filter))
+	tree.paused = true
+	check(_turn_of(filter) == Vector3.ZERO, "a paused game stands still")
+	tree.paused = false
+	# The camera turns while the style has no shutter: that turn is not smeared later.
+	filter._follow_turn(0.02)
+	filter.style = style_with({"grain_strength": 0.1})
+	filter._follow_turn(0.02)
+	camera.rotate_y(0.4)
+	filter.style = style_with({"shutter_open": 0.01})
+	filter._follow_turn(0.02)
+	check(_turn_of(filter) == Vector3.ZERO, "an old turn is forgotten: %s" % _turn_of(filter))
+	camera.free()
+	filter._follow_turn(0.02)
+	check(_turn_of(filter) == Vector3.ZERO, "and a camera that is gone")
+	drop(filter)
+
+
+func test_the_shutter_follows_the_drawn_camera() -> void:
+	tree.physics_interpolation = true
+	var ticks_per_second := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = 10
+	var camera := Camera3D.new()
+	tree.root.add_child(camera)
+	camera.make_current()
+	var filter := filter_in_tree()
+	filter.style = style_with({"shutter_open": 0.01})
+	var turner := func() -> void: camera.rotate_y(0.02)
+	tree.physics_frame.connect(turner)
+	await tree.create_timer(0.3).timeout
+	# Between ticks the camera stands but its picture does not: a filter that read the ticks would stutter.
+	var moved := 0
+	var ticks := Engine.get_physics_frames()
+	for i in 60:
+		var before := filter._camera_basis
+		await frames(1)
+		moved += int(filter._camera_basis != before)
+	ticks = Engine.get_physics_frames() - ticks
+	check(moved > ticks * 2, "it follows the picture between ticks: %d frames, %d ticks" % [moved, ticks])
+	tree.physics_frame.disconnect(turner)
+	tree.physics_interpolation = false
+	Engine.physics_ticks_per_second = ticks_per_second
+	drop(filter)
+	camera.free()
+
+
+func _turn_of(filter: ScreenFilter) -> Vector3:
+	var turn: Variant = filter.material().get_shader_parameter(&"turn")
+	return turn if turn != null else Vector3.ZERO
