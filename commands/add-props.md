@@ -8,7 +8,7 @@ Plantá **props** en el **proyecto Godot del juego** con el addon PropKit:
 - un `PropBatch3D` que los dibuja barato (3D);
 - un `PropNavZones3D` / `PropNavZones2D` cuyo navmesh cortan, que se rehornea solo donde algo cambió.
 
-Esto **no** es pasto (GrassKit, un kit aparte) ni lo que hace un prop en el juego (vida, botín, talar): eso queda en el juego. **No** es multijugador: un cambio en el juego viaja como dato por el transporte del juego y cada peer lo hace (el navmesh sigue a sus props). **No** inventa el arte de los props.
+Esto **no** es pasto (GrassKit, un kit aparte) ni lo que hace un prop en el juego (vida, botín, talar): eso queda en el juego. **No** es multijugador: un cambio en el juego viaja como dato por el transporte del juego y cada peer lo hace (el navmesh sigue a sus props). **No** inventa el arte de los props: para árboles, el kit trae ocho realistas (`addons/prop_kit/trees/`); para lo demás, las escenas del juego.
 
 Cargar: `godot-prop-kit`, `godot-composition-first`.
 
@@ -42,7 +42,7 @@ Mostrá el árbol de archivos antes de tocar el juego (`[+]` nuevo, `[~]` cambia
 [~] project.godot                      # plugin PropKit; una capa de colisión para los props
 ```
 
-Arrancá desde `addons/prop_kit/examples/minimal_3d` (scatter + lotes), `forest_3d` (más el navmesh) o `grove_2d` (2D).
+Arrancá desde `addons/prop_kit/examples/minimal_3d` (scatter + lotes), `forest_3d` (más el navmesh), `trees_3d` (los árboles del kit) o `grove_2d` (2D).
 
 ## 3. Implementar
 

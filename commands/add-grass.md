@@ -53,7 +53,7 @@ Seguí [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) y `addons/grass_kit
 - En el juego: `ground_changed(position, radius)` cuando cambia el terreno; otro `GrassLook` para otra paleta; `wind.strength` / `wind.direction` desde el clima; `enabled` y `GrassQuality.preset()` desde las opciones; `ground.paint()` solo para lo que el juego cambia en el juego.
 - Claros por grupo, `GrassClear3D` a mano, `trample_group` (y `trample_recover`) para las unidades.
 - Manchas (sangre, pintura, lo que derrame el juego): un `GrassStainMap3D` con `size_m`, `grasskit_ground_stain()` al final del `fragment()` del suelo, y `stains.stain(kind, at, radius_m)` / `stains.pool()` desde donde el juego ya sabe que algo cayó. Ejemplo: `examples/stains_3d`.
-- Árboles cuya copa son tarjetas de hojas que se ven moteadas: `sway_leaves.gdshader` (un material de hojas por modelo; en un `.glb`, como un material propio con **Use External** en sus opciones de importación), y decile a la persona que seleccione el árbol (su malla, su instancia o varios juntos) y apriete **Fit crown** arriba del inspector.
+- Árboles cuya copa son tarjetas de hojas que se ven moteadas: `sway_leaves.gdshader` (un material de hojas por modelo; en un `.glb`, como un material propio con **Use External** en sus opciones de importación), y decile a la persona que seleccione el árbol (su malla, su instancia o varios juntos) y apriete **Fit crown** arriba del inspector. Si es un árbol grande que se ve de cerca, **Bake crown**: cada masa de hojas con su luz y su sombra.
 
 ## 4. Listo cuando
 

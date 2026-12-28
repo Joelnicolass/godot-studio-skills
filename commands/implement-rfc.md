@@ -7,7 +7,7 @@ RFC objetivo: el ID provisto después de este comando en mi mensaje — sustitui
 
 Si está cargada la skill `godot-studio-workflow`, el **orquestador** (este chat) no implementa solo: `studio-tech-lead` (plan **con árbol** y `res://debug/` si hace falta) → el usuario aprueba el corte **una vez** → `studio-developer` → `studio-reviewer` (un pase) → `studio-playtester` sobre la escena del RFC. No preguntes otra vez si se juega. Si tocó UI, el pase visual sí se pregunta (`studio-visual`; sin `VISUAL.md`/refs, pedilos antes). Al volver el playtester, clasificá el FAIL (developer / reviewer / este chat). Tester GUT solo si el usuario o RULES.md lo piden. Un RFC por vez. Un typo o bug de 1–3 archivos: este chat, sin RFC nuevo.
 
-Cargar `godot-layered-architecture`, `godot-composition-first` y `godot-code-quality` (shaders/sprites: `assets.md`; animación: `godot-animation`; 3D: MCP Blender solo con OK). Si hay MP: `godot-mp-kit` (local = listen; online = dedicated, ver `dedicated.md`). Si no hay MP: no cargues el kit. Si hay tests: `godot-testing`.
+Cargar `godot-layered-architecture`, `godot-composition-first` y `godot-code-quality` (shaders/sprites: `assets.md`; animación: `godot-animation`; 3D: MCP Blender solo con OK). Si hay MP: `godot-mp-kit` (local = listen; online = dedicated, ver `dedicated.md`). Si no hay MP: no cargues el kit. Si hay tests: `godot-testing`. Antes de planificar, buscá en [kits.md](../skills/godot-composition-first/kits.md) si un kit ya cubre algo de lo pedido, y cargá su skill.
 
 # Prompt de implementación para RFC-[ID]: [Título]
 

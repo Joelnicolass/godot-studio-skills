@@ -25,6 +25,8 @@ Todo está en `addons/prop_kit/`. Los puntos del plano del suelo son `Vector2`: 
 | Clase | Qué |
 |---|---|
 | `PropBatch3D` | `props` (padres), `chunk_size`, `build_on_ready`, `mesh_of: Callable(prop, part) -> Mesh`. `rebuild_all()`, `refresh(prop)`, `clear()`, `batch_count()`, `instance_count()`, `can_draw()` |
+| `PropTree3D` (@tool, StaticBody3D) | Un árbol listo (`trees/*.tscn`): `model` (una escena con mallas `Near`, `Middle`, `Crown`, `Shadow`), `vines`, `has_vines`, `levels`. `PropBatch3D` lo deja afuera |
+| `PropTreeLevels` (Resource, `trees/levels.tres`) | Uno para todos los árboles: `near_m` (11), `far_m` (0: siempre), `melt_m` (6), `shadow_m` (40) |
 
 ## Navmesh (`nav/`)
 

@@ -122,3 +122,4 @@ func undo_research(_seat: int, id: StringName) -> void:
 - Guardar `tree.graph` en otro lado: cambia cuando el árbol se rearma; leelo cada vez.
 - Desbloquear en `_ready` para el estado inicial: usá `start_unlocked`, o `restore` desde una partida guardada.
 - Ids que salen del nombre del nodo en un juego que guarda partidas: escribí `id`.
+- Usarlo para un mapa que se recorre o un diálogo con ramas: ahí no se compra nada, es [godot-graph-kit](../godot-graph-kit/SKILL.md).

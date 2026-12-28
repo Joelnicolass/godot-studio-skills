@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://addons/prop_kit/trees/tree_bark.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/bark_c_color.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/bark_c_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/bark_c_detail.png" id="4"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/moss_color.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/moss_detail.png" id="6"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/earth_color.jpg" id="7"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/bark_color = ExtResource("2")
+shader_parameter/bark_normal = ExtResource("3")
+shader_parameter/bark_detail = ExtResource("4")
+shader_parameter/moss_color = ExtResource("5")
+shader_parameter/moss_detail = ExtResource("6")
+shader_parameter/mud_color = ExtResource("7")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/grey = 0.2
+shader_parameter/relief_m = 0.014
+shader_parameter/moss_tint = Color(1.45, 1.4, 1.25, 1)
+shader_parameter/moss = 0.5
+shader_parameter/lichen = 0.6
+shader_parameter/wetness = 0.5
+shader_parameter/mud_tint = Color(1.42, 1.05, 0.9, 1)
+shader_parameter/mud_m = 0.28

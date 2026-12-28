@@ -1,5 +1,29 @@
 # Changelog de GrassKit
 
+## 0.9.0
+
+- **Look `silvergrass`**: pasto alto y fino que se dobla en masa y ondea con el viento, con espigas entre las hojas. La espiga es `looks/seed_head.obj` (la hace `tools/make_seed_head.py`) y sirve en cualquier otro look, como un `GrassMesh`.
+- **`GrassGround.sparse_cut`**: donde el pasto ralea, lo corta antes, para que no queden hojas solas sobre la tierra, que parecen palitos. Una celda que queda sin pasto tampoco se dibuja.
+- **`GrassGround.set_layer_colors(weights, colors)`**: el color de la raíz sale de un suelo hecho por capas (un splat map), y así el pasto nace del color de la tierra de cada lugar. `GrassGround.mean_color(texture)` da el color de cada capa.
+- **`GrassGround.shade_image()`**: la sombra de contacto del pasto como una imagen, para un suelo que no puede incluir `grass_ground.gdshaderinc`.
+- **Tests:** 96.
+
+Qué actualizar: nada. `sparse_cut` está en 0 por defecto y los looks de antes se ven igual.
+
+## 0.8.0
+
+- **Copas por masas de hojas.** Cada masa de hojas de un árbol tiene su lado de luz y su sombra, en vez de toda la copa como una bola. Queda horneado en la malla:
+  - Botón **Bake crown** en el inspector, con el tamaño de una masa en metros al lado. Guarda la malla nueva en un archivo junto a la escena, la pone en el árbol y prende `crown_baked` en su material, en un paso del historial. La malla importada no se toca.
+  - `GrassCrown.bake_node(node, clump_m)` y `GrassCrown.bake(mesh, clump_m, surfaces)`: lo mismo desde código. La misma malla da siempre la misma copa.
+  - `editor/grass_crown_import.gd`: un Import Script que hornea un `.glb` al importarlo, para todas sus copias.
+  - Como la copa está en la malla, muchos modelos comparten un material, y también sirve con un StandardMaterial3D (con un límite que cuenta el README).
+- **`sway_leaves_backlit.gdshader`**: las hojas de `sway_leaves.gdshader` con la luz que las atraviesa (`leaf_through`) y la del cielo según hacia dónde miran (`leaf_sky`). Las dos funciones están en `grass_leaf_light.gdshaderinc`, para el shader del juego.
+- `crown_baked`, `grasskit_crown_sides()` y `grasskit_crown_shade()` en `grass_crown.gdshaderinc`.
+- **Ejemplo `crown_3d`:** el mismo árbol tarjeta por tarjeta, como una bola, por masas y por masas a contraluz.
+- **Tests:** 93.
+
+Qué actualizar: nada. `crown_baked` está apagado por defecto, y `sway_leaves.gdshader` se ve igual que en 0.7.0. Su código pasó a `sway_leaves_body.gdshaderinc`: si tenías una copia modificada del shader, sigue andando como estaba. Para que tu copia, o tu shader propio, lea una copa horneada, sumale las dos líneas que están en el README.
+
 ## 0.7.0
 
 - **Manchas en el pasto.** Pintura, sangre, aceite, nieve, barro o lo que derrame el juego cae en un punto y tiñe las hojas y el suelo de ese lugar, sin costura entre los dos:

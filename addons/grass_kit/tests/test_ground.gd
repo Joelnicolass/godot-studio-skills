@@ -149,3 +149,47 @@ func test_a_big_ground_says_what_a_bake_costs() -> void:
 	field.free()
 	ground.texel_size = 2.5
 	check(near(ground.bake_cost().y, 16.0, 0.1), "at 2.5 m: 16 MB")
+
+
+func test_sparse_grass_is_cut() -> void:
+	var ground := _ground()
+	check(near(ground.density_kept(0.1), 0.1), "as the map says until asked")
+	ground.sparse_cut = 0.4
+	check(ground.density_kept(0.1) == 0.0, "none at a quarter of the cut")
+	check(near(ground.density_kept(0.4), 0.4) and near(ground.density_kept(0.9), 0.9), "all of it from the cut on")
+	var thin := Image.create_empty(20, 20, false, Image.FORMAT_R8)
+	thin.fill(Color(0.08, 0.0, 0.0))
+	ground.import_map(GrassGround.DENSITY, thin)
+	check(ground.map_empty_in(GrassGround.DENSITY, Rect2(0, 0, 8, 8)), "a cell with only cut grass draws nothing")
+
+
+func test_the_shade_it_leaves_on_the_ground() -> void:
+	var ground := _ground()
+	check(near(ground.shade_image().get_pixel(0, 0).r, 1.0), "unpainted: grass everywhere, shade everywhere")
+	var half := Image.create_empty(20, 10, false, Image.FORMAT_R8)
+	half.fill_rect(Rect2i(0, 0, 10, 10), Color.WHITE)
+	ground.import_map(GrassGround.DENSITY, half)
+	var low := Image.create_empty(4, 4, false, Image.FORMAT_R8)
+	low.fill(Color(0.25, 0.0, 0.0))
+	ground.import_map(GrassGround.SIZE, low)
+	var shade := ground.shade_image()
+	check(shade.get_size() == Vector2i(20, 10), "a texel for each of the density map")
+	check(near(shade.get_pixel(3, 3).r, 0.5, 0.02), "grass half as tall hides half (%.2f)" % shade.get_pixel(3, 3).r)
+	check(shade.get_pixel(15, 3).r == 0.0, "no grass, no shade")
+
+
+func test_colours_from_a_ground_of_layers() -> void:
+	var ground := _ground()
+	var weights := Image.create_empty(20, 20, false, Image.FORMAT_RGBA8)
+	weights.fill(Color(1.0, 0.0, 0.0, 0.0))
+	weights.fill_rect(Rect2i(10, 0, 10, 20), Color(0.0, 1.0, 0.0, 0.0))
+	ground.set_layer_colors(weights, PackedColorArray([Color.RED, Color(0.2, 0.4, 0.6)]))
+	var colors := ground.export_map(GrassGround.COLOR)
+	check(colors.get_size() == Vector2i(20, 20), "a texel a metre")
+	check(colors.get_pixel(2, 5).is_equal_approx(Color.RED), "the first layer's")
+	var second := colors.get_pixel(17, 5)
+	check(near(second.g, 0.4, 0.01) and near(second.b, 0.6, 0.01) and second.a == 1.0, "the second's (%s)" % second)
+	var image := Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+	image.fill(Color(0.5, 0.25, 0.75))
+	var mean := GrassGround.mean_color(ImageTexture.create_from_image(image))
+	check(near(mean.r, 0.5, 0.01) and near(mean.b, 0.75, 0.01), "the mean of a plain texture is its colour")

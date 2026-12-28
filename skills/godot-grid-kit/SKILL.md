@@ -119,3 +119,4 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 - Sumar la altura a mano (`position.y = height * …`) o mover las losetas desde el juego: poné `height_key` en el `GridBoard` y usá `cell_to_position`.
 - Una niebla propia (un diccionario de casillas vistas por jugador, losetas escondidas a mano): usá `CellFog` en las reglas y `GridFog` en la escena.
 - Llamar a `reveal` cada turno sin limpiar: lo que se dejó de ver sigue visible. `see` deja visibles solo las casillas que se ven ahora.
+- Una grilla para salas, ciudades o senderos que no son casillas: es un grafo, [godot-graph-kit](../godot-graph-kit/SKILL.md).

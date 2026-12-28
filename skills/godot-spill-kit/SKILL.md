@@ -93,3 +93,4 @@ Arrancá desde `addons/spill_kit/examples/minimal_3d/minimal_3d.tscn` (un muñec
 - Un material por cuerpo: un tipo por sustancia, compartido.
 - Los cuerpos en la capa del piso sin ser el que sangra: reciben manchas encima. Sacalos de `floor_mask`.
 - `Decal` o `GPUParticles3D` para la sangre de un juego que sale en la web: Compatibility no dibuja `Decal` antes de Godot 4.8, y desde ahí 64 por cuadro por defecto y 8 por superficie. El kit usa MultiMesh y CPUParticles3D.
+- Usarlo para huellas en barro, nieve o arena: una mancha tiñe, no hunde. Eso es [godot-ground-kit](../godot-ground-kit/SKILL.md) (Forward+).

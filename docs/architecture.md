@@ -166,35 +166,7 @@ Diagrama interactivo de este flujo y de cómo entra un kit a tu juego: [docs/dia
 
 Cada kit es un addon que se copia al juego con `./install.sh --addon <proyecto> <kit>`, sin depender de otro kit. El orquestador lo ofrece cuando la feature lo pide, con su command, y el árbol incluye la carpeta del addon (`[+] addons/<kit>/`).
 
-| Si el juego necesita | Kit | Command | Empezá por |
-|---|---|---|---|
-| Multijugador (LAN, dedicado, online) | MpKit | `/new-mp-feature` (y *Setup game* en el editor) | `addons/mp_kit/examples/minimal_2d/boot.tscn` |
-| Estados de un actor (Idle, Move, Hurt) | FsmKit | `/add-state-machine` | `addons/fsm_kit/examples/minimal_2d/` |
-| Saltos de plataformas 2D con perdón | PlatKit | `/add-platformer-2d` | `addons/plat_kit/examples/minimal_2d/` |
-| Selección y órdenes de un RTS | RtsKit | `/add-rts-controls` | `addons/rts_kit/examples/minimal_2d/` |
-| Props plantados y su navmesh | PropKit | `/add-props` | `addons/prop_kit/examples/minimal_3d/` |
-| Pasto 3D | GrassKit | `/add-grass` | `addons/grass_kit/examples/minimal_3d/` |
-| Enemigos o guardias que ven y oyen | PerceptionKit | `/add-perception` | `addons/perception_kit/examples/minimal_3d/` |
-| Sangre, manchas y charcos (o aceite, baba, tinta) | SpillKit | `/add-spill` | `addons/spill_kit/examples/minimal_3d/` |
-| Bots que juegan como una persona (shooter, arena) | BotKit | `/add-bots` | `addons/bot_kit/examples/minimal_3d/` |
-| Un bot por turnos que elige por puntaje (utility AI) | BotKit (`BotBrain`) | `/add-bots` | `addons/bot_kit/examples/turn_based/` |
-| Tableros de hexágonos o de cuadrados, niebla de guerra | GridKit | `/add-grid` | `addons/grid_kit/examples/minimal_3d/` |
-| Turnos, fases, rondas y tiempo por turno | TurnKit | `/add-turns` | `addons/turn_kit/examples/minimal/` |
-| Recursos y monedas (topes, costos, sustitutos) | WalletKit | `/add-wallet` | `addons/wallet_kit/examples/minimal/` |
-| Jugadas validadas con deshacer y repetición | CommandKit | `/add-commands` | `addons/command_kit/examples/minimal/` |
-| Árboles de tecnología, talentos o habilidades | UnlockKit | `/add-unlocks` | `addons/unlock_kit/examples/minimal/` |
-| Estadísticas con bonus (equipo, buffs, tecnologías) | StatKit | `/add-stats` | `addons/stat_kit/examples/minimal/` |
-| Mazo, mano y descarte (robar, mezclar con semilla, rellenar) | DeckKit | `/add-deck` | `addons/deck_kit/examples/minimal/` |
-| Dados (tirar, sumar, contar símbolos, semilla) | DiceKit | `/add-dice` | `addons/dice_kit/examples/minimal/` |
-| Gestos táctiles (swipe, doble toque, mantener, pellizcar, girar) | GestureKit | `/add-gestures` | `addons/gesture_kit/examples/minimal/` |
-| Un tirón la primera vez que aparece un efecto (precalentar shaders detrás de una pantalla de carga) | WarmupKit | `/add-warmup` | `addons/warmup_kit/examples/minimal/` |
-| Partes blandas que tiemblan (un sombrero, orejas, una cola, una panza, una gelatina) | JiggleKit | `/add-jiggle` | `addons/jiggle_kit/examples/minimal/` |
-| Postproceso también en la web (profundidad de campo, desenfoque de velocidad, destellos, ondas expansivas, rayos de sol, AO, sombras de contacto, viñeta) | PostKit | `/add-post` | `addons/post_kit/examples/minimal/` |
-| Un cielo de cualquier tipo, un ciclo de día y noche, nubes, clima y relámpagos, las sombras de las nubes | SkyKit | `/add-sky` | `addons/sky_kit/examples/minimal/` |
-| Bruma baja que reacciona (los cuerpos la abren, espadas y hechizos la empujan), en bancos, sobre un mundo grande | MistKit | `/add-mist` | `addons/mist_kit/examples/minimal/` |
-| Movimiento a pasos, rotoscopiado (en dos, en tres, stop motion) mientras el resto sigue suave | RotoKit | `/add-rotoscope` | `addons/roto_kit/examples/minimal/` |
-| Pelo y pelaje: cards de pelo sobre un personaje, texturas de pelos, pelo de cards, físico y toon, capas de pelaje, mechones que se balancean con el viento | HairKit | `/add-hair` | `addons/hair_kit/examples/minimal/` |
-| Un look sobre toda la pantalla, 2D o 3D (una paleta, píxeles, tramado, un televisor de tubo, película, sepia, una maqueta) | FilterKit | `/add-filter` | `addons/filter_kit/examples/minimal/` |
+Qué kit corresponde a cada necesidad, con su skill, su command y su ejemplo: [kits.md](../skills/godot-composition-first/kits.md). Es la misma tabla que leen el orquestador y el tech lead antes de planificar.
 
 El ejemplo mínimo es la integración más chica que anda; el README de cada kit explica su código y suma tips y recomendaciones. Lo que el kit no hace (las reglas, el puntaje, el movimiento de una unidad de RTS) queda en el juego.
 

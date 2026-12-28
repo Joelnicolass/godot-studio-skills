@@ -1,6 +1,6 @@
 # <img src="icons/prop_kit.svg" width="32" height="32" alt=""> PropKit
 
-Props para mundos 2D y 3D, en tres piezas independientes:
+Props para mundos 2D y 3D, en tres piezas independientes, y ocho árboles listos para plantar ([Árboles](#árboles-listos-para-plantar)):
 
 1. **Scatter.** Planta props sobre cualquier suelo como nodos guardados y editables: grupos según un ruido, zonas prohibidas alrededor de los nodos del juego, una máscara pintada, variantes con peso.
 2. **Dibujo en lotes (3D).** Dibuja miles de props en pocas llamadas de dibujo.
@@ -18,6 +18,7 @@ Ejemplos:
 
 - `examples/minimal_3d/minimal_3d.tscn`: lo mínimo, árboles plantados alrededor de un campamento y dibujados en lotes (abajo, [Ejemplo mínimo](#ejemplo-mínimo)). Espacio da otra semilla.
 - `examples/forest_3d/forest_3d.tscn`: un bosque, los lotes y un navmesh de 16 zonas. Dos clics marcan un camino, C tala y R da otro bosque.
+- `examples/trees_3d/trees_3d.tscn`: un bosque con los ocho árboles del kit. Espacio planta otro.
 - `examples/grove_2d/grove_2d.tscn`: arbustos alrededor de paredes y un navmesh 2D, con las mismas teclas.
 
 ## Ejemplo mínimo
@@ -128,6 +129,40 @@ Agregá un **PropBatch3D** y poné en **props** los padres de los props (los Pro
 - **Dónde no dibuja:** en el editor (cada prop se muestra solo, para moverlo), en un servidor dedicado o headless, y en una parte con materiales por superficie, que queda como está.
 
 En 2D no hay lotes: Godot ya agrupa los sprites.
+
+## Árboles listos para plantar
+
+`trees/` trae ocho árboles realistas con sus enredaderas. Arrastrá uno a tu escena, o ponelos en las **variants** de un `PropScatter3D`:
+
+| Escena | Qué es | Alto |
+|---|---|---|
+| `buttress_a`, `buttress_b` | Gigantes con contrafuertes y raíces a la vista | 25 y 21 m |
+| `straight_a`, `straight_b` | Rectos, los más comunes | 16 y 13 m |
+| `leaning_a`, `leaning_b` | Inclinados, para los bordes de un camino | 13 y 10 m |
+| `stems_a`, `stems_b` | De tres y de cinco troncos | 13 y 10 m |
+
+Cada uno es un `PropTree3D`: un `StaticBody3D` con el collider del tronco, en la capa 2 y en el grupo `prop_obstruction`. `has_vines` le saca o le pone la enredadera.
+
+**Las copas toman la luz por masas de hojas.** La normal de cada hoja es la de su masa, no la de su tarjeta: cada masa tiene su lado de luz y su lado de sombra, y a contraluz la luz atraviesa las hojas. Está guardado en el modelo, así que no hay nada que ajustar.
+
+**Hasta dónde se ve cada nivel** se cambia en un solo lugar, `trees/levels.tres` (`PropTreeLevels`):
+
+| | |
+|---|---|
+| `near_m` | Hasta acá, todo el detalle. Más lejos, una malla más liviana con la misma copa (11) |
+| `far_m` | Hasta acá hay árbol. 0: siempre. Ponelo donde lo reemplaza otra cosa, como un impostor (0) |
+| `melt_m` | Cuántos metros tarda un nivel en fundirse con el otro (6) |
+| `shadow_m` | Hasta acá dan sombra (40) |
+
+El fundido es un tramado. Con suavizado temporal (TAA, FSR 2 o MetalFX temporal) no se nota; sin él se ve un punteado fino en esos metros.
+
+**El color** está en los materiales de `trees/`: `crown_leaves`, `vine_leaves` y `bark_a`, `bark_b`, `bark_c` (musgo, liquen, agua, barro salpicado). En las hojas, `see_through` es cuánta luz las atraviesa y `sky` cuánta reciben del cielo.
+
+**Un árbol tuyo:** una escena con mallas llamadas `Near`, `Middle`, `Crown` y `Shadow` (las que tengas) en el `model` de un `PropTree3D`. Con otro material, los niveles cambian sin fundirse.
+
+`PropBatch3D` deja estos árboles afuera: cada uno necesita su propia distancia, y el motor ya junta las mallas iguales. Para miles, ralealos o reemplazalos de lejos con `far_m`.
+
+**Licencia de las texturas:** las cortezas son de Poly Haven (CC0). El musgo y la tierra (`moss_*`, `earth_color`) son escaneos de Megascans con licencia del autor del kit: no se reparten sueltos.
 
 ## 3. Navmesh por zonas
 

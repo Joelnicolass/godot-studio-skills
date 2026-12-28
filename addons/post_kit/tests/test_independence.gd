@@ -31,6 +31,8 @@ const OTHER_KITS: Array[String] = [
 	"sky_kit",
 	"mist_kit",
 	"filter_kit",
+	"graph_kit",
+	"ground_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
@@ -94,6 +96,14 @@ const OTHER_KITS: Array[String] = [
 	"Mist",
 	"ScreenFilter",
 	"FilterStyle",
+	"LinkGraph",
+	"LinkCurves",
+	"LinkLayout",
+	"SoftGround",
+	"GroundLayer",
+	"GroundMark",
+	"GroundSteps",
+	"GroundBlocks",
 ]
 
 

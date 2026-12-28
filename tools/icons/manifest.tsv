@@ -6,8 +6,10 @@ dice_kit	DiceKit	emblem			addons/dice_kit/icons/dice_kit.svg	dice_kit
 filter_kit	FilterKit	emblem			addons/filter_kit/icons/filter_kit.svg	filter_kit	
 fsm_kit	FsmKit	emblem			addons/fsm_kit/icons/fsm_kit.svg	fsm_kit	
 gesture_kit	GestureKit	emblem			addons/gesture_kit/icons/gesture_kit.svg	gesture_kit	
+graph_kit	GraphKit	emblem			addons/graph_kit/icons/graph_kit.svg	graph_kit	
 grass_kit	GrassKit	emblem			addons/grass_kit/icons/grass_kit.svg	grass_kit	
 grid_kit	GridKit	emblem			addons/grid_kit/icons/grid_kit.svg	grid_kit	
+ground_kit	GroundKit	emblem			addons/ground_kit/icons/ground_kit.svg	ground_kit	
 hair_kit	HairKit	emblem			addons/hair_kit/icons/hair_kit.svg	hair_kit	
 jiggle_kit	JiggleKit	emblem			addons/jiggle_kit/icons/jiggle_kit.svg	jiggle_kit	
 mist_kit	MistKit	emblem			addons/mist_kit/icons/mist_kit.svg	mist_kit	
@@ -47,6 +49,9 @@ filter_kit	ScreenFilter	node	Node	addons/filter_kit/nodes/screen_filter.gd	addon
 fsm_kit	FsmMachine	node	Node	addons/fsm_kit/fsm_machine.gd	addons/fsm_kit/icons/fsm_machine.svg	state_graph	
 fsm_kit	FsmState	node	Node	addons/fsm_kit/fsm_state.gd	addons/fsm_kit/icons/fsm_state.svg	state	
 gesture_kit	GestureArea	node	Control	addons/gesture_kit/nodes/gesture_area.gd	addons/gesture_kit/icons/gesture_area.svg	pointing_hand	
+graph_kit	LinkGraph2D	node	Node2D	addons/graph_kit/nodes/link_graph_2d.gd	addons/graph_kit/icons/link_graph_2d.svg	linked_points	2d
+graph_kit	LinkGraph3D	node	Node3D	addons/graph_kit/nodes/link_graph_3d.gd	addons/graph_kit/icons/link_graph_3d.svg	linked_points	3d
+graph_kit	LinkGraphMap	node	Control	addons/graph_kit/nodes/link_graph_map.gd	addons/graph_kit/icons/link_graph_map.svg	linked_window	
 grass_kit	GrassClear3D	node	Node3D	addons/grass_kit/field/grass_clear_3d.gd	addons/grass_kit/icons/grass_clear_3d.svg	grass_gap	
 grass_kit	GrassClearing	resource	Resource	addons/grass_kit/core/grass_clearing.gd	addons/grass_kit/icons/grass_clearing.svg	grass_gaps	
 grass_kit	GrassField3D	node	Node3D	addons/grass_kit/field/grass_field_3d.gd	addons/grass_kit/icons/grass_field_3d.svg	tuft	
@@ -68,6 +73,10 @@ grid_kit	GridLayout	resource	Resource	addons/grid_kit/resources/grid_layout.gd	a
 grid_kit	GridOutline	node	Node3D	addons/grid_kit/nodes/grid_outline.gd	addons/grid_kit/icons/grid_outline.svg	board_ring	
 grid_kit	GridPathCursor	node	Node3D	addons/grid_kit/nodes/grid_path_cursor.gd	addons/grid_kit/icons/grid_path_cursor.svg	cell_cursor	turn
 grid_kit	GridView3D	node	Node3D	addons/grid_kit/nodes/grid_view_3d.gd	addons/grid_kit/icons/grid_view_3d.svg	iso_tile	
+ground_kit	GroundLayer	resource	Resource	addons/ground_kit/ground/ground_layer.gd	addons/ground_kit/icons/ground_layer.svg	soil_slice	
+ground_kit	GroundMark	resource	Resource	addons/ground_kit/marks/ground_mark.gd	addons/ground_kit/icons/ground_mark.svg	sole	
+ground_kit	GroundSteps3D	node	Node3D	addons/ground_kit/steps/ground_steps_3d.gd	addons/ground_kit/icons/ground_steps_3d.svg	footsteps	
+ground_kit	SoftGround3D	node	Node3D	addons/ground_kit/ground/soft_ground_3d.gd	addons/ground_kit/icons/soft_ground_3d.svg	dented_ground	
 hair_kit	HairCardMesh	resource	PrimitiveMesh	addons/hair_kit/meshes/hair_card_mesh.gd	addons/hair_kit/icons/hair_card_mesh.svg	hair_card	
 hair_kit	HairLocks3D	node	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks_3d.gd	addons/hair_kit/icons/hair_locks_3d.svg	hair_locks	
 hair_kit	HairShells3D	node	MeshInstance3D	addons/hair_kit/nodes/hair_shells_3d.gd	addons/hair_kit/icons/hair_shells_3d.svg	fur_shells	
@@ -142,6 +151,8 @@ prop_kit	PropRayGround	resource	PropGround	addons/prop_kit/scatter/prop_ray_grou
 prop_kit	PropScatter2D	node	Node2D	addons/prop_kit/scatter/prop_scatter_2d.gd	addons/prop_kit/icons/prop_scatter_2d.svg	scatter	2d
 prop_kit	PropScatter3D	node	Node3D	addons/prop_kit/scatter/prop_scatter_3d.gd	addons/prop_kit/icons/prop_scatter_3d.svg	scatter	3d
 prop_kit	PropScatterRules	resource	Resource	addons/prop_kit/core/prop_scatter_rules.gd	addons/prop_kit/icons/prop_scatter_rules.svg	clusters	
+prop_kit	PropTree3D	node	StaticBody3D	addons/prop_kit/draw/prop_tree_3d.gd	addons/prop_kit/icons/prop_tree_3d.svg	leafy_tree	
+prop_kit	PropTreeLevels	resource	Resource	addons/prop_kit/draw/prop_tree_levels.gd	addons/prop_kit/icons/prop_tree_levels.svg	tree_levels	
 prop_kit	PropVariant	resource	Resource	addons/prop_kit/core/prop_variant.gd	addons/prop_kit/icons/prop_variant.svg	pine_rock	
 roto_kit	RotoBeat	resource	Resource	addons/roto_kit/core/roto_beat.gd	addons/roto_kit/icons/roto_beat.svg	stair_steps	
 roto_kit	Rotoscope	node	Node	addons/roto_kit/nodes/rotoscope.gd	addons/roto_kit/icons/rotoscope.svg	film_strip	

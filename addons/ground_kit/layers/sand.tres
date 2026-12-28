@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="GroundLayer" format=3 uid="uid://daqeq8i8u7ees"]
+
+[ext_resource type="Script" uid="uid://d1147348bo0o8" path="res://addons/ground_kit/ground/ground_layer.gd" id="1"]
+
+[sub_resource type="Gradient" id="ColorRamp"]
+colors = PackedColorArray(0.52, 0.4, 0.26, 1, 0.74, 0.61, 0.43, 1)
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+noise_type = 3
+seed = 23
+frequency = 0.012
+fractal_gain = 0.7
+
+[sub_resource type="NoiseTexture2D" id="Color"]
+width = 1024
+height = 1024
+noise = SubResource("Noise")
+color_ramp = SubResource("ColorRamp")
+seamless = true
+
+[sub_resource type="Gradient" id="DetailRamp"]
+colors = PackedColorArray(0, 0.95, 0.8, 1, 1, 0.95, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="Detail"]
+width = 1024
+height = 1024
+noise = SubResource("Noise")
+color_ramp = SubResource("DetailRamp")
+seamless = true
+
+[sub_resource type="NoiseTexture2D" id="Normal"]
+width = 1024
+height = 1024
+noise = SubResource("Noise")
+seamless = true
+as_normal_map = true
+bump_strength = 2.0
+
+[resource]
+script = ExtResource("1")
+color = SubResource("Color")
+normal = SubResource("Normal")
+detail = SubResource("Detail")
+relief_m = 0.02
+lumps_m = 0.04
+softness = 1.3
+rim = 1.4
+holds_shape = 0.25
+pressed_tint = Color(0.88, 0.85, 0.82, 1)
