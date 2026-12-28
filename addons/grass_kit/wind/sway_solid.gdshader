@@ -32,6 +32,7 @@ varying float v_ao;
 varying vec3 v_up;
 
 void vertex() {
+	float now = TIME; // So that Godot knows that it moves (grass_wind.gdshaderinc).
 	v_shade = grasskit_sway_shade(MODEL_MATRIX);
 	v_ao = COLOR.r;
 	float gust = 0.0;

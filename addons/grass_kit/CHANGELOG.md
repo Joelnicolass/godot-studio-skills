@@ -1,5 +1,15 @@
 # GrassKit changelog
 
+## 0.10.0
+
+- **Sharp wind with TAA, FSR 2 and MetalFX.** The grass, the trees and the plants that the wind moves tell the renderer where they were in the frame before, and no longer leave a trail in a storm. `GrassClock` keeps the shaders' `TIME` on the side of the scripts, and the new global `grasskit_wind_flow` hands it out. There is nothing to turn on. It only works in Forward+, where those kinds of smoothing exist.
+- **`grasskit_leaf_sway()`** in `grass_sway.gdshaderinc`: each card of leaves shakes around the point of the branch it grows from, at its own beat. Uniforms `leaf_shake` and `leaf_shake_hz`.
+- **`GrassSway.branch_sway`, `branch_hz` and `branch_reach_m`**: how the branches move, in one place for all the `materials`, so the wood of a branch does not part from its leaves.
+- **Fix:** the movement of the branches had a seam behind the trunk, where two neighbouring leaves went opposite ways.
+- **Tests:** 99.
+
+What to update: open the project once in the editor, so that the plugin adds `grasskit_wind_flow` to Project Settings. In a shader of your own that uses the kit's wind, add `float now = TIME;` to its `vertex()`; without that line it works as before, with a trail if you use TAA or MetalFX.
+
 ## 0.9.0
 
 - **`silvergrass` look**: tall, thin grass that bends as a mass and ripples in the wind, with seed heads among the blades. The seed head is `looks/seed_head.obj` (made by `tools/make_seed_head.py`) and works in any other look, as a `GrassMesh`.
