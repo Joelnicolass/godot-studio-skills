@@ -28,6 +28,7 @@ Everything is in `addons/prop_kit/`. Ground-plane points are `Vector2`: (x, z) i
 | `PropField3D` (@tool, Node3D) | Thousands of props set by code, with no nodes: `square_m` (0: each one by itself), `levels`, `moved_m`. `add(model, place, closest_m = 0, data = Color(0, 0, 0, 0))`, `build()`, `clear()`, `prop_count()`, `draw_count()`, `materials() -> Array[Material]`. No collision, no scripts |
 | `PropTree3D` (@tool, StaticBody3D) | A ready-made tree (`trees/*.tscn`): `model` (a scene with meshes `Near`, `Middle`, `Crown`, `Far`, `Shadow`), `vines`, `has_vines`, `levels`, `models()`. `PropBatch3D` leaves it out |
 | `PropTreeLevels` (Resource, `trees/levels.tres`) | One for all the trees: `near_m` (11), `far_m` (0: always), `melt_m` (6), `shadow_m` (40; 0: no shadows). Measured to the foot, by the name of the mesh |
+| Gaps of light (`trees/shadow_leaves.tres`) | `gaps` (0: closed; 0.4 leaves patches of sun on the ground) and `gap_size_m` (5), with `set_shader_parameter()`. Only in the shadow of a `DirectionalLight3D`. Trees of the game's own: `trees/light_gaps.gdshaderinc` |
 
 ## Navmesh (`nav/`)
 

@@ -142,7 +142,9 @@ func test_a_tree_with_no_levels_uses_the_plain_ones() -> void:
 
 ## A shader that names TIME makes Forward+ work out its vertices twice, and these trees stand still.
 func test_the_trees_do_not_ask_for_the_time() -> void:
-	for path: String in ["tree_bark.gdshader", "tree_leaves.gdshader", "tree_shadow.gdshader"]:
+	for path: String in [
+		"tree_bark.gdshader", "tree_leaves.gdshader", "tree_shadow.gdshader", "light_gaps.gdshaderinc"
+	]:
 		var code := FileAccess.get_file_as_string("res://addons/prop_kit/trees/" + path)
 		check(not code.is_empty() and not "TIME" in code, "%s does not name TIME" % path)
 

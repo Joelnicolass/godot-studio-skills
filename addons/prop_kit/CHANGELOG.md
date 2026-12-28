@@ -1,5 +1,12 @@
 # PropKit changelog
 
+## 0.6.0
+
+- **Gaps of light in the crowns:** `gaps` and `gap_size_m` in `trees/shadow_leaves.tres` open the shadow of the leaves to let in patches and shafts of light, without changing the crowns. The patches stay where they are as the sun moves. For the shadow of a tree of your own, `trees/light_gaps.gdshaderinc`. Off as it comes.
+- **Tests:** 87.
+
+Nothing to update in your project.
+
 ## 0.5.0
 
 - **`PropField3D`** (node): draws thousands of props that the game sets by code, without a node for each one. `add(scene, place)` for each prop and `build()` at the end. With `square_m` at 0 each prop changes level at its own distance (trees); with a number, they go in batches by square (ferns, stones). It shows in the editor.
