@@ -18,6 +18,8 @@ Companion to [godot-layered-architecture](../godot-layered-architecture/SKILL.md
 
 Priority: simple and predictable, composition, nodes and editor, reuse. Where each number lives, folders, patterns, and review: [godot-code-quality](../godot-code-quality/SKILL.md). Tests: [godot-testing](../godot-testing/SKILL.md).
 
+
+**Does a kit do it?** Before building a system out of your own nodes, look at [kits.md](kits.md): which kit covers each need (boards, graphs of rooms and roads, turns, a ground with footprints, grass, sky, bots…).
 ## 1. Composition beats inheritance
 
 The actor is a **thin container**: physics + orchestration. Behavior lives in children.

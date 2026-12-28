@@ -9,7 +9,8 @@ extends Node3D
 ## next frame (its square only). Call `refresh(prop)` after hiding or moving one, and
 ## `rebuild_all()` after adding props or changing what `mesh_of` answers. Draws nothing in the
 ## editor (there each prop shows itself, to move it with the gizmo) or with no display (a
-## dedicated server, headless). A part with per-surface override materials is left as it is.
+## dedicated server, headless). A part with per-surface override materials is left as it is, and so is
+## a PropTree3D, which shows each part by its own distance.
 
 ## Batch even with no display or in the editor (the kit's own tests; nothing draws there).
 static var draw_anywhere := false
@@ -114,6 +115,8 @@ func instance_count() -> int:
 
 
 func _add(prop: Node3D) -> void:
+	if prop is PropTree3D:
+		return
 	var chunk := _chunk_of(prop.global_position)
 	if not _parts.has(chunk):
 		_parts[chunk] = []

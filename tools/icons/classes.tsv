@@ -21,6 +21,9 @@ filter_kit	ScreenFilter	node	Node	Node	addons/filter_kit/nodes/screen_filter.gd
 fsm_kit	FsmMachine	node	Node	Node	addons/fsm_kit/fsm_machine.gd
 fsm_kit	FsmState	node	Node	Node	addons/fsm_kit/fsm_state.gd
 gesture_kit	GestureArea	node	Control	Control	addons/gesture_kit/nodes/gesture_area.gd
+graph_kit	LinkGraph2D	node	Node2D	Node2D	addons/graph_kit/nodes/link_graph_2d.gd
+graph_kit	LinkGraph3D	node	Node3D	Node3D	addons/graph_kit/nodes/link_graph_3d.gd
+graph_kit	LinkGraphMap	node	Control	Control	addons/graph_kit/nodes/link_graph_map.gd
 grass_kit	GrassClear3D	node	Node3D	Node3D	addons/grass_kit/field/grass_clear_3d.gd
 grass_kit	GrassClearing	resource	Resource	Resource	addons/grass_kit/core/grass_clearing.gd
 grass_kit	GrassField3D	node	Node3D	Node3D	addons/grass_kit/field/grass_field_3d.gd
@@ -42,6 +45,10 @@ grid_kit	GridLayout	resource	Resource	Resource	addons/grid_kit/resources/grid_la
 grid_kit	GridOutline	node	Node3D	Node3D	addons/grid_kit/nodes/grid_outline.gd
 grid_kit	GridPathCursor	node	Node3D	Node3D	addons/grid_kit/nodes/grid_path_cursor.gd
 grid_kit	GridView3D	node	Node3D	Node3D	addons/grid_kit/nodes/grid_view_3d.gd
+ground_kit	GroundLayer	resource	Resource	Resource	addons/ground_kit/ground/ground_layer.gd
+ground_kit	GroundMark	resource	Resource	Resource	addons/ground_kit/marks/ground_mark.gd
+ground_kit	GroundSteps3D	node	Node3D	Node3D	addons/ground_kit/steps/ground_steps_3d.gd
+ground_kit	SoftGround3D	node	Node3D	Node3D	addons/ground_kit/ground/soft_ground_3d.gd
 hair_kit	HairCardMesh	resource	PrimitiveMesh	PrimitiveMesh	addons/hair_kit/meshes/hair_card_mesh.gd
 hair_kit	HairLocks3D	node	SpringBoneSimulator3D	SpringBoneSimulator3D	addons/hair_kit/nodes/hair_locks_3d.gd
 hair_kit	HairShells3D	node	MeshInstance3D	MeshInstance3D	addons/hair_kit/nodes/hair_shells_3d.gd
@@ -116,6 +123,8 @@ prop_kit	PropRayGround	resource	PropGround	Resource	addons/prop_kit/scatter/prop
 prop_kit	PropScatter2D	node	Node2D	Node2D	addons/prop_kit/scatter/prop_scatter_2d.gd
 prop_kit	PropScatter3D	node	Node3D	Node3D	addons/prop_kit/scatter/prop_scatter_3d.gd
 prop_kit	PropScatterRules	resource	Resource	Resource	addons/prop_kit/core/prop_scatter_rules.gd
+prop_kit	PropTree3D	node	StaticBody3D	StaticBody3D	addons/prop_kit/draw/prop_tree_3d.gd
+prop_kit	PropTreeLevels	resource	Resource	Resource	addons/prop_kit/draw/prop_tree_levels.gd
 prop_kit	PropVariant	resource	Resource	Resource	addons/prop_kit/core/prop_variant.gd
 roto_kit	RotoBeat	resource	Resource	Resource	addons/roto_kit/core/roto_beat.gd
 roto_kit	Rotoscope	node	Node	Node	addons/roto_kit/nodes/rotoscope.gd

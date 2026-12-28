@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="GrassLook" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_look.gd" id="1"]
+[ext_resource type="Script" path="res://addons/grass_kit/core/grass_mesh.gd" id="2"]
+[ext_resource type="ArrayMesh" path="res://addons/grass_kit/looks/seed_head.obj" id="3"]
+
+[sub_resource type="Resource" id="Green"]
+script = ExtResource("2")
+weight = 78.0
+
+[sub_resource type="Resource" id="Dry"]
+script = ExtResource("2")
+weight = 20.0
+size = 0.85
+tint = Color(0.72, 0.62, 0.38, 1)
+palette = 0.0
+
+[sub_resource type="Resource" id="Seeds"]
+script = ExtResource("2")
+mesh = ExtResource("3")
+weight = 1.2
+size = 1.2
+tint = Color(0.85, 0.8, 0.66, 1)
+palette = 0.0
+
+[resource]
+script = ExtResource("1")
+resource_name = "silvergrass"
+height_range = Vector2(0.45, 1.0)
+width = 0.011
+tip_width = 0.05
+lean = 0.6
+clump_size = 2.2
+lean_variation = 0.6
+droop = 0.75
+twist = 0.5
+base_color = Color(0.2, 0.25, 0.1, 1)
+tip_color = Color(0.62, 0.62, 0.4, 1)
+color_variation = 0.35
+ground_tint = 1.0
+ground_reach = 0.38
+ground_color = Color(0.27, 0.24, 0.15, 1)
+roughness = 0.4
+translucency = Color(0.45, 0.45, 0.22, 1)
+root_shade = 0.9
+roundness = 0.8
+view_thicken = 0.3
+wind_variation = 0.25
+flutter = 0.2
+gust_lighten = 0.35
+under_shade = 0.5
+meshes = Array[ExtResource("2")]([SubResource("Green"), SubResource("Dry"), SubResource("Seeds")])

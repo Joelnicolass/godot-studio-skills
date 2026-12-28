@@ -93,3 +93,4 @@ Start from `addons/spill_kit/examples/minimal_3d/minimal_3d.tscn` (a dummy that 
 - One material per body: one type per substance, shared.
 - Bodies on the floor's layer that are not the one bleeding: they get marks on top. Take them out of `floor_mask`.
 - `Decal` or `GPUParticles3D` for the blood of a game that ships on the web: Compatibility draws no `Decal` before Godot 4.8, and since then 64 per frame by default and 8 per surface. The kit uses MultiMesh and CPUParticles3D.
+- Using it for footprints in mud, snow or sand: a mark colours, it does not sink. That is [godot-ground-kit](../godot-ground-kit/SKILL.md) (Forward+).

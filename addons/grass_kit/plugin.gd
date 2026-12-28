@@ -8,7 +8,7 @@ extends EditorPlugin
 ## quality, a wind) and, when the scene has colliders and has been saved, bakes its ground.
 ## Project > Tools: "GrassKit: Bake the open scene". The painted maps are saved inside the ground
 ## when the scene is saved. A tree whose leaves are drawn with a crown material (its mesh, its
-## instance, a node of trees) gets «Fit crown» on top of its inspector
+## instance, a node of trees) gets «Fit crown» and «Bake crown» on top of its inspector
 ## (editor/grass_crown_inspector.gd), and its crown shows in the 3D view while it is selected
 ## (editor/grass_crown_gizmo.gd).
 ##

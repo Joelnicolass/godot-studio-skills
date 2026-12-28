@@ -107,7 +107,7 @@ func _stage(eye: Vector3, ambient: float, sun_along := Vector3(-1.0, -0.35, -0.4
 func _frame(name: String) -> Image:
 	for i in 8:
 		await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false, 0.02)
 	var image := root.get_texture().get_image()
 	if not _png.is_empty():
 		image.save_png(_png.path_join("crown_%s_%s.png" % [name, RenderingServer.get_current_rendering_method()]))
@@ -368,7 +368,7 @@ func _shots(folder: String) -> void:
 		grove.set(&"crowns", crowns)
 		for i in 20:
 			await process_frame
-		await RenderingServer.frame_post_draw
+		RenderingServer.force_draw(false, 0.02)
 		var name := "crown_after.png" if crowns else "crown_before.png"
 		root.get_texture().get_image().save_png(folder.path_join(name))
 	print("  shots in %s" % folder)

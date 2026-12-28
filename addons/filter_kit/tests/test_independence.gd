@@ -30,6 +30,8 @@ const OTHER_KITS: Array[String] = [
 	"hair_kit",
 	"sky_kit",
 	"mist_kit",
+	"graph_kit",
+	"ground_kit",
 	"post_kit",
 	"Mp",
 	"Fsm",
@@ -96,6 +98,14 @@ const OTHER_KITS: Array[String] = [
 	"PostPreset",
 	"PostKick",
 	"PostWaves",
+	"LinkGraph",
+	"LinkCurves",
+	"LinkLayout",
+	"SoftGround",
+	"GroundLayer",
+	"GroundMark",
+	"GroundSteps",
+	"GroundBlocks",
 ]
 
 

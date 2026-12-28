@@ -1,5 +1,18 @@
 # PropKit changelog
 
+## 0.4.0
+
+- **Eight trees ready to plant** in `trees/`: two giants with buttresses, two straight, two leaning and two with several trunks, each with its vine. Drag them into the scene or put them in the variants of a `PropScatter3D`.
+  - `PropTree3D` (node): shows the close mesh or the light one according to the distance, one melts into the other, and it casts its shadow with a separate, much lighter mesh. It brings the trunk's collider and the group `prop_obstruction`.
+  - `PropTreeLevels` (Resource): how far each level reaches. A single one for all: `trees/levels.tres`.
+  - **The crowns take the light by clumps of leaves**: the normal of each leaf is its clump's, saved in the model. The light comes through the leaves when the sun is behind them.
+  - They work on Forward+ and on Compatibility.
+- **`PropBatch3D` leaves the `PropTree3D` out:** each tree needs its own distance, and the engine already joins equal meshes.
+- **`trees_3d` example:** a forest with all eight. Space plants another.
+- **Tests:** `test_trees.gd`.
+
+Nothing to update in your project. The kit weighs 56 MB more: if you do not use the trees, delete `trees/`, `examples/trees_3d/` and `tests/test_trees.gd`.
+
 ## 0.3.0
 
 - **Per-instance data in the batches.** `PropBatch3D.custom_data_of`: `func(prop, part) -> Color`, the INSTANCE_CUSTOM of each batched part, for a shader that reads it (how a kind of tree sways in a wind, a tint per kind). With it, the batches carry custom data and white instance colours (in Compatibility, Godot 4.7 hands a MultiMesh's custom data to COLOR when it has no instance colours). Without it, nothing changes.

@@ -15,8 +15,10 @@ local kits = {
 	{ id = "filter_kit", name = "FilterKit", color = "#e488ff" }, -- orchid
 	{ id = "fsm_kit", name = "FsmKit", color = "#ea62c2" }, -- magenta
 	{ id = "gesture_kit", name = "GestureKit", color = "#ffa98c" }, -- peach
+	{ id = "graph_kit", name = "GraphKit", color = "#b5a642" }, -- brass
 	{ id = "grass_kit", name = "GrassKit", color = "#8fd03f" }, -- lime
 	{ id = "grid_kit", name = "GridKit", color = "#2fc4cc" }, -- cyan
+	{ id = "ground_kit", name = "GroundKit", color = "#a35a3a" }, -- sienna
 	{ id = "hair_kit", name = "HairKit", color = "#e6b56e" }, -- honey
 	{ id = "jiggle_kit", name = "JiggleKit", color = "#e3e84f" }, -- lemon
 	{ id = "mist_kit", name = "MistKit", color = "#c9d6e3" }, -- pearl
@@ -73,6 +75,11 @@ local icons = {
 	-- gesture_kit
 	GestureArea = { "pointing_hand" },
 
+	-- graph_kit
+	LinkGraph2D = { "linked_points", dim = "2d" },
+	LinkGraph3D = { "linked_points", dim = "3d" },
+	LinkGraphMap = { "linked_window" },
+
 	-- grass_kit
 	GrassClear3D = { "grass_gap" },
 	GrassClearing = { "grass_gaps" },
@@ -97,6 +104,12 @@ local icons = {
 	GridOutline = { "board_ring" },
 	GridPathCursor = { "cell_cursor", badge = "turn" },
 	GridView3D = { "iso_tile" },
+
+	-- ground_kit
+	GroundLayer = { "soil_slice" },
+	GroundMark = { "sole" },
+	GroundSteps3D = { "footsteps" },
+	SoftGround3D = { "dented_ground" },
 
 	-- hair_kit
 	HairCardMesh = { "hair_card" },
@@ -181,6 +194,8 @@ local icons = {
 	PropNavBake = { "zones", badge = "check", dx = -1, dy = -1 },
 	PropNavZones2D = { "zones", dim = "2d", dx = -1, dy = -1 },
 	PropNavZones3D = { "zones", dim = "3d", dx = -1, dy = -1 },
+	PropTree3D = { "leafy_tree" },
+	PropTreeLevels = { "tree_levels" },
 	PropRayGround = { "ray_ground" },
 	PropScatter2D = { "scatter", dim = "2d", dx = -1, dy = -1 },
 	PropScatter3D = { "scatter", dim = "3d", dx = -1, dy = -1 },

@@ -117,3 +117,4 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 - Adding the height by hand (`position.y = height * …`) or moving the tiles from the game: set `height_key` on the `GridBoard` and use `cell_to_position`.
 - A fog of your own (a dictionary of seen cells per player, tiles hidden by hand): use `CellFog` in the rules and `GridFog` in the scene.
 - Calling `reveal` every turn without clearing: what is no longer seen stays visible. `see` leaves visible only the cells seen now.
+- A grid for rooms, cities or trails that are not cells: that is a graph, [godot-graph-kit](../godot-graph-kit/SKILL.md).

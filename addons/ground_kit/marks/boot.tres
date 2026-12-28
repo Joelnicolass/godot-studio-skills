@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GroundMark" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://addons/ground_kit/marks/ground_mark.gd" id="1"]
+[ext_resource type="Texture2D" path="res://addons/ground_kit/marks/boot.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+shape = ExtResource("2")
+depth_m = 0.055
+rim_m = 0.02

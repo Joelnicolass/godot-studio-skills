@@ -1,0 +1,135 @@
+[gd_scene load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://addons/prop_kit/examples/trees_3d/trees_3d.gd" id="main"]
+[ext_resource type="Script" path="res://addons/prop_kit/scatter/prop_scatter_3d.gd" id="scatter"]
+[ext_resource type="Script" path="res://addons/prop_kit/core/prop_scatter_rules.gd" id="rules"]
+[ext_resource type="Script" path="res://addons/prop_kit/core/prop_variant.gd" id="variant"]
+[ext_resource type="Script" path="res://addons/prop_kit/core/prop_flat_ground.gd" id="ground"]
+[ext_resource type="Script" path="res://addons/prop_kit/core/prop_keep_out.gd" id="keep_out"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/earth_color.jpg" id="earth"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/buttress_a.tscn" id="buttress_a"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/buttress_b.tscn" id="buttress_b"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/straight_a.tscn" id="straight_a"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/straight_b.tscn" id="straight_b"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/leaning_a.tscn" id="leaning_a"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/leaning_b.tscn" id="leaning_b"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/stems_a.tscn" id="stems_a"]
+[ext_resource type="PackedScene" path="res://addons/prop_kit/trees/stems_b.tscn" id="stems_b"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.3, 0.45, 0.65, 1)
+sky_horizon_color = Color(0.72, 0.78, 0.82, 1)
+ground_bottom_color = Color(0.72, 0.78, 0.82, 1)
+ground_horizon_color = Color(0.72, 0.78, 0.82, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.68, 0.75, 0.8, 1)
+fog_density = 0.008
+fog_sky_affect = 0.0
+
+[sub_resource type="StandardMaterial3D" id="Earth"]
+albedo_texture = ExtResource("earth")
+roughness = 1.0
+uv1_scale = Vector3(200, 200, 1)
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("Earth")
+size = Vector2(800, 800)
+
+[sub_resource type="Resource" id="Rules"]
+script = ExtResource("rules")
+random_seed = 4
+cover = 1.0
+spacing = 5.0
+density = 0.9
+max_count = 500
+scale_range = Vector2(0.85, 1.15)
+
+[sub_resource type="Resource" id="Ground"]
+script = ExtResource("ground")
+area = Rect2(-60, -60, 120, 120)
+
+[sub_resource type="Resource" id="Clearing"]
+script = ExtResource("keep_out")
+group = &"clearing"
+radius = 9.0
+soft = 0.3
+
+[sub_resource type="Resource" id="v_buttress_a"]
+script = ExtResource("variant")
+scene = ExtResource("buttress_a")
+weight = 0.3
+
+[sub_resource type="Resource" id="v_buttress_b"]
+script = ExtResource("variant")
+scene = ExtResource("buttress_b")
+weight = 0.4
+
+[sub_resource type="Resource" id="v_straight_a"]
+script = ExtResource("variant")
+scene = ExtResource("straight_a")
+weight = 3
+
+[sub_resource type="Resource" id="v_straight_b"]
+script = ExtResource("variant")
+scene = ExtResource("straight_b")
+weight = 4
+
+[sub_resource type="Resource" id="v_leaning_a"]
+script = ExtResource("variant")
+scene = ExtResource("leaning_a")
+weight = 1
+
+[sub_resource type="Resource" id="v_leaning_b"]
+script = ExtResource("variant")
+scene = ExtResource("leaning_b")
+weight = 1
+
+[sub_resource type="Resource" id="v_stems_a"]
+script = ExtResource("variant")
+scene = ExtResource("stems_a")
+weight = 1
+
+[sub_resource type="Resource" id="v_stems_b"]
+script = ExtResource("variant")
+scene = ExtResource("stems_b")
+weight = 1
+
+[node name="Trees3D" type="Node3D"]
+script = ExtResource("main")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.413176, 0.492404, 0, 0.766044, 0.642788, -0.642788, -0.492404, 0.586824, 0, 10, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.6
+shadow_enabled = true
+directional_shadow_max_distance = 60.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 1.7, 8)
+current = true
+fov = 65.0
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Floor")
+
+[node name="Clearing" type="Marker3D" parent="." groups=["clearing"]]
+
+[node name="Forest" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("scatter")
+rules = SubResource("Rules")
+variants = Array[ExtResource("variant")]([SubResource("v_buttress_a"), SubResource("v_buttress_b"), SubResource("v_straight_a"), SubResource("v_straight_b"), SubResource("v_leaning_a"), SubResource("v_leaning_b"), SubResource("v_stems_a"), SubResource("v_stems_b")])
+ground = SubResource("Ground")
+keep_out = Array[ExtResource("keep_out")]([SubResource("Clearing")])
+name_prefix = "Tree"

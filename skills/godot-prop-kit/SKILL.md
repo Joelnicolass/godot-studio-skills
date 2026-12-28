@@ -4,7 +4,8 @@ description: >-
   Scatters props (trees, rocks, bushes) over a Godot 4 world, 2D or 3D, with the
   PropKit addon, draws thousands in batches (3D), and bakes the navmesh in
   zones with the props as cheap obstructions that re-bake only what changed, on
-  worker threads. Use when the user wants a forest, scattered props, foliage
+  worker threads. It brings eight realistic trees ready to plant, with distance
+  levels. Use when the user wants a forest, trees, scattered props, foliage
   placement, keep-outs, a navmesh that props cut, slow navmesh re-bakes,
   connected regions of a navmesh, or /add-props. Not grass (GrassKit) and not
   what a prop does in the game.
@@ -26,6 +27,7 @@ Enable plugin **PropKit**. Bounded request: `/add-props`. Composition: [godot-co
 
 - **Three pieces, each on its own.** Scatter (`PropScatter3D` / `PropScatter2D`), batch drawing (`PropBatch3D`) and the navmesh in zones (`PropNavZones3D` / `PropNavZones2D`). A game takes one, two or all three.
 - **The props are the scene's nodes.** A scatter plants saved children: edit them with the gizmo, and scatter again only to replace them all. Never generate props at runtime "to save the scene" when they must collide or cut the navmesh the same on every peer; the scatter is deterministic anyway.
+- **If the game has no trees, the kit brings eight.** `trees/*.tscn` (`buttress`, `straight`, `leaning`, `stems`, two of each) go in the variants of a `PropScatter3D`, with the trunk's collider and the group `prop_obstruction` in place. How far each level reaches changes in `trees/levels.tres` (`near_m`, `far_m`, `melt_m`, `shadow_m`), one for all. Do not put them in a `PropBatch3D`: it leaves them out, because each one needs its own distance. A tree of the game's own: a scene with meshes named `Near`, `Middle`, `Crown` and `Shadow` in the `model` of a `PropTree3D`. They weigh 56 MB: a game that does not use them deletes `trees/`, `examples/trees_3d/` and `tests/test_trees.gd`.
 - **The ground is a contract.** `PropFlatGround`, `PropRayGround` (3D, any collider), or the game's own script that `extends PropGround` with `@tool`. The kit never names a game class: keep-outs are groups (`PropKeepOut`).
 - **Props cut the navmesh as obstructions, not geometry.** Each prop scene sets the group `prop_obstruction`, and its collision layer stays out of the navmesh template's collision mask.
 - **The navmesh follows its props.** Freeing or adding a prop re-bakes its zones on its own (`follow_props`). Only a moved prop (`rebake_prop(prop)`) or a change to the ground or a building (`rebake(position, radius)`) needs a call. Paths: `if not nav.is_ready(): await nav.updated`.
@@ -43,7 +45,7 @@ Batch                    # PropBatch3D (props = [Forest])
 Nav                      # PropNavZones3D (navigation_mesh template, saved .res)
 ```
 
-Start from `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn` (the minimum: scatter on a `PropFlatGround` with a `PropKeepOut`, and a `PropBatch3D`), `forest_3d/forest_3d.tscn` (plus the navmesh in zones) or `grove_2d/grove_2d.tscn` (2D, a ground of its own).
+Start from `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn` (the minimum: scatter on a `PropFlatGround` with a `PropKeepOut`, and a `PropBatch3D`), `forest_3d/forest_3d.tscn` (plus the navmesh in zones), `trees_3d/trees_3d.tscn` (a forest with the kit's trees) or `grove_2d/grove_2d.tscn` (2D, a ground of its own).
 
 ## What belongs where
 

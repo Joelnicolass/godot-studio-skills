@@ -28,6 +28,7 @@
 // normal's x and z (green, blue), 1 where there is ground (alpha). One read gives it all.
 uniform sampler2D ground_data : filter_linear, repeat_disable;
 uniform sampler2D density_map : filter_linear, repeat_disable, hint_default_white;
+uniform float sparse_cut = 0.0;
 // How tall the blades grow there: 0.5 = as the look says.
 uniform sampler2D size_map : filter_linear, repeat_disable;
 uniform bool has_size_map = false;
@@ -132,6 +133,11 @@ vec2 hash22(vec2 p) {
 	return fract((q.xx + q.yz) * q.zy);
 }
 
+// What is left of the density of the map where the grass gets sparse (GrassGround.density_kept).
+float density_kept(float density) {
+	return sparse_cut > 0.0 ? density * smoothstep(sparse_cut * 0.25, sparse_cut, density) : density;
+}
+
 // The part of the full density kept at `d` from the centre (GrassQuality.density_at).
 float density_at(float d) {
 	if (d > radius) {
@@ -190,7 +196,7 @@ void vertex() {
 		float slope_keep = smoothstep(slope_fade_cos.y, slope_fade_cos.x, ground_normal.y);
 		// How much grass grows here, of every kind (it shades the bottom of the grass), and of this
 		// kind.
-		float field_cover = ground.a * texture(density_map, uv).r * slope_keep;
+		float field_cover = ground.a * density_kept(texture(density_map, uv).r) * slope_keep;
 		for (int i = 0; i < clearing_count; i++) {
 			vec4 c = clearings[i];
 			field_cover *= smoothstep(c.z, c.z + max(c.w, 0.001), distance(xz, c.xy));

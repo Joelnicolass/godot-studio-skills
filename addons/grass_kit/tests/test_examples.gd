@@ -3,7 +3,8 @@ extends "res://addons/grass_kit/tests/grass_test.gd"
 ## The examples run. The minimal one reads its floor and draws cells, and Space takes the next look.
 ## grass_3d reads its hills' height, draws cells, takes another quality and another look, turns the
 ## grass off and on, and a crater changes only the grass's ground there. stains_3d stains where the
-## mouse clicks, with the substance of the last number pressed, and Space cleans.
+## mouse clicks, with the substance of the last number pressed, and Space cleans. crown_3d lights the
+## same tree four ways, and Space takes the sun behind it.
 
 
 func _key(scene: Node, key: Key) -> void:
@@ -133,6 +134,38 @@ func test_wind_3d_runs() -> void:
 	scene.call(&"_unhandled_input", event)
 	check(near(field.wind.strength, 0.45), "Space again: a breeze")
 	GrassField3D.draw_anywhere = false
+
+
+func test_crown_3d_runs() -> void:
+	var scene := (load("res://addons/grass_kit/examples/crown_3d/crown_3d.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	var crowns := GrassCrown.leaf_nodes(scene)
+	check(crowns.size() == 4, "four trees (%d)" % crowns.size())
+	var first := GrassCrown.mesh_of(crowns[0])
+	var materials: Array[ShaderMaterial] = []
+	for crown in crowns:
+		materials.append((crown as MeshInstance3D).material_override as ShaderMaterial)
+	check(
+		GrassCrown.box_of(materials[0]).size == Vector3.ZERO and not GrassCrown.reads_baked(materials[0]),
+		"one lit card by card"
+	)
+	check(GrassCrown.box_of(materials[1]).is_equal_approx(GrassCrown.measure(first)), "one as a ball")
+	check(
+		(
+			GrassCrown.clump_of(GrassCrown.mesh_of(crowns[2])) > 0.0
+			and GrassCrown.clump_of(GrassCrown.mesh_of(crowns[3])) > 0.0
+			and GrassCrown.reads_baked(materials[2])
+			and GrassCrown.reads_baked(materials[3])
+		),
+		"two baked clump by clump"
+	)
+	var sun := scene.get_node(^"Sun") as DirectionalLight3D
+	check(sun.basis.z.z > 0.0, "the sun in front")
+	var event := InputEventAction.new()
+	event.action = &"ui_accept"
+	event.pressed = true
+	scene.call(&"_unhandled_input", event)
+	check(sun.basis.z.z < 0.0, "Space: behind the trees")
 
 
 ## The example's crown cards wind like Godot's own QuadMesh: the side the normal points to is the

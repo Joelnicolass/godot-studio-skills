@@ -15,7 +15,7 @@ description: >-
 
 The **main agent in this chat** is the orchestrator. It talks to the user. It does not dump the whole product into one subagent.
 
-Load: [spec-loop.md](spec-loop.md), [compact-rules.md](compact-rules.md), [file-tree.md](file-tree.md), [godot-layered-architecture](../godot-layered-architecture/SKILL.md), [godot-composition-first](../godot-composition-first/SKILL.md), [godot-code-quality](../godot-code-quality/SKILL.md). Notes across chats: [godot-studio-memory](../godot-studio-memory/SKILL.md). Networking: [godot-mp-kit](../godot-mp-kit/SKILL.md) **only** if there is multiplayer. Captures / flows: skill `godot-agent-kit` from the [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) module (this kit’s `./install.sh` fetches it). Tests: [godot-testing](../godot-testing/SKILL.md) **only** if the user asks or RULES requires them. Juicy feel: [godot-juicy](../godot-juicy/SKILL.md) + `/add-juicy`. FSM: [godot-fsm](../godot-fsm/SKILL.md) + `/add-state-machine`. 2D platformer: [godot-platformer-2d](../godot-platformer-2d/SKILL.md) + `/add-platformer-2d`. Procedural materials / textures: [godot-material-maker](../godot-material-maker/SKILL.md) + `/create-material`. A mechanic “like in X” (research it on the web, deduce it): [godot-feature-research](../godot-feature-research/SKILL.md) + `/research-feature`.
+Load: [spec-loop.md](spec-loop.md), [compact-rules.md](compact-rules.md), [file-tree.md](file-tree.md), [kits.md](../godot-composition-first/kits.md), [godot-layered-architecture](../godot-layered-architecture/SKILL.md), [godot-composition-first](../godot-composition-first/SKILL.md), [godot-code-quality](../godot-code-quality/SKILL.md). Notes across chats: [godot-studio-memory](../godot-studio-memory/SKILL.md). Networking: [godot-mp-kit](../godot-mp-kit/SKILL.md) **only** if there is multiplayer. Captures / flows: skill `godot-agent-kit` from the [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) module (this kit’s `./install.sh` fetches it). Tests: [godot-testing](../godot-testing/SKILL.md) **only** if the user asks or RULES requires them. Juicy feel: [godot-juicy](../godot-juicy/SKILL.md) + `/add-juicy`. FSM: [godot-fsm](../godot-fsm/SKILL.md) + `/add-state-machine`. 2D platformer: [godot-platformer-2d](../godot-platformer-2d/SKILL.md) + `/add-platformer-2d`. Procedural materials / textures: [godot-material-maker](../godot-material-maker/SKILL.md) + `/create-material`. A mechanic “like in X” (research it on the web, deduce it): [godot-feature-research](../godot-feature-research/SKILL.md) + `/research-feature`.
 
 Goal: a Godot 4 game with a **small, clear base**. Priorities: simple and predictable (changing a number opens 2 files at most, and `docs/tuning.md` says which), composition, nodes and the editor, reusable components, proven Godot patterns.
 
@@ -76,6 +76,8 @@ Mid-work scope changes: `/manage-changes`.
 ## 2. One-RFC pipeline
 
 One RFC at a time. Predecessors done.
+
+**Before the plan, look in [kits.md](../godot-composition-first/kits.md).** If a kit covers part of the feature, offer it with the tree and give the tech lead the name of its skill. Writing by hand what a kit already does is a mistake in the plan.
 
 Small cut (one component, one `@export`, no test scene that could cheat): this chat builds the plan and the tree (no tech lead); they are still shown and OK is still awaited.
 

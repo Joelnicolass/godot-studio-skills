@@ -26,7 +26,7 @@ Placing the models in the world: [godot-prop-kit](../godot-prop-kit/SKILL.md). R
 | Ten different rocks for a field | A pixel, low poly or cartoon look |
 | Realistic furniture, lamps, doors and vases | A single prop with its own design: Blender |
 | The pieces of a room to look at and pick from | Trees and plants with leaves: cutting the triangles breaks them |
-| A distant landform (mountain, canyon) as a mesh | Terrain you walk on and edit; a world generated while playing |
+| A distant landform (mountain, canyon) as a mesh | Terrain you walk on and edit (mud, snow or sand with footprints: [GroundKit](../godot-ground-kit/SKILL.md)); a world generated while playing |
 | | Glass, water, characters, anything with bones |
 
 ## Before (mandatory)

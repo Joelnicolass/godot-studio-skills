@@ -122,3 +122,4 @@ func undo_research(_seat: int, id: StringName) -> void:
 - Keeping `tree.graph` somewhere else: it changes when the tree rebuilds; read it each time.
 - Unlocking in `_ready` for the starting state: use `start_unlocked`, or `restore` from a saved game.
 - Ids that come from the node's name in a game that saves: type `id`.
+- Using it for a map that is travelled or a dialogue with branches: nothing is bought there, it is [godot-graph-kit](../godot-graph-kit/SKILL.md).
