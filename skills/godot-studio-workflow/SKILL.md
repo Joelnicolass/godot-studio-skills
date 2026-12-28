@@ -56,6 +56,7 @@ Order for a **new game**:
    - **2D**: sprites via Aseprite MCP **only** if the user wants (references). Skill [godot-animation](../godot-animation/SKILL.md).
    - **3D**: **ask** if they want the Blender MCP ([official docs](https://www.blender.org/lab/mcp-server/)). If yes: install it, ask for references, and the model comes in as the `.blend` itself or as a `.glb`. If no: 3D placeholder. Guide: [assets.md](../godot-composition-first/assets.md).
    - **Materials / textures** (2D or 3D): when a surface stops being a placeholder and the user has no texture, say it can be created with **Material Maker** (procedural, exports PNGs + `.tres`). Only with OK + references. Skill [godot-material-maker](../godot-material-maker/SKILL.md) / `/create-material`.
+   - **Many variants of a realistic 3D prop** (rocks, furniture): say they can be generated with **Infinigen**. Only with OK + references. Skill [godot-infinigen](../godot-infinigen/SKILL.md). Other outside tools, and which ones do not apply: [tools.md](../godot-composition-first/tools.md).
 4. `/create-prd` → `PRD.md` (for games: a short GDD; see that command). Document MP type and 2D/3D.
 5. If style or refs already exist: `/create-visual-guide` → `VISUAL.md`. If not, **ask** before any visual pass.
 6. `/verify-prd`
@@ -122,7 +123,7 @@ Without the [file tree](file-tree.md) there is no “OK, implement”. **Always*
 - Put score, copy, or title netcode in `addons/mp_kit`.
 - A second OK for playtest: the tree already included `res://debug/` and the action. A visual pass is still asked, and without `VISUAL.md` there is no look.
 - A visual pass without style/references: do not invent a look.
-- Install MCP (Aseprite, Blender, Engram), Material Maker, a decompiler, or create art without asking.
+- Install MCP (Aseprite, Blender, Engram), Material Maker, Infinigen, another tool from `tools.md`, a decompiler, or create art without asking.
 - Bring the original's assets into the game without asking.
 - Hardcoded feel. Choose Tween or `AnimationPlayer` per clip, not by habit. Juicy feel: `/add-juicy`, not a `World.gd` of particles.
 - `enum` + `match` for actor states: `/add-state-machine`.

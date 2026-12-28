@@ -184,7 +184,7 @@ Written contract, if you ask:
 
 Enable each plugin in Project → Plugins. MpKit also needs the autoload (`MpKit="*res://addons/mp_kit/mp_kit.gd"`); first steps in `addons/mp_kit/QUICKSTART.md`, reference in `addons/mp_kit/README.md`, editor in `skills/godot-mp-kit/editor.md`, online/VPS in `skills/godot-mp-kit/dedicated.md`. AgentKit lives in [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest): JSON/harness live in the game’s `res://agent/`; details in that repo’s README. PlatKit is not a Celeste clone: dash/stamina stay in the game. RtsKit commands, the game acts: it hands each unit its order and the game walks and fights (`addons/rts_kit/README.md`). PropKit places props and keeps their navmesh cheap; what a prop does stays in the game (`addons/prop_kit/README.md`). GrassKit draws grass around the camera over the game's ground; the ground's data and when it changes are the game's (`addons/grass_kit/README.md`). PerceptionKit says what an actor sees, hears and remembers; what it does about it stays in the game (`addons/perception_kit/README.md`).
 
-External tools the flow **offers** when needed (never installed without asking): [Material Maker](https://github.com/RodZill4/material-maker) for procedural materials and textures (skill `godot-material-maker`), and a decompiler (gdsdecomp, ILSpy, …) to open a similar game when researching a mechanic (skill `godot-feature-research`). Same as the Aseprite and Blender MCPs.
+External tools the flow **offers** when needed (never installed without asking): [Material Maker](https://github.com/RodZill4/material-maker) for procedural materials and textures (skill `godot-material-maker`), [Infinigen](https://github.com/princeton-vl/infinigen) for many variants of a realistic 3D prop (skill `godot-infinigen`, with the script that turns them into a light `.glb`), and a decompiler (gdsdecomp, ILSpy, …) to open a similar game when researching a mechanic (skill `godot-feature-research`). Same as the Aseprite and Blender MCPs. Others (Blender skills, automatic skeletons, gltfpack, Godot Rapier, LYGIA), when each one makes sense and which ones do not apply to Godot: [`skills/godot-composition-first/tools.md`](skills/godot-composition-first/tools.md).
 
 A ready demo lives in [`example/`](example/README.md) (1P, LAN, dedicated, 2D and 3D worlds with placeholders, PRD→RFC flow). VS Code/Cursor snippets: `.vscode/mpkit.code-snippets` (the installer copies them).
 
@@ -318,6 +318,7 @@ skills/
   godot-hair-kit/
   godot-filter-kit/
   godot-material-maker/
+  godot-infinigen/
   godot-feature-research/
   godot-determinism/
 agents/                        # studio-tech-lead, studio-developer, …

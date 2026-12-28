@@ -12,6 +12,7 @@ SKILL_NAMES=(
   godot-mp-kit
   godot-studio-workflow
   godot-testing
+  godot-determinism
   godot-animation
   godot-juicy
   godot-fsm
@@ -40,6 +41,7 @@ SKILL_NAMES=(
   godot-hair-kit
   godot-filter-kit
   godot-material-maker
+  godot-infinigen
   godot-feature-research
   godot-visual-qa
   godot-studio-memory
