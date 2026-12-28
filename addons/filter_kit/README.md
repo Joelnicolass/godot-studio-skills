@@ -1,6 +1,6 @@
 # <img src="icons/filter_kit.svg" width="32" height="32" alt=""> FilterKit
 
-Screen styles for a 2D or 3D game: the finished picture drawn again with a palette (an 8-bit console's, a handheld's four greens, black ink on paper), big pixels, dithering, an outline, a colour grade, a blur band (a miniature), bloom, tube-TV lines, film grain or a vignette. One `ScreenFilter` draws it in one full-screen pass under the HUD, in Compatibility (WebGL 2), Forward+ and Mobile, and in the editor's 2D and 3D views.
+Screen styles for a 2D or 3D game: the finished picture drawn again with a palette (an 8-bit console's, a handheld's four greens, black ink on paper), big pixels, dithering, an outline, a colour grade, a blur band (a miniature), bloom, tube-TV lines, film grain, a vignette, or what a real camera does to a picture (lens, shutter, compression). One `ScreenFilter` draws it in one full-screen pass under the HUD, in Compatibility (WebGL 2), Forward+ and Mobile, and in the editor's 2D and 3D views.
 
 - **`ScreenFilter`** (Node): goes anywhere in the scene. It draws its `style` on a canvas layer of its own (`layer`, −1 by default): over the 3D picture and the canvas layers under that layer, under the rest (the HUD). `amount` mixes it with the picture. `overrides` change a value over every style: a pixel-art game keeps its own pixels with `pixel_size` 0.
 - **`FilterStyle`** (Resource): what it looks like. Every stage is off at 0 and then costs nothing. `styles/` has 22.
@@ -14,7 +14,8 @@ With no style, `amount` 0 or a style that changes nothing, the filter hides. No 
 | A screen-reading shader | A `ColorRect` with a `canvas_item` shader that reads `hint_screen_texture`: you write the shader | The shader, every stage off at 0, and 22 styles to start from |
 | Palettes | — | Up to 64 colours, picked as the eye judges colours (OKLab), as a ramp from dark to light, or in rows chosen per zone of the screen; ordered dithering between the two colours around each pixel; read from a Lospec PNG, a `.hex`, a paint.net `.txt` or a `.gpl` file with **Load palette** |
 | Pixelation | Render the game into a small SubViewport and scale it up (the whole game, the HUD too, at that size) | Big pixels of whole screen pixels over the finished picture, sized in pixels at 1080 lines; none for a game that has its own |
-| Colour grading | `Environment` adjustments (brightness, contrast, saturation, a LUT) on the 3D picture | Exposure, contrast, saturation, gamma, temperature, tint, split toning, one colour, faded blacks; over 2D too |
+| Colour grading | `Environment` adjustments (brightness, contrast, saturation, a LUT) on the 3D picture | Exposure, contrast, saturation, gamma, temperature, tint, split toning, one colour (with a hue that stays), faded blacks; over 2D too |
+| The lens and the sensor | — | A wide angle's curve with no black corners, fringes that grow toward the edges, a smear and late rows as the 3D camera turns, blocks and noise in the dark |
 | The editor | A screen-reading shader shows in the 2D view; the 3D view draws no canvas layer | The style in the 2D view and in the four 3D views |
 | HDR 2D | Forward+ and Mobile keep the 2D in linear light then | The filter reads and writes it as the screen shows it, so a style looks the same |
 
@@ -71,7 +72,7 @@ func _on_look_picked(id: String) -> void:
 ## How it works
 
 - **One pass.** The filter's canvas layer holds one rectangle over the whole screen with `shaders/screen_filter.gdshader`. It reads the screen as drawn so far (the 3D picture and the canvas layers under `layer`) and writes it back in the style; the canvas layers over it are drawn after, as they are. The layer and its rectangle are the node's own (internal children): nothing is added to the scene or saved with it.
-- **The stages**, in this order, each off at 0: tube curve → big pixels (and colour fringes) → `pixel_smooth` → blur band and bloom → outline → grade → palette or levels, with dithering → the outline's colour → scanlines and the tube's columns, `crt_brightness` → grain → vignette → `amount`. The tube's lines, the grain and the vignette come after the palette, so they darken or move its colours. The outline compares the picture itself, not the blur or the glow.
+- **The stages**, in this order, each off at 0: tube curve → big pixels (and colour fringes) → the camera's lens and shutter → `pixel_smooth` → compression → blur band and bloom → outline → grade → palette or levels, with dithering → the outline's colour → scanlines and the tube's columns, `crt_brightness` → grain → vignette → `amount`. The tube's lines, the grain and the vignette come after the palette, so they darken or move its colours. The outline compares the picture itself, not the blur or the glow.
 - **Sizes follow the screen's height.** They are in pixels at 1080 lines: `pixel_size` 4 is 4 screen pixels at 1080 lines, 2 at 540 and 8 at 2160. A big pixel and a tube line are rounded to whole screen pixels, so every one is the same size; a tube line is at least 2 (one lit, one dark). `crt_mask_size` is in screen pixels.
 - **Palettes.** The style sorts its colours once on the CPU and hands them to the shader (up to 64, `MAX_COLORS`). **NEAREST** takes the colour nearest each pixel's in OKLab, where distances are what the eye sees. **BRIGHTNESS** takes the palette as a ramp from dark to light (sorted by sRGB lightness, 0.299 R + 0.587 G + 0.114 B): the picture's lightness is spread over the ramp's, falls between two of its colours, and the dither picks one of the two. **ZONES** takes the palette in rows of `palette_row_size` colours, each a ramp: each square zone of the screen (`palette_zone_size`) takes the row whose mean colour is nearest the zone's, then its pixels go along that row as in BRIGHTNESS. A last row that is not full is left out, and so are rows past 16 (`MAX_ROWS`); a palette shorter than one row draws no palette, and the filter warns. Past 64 colours, the first 64 are kept.
 - **Reading the picture.** `palette_keep_light` moves each picked colour's lightness toward the picture's (OKLab): with a short palette, shapes stay apart instead of turning into flat patches. The colours are then no longer only the palette's. `levels` posterizes when there is no palette: each channel keeps that many values, black and white included (2: each channel off or full).
@@ -81,7 +82,11 @@ func _on_look_picked(id: String) -> void:
 - **A linear screen.** In Forward+ and Mobile with HDR 2D on, the screen holds linear light: the filter encodes what it reads to the screen's values, works there (`amount` mixes there too, so half looks halfway), and decodes what it writes. Compatibility keeps the screen's values with HDR 2D too. It follows HDR 2D changed while the game runs.
 - **Alpha.** It writes the screen's alpha back: in Compatibility a transparent SubViewport stays transparent. Forward+ and Mobile read the screen's alpha as 1, so there what it covers turns opaque.
 - **Two filters** chain: the higher layer (on the same layer, the later in the tree) draws over the other's result.
-- **Work each frame.** Only while it draws, the filter checks HDR 2D and counts the grain's frames (`grain_fps`; the grain stops while the game is paused). `enabled` false, `amount` 0 or no style hide it and stop that.
+- **The lens.** `lens_curve` bows straight lines out toward the edges. The corners stay in place and the middle grows, so there are never black corners; in exchange less of the world fits and the middle loses some sharpness (0.08 leaves it 78% of its pixels; 0.25, 52%). `lens_fov(fov, aspect)` gives the `fov` for the `Camera3D` that still sees the same from top to bottom (62° become some 67° with 0.08). `lens_fringe` slides red and blue apart: nothing in the middle, more the farther from it.
+- **The shutter** follows the `Camera3D` of the filter's viewport; the game tells it nothing. With `shutter_open` the picture smears along the turn, and with `shutter_roll` each row is read a little later than the one above, so upright things lean as it turns and wobble with a knock. They are in real seconds: the same at 30 and at 144 frames, and in slow motion. It follows the camera as it is drawn, with physics interpolation too. Only turning counts, not walking. A turn of over 45° in one frame is a cut and smears nothing; nor does an orthogonal camera. In the editor and while the game is paused it stands still.
+- **Compression** works only in the dark: faint detail goes and blocks of nearly one tone are left, as in a saved video.
+- **A hue that stays.** With `mono`, the colours near `mono_keep_color` stay as they are (`mono_keep`): blood in a black and white night. The picture's colour is judged before the colour fringes, so a red fringe does not stay for being red.
+- **Work each frame.** Only while it draws, the filter checks HDR 2D, looks at how far the camera turned (with the shutter on) and counts the grain's frames (`grain_fps`; the grain stops while the game is paused). `enabled` false, `amount` 0 or no style hide it and stop that.
 
 ## The numbers (the style)
 
@@ -91,6 +96,11 @@ func _on_look_picked(id: String) -> void:
 | | `amount` | 1 | How much of the style is drawn over the picture: 0 the picture as it is, 1 the style in full |
 | Pixels | `pixel_size` | 0 | Size of a big pixel, in pixels at 1080 lines (4: 270 rows). 0: none |
 | | `pixel_smooth` | 0 | 0: each big pixel takes the colour at its centre (crisp, it shimmers as the picture moves); 1: the mean of four taps in it |
+| Lens | `lens_curve` | 0 | How much a wide lens bends the picture (0.08 a small camera, 0.25 a fisheye), with no black corners |
+| | `lens_fringe` | 0 | How far red and blue slide apart in the corners, in pixels at 1080 lines; nothing in the middle |
+| Shutter | `shutter_open` | 0 | Seconds the shutter stays open: how much the picture smears as the camera turns (0.02 film, 0.008 sharp) |
+| | `shutter_roll` | 0 | Seconds the sensor takes to read from top to bottom: how much upright things lean as the camera turns (0.015 a phone) |
+| Compression | `compression_strength`, `compression_size` | 0, 8 | How much a saved video lost in the dark, and the side of a block in pixels at 1080 lines |
 | Blur band | `blur_size` | 0 | How far the picture blurs away from a sharp band (a miniature, tilt-shift), in pixels at 1080 lines |
 | | `blur_center`, `blur_band`, `blur_falloff` | 0.55, 0.15, 0.3 | Where the band is (0 top, 1 bottom), half its height, and how far from it the blur is full (shares of the screen) |
 | Bloom | `bloom_strength` | 0 | How much the bright parts glow over what is around them |
@@ -101,6 +111,7 @@ func _on_look_picked(id: String) -> void:
 | | `temperature`, `tint` | 0, 0 | −1 cold, 1 warm; −1 green, 1 magenta |
 | | `split_strength`, `split_balance`, `shadow_tint`, `highlight_tint` | 0, 0.5, grey, grey | Split toning: the shadows lean to one colour, the lights to another (mid grey: none) |
 | | `mono`, `mono_tint` | 0, white | The picture in one colour (white: black and white; ochre: sepia) |
+| | `mono_keep`, `mono_keep_color`, `mono_keep_range` | 0, red, 45° | With `mono`: how much the colours of that hue stay, which one it is, and how far from it a colour may be around the colour wheel |
 | | `fade`, `fade_color` | 0, warm grey | The blacks rise toward a colour (washed-out film) |
 | Palette | `palette_colors` | empty | The colours (up to 64); empty: no palette. **Load palette** reads them from a file |
 | | `palette_mode` | NEAREST | NEAREST, BRIGHTNESS or ZONES (above) |
@@ -113,7 +124,8 @@ func _on_look_picked(id: String) -> void:
 | | `crt_mask`, `crt_mask_size` | 0, 2 | How much the tube's red, green and blue columns show, and a column's width in screen pixels |
 | | `crt_fringe` | 0 | How far red and blue slide apart, in big pixels (pixels at 1080 lines with no pixelation) |
 | | `crt_brightness` | 1 | Multiplies the light, to make up for what the lines darken |
-| Grain | `grain_strength`, `grain_size`, `grain_fps` | 0, 2, 24 | Film grain, strongest in the middle tones: how much, how big, new grain per second (still in the editor) |
+| Grain | `grain_strength`, `grain_size`, `grain_fps` | 0, 2, 24 | Grain: how much, how big, new grain per second (still in the editor) |
+| | `grain_shadows` | 0 | Where it shows most: 0 in the middle tones (film), 1 in the dark (a camera's sensor at night) |
 | Vignette | `vignette_strength`, `vignette_radius` | 0, 0.4 | How dark the corners get, and where it starts from the middle |
 
 ## The 22 styles
@@ -136,7 +148,9 @@ func _on_look_picked(id: String) -> void:
 
 ## What each stage costs
 
-Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. Not measured on a GPU: the heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel.
+Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2 (the tube's and the lens's are the same ones), the shutter's smear 8 (only while the camera turns), compression 4, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, the lens's curve, the late rows, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. The heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel; it is not measured.
+
+Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the same to 0.02 ms): the pass with a single arithmetic stage **0.38 ms**, and on top of it the lens's curve 0.00, `lens_fringe` 0.08, compression 0.06, `mono` with a hue that stays 0.02, grain 0.01, the shutter 0.00 still and 0.10 turning. All together, 0.55 ms still and 0.65 turning.
 
 ## API
 
@@ -153,17 +167,18 @@ Screen reads per pixel, where the stage is on: the picture and its cell 2, colou
 | `preview_in_editor` | Shows the style in the editor's 2D and 3D views (true) |
 | `drawn_style() -> FilterStyle` | What it draws: with no overrides the style itself (shared: a change to it changes every filter using it), or a copy with them |
 | `material() -> ShaderMaterial` | The filter's material, to read. What you write to it is lost at the next change and never reaches the editor's 3D views |
+| `picture_turn(before, after, delta, projection) -> Vector3` (static) | How a camera that turned from one `Basis` to another moves the picture: what the shutter uses |
 | `linear_screen(viewport) -> bool` (static) | Whether that viewport's 2D is in linear light (HDR 2D in Forward+ or Mobile) |
 | `SHADER` | `shaders/screen_filter.gdshader` |
 | Warnings | No style; an override that is not a style value or has the wrong type; a ZONES palette shorter than one row; 2D nodes on layer 0 with `layer` 0 or less |
 
 ### `FilterStyle` (Resource)
 
-The values above; each change emits `changed` (but `title`'s, which draws nothing). `amount` stays between 0 and 1. `draws()` (false when `amount` is 0, every stage is off or a ZONES palette is shorter than one row), `uniforms() -> Dictionary` (the shader's uniforms; the arrays are copies), `palette_order()` (the colours as the shader gets them). Assign `palette_colors` a new array: a colour appended in place reaches the filters at their next change. Static: `read_palette(path, limit = 64)` (an image, a `.hex`, a paint.net `.txt` or a `.gpl`; empty when it cannot be read), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
+The values above; each change emits `changed` (but `title`'s, which draws nothing). `amount` stays between 0 and 1. `draws()` (false when `amount` is 0, every stage is off or a ZONES palette is shorter than one row), `uniforms() -> Dictionary` (the shader's uniforms; the arrays are copies), `palette_order()` (the colours as the shader gets them), `lens_fov(fov, aspect) -> float` (how wide to open the camera to see the same through the lens). Assign `palette_colors` a new array: a colour appended in place reaches the filters at their next change. Static: `read_palette(path, limit = 64)` (an image, a `.hex`, a paint.net `.txt` or a `.gpl`; empty when it cannot be read), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
 
 ### Shader
 
-`shaders/screen_filter.gdshader` includes `filter_color.gdshaderinc` (lightness, sRGB to linear and back, OKLab, the dithering patterns, a hash). Its uniforms are the style's values with the same names (but `title` and `grain_fps`), plus `amount`, `linear_screen` and `grain_frame`, which the filter writes. It reads no `TIME`: a still filter costs the editor nothing.
+`shaders/screen_filter.gdshader` includes `filter_color.gdshaderinc` (lightness, sRGB to linear and back, OKLab, the dithering patterns, a hash). Its uniforms are the style's values with the same names (but `title` and `grain_fps`), plus `amount`, `linear_screen`, `grain_frame` and `turn`, which the filter writes. It reads no `TIME`: a still filter costs the editor nothing.
 
 ## You want → you write
 
@@ -185,6 +200,9 @@ The values above; each change emits `changed` (but `title`'s, which draws nothin
 | A tube TV | `styles/crt.tres`; `crt_curve` 0 for a flat screen |
 | A miniature | `styles/diorama.tres`; `blur_center` where the action is |
 | Black and white | `styles/noir.tres`, or `mono` 1 in any style |
+| Black and white where blood shows | `mono` 1, `mono_keep` 1 and the hue in `mono_keep_color` |
+| A body camera or a phone's | `lens_curve` 0.08, `lens_fringe` 2.5, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grain with `grain_shadows` 1 and a vignette; `camera.fov = style.lens_fov(62.0, aspect)` |
+| No smear as the camera turns (an option for people who get motion sick) | `set_override(&"shutter_open", 0.0)`, and the same with `shutter_roll` and `lens_curve` |
 
 ## Tips
 
@@ -195,6 +213,8 @@ The values above; each change emits `changed` (but `title`'s, which draws nothin
 - **Big pixels follow the screen's height**: a style keeps its look as the window grows or shrinks, rounded to whole screen pixels (in a small window a big pixel or a line may be a pixel off, and tube lines are never under 2 pixels). For a fixed count of rows, set `pixel_size` to 1080 / rows.
 - **A pixel-art game with the stretch mode `viewport`** draws at its own size and is scaled up after: the filter works at that size, so `dither_size` 1 and `pixel_size` 0 follow the game's own pixels. With `canvas_items` it works at the window's size.
 - **A style changed at runtime** changes every filter using it, and its file in the editor. To tweak one filter, use `overrides`, or a copy of the style (`style.duplicate()`).
+- **The lens moves the picture, not the world.** The middle of the screen does not move, so a crosshair works the same; a label drawn on the HUD with `unproject_position()`, or a mouse click, lands a little off near the edges.
+- **The lens stretches the middle**: with the 3D already drawn at half resolution, a high `lens_curve` looks soft.
 - **A dedicated server** draws nothing: there is no screen to read.
 
 ## Credits

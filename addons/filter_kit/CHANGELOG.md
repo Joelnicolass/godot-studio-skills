@@ -1,5 +1,17 @@
 # FilterKit changes
 
+## 0.2.0
+
+- **What a real camera does to a picture**, in `FilterStyle`, each stage off at 0 like the rest: `lens_curve` (a wide lens with no black corners) and `lens_fringe` (fringes that are zero in the middle); `shutter_open` (the picture smears as the camera turns) and `shutter_roll` (the sensor reads from top to bottom: upright things lean), in seconds; `compression_strength` and `compression_size` (blocks and lost detail in the dark).
+- `grain_shadows`: the grain strongest in the dark, as a camera's sensor at night. At 0, the same film grain as before.
+- `mono_keep`, `mono_keep_color`, `mono_keep_range`: with `mono`, a hue that keeps its colour.
+- `FilterStyle.lens_fov(fov, aspect)`: how wide to open the camera to see the same through the lens.
+- `ScreenFilter` follows the turn of its viewport's `Camera3D` by itself when the shutter is on (`picture_turn()`, static, is the sum). Still in the editor and while the game is paused.
+- The cost measured on a GPU, in the README.
+- **Tests:** 36. `filterkit_lab`: the pixel check looks at the lens, the shutter, the compression and the hue that stays too.
+
+What to update: nothing. The 22 styles look the same.
+
 ## 0.1.1
 
 - Loading a `.gpl` palette uses `Color.from_rgba8` in place of `Color8`, which Godot deprecates. Same colours.

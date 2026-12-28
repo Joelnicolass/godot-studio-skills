@@ -26,7 +26,7 @@ Enable **FilterKit**. If `godot-studio-workflow` is loaded: orchestrator → tre
 If missing, ask in one batch:
 
 1. 2D or 3D? Is the art pixel art (then the styles should not pixelate it again)?
-2. Which looks: a console's palette, a handheld's, 1 bit, sepia or noir, film, a tube TV, a miniature, a grade. A reference (a screenshot, a palette from Lospec) helps.
+2. Which looks: a console's palette, a handheld's, 1 bit, sepia or noir, film, a tube TV, a miniature, a body camera or a phone's, a grade. A reference (a screenshot, a palette from Lospec) helps.
 3. Fixed per level, or chosen by the player in a settings menu?
 4. Where the HUD is (a CanvasLayer? which layer?), and whether it should be filtered.
 
@@ -52,6 +52,7 @@ Follow `godot-filter-kit` and `addons/filter_kit/README.md`.
 - Styles: the kit's, or copies in the game's folders tuned in the inspector while the view shows them; palettes with **Load palette**.
 - A pixel-art game: `set_override(&"pixel_size", 0.0)` (and `dither_size` the size of its pixel).
 - A style that hides the picture: `palette_keep_light`, a smaller `pixel_size`, or `amount` under 1.
+- A body camera: the lens, shutter and compression stages in a style of the game's own (recipe in the README), `camera.fov = style.lens_fov(fov, aspect)`, and an option that turns the smear off.
 - A settings menu sets `style` (null: none) and shows `title`.
 - Tell the person how to check it: switch styles in the menu, in the darkest and busiest scene.
 
