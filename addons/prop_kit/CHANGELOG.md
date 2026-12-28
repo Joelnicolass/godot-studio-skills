@@ -1,5 +1,18 @@
 # Changelog de PropKit
 
+## 0.5.0
+
+- **`PropField3D`** (nodo): dibuja miles de props que el juego pone por código, sin un nodo por cada uno. `add(escena, lugar)` por prop y `build()` al final. Con `square_m` en 0 cada prop cambia de nivel a su propia distancia (árboles); con un número, van en lotes por cuadrado (helechos, piedras). Se ve en el editor.
+- **Nivel `Far`:** una malla con ese nombre se ve desde `far_m` en adelante, para lo que reemplaza al prop de lejos. `shadow_m` en 0 apaga todas las sombras.
+- **Los niveles se cortan justo donde terminan.** El motor medía hasta el centro de la malla y el shader hasta el pie: un árbol alto se seguía dibujando varios metros después de haberse fundido, sin verse.
+- **Las enredaderas ya no dan sombra propia:** la de todo el árbol es la malla `Shadow`, como dice el README.
+- **Mallas nuevas de los ocho árboles:** la copa pesa la mitad (dos triángulos por ramita en lugar de cuatro), y las raíces y la malla `Middle` tienen más detalle. Con ese `Middle`, `near_m` puede bajar a 8 m sin que se note.
+- **Los árboles ya no nombran `TIME` en sus shaders.** Con eso alcanzaba para que Forward+ calculara sus vértices dos veces, aunque no se muevan. El fundido toma el cambio de cuadro del propio suavizado (`frame_turn()` en `tree_fade.gdshaderinc`), así que también sigue al jugador si cambia el suavizado en medio de la partida. Se fue el uniform `smooth_over_time`.
+- **Arreglo en Compatibility** (el renderer de la web): mientras un nivel se fundía con el otro, las hojas de las enredaderas desaparecían casi del todo.
+- **Tests:** 86, con `test_field.gd`.
+
+Qué actualizar: nada, salvo que un shader tuyo incluya `tree_fade.gdshaderinc`. Ahí, `is_other_level(share, FRAGCOORD.xy, TIME)` pasa a ser `is_other_level(share, FRAGCOORD.xy, frame_turn(PROJECTION_MATRIX, VIEWPORT_SIZE))`.
+
 ## 0.4.0
 
 - **Ocho árboles listos para plantar** en `trees/`: dos gigantes con contrafuertes, dos rectos, dos inclinados y dos de varios troncos, cada uno con su enredadera. Se arrastran a la escena o van en las variantes de un `PropScatter3D`.

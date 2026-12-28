@@ -16,21 +16,25 @@ vec2 level_share(float first, float last, float away) {
 	return vec2(come, clamp((away - levels_m[to - 1]) / overlap_m + 0.5, 0.0, 1.0));
 }
 
-// Whether the viewport smooths over time (TAA, FSR 2, MetalFX): PropTree3D writes it.
-uniform bool smooth_over_time = false;
+// What the smoothing over time (TAA, FSR 2, MetalFX) does in this frame: it moves the camera by a part of a pixel,
+// another one each frame, and that part is the number, spread between 0 and 1. Without that smoothing it is always the
+// same. TIME would change too, but a shader that names it makes Forward+ work out its vertices twice, moving or not.
+float frame_turn(mat4 projection, vec2 size) {
+	return (projection[2].x * projection[2].w + projection[3].x * projection[3].w) * size.x * 0.5;
+}
 
 // A number from 0 to 1 for each pixel, as spread as they can be. With smoothing over time it is another one each frame,
 // and the smoothing makes one even picture of all of them.
-float pixel_turn(vec2 pixel, float time) {
-	pixel = floor(pixel) + (smooth_over_time ? 5.588238 * mod(floor(time * 60.0), 64.0) : 0.0);
-	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
+float pixel_turn(vec2 pixel, float frame) {
+	return fract(52.9829189 * fract(dot(floor(pixel), vec2(0.06711056, 0.00583715))) + frame);
 }
 
-// Whether this pixel is of another level.
-bool is_other_level(vec2 share, vec2 pixel, float time) {
+// Whether this pixel is of another level. `frame` is the frame_turn(). Discard at the end of fragment(): in Compatibility,
+// what dFdx() and texture() give next to a pixel that was already discarded is not right.
+bool is_other_level(vec2 share, vec2 pixel, float frame) {
 	if (share.x >= 1.0 && share.y <= 0.0) {
 		return false;
 	}
-	float turn = pixel_turn(pixel, time);
+	float turn = pixel_turn(pixel, frame);
 	return turn >= share.x || turn < share.y;
 }

@@ -144,6 +144,7 @@ post_kit	PostKick	resource	Resource	addons/post_kit/core/post_kick.gd	addons/pos
 post_kit	PostPreset	resource	Resource	addons/post_kit/core/post_preset.gd	addons/post_kit/icons/post_preset.svg	bars	
 post_kit	PostStack	node	Node	addons/post_kit/nodes/post_stack.gd	addons/post_kit/icons/post_stack.svg	lens	
 prop_kit	PropBatch3D	node	Node3D	addons/prop_kit/draw/prop_batch_3d.gd	addons/prop_kit/icons/prop_batch_3d.svg	forest	
+prop_kit	PropField3D	node	Node3D	addons/prop_kit/draw/prop_field_3d.gd	addons/prop_kit/icons/prop_field_3d.svg	tree_field	
 prop_kit	PropFlatGround	resource	PropGround	addons/prop_kit/core/prop_flat_ground.gd	addons/prop_kit/icons/prop_flat_ground.svg	slab	
 prop_kit	PropGround	resource	Resource	addons/prop_kit/core/prop_ground.gd	addons/prop_kit/icons/prop_ground.svg	hill	
 prop_kit	PropKeepOut	resource	Resource	addons/prop_kit/core/prop_keep_out.gd	addons/prop_kit/icons/prop_keep_out.svg	no_entry	

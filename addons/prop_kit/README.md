@@ -3,7 +3,7 @@
 Props para mundos 2D y 3D, en tres piezas independientes, y ocho árboles listos para plantar ([Árboles](#árboles-listos-para-plantar)):
 
 1. **Scatter.** Planta props sobre cualquier suelo como nodos guardados y editables: grupos según un ruido, zonas prohibidas alrededor de los nodos del juego, una máscara pintada, variantes con peso.
-2. **Dibujo en lotes (3D).** Dibuja miles de props en pocas llamadas de dibujo.
+2. **Dibujo en lotes (3D).** Dibuja miles de props en pocas llamadas de dibujo, sean nodos de la escena o lugares que calcula el juego.
 3. **Navmesh por zonas.** Hornea el navmesh en zonas cuadradas, con los props como obstrucciones proyectadas baratas, así un cambio rehornea solo las zonas que toca, en hilos de trabajo.
 
 No tiene red, ni reglas de juego, ni autoload, y PropKit no depende de ningún otro kit. Cada pieza funciona sin las otras.
@@ -130,6 +130,28 @@ Agregá un **PropBatch3D** y poné en **props** los padres de los props (los Pro
 
 En 2D no hay lotes: Godot ya agrupa los sprites.
 
+### Props puestos por código (`PropField3D`)
+
+Para miles de props que calcula tu juego (un bosque a partir de un mapa, las plantas de un camino) y que nadie va a editar a mano. No crea ningún nodo:
+
+```gdscript
+@onready var field: PropField3D = %Field
+
+func _ready() -> void:
+	for place in places:            # tus Transform3D
+		field.add(TREE, place)      # cualquier escena con mallas, o un árbol del kit
+	field.build()
+```
+
+- **`square_m`** elige cómo se dibujan. En 0, cada prop va solo y cambia de nivel a su propia distancia: para lo grande, como los árboles. Con un número, los del mismo cuadrado van juntos en un lote: para lo chico, como helechos o piedras.
+- **`levels`** (`PropTreeLevels`) dice hasta dónde se ve cada malla según su nombre: la tabla está en [Hasta dónde se ve cada nivel](#niveles).
+- **`add(model, place, closest_m, data)`**: `closest_m` es lo más cerca que alguien puede llegar a ese prop, y deja afuera las mallas que nunca se verían. `data` llega al shader como INSTANCE_CUSTOM (sólo con `square_m`).
+- **`moved_m`**: cuánto corre tu shader a los props, por ejemplo con el viento, para que no desaparezcan en el borde de la pantalla.
+- **`materials()`** da los materiales de todo lo agregado, para pasarles lo que tus shaders pidan.
+- **`clear()`** saca todo. Se ve también en el editor; en un servidor dedicado o headless no dibuja.
+
+Sólo dibuja: no hay colisión y los scripts de la escena no corren. Si hay que chocar con los props, talarlos o editarlos a mano, van como nodos con `PropScatter3D` y `PropBatch3D`.
+
 ## Árboles listos para plantar
 
 `trees/` trae ocho árboles realistas con sus enredaderas. Arrastrá uno a tu escena, o ponelos en las **variants** de un `PropScatter3D`:
@@ -145,7 +167,8 @@ Cada uno es un `PropTree3D`: un `StaticBody3D` con el collider del tronco, en la
 
 **Las copas toman la luz por masas de hojas.** La normal de cada hoja es la de su masa, no la de su tarjeta: cada masa tiene su lado de luz y su lado de sombra, y a contraluz la luz atraviesa las hojas. Está guardado en el modelo, así que no hay nada que ajustar.
 
-**Hasta dónde se ve cada nivel** se cambia en un solo lugar, `trees/levels.tres` (`PropTreeLevels`):
+<a id="niveles"></a>
+**Hasta dónde se ve cada nivel** se cambia en un solo lugar, `trees/levels.tres` (`PropTreeLevels`). Todo se mide desde la cámara hasta el pie:
 
 | | |
 |---|---|
@@ -154,13 +177,23 @@ Cada uno es un `PropTree3D`: un `StaticBody3D` con el collider del tronco, en la
 | `melt_m` | Cuántos metros tarda un nivel en fundirse con el otro (6) |
 | `shadow_m` | Hasta acá dan sombra (40) |
 
+El nombre de cada malla de la escena dice su nivel:
+
+| Malla | Se ve |
+|---|---|
+| `Near` | hasta `near_m` |
+| `Middle` | de `near_m` a `far_m` |
+| `Far` | desde `far_m`: lo que lo reemplaza de lejos, como una foto |
+| `Shadow` | nunca: sólo da la sombra de todo el prop, hasta `shadow_m` |
+| cualquier otra, como `Crown` | siempre, hasta `far_m` |
+
 El fundido es un tramado. Con suavizado temporal (TAA, FSR 2 o MetalFX temporal) no se nota; sin él se ve un punteado fino en esos metros.
 
 **El color** está en los materiales de `trees/`: `crown_leaves`, `vine_leaves` y `bark_a`, `bark_b`, `bark_c` (musgo, liquen, agua, barro salpicado). En las hojas, `see_through` es cuánta luz las atraviesa y `sky` cuánta reciben del cielo.
 
-**Un árbol tuyo:** una escena con mallas llamadas `Near`, `Middle`, `Crown` y `Shadow` (las que tengas) en el `model` de un `PropTree3D`. Con otro material, los niveles cambian sin fundirse.
+**Un árbol tuyo:** una escena con esos nombres de mallas (las que tengas) en el `model` de un `PropTree3D`. Con otro material, los niveles cambian sin fundirse.
 
-`PropBatch3D` deja estos árboles afuera: cada uno necesita su propia distancia, y el motor ya junta las mallas iguales. Para miles, ralealos o reemplazalos de lejos con `far_m`.
+`PropBatch3D` deja estos árboles afuera: cada uno necesita su propia distancia, y el motor ya junta las mallas iguales. Para miles, plantalos con un `PropField3D` (`square_m` en 0) y reemplazalos de lejos con `far_m`.
 
 **Licencia de las texturas:** las cortezas son de Poly Haven (CC0). El musgo y la tierra (`moss_*`, `earth_color`) son escaneos de Megascans con licencia del autor del kit: no se reparten sueltos.
 
@@ -287,7 +320,9 @@ El resultado es `PROPKIT TESTS PASS (n)`. Los tests cubren:
 - **la grilla de zonas**;
 - **las zonas 3D y 2D**: zonas que se tocan, props que bloquean, ready y updated, props liberados, agregados y movidos que el nodo sigue, parcial = completo, `follow_props` apagado, aplicar en MANUAL los cambios en el juego mientras los horneados propios del kit se aplican solos, cambios que se juntan, horneados guardados y vencidos (por los props, la configuración o el fingerprint del juego), merge, una costura después de que el suelo bajó, un rango de altura fijo, `can_reach` cerca del navmesh, el punto más cercano en el plano y salteando islas, la soldadura 2D, iteraciones de navegación síncronas;
 - **los lotes**;
-- **los tres ejemplos, de punta a punta.**
+- **los props por código** (`PropField3D`): solos o por cuadrados, los niveles por nombre, la distancia al pie, lo que nadie ve queda afuera;
+- **los árboles**: enteros, con sus materiales, los niveles y la luz de las copas;
+- **los ejemplos, de punta a punta.**
 
 Un test que corta con un error de script, o que no llega a chequear nada, falla.
 
