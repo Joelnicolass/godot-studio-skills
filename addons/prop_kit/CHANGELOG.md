@@ -1,5 +1,12 @@
 # Changelog de PropKit
 
+## 0.6.0
+
+- **Huecos de luz en las copas:** `gaps` y `gap_size_m` en `trees/shadow_leaves.tres` abren la sombra de las hojas para que entren manchas y haces de luz, sin cambiar las copas. Las manchas quedan en su lugar cuando se mueve el sol. Para la sombra de un árbol propio, `trees/light_gaps.gdshaderinc`. Apagado de fábrica.
+- **Tests:** 87.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.5.0
 
 - **`PropField3D`** (nodo): dibuja miles de props que el juego pone por código, sin un nodo por cada uno. `add(escena, lugar)` por prop y `build()` al final. Con `square_m` en 0 cada prop cambia de nivel a su propia distancia (árboles); con un número, van en lotes por cuadrado (helechos, piedras). Se ve en el editor.

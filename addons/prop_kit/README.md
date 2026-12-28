@@ -191,6 +191,19 @@ El fundido es un tramado. Con suavizado temporal (TAA, FSR 2 o MetalFX temporal)
 
 **El color** está en los materiales de `trees/`: `crown_leaves`, `vine_leaves` y `bark_a`, `bark_b`, `bark_c` (musgo, liquen, agua, barro salpicado). En las hojas, `see_through` es cuánta luz las atraviesa y `sky` cuánta reciben del cielo.
 
+**Huecos de luz en las copas.** Un bosque tupido tapa todo el sol y el piso queda parejo. Con `gaps` en 0,4 la luz entra por huecos y deja manchas en el piso, y haces si hay niebla volumétrica:
+
+```gdscript
+var leaves: ShaderMaterial = load("res://addons/prop_kit/trees/shadow_leaves.tres")
+leaves.set_shader_parameter(&"gaps", 0.4)
+```
+
+- `gaps` es más o menos la parte que se abre (0, como viene, no cambia nada) y `gap_size_m` la distancia de un hueco al otro en el piso (5). También se cambian en el inspector, en `trees/shadow_leaves.tres`; desde el juego, el cambio sobrevive a una versión nueva del kit.
+- Se abren sólo en la sombra: a las copas no les falta ninguna hoja. Todas las que cruza un mismo rayo se abren en el mismo lugar, así la luz llega hasta abajo.
+- Las manchas quedan en su lugar aunque se mueva el sol, y se cierran cuando llega al horizonte. Eso vale para un piso cerca de la altura 0 del mundo: cuanto más alto, más se corren.
+- Es sólo para la luz de un sol o una luna (`DirectionalLight3D`), en Forward+ y en Compatibility. Se calcula por vértice.
+- Para la sombra de tus árboles, incluí `trees/light_gaps.gdshaderinc` en su shader, como hace `trees/tree_shadow.gdshader`.
+
 **Un árbol tuyo:** una escena con esos nombres de mallas (las que tengas) en el `model` de un `PropTree3D`. Con otro material, los niveles cambian sin fundirse.
 
 `PropBatch3D` deja estos árboles afuera: cada uno necesita su propia distancia, y el motor ya junta las mallas iguales. Para miles, plantalos con un `PropField3D` (`square_m` en 0) y reemplazalos de lejos con `far_m`.
