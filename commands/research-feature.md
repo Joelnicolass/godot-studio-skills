@@ -18,7 +18,7 @@ If missing, ask in one batch (`AskUserQuestion` in Claude Code / `AskQuestion` i
 
 ## 2. Research
 
-Search the web: the game's wiki and guides, devlogs and talks by its developers, source code (open-source games, mods, community repos), frame-data and speedrun pages, gameplay video, articles that analyze the mechanic. If the user has the game and it can be opened, offer to decompile it (ask before installing a tool). Sources table in [godot-feature-research](../skills/godot-feature-research/SKILL.md). Every conclusion with its source (a link, a timestamp, a counted frame, a file of the game). What no source shows stays **unknown**, not assumed.
+Search the web: the game's wiki and guides, devlogs and talks by its developers, source code (open-source games, mods, community repos), frame-data and speedrun pages, gameplay video, articles that analyze the mechanic. If the user has the game and it can be opened, offer to decompile it (ask before installing a tool). Sources table in `godot-feature-research`. Every conclusion with its source (a link, a timestamp, a counted frame, a file of the game). What no source shows stays **unknown**, not assumed.
 
 ## 3. Deduce
 

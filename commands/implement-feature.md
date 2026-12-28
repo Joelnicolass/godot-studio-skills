@@ -11,7 +11,7 @@ If `godot-studio-workflow` is loaded, the **orchestrator** (this chat) does not 
 
 When the playtester returns, classify: broken criterion → developer, one correction; the debug scene already shows the outcome → reviewer; cache or CLI → this chat imports and relaunches; missing scene → `NEED_SETUP`, not a new tech lead.
 
-Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality`. Motion: `godot-animation`. Juicy feel on an event that already exists: `/add-juicy` + `godot-juicy`. FSM: `/add-state-machine` + `godot-fsm`. 2D platformer: `/add-platformer-2d` + `godot-platformer-2d`. Materials / textures: `/create-material` + `godot-material-maker`. A mechanic “like in X”: `/research-feature` + `godot-feature-research` before planning. If there is MP: `godot-mp-kit`. If not: do not load the kit.
+Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality`. Motion: `godot-animation`. Juicy feel on an event that already exists: `/add-juicy` + `godot-juicy`. FSM: `/add-state-machine` + `godot-fsm`. 2D platformer: `/add-platformer-2d` + `godot-platformer-2d`. Materials / textures: `/create-material` + `godot-material-maker`. A mechanic “like in X”: `/research-feature` + `godot-feature-research` before planning. If there is MP: `godot-mp-kit`. If not: do not load the kit. Before planning, look in the skill `godot-kits` for a kit that already covers part of the request, and load its skill.
 
 ## 1. Scope (before code)
 
@@ -44,11 +44,12 @@ Authority on conflict: PRD.md > FEATURES.md > RULES.md > VISUAL.md > RFC > this 
 
 `studio-tech-lead` (or this chat if the cut is 1–3 files):
 
-- File tree with `[+]` / `[~]` / `[-]` + responsibility map ([file-tree.md](../skills/godot-studio-workflow/file-tree.md))
+- File tree with `[+]` / `[~]` / `[-]` + responsibility map (`file-tree.md` in the skill `godot-studio-workflow`)
+- Which kit covers which piece, or that none applies (skill `godot-kits`)
 - Test scene under `res://debug/`: easy initial state, criterion outcome not yet true, InputMap action. Written on the `F<n>` (or the RFC if there is a contract).
 - Where each number lives (rule 0: one owner, the type or the root), with its `docs/tuning.md` rows, and which pattern each communication uses
 - Motion: evaluate Tween vs `AnimationPlayer` (skill `godot-animation`); knobs and curve in the inspector or on the timeline
-- Checklist in [adding-features.md](../skills/godot-layered-architecture/adding-features.md)
+- Checklist in `adding-features.md` in the skill `godot-layered-architecture`
 
 Show the tree. **Wait for OK** (more/fewer pieces?).
 

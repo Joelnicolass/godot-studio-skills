@@ -1,19 +1,12 @@
 ---
 name: godot-dice-kit
 description: >-
-  Dice in a Godot 4 game with the DiceKit addon: dice with any faces (numbers,
-  icons, one or more symbols such as hit, blank or crit), rolled with the
-  game's RandomNumberGenerator, with the sum and how many times each symbol
-  came up; the highest and the lowest (advantage, disadvantage, dropping the
-  lowest), rolling some dice again, ready dice (d4 to d20), mixed dice from the
-  inspector (2d6 + 1d8), the same seed for the same rolls, rolls saved or sent
-  over the network as indices, a Roll button in the inspector to try the dice
-  and a 3D tray (cubes or your mesh, in rows) where the dice tumble and land
-  with the face that came up. A plain-data DieData and DiceRoll for the rules,
-  a DiceRoller node for the editor and an optional DiceTray3D. Use when the
-  user wants dice, rolling dice, a 2d6, attack dice with symbols, hits and
-  crits, advantage, rerolls, rolls that repeat with a seed or /add-dice. Not
-  the game's rules (what a hit does), dice physics nor the network.
+  Dice: roll 2d6 or dice with symbols, add up, count hits, advantage, rerolls; a 3D tray. DiceKit
+  addon: faces with numbers, icons or symbols (hit, blank, crit), d4 to d20 ready, mixed dice, rolls
+  with the game's rng that repeat with the seed and are saved or sent over the network. DieData and
+  DiceRoll as plain data, a DiceRoller node with a Roll button in the inspector and a DiceTray3D
+  where they land on the face that came up. Use for dice, crits, advantage, or /add-dice. Not the
+  game's rules (what a hit does), the physics of the dice or the network.
 ---
 
 # Godot — dice (DiceKit)
@@ -23,7 +16,7 @@ Addon `addons/dice_kit/` in the **game's** project. Reference: `addons/dice_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project dice_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project dice_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **DiceKit** plugin (types `DiceRoller` and `DiceTray3D` in Create Node; `DieData` and `DieFace` in New Resource). Scoped request: `/add-dice`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

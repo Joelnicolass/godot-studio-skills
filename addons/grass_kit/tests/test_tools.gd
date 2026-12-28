@@ -277,4 +277,4 @@ func test_ready_made_looks() -> void:
 			check(look != null, "%s is a GrassLook" % file)
 			names.append(file.get_basename())
 	names.sort()
-	check(names == ["autumn", "lush", "meadow", "steppe"], "meadow, autumn, lush, steppe (%s)" % [names])
+	check(names == ["autumn", "lush", "meadow", "silvergrass", "steppe"], "the five looks (%s)" % [names])

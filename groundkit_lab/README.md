@@ -1,0 +1,9 @@
+# groundkit_lab
+
+- **What:** a small Godot project, in Forward+, that runs GroundKit's example and tests without any game.
+- **Not:** a game. `addons/ground_kit` is a symlink to the kit's own copy.
+- **Talks to:** nothing else. The tests put their own grounds and walkers in the tree.
+- **Check:** `godot --headless --path groundkit_lab --script res://addons/ground_kit/tests/ground_test_runner.gd` → `GROUNDKIT TESTS PASS (n)`. The first time, import once before (`godot --headless --path groundkit_lab --import`). Two tests look at what is drawn (that the mark shows up, and that the front of the footprint goes ahead): they check something only without `--headless`, with a window.
+- **Editor check:** `godot --headless --editor --path groundkit_lab -- --groundkit-editor-check` → `GROUNDKIT EDITOR CHECK PASS (n)`. The `editor_check` plugin acts only with that argument. It opens a copy of the example, changes the layers and the detail as the inspector does, undoes, saves, and checks that what the node builds does not stay in the scene.
+- **Picture:** `godot --path groundkit_lab --resolution 1280x720 --script res://probe/shot.gd -- <folder> 9` saves the example at 9 seconds. With `from=x,y,z to=x,y,z` it looks from somewhere else.
+- **Play:** open the project. F5 runs `surfaces`: mud, sand and snow, with two walkers. A click leaves a round mark.

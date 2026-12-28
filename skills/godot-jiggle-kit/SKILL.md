@@ -1,19 +1,12 @@
 ---
 name: godot-jiggle-kit
 description: >-
-  Soft meshes that jiggle in a Godot 4 3D game, with the JiggleKit addon: a
-  Jiggle3D lays a small lattice of springy particles over a mesh and bends it
-  in its shader, so as a character runs, hops, turns or lands its hat lags
-  and settles, its ears or tail flop, its belly bounces, and a jelly wobbles
-  when poked. One side stays put (a hat's band, an ear's root), spheres keep
-  it out of a head or a body, push() for hits, profiles for stiff or soft,
-  a Wobble button to see it in the editor; no bones, no physics bodies,
-  Compatibility and WebGL 2. Use when the user wants jiggle, wobble, soft
-  body, squishy or bouncy meshes, secondary motion on a hat, hair, ears,
-  tail, antenna, belly, backpack, cloth that follows a character, a jelly or
-  slime, a prop that wobbles when hit, or /add-jiggle. Not cloth that flies
-  free or tears, ragdolls, skinned-mesh physics, nor what the hit does in
-  the game.
+  Soft parts that wobble or bounce in 3D: ears, a hat, a belly, an antenna, a jelly, a slime.
+  JiggleKit addon: a Jiggle3D bends the mesh in its shader with a grid of springs; one side stays
+  still, spheres keep it out of the body, push() for blows, firm or soft profiles and a Wobble
+  button in the editor. No bones and no physics, and it runs on the web. Use for jiggle, wobble,
+  soft body, secondary motion, a prop that shakes when hit or /add-jiggle. Not loose cloth, ragdolls
+  or skinned meshes. Hair, a ponytail or a braid: HairKit.
 ---
 
 # Godot — soft meshes that jiggle (JiggleKit)
@@ -23,7 +16,7 @@ Addon `addons/jiggle_kit/` in the **game's** project. Reference: `addons/jiggle_
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project jiggle_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project jiggle_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **JiggleKit** plugin (`Jiggle3D` and `JiggleSphere3D` in Create Node, the lattice drawn in the 3D view). Scoped request: `/add-jiggle`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); the motion it reacts to: [godot-animation](../godot-animation/SKILL.md) (secondary action, follow through).

@@ -1,5 +1,5 @@
 ---
-description: "Blood and other substances (SpillKit addon): every hit sprays and marks the floor, a death grows a puddle; each substance is a type with the kit's wet look, PBR of its own or the game's shader, in 3D, with one property for the network."
+description: "Adds 3D blood (or oil, slime, ink): splashes, stains on the floor and pools on death (SpillKit)."
 ---
 
 Add **what a body spills** in the **game's Godot project** with the SpillKit addon:
@@ -17,7 +17,7 @@ Load: `godot-spill-kit`, `godot-composition-first`.
 If `addons/spill_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT spill_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT spill_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **SpillKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat for 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -54,7 +54,7 @@ Start from `addons/spill_kit/examples/minimal_3d` (a dummy that bleeds) or `subs
 
 ## 3. Implement
 
-Follow [godot-spill-kit](../skills/godot-spill-kit/SKILL.md) and `addons/spill_kit/README.md`.
+Follow `godot-spill-kit` and `addons/spill_kit/README.md`.
 
 - One type per substance; the component at the chest with its type; the pool in the level with the types in `types`.
 - `hit(damage, max_hp, from)` where HP is taken off (`from`: the impact point or the attacker), `heavy = true` for a finisher; `die()` on death.

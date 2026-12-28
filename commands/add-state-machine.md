@@ -1,5 +1,5 @@
 ---
-description: "Add a composition state machine (FsmMachine + FsmState, FsmKit addon)."
+description: "Adds a state machine to a character or an enemy (Idle, Move, Hurt), by composition (FsmKit)."
 ---
 
 Add a composition **state machine** to the **game’s Godot project**: `FsmState` children under an `FsmMachine`.
@@ -11,7 +11,7 @@ Load: `godot-fsm`, `godot-composition-first`. If the actor already moves as a 2D
 If `addons/fsm_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT fsm_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT fsm_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **FsmKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -38,7 +38,7 @@ Each state = a small script extending `FsmState`. Its knobs in its own `@export`
 
 ## 3. Implement
 
-Follow [godot-fsm](../skills/godot-fsm/SKILL.md). Reference pattern: `addons/fsm_kit/examples/minimal_2d/` (one number per state in its `@export`, the hit as the payload). `transition(&"Hurt")` by node name. The state does not spawn or score.
+Follow `godot-fsm`. Reference pattern: `addons/fsm_kit/examples/minimal_2d/` (one number per state in its `@export`, the hit as the payload). `transition(&"Hurt")` by node name. The state does not spawn or score.
 
 ## 4. Done when
 

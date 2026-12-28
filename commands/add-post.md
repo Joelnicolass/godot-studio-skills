@@ -1,5 +1,5 @@
 ---
-description: "Post-process that also runs on the web (PostKit addon): one PostStack draws depth of field, speed blur, glare, shockwaves, god rays, AO, contact shadows and a vignette in three full-screen passes, with presets low, medium and high; fire() for blasts."
+description: "Adds 3D post-processing: background blur, god rays, explosion waves, occlusion, vignette (PostKit)."
 ---
 
 Add **post-process** to the **game's Godot project** with the PostKit addon:
@@ -16,7 +16,7 @@ Load: `godot-post-kit`, `godot-composition-first`.
 If `addons/post_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT post_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT post_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **PostKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -49,7 +49,7 @@ Start from `addons/post_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implement
 
-Follow [godot-post-kit](../skills/godot-post-kit/SKILL.md) and `addons/post_kit/README.md`.
+Follow `godot-post-kit` and `addons/post_kit/README.md`.
 
 - One `PostStack` per level: `camera`, `sun`, a preset (high on a computer, medium or low on a phone or the web). In Forward+, Godot's own SSAO and depth of field look better than PostKit's (PostKit's AO costs less); PostKit's contact shadows stay (Godot has none). The sun's `light_cull_mask` keeps the stack's `layers`; shadowed lamps leave them out.
 - What shades itself (grass with its own shading) writes a stencil value, and `shade_skip_stencil` is that value.

@@ -1,5 +1,5 @@
 ---
-description: "Hair and fur (HairKit addon): hair cards laid on a character by a Blender script, strand textures from a few numbers, card, physical and toon hair shaders with no sorting, fur shells over any mesh with UVs, and locks that swing on spring bones with wind."
+description: "Adds 3D hair or fur to a character: a hairstyle, a ponytail, stubble, hair in the wind (HairKit)."
 ---
 
 Add **hair or fur** to the **game's Godot project** with the HairKit addon:
@@ -17,7 +17,7 @@ Load: `godot-hair-kit`, `godot-composition-first`.
 If `addons/hair_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT hair_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT hair_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **HairKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -52,7 +52,7 @@ Start from `addons/hair_kit/examples/minimal/minimal.tscn`.
 
 ## 3. Implement
 
-Follow [godot-hair-kit](../skills/godot-hair-kit/SKILL.md) and `addons/hair_kit/README.md`.
+Follow `godot-hair-kit` and `addons/hair_kit/README.md`.
 
 - Cards: run `blender/hair_cards.py` on the character (`--head`, `--armature`, `--style`, `--seed`, `--out`), or check another app's cards against the README's card contract.
 - A preset on each hair mesh's **Material Override**; tuned looks saved as the game's `.tres`.

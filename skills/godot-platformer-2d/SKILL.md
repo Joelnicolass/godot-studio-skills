@@ -1,10 +1,9 @@
 ---
 name: godot-platformer-2d
 description: >-
-  Adds Godot 4 2D platformer forgiveness (PlatKit): coyote time, jump
-  buffer, halved gravity at jump apex, corner correction, lift momentum.
-  Use when the user wants a platformer player, coyote, jump buffer,
-  Celeste-like feel, or /add-platformer-2d. Not dash/stamina. Not 3D.
+  2D platformer jumps that feel right: coyote time, jump buffer, corners, Celeste style. PlatKit
+  addon: lower gravity at the apex, corner correction and lift memory. Use for a platformer player,
+  jumps missed by a hair, coyote, jump buffer or /add-platformer-2d. Not dash or stamina. Not 3D.
 ---
 
 # Godot — 2D platformer (forgiveness)
@@ -16,7 +15,7 @@ Addon `addons/plat_kit/` (`PlatMotor` child of `CharacterBody2D`). Reference: [C
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project plat_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project plat_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **PlatKit**. Bounded request: `/add-platformer-2d`. States: [godot-fsm](../godot-fsm/SKILL.md). Land/jump juicy: `/add-juicy`. Squash motion: [godot-animation](../godot-animation/SKILL.md).

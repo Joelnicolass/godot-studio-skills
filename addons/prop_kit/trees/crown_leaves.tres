@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://addons/prop_kit/trees/tree_leaves.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/branches_color.png" id="2"]
+[ext_resource type="Texture2D" path="res://addons/prop_kit/trees/textures/branches_normal.png" id="3"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/leaf_color = ExtResource("2")
+shader_parameter/leaf_normal = ExtResource("3")
+shader_parameter/tint = Color(1.05, 1, 0.9, 1)
+shader_parameter/grey = 0.25
+shader_parameter/roughness = 0.7
+shader_parameter/see_through = 0.9
+shader_parameter/bumps = 0.6
+shader_parameter/shine = 0.12
+shader_parameter/thin_from_m = 10.0
+shader_parameter/thin_to_m = 30.0
+shader_parameter/thin_least = 1.0

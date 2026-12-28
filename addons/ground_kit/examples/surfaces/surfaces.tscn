@@ -1,0 +1,54 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://addons/ground_kit/examples/surfaces/surfaces.gd" id="1"]
+[ext_resource type="Script" path="res://addons/ground_kit/ground/soft_ground_3d.gd" id="2"]
+[ext_resource type="Script" path="res://addons/ground_kit/ground/ground_layer.gd" id="3"]
+[ext_resource type="Resource" path="res://addons/ground_kit/layers/mud.tres" id="4"]
+[ext_resource type="Resource" path="res://addons/ground_kit/layers/sand.tres" id="5"]
+[ext_resource type="Resource" path="res://addons/ground_kit/layers/snow.tres" id="6"]
+[ext_resource type="Script" path="res://addons/ground_kit/steps/ground_steps_3d.gd" id="7"]
+[ext_resource type="Resource" path="res://addons/ground_kit/marks/boot.tres" id="8"]
+[ext_resource type="Resource" path="res://addons/ground_kit/marks/bare_foot.tres" id="9"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_energy = 0.6
+tonemap_mode = 4
+
+[node name="Surfaces" type="Node3D"]
+script = ExtResource("1")
+
+[node name="SoftGround3D" type="Node3D" parent="."]
+script = ExtResource("2")
+layers = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+
+[node name="Boots" type="Node3D" parent="."]
+
+[node name="GroundSteps3D" type="Node3D" parent="Boots"]
+script = ExtResource("7")
+mark = ExtResource("8")
+stride_m = 0.6
+
+[node name="BareFeet" type="Node3D" parent="."]
+
+[node name="GroundSteps3D" type="Node3D" parent="BareFeet"]
+script = ExtResource("7")
+mark = ExtResource("9")
+stride_m = 0.55
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707, 0.707, 0, -0.707, 0.707, 0, 3, 3)
+fov = 62.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.5, -0.38, 0.778, 0, 0.899, 0.438, -0.866, -0.219, 0.449, 0, 5, 0)
+light_energy = 1.4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")

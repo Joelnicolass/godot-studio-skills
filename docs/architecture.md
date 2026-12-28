@@ -17,15 +17,7 @@ flowchart TB
     skills[Godot skills]
     cmds[PRD / RFC commands]
     agents[Subagents]
-    mpkit[MpKit addon]
-    fsmkit[FsmKit addon]
-    platkit[PlatKit addon]
-    rtskit[RtsKit addon]
-    propkit[PropKit addon]
-    grasskit[GrassKit addon]
-    perceptionkit[PerceptionKit addon]
-    spillkit[SpillKit addon]
-    botkit[BotKit addon]
+    kits[Kits: addons copied into the game]
   end
 
   subgraph playtest [godot-studio-playtest]
@@ -42,16 +34,8 @@ flowchart TB
   cmds --> arts
   orch --> agents
   agents --> code
-  mpkit -.-> code
+  kits -.-> code
   agentkit -.-> code
-  fsmkit -.-> code
-  platkit -.-> code
-  rtskit -.-> code
-  propkit -.-> code
-  grasskit -.-> code
-  perceptionkit -.-> code
-  spillkit -.-> code
-  botkit -.-> code
 ```
 
 Roles (subagent tool — `Agent` in Claude Code, `Task` in Cursor — → `subagent_type`):
@@ -164,37 +148,11 @@ Interactive diagram of this flow and of how a kit enters your game: [docs/diagra
 
 ## The kits in your game
 
-Each kit is an addon copied into the game with `./install.sh --addon <project> <kit>`, depending on no other kit. The orchestrator offers it when the feature needs it, with its command, and the tree includes the addon's folder (`[+] addons/<kit>/`).
+Each kit is an addon copied into the game with `./install.sh --addon-only <project> <kit>`, depending on no other kit. The orchestrator offers it when the feature needs it, with its command, and the tree includes the addon's folder (`[+] addons/<kit>/`).
 
-| If the game needs | Kit | Command | Start from |
-|---|---|---|---|
-| Multiplayer (LAN, dedicated, online) | MpKit | `/new-mp-feature` (and *Setup game* in the editor) | `addons/mp_kit/examples/minimal_2d/boot.tscn` |
-| An actor's states (Idle, Move, Hurt) | FsmKit | `/add-state-machine` | `addons/fsm_kit/examples/minimal_2d/` |
-| Forgiving 2D platformer jumps | PlatKit | `/add-platformer-2d` | `addons/plat_kit/examples/minimal_2d/` |
-| RTS selection and orders | RtsKit | `/add-rts-controls` | `addons/rts_kit/examples/minimal_2d/` |
-| Placed props and their navmesh | PropKit | `/add-props` | `addons/prop_kit/examples/minimal_3d/` |
-| 3D grass | GrassKit | `/add-grass` | `addons/grass_kit/examples/minimal_3d/` |
-| Enemies or guards that see and hear | PerceptionKit | `/add-perception` | `addons/perception_kit/examples/minimal_3d/` |
-| Blood, marks and puddles (or oil, slime, ink) | SpillKit | `/add-spill` | `addons/spill_kit/examples/minimal_3d/` |
-| Bots that play like a person (shooter, arena) | BotKit | `/add-bots` | `addons/bot_kit/examples/minimal_3d/` |
-| A turn-based bot that picks by score (utility AI) | BotKit (`BotBrain`) | `/add-bots` | `addons/bot_kit/examples/turn_based/` |
-| Boards of hexagons or squares, fog of war | GridKit | `/add-grid` | `addons/grid_kit/examples/minimal_3d/` |
-| Turns, phases, rounds and time per turn | TurnKit | `/add-turns` | `addons/turn_kit/examples/minimal/` |
-| Resources and coins (limits, costs, substitutes) | WalletKit | `/add-wallet` | `addons/wallet_kit/examples/minimal/` |
-| Validated moves with undo and replay | CommandKit | `/add-commands` | `addons/command_kit/examples/minimal/` |
-| Tech, talent or skill trees | UnlockKit | `/add-unlocks` | `addons/unlock_kit/examples/minimal/` |
-| Stats with bonuses (equipment, buffs, techs) | StatKit | `/add-stats` | `addons/stat_kit/examples/minimal/` |
-| Deck, hand and discard (draw, seeded shuffle, refill) | DeckKit | `/add-deck` | `addons/deck_kit/examples/minimal/` |
-| Dice (roll, add up, count symbols, seed) | DiceKit | `/add-dice` | `addons/dice_kit/examples/minimal/` |
-| Touch gestures (swipe, double tap, long press, pinch, twist) | GestureKit | `/add-gestures` | `addons/gesture_kit/examples/minimal/` |
-| A hitch the first time an effect appears (warm shaders behind a loading screen) | WarmupKit | `/add-warmup` | `addons/warmup_kit/examples/minimal/` |
-| Soft parts that jiggle (a hat, ears, a tail, a belly, a jelly) | JiggleKit | `/add-jiggle` | `addons/jiggle_kit/examples/minimal/` |
-| Post-process on the web too (depth of field, speed blur, glare, shockwaves, god rays, AO, contact shadows, vignette) | PostKit | `/add-post` | `addons/post_kit/examples/minimal/` |
-| A sky of any kind, a day and night cycle, clouds, weather and lightning, clouds' shadows | SkyKit | `/add-sky` | `addons/sky_kit/examples/minimal/` |
-| Low mist that reacts (bodies part it, swords and spells push it), in banks, over a big world | MistKit | `/add-mist` | `addons/mist_kit/examples/minimal/` |
-| Motion in steps, rotoscoped (on twos, on threes, stop motion) while the rest runs smooth | RotoKit | `/add-rotoscope` | `addons/roto_kit/examples/minimal/` |
-| Hair and fur: hair cards on a character, strand textures, card, physical and toon hair, fur shells, locks that swing with wind | HairKit | `/add-hair` | `addons/hair_kit/examples/minimal/` |
-| A look over the whole screen, 2D or 3D (a palette, pixels, dithering, a tube TV, film, sepia, a miniature) | FilterKit | `/add-filter` | `addons/filter_kit/examples/minimal/` |
+Which kit answers each need, with its skill, its command and its example: the skill [godot-kits](../skills/godot-kits/SKILL.md). It is the same table the orchestrator and the tech lead read before planning. It also says what has no kit and where each one is installed from.
+
+When you add a kit to this repo, run `python3 tools/check_kits.py`: it says which list is missing it (the table, the installer, the READMEs, its skill or its command).
 
 The minimal example is the smallest integration that works; each kit's README explains its code and adds tips and recommendations. What the kit does not do (the rules, the score, how an RTS unit moves) stays in the game.
 

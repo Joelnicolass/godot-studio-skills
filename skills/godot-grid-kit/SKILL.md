@@ -1,20 +1,13 @@
 ---
 name: godot-grid-kit
 description: >-
-  Boards of hexagons or squares in a Godot 4 3D game, with the GridKit addon:
-  the grid as plain data (CellGrid: HexGrid and SquareGrid, with values per
-  cell, neighbors, distance, range, paths with cost and flood fills), the map as
-  a resource you save (GridLayout), a GridBoard that shows it, a GridView3D that
-  draws one scene per cell and reports clicks and hover with no colliders,
-  GridCursor to mark cells, GridPathCursor to show a path with arrows,
-  GridOutline to draw walls or a fence around the board, fog of war per player (CellFog and GridFog:
-  hidden, explored, visible), and a brush in the editor's 3D view to paint the
-  terrain, raise and lower the height of each cell and add or remove cells
-  with undo. Use when the user wants a board, a
-  hex or square grid, a turn-based strategy, tactics or board game or a puzzle
-  on a grid, to paint a map in the editor, paths or movement ranges on a grid,
-  fog of war or explored cells, or /add-grid. Not the game's rules, units, turns
-  or the network.
+  Board of hexagons or squares: reach, paths, fog of war; it draws in 3D, the data serve in 2D.
+  GridKit addon: the grid as plain data (HexGrid, SquareGrid: neighbours, distance, range, paths
+  with a cost), the map as a resource (GridLayout), a GridBoard and a GridView3D that show a scene
+  per cell with clicks and hover, cursors, outlines, fog per player (hidden, explored, visible) and
+  a brush in the 3D view to paint terrain and heights. Use for a grid, a tactics, board or
+  turn-based strategy game, movement ranges or /add-grid. Not the units, the turns or the network.
+  Rooms or roads with no cells: GraphKit.
 ---
 
 # Godot — boards of hexagons or squares (GridKit)
@@ -24,7 +17,7 @@ description: >-
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project grid_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project grid_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **GridKit** plugin (the brush bar in the 3D view; the nodes work without it). Scoped request: `/add-grid`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).
@@ -117,3 +110,4 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 - Adding the height by hand (`position.y = height * …`) or moving the tiles from the game: set `height_key` on the `GridBoard` and use `cell_to_position`.
 - A fog of your own (a dictionary of seen cells per player, tiles hidden by hand): use `CellFog` in the rules and `GridFog` in the scene.
 - Calling `reveal` every turn without clearing: what is no longer seen stays visible. `see` leaves visible only the cells seen now.
+- A grid for rooms, cities or trails that are not cells: that is a graph, [godot-graph-kit](../godot-graph-kit/SKILL.md).

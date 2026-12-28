@@ -1,5 +1,5 @@
 ---
-description: "Stats with bonuses (StatKit addon): one base and caps per stat, and modifiers that add, add a percent, multiply or fix, in ADD → PERCENT → MUL → SET order, each with its source; remove_source takes away everything an item or a buff gave, and the inspector shows the final value."
+description: "Adds stats with gear bonuses, buffs, percentages and caps (StatKit)."
 ---
 
 Add **stats with bonuses** to the **game's Godot project** with the StatKit addon:
@@ -17,7 +17,7 @@ Load: `godot-stat-kit`, `godot-composition-first`.
 If `addons/stat_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT stat_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT stat_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **StatKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -50,7 +50,7 @@ Start from `addons/stat_kit/examples/minimal/minimal.tscn` (sword, shield, swamp
 
 ## 3. Implement
 
-Follow [godot-stat-kit](../skills/godot-stat-kit/SKILL.md) and `addons/stat_kit/README.md`.
+Follow `godot-stat-kit` and `addons/stat_kit/README.md`.
 
 - `base_values`, `start_modifiers`, `min_values` and `max_values` in the `StatBlock` inspector. Each fixed bonus of an item is a `StatModifier` `.tres` (or a list in the item's type `.tres`) exported in the script: never its number in code. `StatModifier.plus` / `percent` / `times` / `fixed` only for bonuses the code works out.
 - Whoever adds it sets the source: `add(mod, item_id)` or `add_all(item.bonuses, item_id)`. Taking it away is `remove_source(item_id)`. Two identical items are two sources with the same `.tres`.

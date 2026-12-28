@@ -17,7 +17,7 @@ Composition: [godot-composition-first](../godot-composition-first/SKILL.md). Oth
 
 ## When to offer it
 
-The slice needs a surface that can no longer be a placeholder (floor, wall, rock, metal, wood, cloth, 3D terrain; 2D background or tile) and the user brought no texture. Say it can be created with Material Maker. Do **not** install it or generate anything without OK.
+The slice needs a surface that can no longer be a placeholder (floor, wall, rock, metal, wood, cloth, 3D terrain; 2D background or tile) and the user brought no texture. Say it can be created with Material Maker. Do **not** install it or generate anything without OK. If it is mud, snow or sand where footprints have to stay and the game uses Forward+, first [godot-ground-kit](../godot-ground-kit/SKILL.md): the material goes in one of its layers.
 
 ## Before (mandatory)
 

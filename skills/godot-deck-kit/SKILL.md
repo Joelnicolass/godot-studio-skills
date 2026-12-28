@@ -1,18 +1,12 @@
 ---
 name: godot-deck-kit
 description: >-
-  Cards in a Godot 4 game with the DeckKit addon: which cards are where (the
-  deck, the hand, the discard, the table). Each card is a `CardData` resource
-  (id, title, text, art, tags) that the game extends with typed fields; a
-  plain-data `CardStack` with index 0 on top draws, moves between piles,
-  shuffles with your `RandomNumberGenerator` (same seed, same order), refills
-  the deck from the discard and saves with `to_dict`; copies of a card are
-  told apart by index (`move_at`). `CardPile` and `Deck` nodes (with
-  `rng_seed` or the match's `rng`) for the editor and a `HandView` that shows
-  a hand in a fan, drawn or with a scene per card (`card_scene`), in the
-  editor too, with mouse, keyboard, gamepad and dragging between views. Use when the user wants a deck, a hand, drawing cards, a
-  discard, shuffling, a deckbuilder, a solitaire, a card game, an event deck
-  or /add-deck. Not the cards' rules, costs, turns or the network.
+  Cards: deck, hand, discard, drawing, seeded shuffles, a fanned hand; a deckbuilder or a solitaire.
+  DeckKit addon: each card is a CardData resource the game extends; a CardStack of plain data draws,
+  moves, shuffles with the match's rng, refills the deck from the discard and saves. CardPile and
+  Deck nodes for the editor, and a HandView that draws the hand with mouse, keyboard, gamepad and
+  dragging. Use for a card game, an event deck or /add-deck. Not the rules of the cards, their
+  costs, the turns or the network.
 ---
 
 # Godot — cards, decks and hands (DeckKit)
@@ -22,7 +16,7 @@ Addon `addons/deck_kit/` in the **game's** project. Reference: `addons/deck_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project deck_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project deck_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **DeckKit** plugin (types `CardPile`, `Deck` and `HandView` in Create Node; `CardData` in New Resource). Scoped request: `/add-deck`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

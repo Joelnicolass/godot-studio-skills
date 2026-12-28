@@ -1,10 +1,10 @@
 ---
 name: godot-fsm
 description: >-
-  Adds a Godot 4 composition StateMachine (FsmKit addon: FsmMachine +
-  FsmState children, actor reference, transition by node name). Use when the
-  user wants a state machine, FSM, Idle/Move/Hurt states, or /add-state-machine.
-  Not a platformer motor. Not gameplay rules.
+  State machine (FSM) for a character or an enemy: Idle, Move, Hurt as child nodes; 2D or 3D. FsmKit
+  addon: FsmMachine with FsmState children, a reference to the actor and transitions by node name.
+  Use for a state machine, FSM, an actor's states or /add-state-machine. Not a platformer engine and
+  not the game's rules.
 ---
 
 # Godot — state machine (FsmKit)
@@ -14,7 +14,7 @@ States = **child nodes**, not an `enum` on the actor. Addon `addons/fsm_kit/` in
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project fsm_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project fsm_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable plugin **FsmKit**. Bounded request: `/add-state-machine`. No extra subagent: `studio-developer` (or this chat if 1–3 files).

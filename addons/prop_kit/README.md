@@ -1,6 +1,6 @@
 # <img src="icons/prop_kit.svg" width="32" height="32" alt=""> PropKit
 
-Props for 2D and 3D worlds, in three independent pieces:
+Props for 2D and 3D worlds, in three independent pieces, and eight trees ready to plant ([Trees](#trees-ready-to-plant)):
 
 1. **Scatter.** Plants props over any ground as saved, editable nodes: clusters from a noise, keep-outs around the game's own nodes, a painted mask, weighted variants.
 2. **Batch drawing (3D).** Draws thousands of them in a few draw calls.
@@ -18,6 +18,7 @@ Examples:
 
 - `examples/minimal_3d/minimal_3d.tscn`: the minimum, trees planted around a camp and drawn in batches (below, [Minimal example](#minimal-example)). Space gives another seed.
 - `examples/forest_3d/forest_3d.tscn`: a forest, batches, a navmesh in 16 zones. Click twice for a path, C chops, R gives a new forest.
+- `examples/trees_3d/trees_3d.tscn`: a forest with the kit's eight trees. Space plants another.
 - `examples/grove_2d/grove_2d.tscn`: bushes around walls, a 2D navmesh; the same keys.
 
 ## Minimal example
@@ -128,6 +129,40 @@ Add a **PropBatch3D** and set **props** to the parents of the props (the PropSca
 - **Where it draws nothing:** in the editor (each prop shows itself, so you can move it), on a dedicated server or headless, and for a part with per-surface override materials, which is left as it is.
 
 In 2D there is no batch: Godot already batches sprites.
+
+## Trees ready to plant
+
+`trees/` brings eight realistic trees with their vines. Drag one into your scene, or put them in the **variants** of a `PropScatter3D`:
+
+| Scene | What it is | Height |
+|---|---|---|
+| `buttress_a`, `buttress_b` | Giants with buttresses and roots in sight | 25 and 21 m |
+| `straight_a`, `straight_b` | Straight, the most common ones | 16 and 13 m |
+| `leaning_a`, `leaning_b` | Leaning, for the edges of a path | 13 and 10 m |
+| `stems_a`, `stems_b` | With three and five trunks | 13 and 10 m |
+
+Each one is a `PropTree3D`: a `StaticBody3D` with the trunk's collider, on layer 2 and in the group `prop_obstruction`. `has_vines` takes the vine off or puts it on.
+
+**The crowns take the light by clumps of leaves.** The normal of each leaf is its clump's, not its card's: each clump has a lit side and a shaded side, and against the light the leaves glow. It is saved in the model, so there is nothing to adjust.
+
+**How far each level is seen** changes in a single place, `trees/levels.tres` (`PropTreeLevels`):
+
+| | |
+|---|---|
+| `near_m` | Up to here, all the detail. Further away, a lighter mesh with the same crown (11) |
+| `far_m` | Up to here there is a tree. 0: always. Set it where something else takes its place, such as an impostor (0) |
+| `melt_m` | How many metres a level takes to melt into the other (6) |
+| `shadow_m` | Up to here they cast a shadow (40) |
+
+The melt is a dither. With temporal smoothing (TAA, FSR 2 or temporal MetalFX) it does not show; without it, a fine stipple shows over those metres.
+
+**The colour** is in the materials of `trees/`: `crown_leaves`, `vine_leaves` and `bark_a`, `bark_b`, `bark_c` (moss, lichen, water, splashed mud). On the leaves, `see_through` is how much light comes through them and `sky` how much they get from the sky.
+
+**A tree of your own:** a scene with meshes named `Near`, `Middle`, `Crown` and `Shadow` (the ones you have) in the `model` of a `PropTree3D`. With another material, the levels switch without melting.
+
+`PropBatch3D` leaves these trees out: each one needs its own distance, and the engine already joins equal meshes. For thousands, thin them out or replace them far away with `far_m`.
+
+**Licence of the textures:** the barks are from Poly Haven (CC0). The moss and the earth (`moss_*`, `earth_color`) are Megascans scans licensed to the kit's author: they are not handed out on their own.
 
 ## 3. Navmesh in zones
 

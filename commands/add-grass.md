@@ -1,5 +1,5 @@
 ---
-description: "Grass (GrassKit addon): blades on the GPU around the camera over the ground's colliders, painted by hand with brushes in the 3D view, with clearings, trampling and a look that changes in play."
+description: "Adds 3D grass painted by hand, and a wind that sways grass, trees and plants (GrassKit)."
 ---
 
 Add **grass** to the **game's Godot project** with the GrassKit addon: a `GrassField3D` over the terrain, its ground read from the colliders, a look and a quality. The person then paints it by hand (where it grows, paths, flower patches) with the brushes in the 3D view; the agent sets up and explains, it does not paint.
@@ -11,7 +11,7 @@ Load: `godot-grass-kit`, `godot-composition-first`.
 If `addons/grass_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT grass_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT grass_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **GrassKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -46,14 +46,14 @@ Start from `addons/grass_kit/examples/minimal_3d` (the minimum, with the floor s
 
 ## 3. Implement
 
-Follow [godot-grass-kit](../skills/godot-grass-kit/SKILL.md) and `addons/grass_kit/README.md`.
+Follow `godot-grass-kit` and `addons/grass_kit/README.md`.
 
 - Add the `GrassField3D` in the editor (it sets itself up, fits the area to the colliders and bakes once the scene is saved), or set `ground.area` and `collision_mask` and press «Bake ground». A game with its own heights: `ground.set_heights_image(image)`.
 - Tell the person how to paint: select the field; on top of the 3D view, the brushes Grass (where it grows), Height, Colour and Kind (flowers, by the kind's `map_name`); Ctrl/Cmd erases, Shift smooths, `[` `]` size, `-` `=` strength; GrassKit ▸ Fill with Erase on, then paint where it grows; save the scene.
 - In play: `ground_changed(position, radius)` when the terrain changes; another `GrassLook` for another palette; `wind.strength` / `wind.direction` from the weather; `enabled` and `GrassQuality.preset()` from the options; `ground.paint()` only for what the game changes in play.
 - Clearings by group, `GrassClear3D` by hand, `trample_group` (and `trample_recover`) for units.
 - Stains (blood, paint, whatever the game spills): a `GrassStainMap3D` with its `size_m`, `grasskit_ground_stain()` at the end of the ground's `fragment()`, and `stains.stain(kind, at, radius_m)` / `stains.pool()` from where the game already knows something landed. Example: `examples/stains_3d`.
-- Trees whose crown is cards of leaves that look mottled: `sway_leaves.gdshader` (one leaf material per model; in a `.glb`, as a material of its own with **Use External** in its import settings), and tell the person to select the tree (its mesh, its instance, or several together) and press **Fit crown** on top of the inspector.
+- Trees whose crown is cards of leaves that look mottled: `sway_leaves.gdshader` (one leaf material per model; in a `.glb`, as a material of its own with **Use External** in its import settings), and tell the person to select the tree (its mesh, its instance, or several together) and press **Fit crown** on top of the inspector. If it is a big tree seen up close, **Bake crown**: each clump of leaves with its own light and shade.
 
 ## 4. Done when
 

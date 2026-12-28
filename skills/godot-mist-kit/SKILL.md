@@ -1,20 +1,11 @@
 ---
 name: godot-mist-kit
 description: >-
-  Low mist over the ground that reacts, in a Godot 4 3D game, with the
-  MistKit addon: a MistField3D simulates a carpet of mist on the GPU and
-  Godot lights it like any material; a body walking through opens a furrow
-  that fills back in, heaps the mist at its sides and leaves eddies; effects
-  the game plays or makes (a sword's sweep, a gust, a whirl, a spell that
-  lifts it) push it around. It lies in banks that the wind carries and that
-  change shape, only where a painted mask lets it, in a window that follows
-  the player over a world of any size. Compatibility and WebGL 2, Forward+,
-  Mobile. Use when the user wants ground fog, low mist, morning mist, a fog
-  carpet, mist that parts around the player, swirls behind a sword or a
-  vehicle, fog banks, swamp or graveyard fog, fog that reacts to the wind,
-  or /add-mist. Not the scene's distance or height fog (the Environment),
-  volumetric fog of a whole sky, clouds (a sky), smoke or fire particles,
-  nor what the mist means for the game (hiding, slowing).
+  Low fog on the ground that opens when somebody walks through it; 3D, on the web too. MistKit
+  addon: a MistField3D simulates a carpet of mist on the GPU; a body opens a wake that fills again
+  and a sword, a gust or a spell push it. It forms banks the wind carries, only where a mask lets
+  it, over a world of any size. Use for mist, haze, swamp or graveyard fog, swirls, or /add-mist.
+  Not distance or volumetric fog (the Environment), clouds (SkyKit), smoke, or fog of war (GridKit).
 ---
 
 # Godot — low mist that reacts (MistKit)
@@ -24,7 +15,7 @@ Addon `addons/mist_kit/` in the **game's** project. Reference: `addons/mist_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project mist_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project mist_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **MistKit** plugin (the window and the mask's area in the 3D view, the «MistKit» bar and the **Mask** brush with a field selected). Scoped request: `/add-mist`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); the game's own fog and light: the `Environment` (and, for a day and a sky, [godot-sky-kit](../godot-sky-kit/SKILL.md) next to it).

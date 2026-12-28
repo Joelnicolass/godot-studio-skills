@@ -37,6 +37,7 @@ Generate the RFC files under an RFCs folder by:
    - **CRITICAL**: Each RFC must be fully implementable once its DECLARED PREDECESSORS are complete -- not necessarily all lower-numbered RFCs. State each RFC's true predecessors, so a team can parallelize independent branches while a solo implementer simply follows the numbers in order.
 
 2. FEATURE GROUPING:
+   - In a Godot game, load the skill `godot-kits` before grouping. If a kit covers a piece, the RFC names the kit and what gets set up; it does not describe its algorithm
    - Group related features that should be implemented together in a single RFC
    - Ensure each RFC represents a logical, cohesive unit of functionality
    - Balance RFC size -- not too small (trivial) or too large (unmanageable)

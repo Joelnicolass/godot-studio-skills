@@ -31,6 +31,7 @@ Inspect the current project to determine workflow progress:
 3. Which RFCs have been reviewed? Check `reviews/` for a report per implemented RFC — an implemented RFC with no review is the most common real-world gap, and reviews are exactly what gets skipped under deadline.
 4. Are there open change requests in `changes/` whose decisions are still pending?
 5. Any signs of drift: code that contradicts the PRD or RULES.md, features in the codebase with no RFC, RFCs skipped out of order?
+6. Which kits does the game have, and in which version (`grep -H '^version=' addons/*/plugin.cfg`)? Point out code of its own that repeats a kit in the skill `godot-kits`.
 
 If you cannot inspect files directly, ask me to describe or paste the artifacts before reporting.
 

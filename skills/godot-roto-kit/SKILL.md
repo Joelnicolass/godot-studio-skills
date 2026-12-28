@@ -1,21 +1,13 @@
 ---
 name: godot-roto-kit
 description: >-
-  Motion in steps, rotoscoped, in a Godot 4 game (2D or 3D) with the RotoKit
-  addon: a Rotoscope next to a character's AnimationPlayer or AnimationTree
-  plays its smooth animations a few poses a second, each pose held for one
-  step or more (on ones, on twos, on threes, by chance or by a pattern, with
-  jitter), while the camera and the rest of the picture run smooth and every
-  animation keeps its speed. The skeleton's modifiers (IK, look-at, spring
-  bones), visuals moved by code or physics (held) and root motion step with
-  it; beats are presets (RotoBeat), a strip of the poses and a preview in
-  steps in the editor, a stepped signal and a RotoClock to step anything
-  else (a shader's time, a light). Use when the user wants rotoscope,
-  rotoscoping, animation on twos or on threes, stop motion, choppy or
-  limited animation, a hand-drawn or Spider-Verse-like look, a horror
-  creature that moves in jerks, a low frame rate for one character, or
-  /add-rotoscope. Not the animation itself, the camera, a game-wide frame
-  cap, nor what the animation means for the game.
+  Stepped animation for a character, Spider-Verse or stop motion style, 2D or 3D. RotoKit addon: a
+  Rotoscope beside the AnimationPlayer or AnimationTree holds each pose one or more steps (on twos,
+  on threes, at random or with a pattern) while the camera and the rest stay smooth and the speed
+  does not change. IK, look-at, spring bones and root motion go with it; rhythms as presets and a
+  preview in the editor. Use for rotoscoping, choppy animation or on twos, a hand-drawn look, a
+  creature that moves in jerks or /add-rotoscope. Not the animation itself or a frame cap for the
+  whole game.
 ---
 
 # Godot — motion in steps, rotoscoped (RotoKit)
@@ -25,7 +17,7 @@ Addon `addons/roto_kit/` in the **game's** project. Reference: `addons/roto_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project roto_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project roto_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **RotoKit** plugin (the strip of poses and **Preview in steps** in the Rotoscope's inspector; `Rotoscope` is in Create Node without it). Scoped request: `/add-rotoscope`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); timing and poses: [godot-animation](../godot-animation/SKILL.md) (principle 9, timing).

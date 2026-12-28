@@ -1,16 +1,13 @@
 ---
 name: godot-perception-kit
 description: >-
-  Gives a Godot 4 actor senses with the PerceptionKit addon, in 2D and 3D: a view
-  cone that starts seeing at one distance and keeps seeing until a farther one,
-  all-around awareness up close, walls that hide, noises heard by distance, any
-  sense of the game's own (light, alarms, hits), a memory that forgets with the
-  last known position, sides as physics layers, and handles to drag the view in
-  the editor. Use when the user wants enemies or guards that see or hear the
-  player, stealth, vision cones, line of sight, hearing noises, AI awareness or
-  alert, investigating the last known position, darkness or light changing
-  detection, or /add-perception. Not what the actor does about it (its state
-  machine, chasing, combat) and not the network.
+  Enemies and guards that see, hear and remember where they saw you: stealth, vision cone; 2D and
+  3D. PerceptionKit addon: a cone that starts seeing at one distance and loses sight further away,
+  walls that block, noises by distance, senses of the game's own (light, alarms), a memory with the
+  last known position, sides as physics layers and handles in the editor. Use for line of sight, AI
+  alertness, investigating a noise, darkness that hides or /add-perception. Not what the actor does
+  with it (chasing, attacking: FsmKit or the game) or the network. Rivals that play like players:
+  BotKit.
 ---
 
 # Godot — perception (PerceptionKit)
@@ -20,7 +17,7 @@ Addon `addons/perception_kit/` in the **game** project. Reference: `addons/perce
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project perception_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project perception_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable plugin **PerceptionKit** (the handles in the editor; the nodes work without it). Bounded request: `/add-perception`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md); the actor's states: [godot-fsm](../godot-fsm/SKILL.md).

@@ -1,5 +1,5 @@
 ---
-description: "Touch gestures (GestureKit addon): taps with several fingers, double tap, long press, swipe, drag and throw, pinch and twist, with a GestureArea that reports with signals or presses actions, and the mouse as a finger (Alt + drag is two) to test without a phone."
+description: "Adds touch gestures: swipe, double tap, press and hold, pinch, rotate with two fingers (GestureKit)."
 ---
 
 Add **touch gestures** to the **game's Godot project** with the GestureKit addon:
@@ -16,7 +16,7 @@ Load: `godot-gesture-kit`, `godot-composition-first`.
 If `addons/gesture_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT gesture_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT gesture_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **GestureKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -46,7 +46,7 @@ Start from `addons/gesture_kit/examples/minimal/minimal.tscn` (drag, throw, pinc
 
 ## 3. Implement
 
-Follow [godot-gesture-kit](../skills/godot-gesture-kit/SKILL.md) and `addons/gesture_kit/README.md`.
+Follow `godot-gesture-kit` and `addons/gesture_kit/README.md`.
 
 - One `GestureArea` per zone; the HUD controls lower in the tree (on top of the area).
 - A gesture that is pressing a key once: the action in the inspector (`is_action_just_pressed` and `_unhandled_input` see it, `get_axis` does not). One that moves something: the signal, with `relative`, `ratio`, `radians` and `center`.

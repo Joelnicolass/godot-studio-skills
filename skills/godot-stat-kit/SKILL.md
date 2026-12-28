@@ -1,17 +1,12 @@
 ---
 name: godot-stat-kit
 description: >-
-  Stats with bonuses in a Godot 4 game with the StatKit addon: one base per
-  stat (attack, defense, food, moves), a minimum and a maximum, and modifiers
-  that add to, add a percent to, multiply or fix the value, in a fixed order
-  (ADD, PERCENT, MUL, and the last SET wins), each with its source so
-  everything an item, a buff or a tech gave can be taken away at once. A
-  plain-data `StatSheet` for the rules, `StatModifier` resources and a
-  `StatBlock` node that shows the final values in the inspector without
-  running the game; saving with `to_dict`. Use when the user wants stats,
-  attributes, equipment bonuses, buffs and debuffs, percentages or
-  multipliers, a terrain that fixes a value, caps on a stat, tech bonuses or
-  /add-stats. Not items, inventory, buff durations, UI or the network.
+  Stats with bonuses: attack, defence, gear, buffs and debuffs, percentages and caps; 2D or 3D.
+  StatKit addon: a base with a minimum and a maximum, and modifiers that add, add a percentage,
+  multiply or set the value, in a fixed order and with their source, to take away at once all that
+  an item gave. StatSheet as plain data for the rules and StatBlock, which shows the final values in
+  the inspector. Use for RPG attributes, gear or technology bonuses, a terrain that sets a value or
+  /add-stats. Not items, inventory, how long a buff lasts, UI or the network.
 ---
 
 # Godot — stats with bonuses (StatKit)
@@ -21,7 +16,7 @@ Addon `addons/stat_kit/` in the **game's** project. Reference: `addons/stat_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project stat_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project stat_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **StatKit** plugin (type `StatBlock` in Create Node; `StatModifier` in New Resource). Scoped request: `/add-stats`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

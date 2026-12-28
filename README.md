@@ -23,21 +23,21 @@ With the kit:
 - Standard Godot code: proven patterns (signals, `Events` bus, FSM, components…), real typing, `gdformat` / `gdlint`, and GUT + CI when there are tests (skill `godot-code-quality`).
 - One RFC at a time, with a **file tree** approved, review, playtest and visual pass if you ask
 - MpKit kept off gameplay; notes across sessions in Engram or `.studio/MEMORY.md` if needed.
-- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit, GraphKit, GroundKit, ImpostorKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Piece               | Where                                                                          | What it is                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orchestrator        | `skills/godot-studio-workflow/`                                                | The chat agent: interview + `/implement-feature` (PRD/RFC optional)                              |
 | How to write Godot  | `skills/`                                                                      | Architecture, composition, code quality, MpKit, FSM, 2D platformer, RTS controls, props and their navmesh, grass, perception, blood and other substances, bots, boards, turns, resources and moves, touch gestures, a loading screen that warms shaders, juicy, materials, feature research, visual, memory, tests and CI, a determinism bench (with AgentKit) |
 | Subagents           | `agents/`                                                                      | Tech lead, developer, reviewer; optional tester and visual. Playtester: playtest module         |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer with nodes and no hand-written RPCs: the game in one `.tres` (`MpGame`), the world in one node (`MpWorld`), the match's verbs in `Mp`, plus `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (the moves of a turn-based game, or one with no pawns), `MpSeatState` (what only one seat sees) and `MpSeatBots` (bots in the free seats). Prediction, adaptive buffers, lag compensation and network quality; LAN, dedicated, online rooms, private matches, web, a relay for servers without a public IP (Railway), VPS deploy and a *Setup game* wizard. **Zero** gameplay. Start with `addons/mp_kit/QUICKSTART.md` (step by step: `GUIDE.md`); game-free checks in `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | Agent CLI + harness. This kit installs it; it is not maintained here.                            |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. No autoload.                                                          |
 | PlatKit             | `addons/plat_kit/`                                                             | 2D motor: coyote, buffer, apex, corner, lift. No levels or score.                                |
 | RtsKit              | `addons/rts_kit/`                                                              | RTS controls for 2D and 3D: units, selection and groups, typed orders in formations, command input (command panel and radial menu optional), RTS cameras with touch. No network inside; no movement or combat. Start with `addons/rts_kit/GUIDE.md` (includes MpKit); tests in `rtskit_lab/`. |
-| PropKit             | `addons/prop_kit/`                                                             | Props for 2D and 3D: scatter over any ground as saved nodes (clusters, keep-outs, masks, variants), batch drawing (3D), and the navmesh baked in zones with props as cheap obstructions, re-baking only what changed on worker threads. No network inside; no prop behavior. Start with `addons/prop_kit/README.md`; tests in `propkit_lab/`. |
-| GrassKit            | `addons/grass_kit/`                                                            | Grass for 3D: blades drawn on the GPU around the camera in cells that move with it, painted by hand with brushes in the 3D view (where it grows, how tall, the ground's colour, flower patches), tiers that thin with distance without popping, a ground read from the colliders (exact heights, normals, slope fade), blades that rise out of the ground's own colour, clearings, trampling, stains that colour the blades and the ground (blood, paint, oil, snow, mud), a look that changes in play, the same wind for trees, plants and particles (`GrassSway`, sway shaders, `wind_particles.tscn`), and crowns of leaf cards lit as one volume (**Fit crown**). No network inside. Start with `addons/grass_kit/README.md`; tests in `grasskit_lab/`. |
+| PropKit             | `addons/prop_kit/`                                                             | Props for 2D and 3D: scatter over any ground as saved nodes (clusters, keep-outs, masks, variants), batch drawing (3D), and the navmesh baked in zones with props as cheap obstructions, re-baking only what changed on worker threads. It brings eight realistic trees ready to plant, with distance levels. No network inside; no prop behavior. Start with `addons/prop_kit/README.md`; tests in `propkit_lab/`. |
+| GrassKit            | `addons/grass_kit/`                                                            | Grass for 3D: blades drawn on the GPU around the camera in cells that move with it, painted by hand with brushes in the 3D view (where it grows, how tall, the ground's colour, flower patches), tiers that thin with distance without popping, a ground read from the colliders (exact heights, normals, slope fade), blades that rise out of the ground's own colour, clearings, trampling, stains that colour the blades and the ground (blood, paint, oil, snow, mud), a look that changes in play, the same wind for trees, plants and particles (`GrassSway`, sway shaders, `wind_particles.tscn`), and crowns of leaf cards lit as one volume (**Fit crown**) or by clumps of leaves (**Bake crown**). No network inside. Start with `addons/grass_kit/README.md`; tests in `grasskit_lab/`. |
 | PerceptionKit       | `addons/perception_kit/`                                                       | What an actor perceives, in 2D and 3D: a view cone that keeps seeing until farther, all-around awareness up close, walls that hide, noises heard, any sense of the game's own (light, alarms), a memory that forgets with the last position, sides as physics layers, and handles to drag the view in the editor. No network inside; no states or combat. Start with `addons/perception_kit/README.md`; tests in `perceptionkit_lab/`. |
 | SpillKit            | `addons/spill_kit/`                                                            | What a body spills, in 3D (blood, ichor, oil, slime, ink): every hit sprays and marks the floor, a death grows a puddle that follows the slope; each substance is a type with the kit's wet look, PBR textures of its own or the game's shader; rules as values, one synced property for the network, Compatibility and WebGL 2, buttons to try it in the editor |
 | BotKit              | `addons/bot_kit/`                                                              | Bots that play your character like a person, in 3D: a node that presses a player's keys (an `Input` of its own your character reads), sees the nearest enemy with no wall in between, aims with a person's limits (reaction, error, cone, bursts, leading and lobbing), picks the weapon by distance, walks the navmesh to pickups, to where it saw the enemy or anywhere, and gets out of where it is stuck; your own behaviours as child nodes, difficulty presets, its sight and handles in the editor. And `BotBrain`, which picks by score with no body (a turn-based, card or strategy bot), with noise and a seed. No network inside. Start with `addons/bot_kit/README.md`; tests in `botkit_lab/`. |
@@ -58,6 +58,9 @@ With the kit:
 | RotoKit             | `addons/roto_kit/`                                                             | Rotoscoped motion: a `Rotoscope` next to a character's AnimationPlayer or AnimationTree moves it in steps, a few poses a second, each pose held for one step or more (on twos, on threes, by chance or by a pattern), while the rest of the picture runs smooth and every animation keeps its speed; the skeleton's modifiers (IK, look-at, spring bones), visuals that code moves and root motion step with it. Beats as presets, a strip of the poses and a preview in the editor. 2D and 3D, every renderer. Start with `addons/roto_kit/README.md`; tests in `rotokit_lab/`. |
 | HairKit             | `addons/hair_kit/`                                                             | Hair and fur, and the tools to make them: strand textures painted from a few numbers (straight, wavy, curly, coily, a braid, brows, lashes) and baked in the editor; hair cards made in Godot (`HairCardMesh`) or laid on any head by a Blender script with the bones that swing them; card shaders that need no sorting (Kajiya-Kay, physical hair from melanin, toon hair with its outline); fur shells over any mesh with UVs (`HairShells3D`); locks that swing on spring bones with wind (`HairLocks3D`). Every renderer and the web. Start with `addons/hair_kit/README.md`; tests in `hairkit_lab/`. |
 | FilterKit           | `addons/filter_kit/`                                                           | Screen styles for 2D and 3D games: a `ScreenFilter` draws the finished picture again under the HUD with a palette (nearest colour, a dithered ramp, or palettes by zone), big pixels, dithering, an outline, a grade, a blur band, bloom, tube-TV lines, film grain and a vignette, each stage off at 0; 22 styles, overrides over every style (a pixel-art game keeps its own pixels), Load palette, shown in the 2D and 3D views, in Compatibility (WebGL 2), Forward+ and Mobile. Start with `addons/filter_kit/README.md`; tests in `filterkit_lab/`. |
+| GraphKit            | `addons/graph_kit/`                                                            | Points joined by links, for any game: rooms and doors, cities and roads, the lines of a dialogue. A `LinkGraph` with links both ways or one way, that open and close without cutting anybody off, paths with a cost of your own, and an organic map or a grid from one call; `LinkGraph2D` and `LinkGraph3D` put your scene on each point and each link, `LinkCurves` makes curved trails that never touch, and `LinkGraphMap` draws the map. The luck is always the match's. No game rules. Start with `addons/graph_kit/README.md`; tests in `graphkit_lab/`. |
+| GroundKit           | `addons/ground_kit/`                                                           | A 3D ground that gives way: mud, snow, sand or anything you want in up to four layers, with lumps that move the mesh, puddles, and footprints that really sink it (`SoftGround3D`, `GroundSteps3D`, `press`). The terrain comes from two images. For Forward+ (Mobile too; not the web). No game rules. Start with `addons/ground_kit/README.md`; tests in `groundkit_lab/`. |
+| ImpostorKit         | `addons/impostor_kit/`                                                         | Thousands of trees, rocks or houses far away for next to nothing: an `ImpostorSet` takes photos of each model from every angle and a shader blends them as the camera moves, with the light and the shadows of the moment. `Impostor3D` swaps a model for its photo at a distance and `make_field()` draws thousands. Only for Forward+. No game rules. Start with `addons/impostor_kit/README.md`; tests in `impostorkit_lab/`. |
 
 What **does not** belong here: score, product copy, a title’s scenes, `GameSession`, `SceneDirector`. That is game code.
 
@@ -132,10 +135,13 @@ Short path (default):
 25. `/add-rotoscope` — rotoscoped motion: animations move in steps, a few poses a second (on twos, on threes, hand drawn), while the rest of the picture runs smooth (RotoKit addon)
 26. `/add-hair` — hair and fur: hair cards laid on your character, strand textures from a few numbers, card, physical and toon hair shaders, fur shells, locks that swing with wind (HairKit addon)
 27. `/add-filter` — screen styles over the whole game, 2D or 3D: a palette (8-bit, handhelds, 1 bit), big pixels, dithering, a tube TV, film, sepia, a miniature, a grade, under the HUD; a pixel-art game keeps its own pixels (FilterKit addon)
-28. `/new-mp-feature` — MpKit actor scaffold only
-29. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-30. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
-31. `/workflow-status`
+28. `/add-graph` — points joined by links: rooms, roads, trails or a dialogue that open and close during the match without cutting anybody off, made with the match's rng, and their map (GraphKit addon)
+29. `/add-ground` — a ground that gives way: mud, snow or sand with footprints that sink it, lumps and puddles, in Forward+ (GroundKit addon)
+30. `/add-impostors` — photos in place of distant models: thousands of trees, rocks or houses up to the horizon, in Forward+ (ImpostorKit addon)
+31. `/new-mp-feature` — MpKit actor scaffold only
+32. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+33. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
+34. `/workflow-status`
 
 Written contract, if you ask:
 
@@ -179,6 +185,9 @@ Written contract, if you ask:
 ./install.sh --addon /path/to/godot-project roto_kit    # RotoKit
 ./install.sh --addon /path/to/godot-project hair_kit    # HairKit
 ./install.sh --addon /path/to/godot-project filter_kit  # FilterKit
+./install.sh --addon /path/to/godot-project graph_kit  # GraphKit
+./install.sh --addon /path/to/godot-project ground_kit # GroundKit
+./install.sh --addon /path/to/godot-project impostor_kit # ImpostorKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (fetched from the playtest repo)
 ```
 
@@ -198,8 +207,8 @@ Every kit ships a **minimal example**: the smallest integration that works, to o
 | FsmKit | `addons/fsm_kit/examples/minimal_2d/minimal_2d.tscn`: `Idle`, `Move`, `Hurt` with a payload | — | [README](addons/fsm_kit/README.md) | `fsmkit_lab/` |
 | PlatKit | `addons/plat_kit/examples/minimal_2d/minimal_2d.tscn`: a player and two ledges, no code | — | [README](addons/plat_kit/README.md) | `platkit_lab/` |
 | RtsKit | `addons/rts_kit/examples/minimal_2d/minimal_2d.tscn`: six soldiers and the command rig | `skirmish_3d`, `skirmish_2d` | [GUIDE](addons/rts_kit/GUIDE.md) | `rtskit_lab/` |
-| PropKit | `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn`: trees around a camp, in batches | `forest_3d`, `grove_2d` | [README](addons/prop_kit/README.md) | `propkit_lab/` |
-| GrassKit | `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn`: a floor and a field, with the ground shader | `grass_3d`, `wind_3d` (a grove and wind particles in the same wind, crowns of cards as one volume), `stains_3d` (click, and the grass is stained) | [README](addons/grass_kit/README.md) | `grasskit_lab/` |
+| PropKit | `addons/prop_kit/examples/minimal_3d/minimal_3d.tscn`: trees around a camp, in batches | `forest_3d`, `trees_3d` (a forest with the kit's eight trees), `grove_2d` | [README](addons/prop_kit/README.md) | `propkit_lab/` |
+| GrassKit | `addons/grass_kit/examples/minimal_3d/minimal_3d.tscn`: a floor and a field, with the ground shader | `grass_3d`, `wind_3d` (a grove and wind particles in the same wind, crowns of cards as one volume), `crown_3d` (the same tree with four ways of lighting its crown), `stains_3d` (click, and the grass is stained) | [README](addons/grass_kit/README.md) | `grasskit_lab/` |
 | PerceptionKit | `addons/perception_kit/examples/minimal_3d/minimal_3d.tscn`: a guard turning its head toward what it perceives (and `minimal_2d`) | `guards_3d` | [README](addons/perception_kit/README.md) | `perceptionkit_lab/` |
 | SpillKit | `addons/spill_kit/examples/minimal_3d/minimal_3d.tscn`: a dummy that bleeds, marks the floor and leaves a puddle | `substances_3d` (six substances: the kit's look, PBR of their own, a shader of their own) | [README](addons/spill_kit/README.md) | `spillkit_lab/` |
 | BotKit | `addons/bot_kit/examples/minimal_3d/minimal_3d.tscn`: a robot that hunts you round some walls | `arena_3d` (four bots, rifle and grenades, pickups, fleeing when hurt), `turn_based` (a villager by turns that picks by score) | [README](addons/bot_kit/README.md) | `botkit_lab/` |
@@ -220,6 +229,9 @@ Every kit ships a **minimal example**: the smallest integration that works, to o
 | RotoKit | `addons/roto_kit/examples/minimal/minimal.tscn`: a puppet dances and a ball circles it, both in steps, while a windmill spins smooth; Space turns the Rotoscope off and on, 1 to 5 pick its beat (on ones, on twos, on threes, hand drawn, stop motion) | — | [README](addons/roto_kit/README.md) | `rotokit_lab/` |
 | HairKit | `addons/hair_kit/examples/minimal/minimal.tscn`: a chibi with long hair, brows and lashes laid by the kit's Blender script, its locks swinging as it looks around; 1 to 5 change the look (cards, physical brown, blonde, salt and pepper, toon), a click shakes the hair, W blows wind; `examples/gallery/gallery.tscn` has a bob with bangs, a ponytail, an afro, a braid, toon hair, fur (a teddy and balls) and every card shape | — | [README](addons/hair_kit/README.md) | `hairkit_lab/` |
 | FilterKit | `addons/filter_kit/examples/minimal/minimal.tscn`: a camera circles a small lit scene under a style; ← / → change it among the 22, ↑ / ↓ its amount, P keeps the picture's own pixels, 0 draws none; the help over it is never filtered | — | [README](addons/filter_kit/README.md) | `filterkit_lab/` |
+| GraphKit | `addons/graph_kit/examples/minimal/minimal.tscn`: 20 points with their curved links and the map in the corner; **New** makes another one and **Change** closes a link and opens another | — | [README](addons/graph_kit/README.md) | `graphkit_lab/` |
+| GroundKit | `addons/ground_kit/examples/surfaces/surfaces.tscn`: mud, sand and snow, with two walkers that leave footprints; a click leaves a round mark | — | [README](addons/ground_kit/README.md) | `groundkit_lab/` |
+| ImpostorKit | `addons/impostor_kit/examples/minimal/minimal.tscn`: a tree and a house beside their photos, and 4000 behind | — | [README](addons/impostor_kit/README.md) | `impostorkit_lab/` |
 
 Each lab is a small Godot project with the kit as a symlink; its README says how to run the tests.
 
@@ -254,6 +266,9 @@ addons/mist_kit/
 addons/roto_kit/
 addons/hair_kit/
 addons/filter_kit/
+addons/graph_kit/
+addons/ground_kit/
+addons/impostor_kit/
 mpkit_lab/                     # MpKit's tests, network runs and examples, no game
 fsmkit_lab/                    # FsmKit's tests and example, no game
 platkit_lab/                   # PlatKit's tests and example, no game
@@ -276,6 +291,9 @@ mistkit_lab/                   # MistKit tests, examples, editor check and scree
 rotokit_lab/                   # RotoKit tests, example, editor check and window probe, no game
 hairkit_lab/                   # HairKit tests, examples, editor check, window probe and the tools that make its presets and models, no game
 filterkit_lab/                 # FilterKit tests, example, pixel check, editor check and a sheet of every style, no game
+graphkit_lab/                  # GraphKit tests, example and editor check, no game
+groundkit_lab/                 # GroundKit tests, example, editor check and screenshot probe (Forward+), no game
+impostorkit_lab/               # ImpostorKit tests and example (Forward+), no game
 meadow_lab/                    # GrassKit, SkyKit and PostKit together: a photoreal meadow with a clock, no game
 grasskit_lab/                  # GrassKit's tests and examples, no game
 perceptionkit_lab/             # PerceptionKit's tests and examples, no game
@@ -286,6 +304,7 @@ skills/
   godot-studio-memory/
   godot-layered-architecture/
   godot-composition-first/
+  godot-kits/
   godot-code-quality/
   godot-mp-kit/
   godot-visual-qa/
@@ -317,6 +336,9 @@ skills/
   godot-roto-kit/
   godot-hair-kit/
   godot-filter-kit/
+  godot-graph-kit/
+  godot-ground-kit/
+  godot-impostor-kit/
   godot-material-maker/
   godot-infinigen/
   godot-blender-skills/

@@ -1,5 +1,5 @@
 ---
-description: "Add RTS controls (RtsKit addon): units, selection and groups, orders in formations, command input, RTS camera."
+description: "Adds RTS controls: selection, groups, orders in formation, a panel and a map camera (RtsKit)."
 ---
 
 Add **RTS controls** to the **game's Godot project** with the RtsKit addon: `RtsUnit` on the units, the command rig (one node: selection, orders, input), a camera, and a command UI if the game wants one.
@@ -12,7 +12,7 @@ If `addons/rts_kit/` is missing:
 
 ```bash
 # Copies the addon into the game's project.
-./install.sh --addon /ABS/GODOT_ROOT rts_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT rts_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **RtsKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -42,7 +42,7 @@ Follow `addons/rts_kit/GUIDE.md` (sections 2–6). The rig is one node: instance
 
 ## 3. Implement
 
-Follow [godot-rts-kit](../skills/godot-rts-kit/SKILL.md). The unit logic listens to `order_started` and reports `complete()` / `fail()`; dead units turn `selectable` / `orderable` / `targetable` off. A unit rule (pacifist) = `extends RtsUnit`. A new order = an `RtsCommandType` in the game's catalog.
+Follow `godot-rts-kit`. The unit logic listens to `order_started` and reports `complete()` / `fail()`; dead units turn `selectable` / `orderable` / `targetable` off. A unit rule (pacifist) = `extends RtsUnit`. A new order = an `RtsCommandType` in the game's catalog.
 
 ## 4. Done when
 

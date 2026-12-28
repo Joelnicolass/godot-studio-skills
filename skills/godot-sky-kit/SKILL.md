@@ -1,24 +1,12 @@
 ---
 name: godot-sky-kit
 description: >-
-  Skies of any kind for a Godot 4 3D game, with the SkyKit addon: a
-  SkyComposer stacks layers into one sky shader (a gradient, a physical
-  atmosphere, a panorama, space, the sun, the moon with phases, stars,
-  auroras, planets, 2D clouds in realistic, toon, painted or pixel style,
-  volumetric clouds, hills, haze, sun rays, lightning), with 14 ready
-  recipes; a SkyDayCycle moves the sun and the moon through the day with a
-  palette and sets the light, fog and exposure by the hour; SkyWeather
-  brings storms and lightning the same on every machine; SkyCloudShadows
-  casts the clouds' shadows on the ground; SkyCloudPuffs3D draws mesh
-  clouds; SkyCloudPass draws volumetric clouds in front of the world to fly
-  through them; SkyCloudBuffer marches them a little each frame (no grain,
-  far fewer rays). Compatibility (WebGL 2), Forward+ and Mobile, shown in the
-  editor. Use when the user wants a sky, a skybox, a day and night cycle,
-  sunrise and sunset, a moon, stars, an aurora, a space sky, clouds,
-  volumetric clouds, flying through clouds, cloud shadows, god rays in the
-  sky, weather, a storm, lightning, a toon, painted or pixel sky, or
-  /add-sky. Not the game's clock rules (what happens at night), rain or
-  snow particles, nor post-process over the world.
+  3D sky with day and night, clouds, storms and lightning (no rain particles); web included. SkyKit
+  addon: a SkyComposer stacks layers in one sky shader (atmosphere, sun, moon, stars, auroras, 2D or
+  volumetric clouds, planets) with 14 recipes; SkyDayCycle moves the sun and sets the light and fog
+  by the hour; SkyWeather brings storms that are the same on every machine; cloud shadows and clouds
+  to fly through. Use for a sky, a skybox, sunrise, a space, toon or pixel sky, weather or /add-sky.
+  Not a 2D background, falling rain or snow, or what happens at night in the game.
 ---
 
 # Godot — skies of any kind (SkyKit)
@@ -28,7 +16,7 @@ Addon `addons/sky_kit/` in the **game's** project. Reference: `addons/sky_kit/RE
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project sky_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project sky_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **SkyKit** plugin (it adds the kit's global shader uniforms to Project Settings). Scoped request: `/add-sky`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

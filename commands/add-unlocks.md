@@ -1,5 +1,5 @@
 ---
-description: "Tech, talent or skill trees (UnlockKit addon): entries nested in the editor, cross links with requires and 'one of' with requires_any, buying with buy(id, pay), why not with why_not, undo with lock, one graph per player with new_graph, a view that draws the tree, and saving with unlocked_ids."
+description: "Adds a tree of technologies, talents, perks or permanent upgrades (UnlockKit)."
 ---
 
 Add an **unlock tree** (techs, talents, skills, metagame progression) to the **game's Godot project** with the UnlockKit addon:
@@ -17,7 +17,7 @@ Load: `godot-unlock-kit`, `godot-composition-first`.
 If `addons/unlock_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT unlock_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT unlock_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **UnlockKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -51,7 +51,7 @@ Start from `addons/unlock_kit/examples/minimal/minimal.tscn` (three branches, a 
 
 ## 3. Implement
 
-Follow [godot-unlock-kit](../skills/godot-unlock-kit/SKILL.md) and `addons/unlock_kit/README.md`.
+Follow `godot-unlock-kit` and `addons/unlock_kit/README.md`.
 
 - One `UnlockEntry` per entry, nested under the one it requires; a plain `Node` per branch; `requires` only for the cross links; `requires_any` for "one of several".
 - `cost`, `title`, `description` and `icon` in each entry's inspector; `id` typed by hand when games are saved.

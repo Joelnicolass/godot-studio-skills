@@ -1,5 +1,29 @@
 # GrassKit changelog
 
+## 0.9.0
+
+- **`silvergrass` look**: tall, thin grass that bends as a mass and ripples in the wind, with seed heads among the blades. The seed head is `looks/seed_head.obj` (made by `tools/make_seed_head.py`) and works in any other look, as a `GrassMesh`.
+- **`GrassGround.sparse_cut`**: where the grass thins out, it cuts it sooner, so no lone blades are left on the soil, which look like sticks. A cell left with no grass is not drawn either.
+- **`GrassGround.set_layer_colors(weights, colors)`**: the colour of the root comes from a ground made of layers (a splat map), so the grass grows out of the colour of the soil at each spot. `GrassGround.mean_color(texture)` gives the colour of each layer.
+- **`GrassGround.shade_image()`**: the grass's contact shade as an image, for a ground that cannot include `grass_ground.gdshaderinc`.
+- **Tests:** 96.
+
+What to update: nothing. `sparse_cut` is 0 by default and the earlier looks look the same.
+
+## 0.8.0
+
+- **Crowns by clumps of leaves.** Each clump of a tree's leaves has its lit side and its shade, instead of the whole crown as one ball. It is baked into the mesh:
+  - **Bake crown** button in the inspector, with the size of a clump in metres beside it. It saves the new mesh in a file beside the scene, puts it on the tree and turns `crown_baked` on in its material, in one step of the history. The imported mesh is not touched.
+  - `GrassCrown.bake_node(node, clump_m)` and `GrassCrown.bake(mesh, clump_m, surfaces)`: the same from code. The same mesh always gives the same crown.
+  - `editor/grass_crown_import.gd`: an Import Script that bakes a `.glb` as it is imported, for all its copies.
+  - With the crown in the mesh, many models share one material, and it also works with a StandardMaterial3D (with a limit the README tells about).
+- **`sway_leaves_backlit.gdshader`**: the leaves of `sway_leaves.gdshader` with the light that comes through them (`leaf_through`) and the sky's according to where they face (`leaf_sky`). The two functions are in `grass_leaf_light.gdshaderinc`, for the game's shader.
+- `crown_baked`, `grasskit_crown_sides()` and `grasskit_crown_shade()` in `grass_crown.gdshaderinc`.
+- **`crown_3d` example:** the same tree card by card, as a ball, by clumps, and by clumps against the light.
+- **Tests:** 93.
+
+What to update: nothing. `crown_baked` is off by default, and `sway_leaves.gdshader` looks the same as in 0.7.0. Its code moved to `sway_leaves_body.gdshaderinc`: if you had a modified copy of the shader, it keeps working as it was. For your copy, or your own shader, to read a baked crown, add the two lines in the README.
+
 ## 0.7.0
 
 - **Stains on the grass.** Paint, blood, oil, snow, mud or whatever the game spills lands on a spot and colours the blades and the ground there, with no seam between the two:

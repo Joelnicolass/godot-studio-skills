@@ -8,6 +8,7 @@ Grass for 3D worlds, drawn on the GPU around the camera:
 - **The wind:** a shared wind moves them, and the game's ground, trees or particles can read the same wind.
 - **Stains:** paint, blood, oil, snow or mud that lands in play and colours the blades and the ground in the same place.
 - **Crowns as one volume:** a tree whose crown is cards of leaves is lit as one ball, with a lit side and a shaded side, instead of card by card.
+- **Crowns by clumps:** or each clump of leaves with its own light and shade, baked into the mesh with a button, and leaves that glow against the light.
 - **The blades:** the kit's own blade, or any mesh with PBR textures, mixed by weight.
 
 There is no network, no game rule and no autoload, and GrassKit depends on no other kit.
@@ -30,6 +31,8 @@ Enable the **GrassKit** plugin. It brings the tools in the 3D view, and adds Gra
 
 `examples/stains_3d/stains_3d.tscn` stains the grass: a click stains, a drag splashes that way, Shift + click leaves a pool that spreads, 1 to 5 change the substance and Space cleans.
 
+`examples/crown_3d/crown_3d.tscn` sets the same tree four times: card by card, one ball, by clumps, and by clumps with the light coming through the leaves. Space moves the sun from the front to the back.
+
 `grass_3d` keys:
 - **1 2 3:** quality.
 - **L:** the next look (summer, autumn, flowers).
@@ -50,7 +53,7 @@ Enable the **GrassKit** plugin. It brings the tools in the 3D view, and adds Gra
 3. **Paint.** Pick a brush and paint on the ground; Ctrl (Cmd on a Mac) erases. The grass follows the brush, so you see what you paint wherever it is.
 4. **Save the scene.** The painted maps are kept inside the ground's file, `<scene>_grass_ground.res`.
 
-To change the look, pick another `.tres` from `addons/grass_kit/looks/` (meadow, autumn, lush, steppe) or duplicate one and edit it. To change the cost, press **Low**, **Medium** or **High** in the quality's inspector and read the cost line under the buttons.
+To change the look, pick another `.tres` from `addons/grass_kit/looks/` (meadow, autumn, lush, silvergrass, steppe) or duplicate one and edit it. To change the cost, press **Low**, **Medium** or **High** in the quality's inspector and read the cost line under the buttons.
 
 ## Minimal example
 
@@ -188,18 +191,34 @@ Where grass grows and how high the ground is, over `area`.
 - **Slopes.** `slope_fade` (degrees): from the first, blades thin and shorten; past the second, none. Blades grow along the ground's normal at their base (`look.align_to_normal`) and turn up towards the tip. Their width lies on the slope, so no base sinks into a hillside.
 - **Painted maps**, stretched over `area` (the brushes paint them; `paint()`, `fill_map()`, `clear_map()`, `import_map()`, `export_map()` from code):
   - `density_texture` (red): white = grass, black = none.
+    - `sparse_cut` cuts the grass where the map leaves it thinner than that value, down to none at a quarter of it. Without it, an edge that fades little by little leaves lone blades on the soil, which look like sticks.
   - `size_texture` (red): 0.5 = as the look says, black = flat, white = twice as tall.
   - `color_texture`: the ground's colour, which goes into the blades' base. Its alpha is how much it covers the look's `ground_color`. It should be the ground **as it shows with GrassKit's colour under the grass** (below), so the roots match what shows between them:
     - **GrassKit ▸ Bake ground colour**, or `await field.bake_ground_color()`, renders it from above. It sees the render layers in `color_layers` (keep props, units and trees off them), without light or fog, and with the field's own blades hidden.
     - A game that renders its own view sets `field.ground_bake_view = true` around that render. Before any field draws, it calls `GrassGlobals.write_bake_view(look, ground)`. Either way the game's ground shader shows the colour under the grass, and the game never writes GrassKit's globals itself.
     - Any other texture works too, such as the game's albedo map.
+    - A ground made of layers (a splat map) does it without rendering anything: `ground.set_layer_colors(weights, colors)`, with the colour of each layer. `GrassGround.mean_color(texture)` takes it from its texture:
+
+      ```gdscript
+      ground.set_layer_colors(splat_map, [GrassGround.mean_color(mud), GrassGround.mean_color(leaves)])
+      ```
   - `kind_maps`: where each kind with a `map_name` grows (red).
 - **Moving the area.** `resize_area(rect)` moves its edges keeping the heights and the maps where they are in the world. It is what Fit area and the handles use.
 - **Changes in play.** Baking or writing heights emits `area_changed(rect)` at once. The field gives new bounds only to the cells there. Painting emits `map_painted(map)`. Either way, the textures go to the GPU once at the end of the frame, however many changes they had.
 
 ## The look (`GrassLook`)
 
-A `.tres` to duplicate and edit in the inspector; a game keeps several (a meadow, a desert, snow, flowers) and swaps them in play. `looks/` has four to start from: meadow, autumn, lush and steppe.
+A `.tres` to duplicate and edit in the inspector; a game keeps several (a meadow, a desert, snow, flowers) and swaps them in play. `looks/` has five to start from: meadow, autumn, lush, steppe and silvergrass.
+
+**silvergrass** is tall, thin, waving grass with seed heads. Its blades are 1 cm wide, so it asks for another quality and another wind than the other looks:
+
+| Resource | Values to start from |
+|---|---|
+| `GrassQuality` | `density` 420, `near_radius` 4, `far_density` 0.2, `cell_size` 4, `min_blade_pixels` 1.2, and the shortest `radius` that will do (12 m in a forest) |
+| `GrassWind` | `strength` 0.5, `speed` 2.5, `scale` 14 |
+| `GrassGround` | `sparse_cut` 0.4 if the grass ends little by little against a path |
+
+700 blades of 0.8 cm per m² look the same as 420 of 1.1 cm, and cost almost twice as much.
 
 - **Shape:** `height_range` (0.25 to 0.8 m by default, right for an RTS), `width`, `tip_width`, `lean`, `align_to_normal`, `clump_size`. Blades in a clump are taller near its heart, lean out of it and share its shade. Four more under **Advanced**, all 0 (off) by default, keep blades from looking alone and stiff; all together they make the grass look unkempt, so turn them up one at a time:
   - `clump_pull`: the blades gather towards their clump's heart and grow alike in height, so they read as tufts;
@@ -282,6 +301,7 @@ for i in spots.size():
 **The shaders.** The model's foot must be at its origin: the bend grows from there. Any scale works, even a different one on each axis.
 
 - `sway_leaves.gdshader`: leaves, petals, maize, tufts (cards cut by the texture's alpha, both sides drawn). Optional two-colour `recolor`; `gust_lighten` makes passing gusts read as bright bands. Leaves also have, as material uniforms, `branch_sway` (the crown's outer parts bob around the trunk) and `flutter` (a quick ripple along the plant). Both are shares of each kind's bend, so one material shared by a tall and a short kind stays light on the short one.
+- `sway_leaves_backlit.gdshader`: the same leaves and the same uniforms, with the light that comes through them (below, [The light of the leaves](#the-light-of-the-leaves-grass_leaf_lightgdshaderinc)).
 - `sway_solid.gdshader`: bark, stems, fences, rocks, with optional moss on the faces that look up. Branches and flutter stay at 0, so bark moves exactly with its leaves.
 - `grass_sway.gdshaderinc` for the game's own shaders: `VERTEX = grasskit_sway(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, gust);` and `grasskit_sway_shade(MODEL_MATRIX)` (a shade per model). With `bend_from_color`, a tuft bends by its vertex colour's red (0 root, 1 tip) instead of its height. Bent, the top dips a little, so it arcs.
 - The phase and the shade come from where a model stands, to a quarter metre: for props that stand still (one that moves changes its phase as it goes).
@@ -316,6 +336,8 @@ Each press is one step of the history (Ctrl+Z), and the crown is saved with the 
 - **A `.glb`:** the leaves come with the model's material, kept inside the imported file, where whatever is written to it is not saved. Give them your crown material as a file of its own in the import settings: the material, **Use External**, with a `.tres` that uses `sway_leaves.gdshader`. A surface override on the mesh in an inherited scene works too. If a crown material lives inside the `.glb` (an import script put it there), **Fit crown** leaves it alone and says so.
 - **A material that lives inside another scene** (the tree is an instanced scene and its material is saved in it): **Fit crown** leaves it alone, because saving this scene would not save it. Open that scene and fit it there.
 - **A material saved inside the mesh** (a mesh `.tres` with its material inside): **Fit crown** fits it, and saving the scene keeps it in the mesh's file.
+
+For a big crown, of many cards, see also [The crown by clumps](#the-crown-by-clumps-bake-crown).
 
 | Material uniform | |
 |---|---|
@@ -363,6 +385,85 @@ void fragment() {
 - **The wrapped light stays.** `sway_leaves` keeps `diffuse_lambert_wrap`; its `roughness` (0.9) says how far the light wraps, so lowering it marks the edge between light and shade more.
 - **Web.** Material uniforms only: it runs on Compatibility and WebGL 2, and the MultiMesh custom data stays free for the game.
 
+### The crown by clumps (**Bake crown**)
+
+A real tree is not a ball: it is a heap of clumps of leaves, each with its lit side and its shade. **Bake crown** finds those clumps and leaves them in the mesh: the normal of each leaf comes from its clump, and the red of the vertex colour says how much light reaches it.
+
+**Which one to pick:**
+
+| | |
+|---|---|
+| Card by card (no crown) | Tufts and small bushes, of a few cards |
+| One ball (**Fit crown**) | Round crowns, small or distant trees, a painted look. It does not touch the mesh. One material per model |
+| By clumps (**Bake crown**) | Big trees seen up close, uneven crowns, hundreds of cards. Many models with a single material. With a StandardMaterial3D too |
+
+**In the editor:**
+1. Save the scene. Select the tree (the same as with **Fit crown**).
+2. Beside the button, set the size of a clump in metres: how wide the leaves are around the tip of a branch. It starts at a quarter of the crown.
+3. Press **Bake crown**. The new mesh goes in a file beside the scene (`<scene>_<node>_crown.res`), the tree starts using it and its material turns `crown_baked` on. The imported mesh is not touched.
+4. To make it show more, put `sway_leaves_backlit.gdshader` on the material. With `sway_leaves.gdshader` the light wraps further and the clumps look soft; lowering `roughness` marks them. In Mobile, `sway_leaves.gdshader` also leaves the shade slightly bluer than in the other renderers; the backlit version does not.
+
+Ctrl+Z goes back to the mesh from before (the file stays). Pressing it again with another size writes the same file. **Fit crown** after baking goes back to a single ball.
+
+- **An instanced `.glb`:** what is inside is not saved in your scene, so the button does not touch it and says so. The best is to bake it on import: in Import, set **Import Script › Path** to `addons/grass_kit/editor/grass_crown_import.gd` and reimport. Every copy takes it. For another clump size, a script of yours that extends it and changes `clump_m`. For a single copy, turn on **Editable Children**.
+- **With a StandardMaterial3D** (cut by alpha and with **Cull Mode** on Disabled): it works, with no wind and one limit. Godot turns over the normal of each card's back, so some leaves at the rim are lit the wrong way round. To darken the inside, turn on **Vertex Color › Use as Albedo**.
+- **The vertex colour:** if the mesh had none, or it was grey, the light goes in all three channels. If it kept something else in green, blue or alpha, that stays and only the red changes. A material with `bend_from_color` needs that red to bend: its leaves are not baked.
+- **A few big cards** (a hundred or so): not enough to draw clumps, and it looks almost like a ball.
+- **A crown split into several meshes:** each mesh is baked on its own, and the clumps of one cast no shade on the other. Join the leaves into one object.
+- **A model that already brings the crown's normals** (made in Blender, for example): turn `crown_baked` on by hand, without baking.
+
+**From code:** `GrassCrown.bake_node(tree, 1.2)` bakes the tree in clumps of 1.2 m.
+
+| `GrassCrown` | |
+|---|---|
+| `bake_node(node, clump_m = 0.0) -> int` | Bakes the leaf meshes of the node and of the ones below it, puts them in place and turns `crown_baked` on. A mesh used by several nodes is baked once |
+| `bake(mesh, clump_m = 0.0, surfaces = []) -> ArrayMesh` | A baked copy of the mesh (those surfaces, or all of them). It keeps materials, names, levels of detail and custom channels. The same mesh always gives the same |
+| `leaf_nodes(node, at_most = 0)`, `leaf_surfaces(node)` | The nodes with leaves that can be baked, and which of their surfaces are leaves |
+| `clump_of(mesh) -> float`, `reads_baked(material) -> bool` | The clump size of a baked mesh (0: it is not), and whether a material reads it |
+| `mesh_of(node)`, `set_mesh_of(node, mesh)` | The mesh that a MeshInstance3D or a MultiMeshInstance3D draws |
+
+A crown of 8,000 triangles takes around a tenth of a second on a Mac M4: bake it in the editor or while loading, not in the middle of the game. Drawing it adds no textures and no draws.
+
+**In the game's own shader**, on top of the crown lines above:
+
+```glsl
+varying float crown_light;  // in vertex(): crown_light = COLOR.r;
+
+void fragment() {
+	...
+	color *= grasskit_crown_shade(crown_light);
+	NORMAL = grasskit_crown_sides(NORMAL, FRONT_FACING, VERTEX);
+}
+```
+
+With `crown_baked` off (the default) the two lines change nothing. If by day the baked crown shows a bluish veil, it is the sky's reflection on the leaves that face away: `SPECULAR = 0.0;` takes it off.
+
+### The light of the leaves (`grass_leaf_light.gdshaderinc`)
+
+A leaf with the sun behind it glows, and one that faces the sky gets more sky. `sway_leaves_backlit.gdshader` already has it. In a shader of your own it is three lines:
+
+```glsl
+#include "res://addons/grass_kit/wind/grass_leaf_light.gdshaderinc"
+varying vec3 leaf_face;
+
+void fragment() {
+	...
+	leaf_face = grasskit_leaf_face(VERTEX, VIEW);  // after writing NORMAL
+	AO = grasskit_leaf_sky(NORMAL, leaf_face, VIEW_MATRIX);
+}
+
+void light() {
+	DIFFUSE_LIGHT += grasskit_leaf_light(NORMAL, leaf_face, LIGHT, VIEW) * ATTENUATION * LIGHT_COLOR / PI;
+}
+```
+
+| Material uniform | |
+|---|---|
+| `leaf_through` | How much light comes through the leaf, more when looking towards the light (0.9) |
+| `leaf_sky` | How much the sky's light depends on where the leaf faces (1; 0: the same on all) |
+
+It runs on Forward+, Mobile and Compatibility. In `sway_leaves_backlit.gdshader`, `roughness` does nothing.
+
 ### Thin cut-outs far away
 
 Needles, ferns or fine twigs cut by a texture's alpha vanish with distance: each smaller mipmap averages them away until nothing passes the cut. In the texture's import (Godot 4.8 or later), turn on **Mipmaps › Preserve Alpha Test Coverage**, with **Alpha Test Threshold** at your cut (`alpha_cut` or `alpha_scissor`, 0.5 by default). Measured with pine needles that cover 20% of the texture: at 16 pixels, 4% was left without it and 21% with it. Broad leaves and petals, like the kit's, keep their cover on their own.
@@ -399,6 +500,8 @@ The values are global shader uniforms:
 The plugin adds the missing ones to Project Settings each time the editor starts and touches no other. Disabling it leaves them, in case a game shader reads them. Without the plugin, a field declares them before its own shaders compile. One field per world writes them.
 
 **Every renderer, one colour.** GrassKit's shared colours are linear. Forward+ and Mobile shade in linear, while Compatibility takes `source_color` colours and ALBEDO as they are. `grasskit_ground_color()`, the blades, the sway shaders and the wind particles convert by `CURRENT_RENDERER` (`field/grass_color.gdshaderinc`), so the ground under the grass, the far grass and the props look the same in all three. A game's own shader that mixes, tints or shades colours does the same: each colour through `grasskit_to_linear()`, the math, the result through `grasskit_from_linear()` (both do nothing outside Compatibility); a plain colour × texture needs neither.
+
+**A ground that cannot include it** (another addon's terrain, for example) can take the contact shade as an image: `ground.shade_image()` gives, over `area`, how much light the grass takes away (red, from 0 to 1). With it the ground darkens its `AO` or its `ALBEDO`, and the grass stops looking as if it floated. It costs no real shadows, which hardly show between blades this thin anyway.
 
 ## The quality (`GrassQuality`)
 
@@ -575,6 +678,7 @@ The result is `GRASSKIT TESTS PASS (n)`. The tests cover:
   - changes in one frame uploaded once;
   - the bake's cost;
   - a ray that meets it;
+  - the sparse grass that gets cut, the shade it leaves on the ground and the colour taken from a ground made of layers;
 - **painting**:
   - a dab and its falloff;
   - erase, smooth, and noise that is the same every time;
@@ -599,6 +703,7 @@ The result is `GRASSKIT TESTS PASS (n)`. The tests cover:
   - nothing headless;
 - **the ready-made looks**, a clearing's `changed`;
 - **the crown**: which materials draw a crown (a game's own shader too), the box of one surface or of the whole mesh (the whole mesh is its surfaces together), writing and taking away the crown, a flat crown given a depth, a box with one side at zero as no crown, `material_override`, a surface's material and the mesh's, a MultiMesh; a tree of several nodes fitted from its root, split into two objects (one crown), two of the same model in another place and at another scale (the same crown) and two models with one material (left alone); where the leaves stand (a `top_level` node, and the same node back where its parent is); the crown read before the wind; the example's cards with their front on their normal's side;
+- **the crown by clumps**: each leaf faces out of its clump, less light reaches the inside than the top, and the cards show their front outwards; the source mesh does not change, baking twice gives the same, and so does baking what is baked; what it keeps (the trunk, materials, names, custom channels, levels of detail, colours); triangles with no index and a crown in one piece; a node with shared meshes and materials, a MultiMesh, a StandardMaterial3D, and a material with `bend_from_color` left alone; **Fit** after baking; how long a crown of 8,000 triangles takes;
 - **the stains**:
   - the same data give the same stain, and 10 cm away another;
   - the limit takes away the oldest, and up to 16 substances;
@@ -608,7 +713,7 @@ The result is `GRASSKIT TESTS PASS (n)`. The tests cover:
   - the inspector's buttons, and no stain saved in the scene;
 - **no instance uniform** in the shaders, and 10 textures in the blades';
 - **a ground painted in the game is freed** like any resource;
-- **the four examples, end to end** (`wind_3d` with its crowns and the C key, `stains_3d` with the mouse).
+- **the five examples, end to end** (`wind_3d` with its crowns and the C key, `stains_3d` with the mouse, `crown_3d` with its four crowns and Space).
 
 A test that stops on a script error, or never gets to check anything, fails.
 

@@ -1,16 +1,12 @@
 ---
 name: godot-command-kit
 description: >-
-  Validated moves in a Godot 4 game, with the CommandKit addon: every move is a
-  named function of the game (do_place, and optionally can_place with the
-  rejection reason and undo_place to take it back), a GameCommands node that
-  finds and runs them, and a history that is undone, saved, sent and replayed on
-  a fresh state with the same seed. The arguments are checked against the
-  signature and only do_* functions run, so it fits receiving moves from the
-  network. Use when the user wants undo, a move history, replaying a match,
-  validating moves with a reason ("not your turn", "occupied cell"), a
-  turn-based game or a puzzle with undo, moves over the network without trusting
-  the client or /add-commands. Not the game's rules, randomness or the network.
+  Undo moves, replay a match and turn down invalid moves with a reason; 2D or 3D. CommandKit addon:
+  each move is a function of the game (do_place, and if you want can_place with the reason and
+  undo_place), and a history that is undone, saved, sent and replayed on a fresh state with the same
+  seed. Arguments are validated and only do_* functions run, so it serves for moves that arrive over
+  the network. Use for undo, a history, a replay, “not your turn”, “cell taken”, a turn-based game
+  or a puzzle, or /add-commands. Not the game's rules, the chance or the network.
 ---
 
 # Godot — validated moves with a history (CommandKit)
@@ -20,7 +16,7 @@ Addon `addons/command_kit/` in the **game's** project. Reference: `addons/comman
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project command_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project command_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **CommandKit** plugin (the `GameCommands` type in Create Node; the node works without it). Scoped request: `/add-commands`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).

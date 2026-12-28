@@ -1,17 +1,12 @@
 ---
 name: godot-spill-kit
 description: >-
-  Blood and any other substance a body spills in a Godot 4 3D game, with the
-  SpillKit addon: every hit sprays drops and leaves marks on the floor that stay
-  for the whole match, and a death grows a puddle that follows the slope and
-  stays off a curb. Each substance is a type in the inspector (blood, ichor, oil,
-  slime, ink) with the kit's wet look, PBR textures of its own (albedo, normal,
-  ORM) or the game's shader (PS1). Rules as values (heavy hit at 40 %, sprays
-  every 0.25 s), one property for the network, Compatibility and WebGL 2,
-  nothing on a dedicated server, buttons to try it in the editor. Use when the
-  user wants blood, gore, sprays, marks on the floor, puddles on death, a bug's
-  ichor, oil leaking from a barrel, or /add-spill. Not the game's HP or damage,
-  nor its network.
+  3D blood: it splashes on each hit, stains the floor and leaves a pool on death; oil or slime too.
+  SpillKit addon: the stains stay for the whole match and the pool follows the slope. Each substance
+  is a type in the inspector (blood, ichor, oil, slime, ink) with its wet look, PBR textures of your
+  own or the game's shader. A single property for the network, runs on the web, buttons to try it in
+  the editor. Use for blood, gore, stains on the floor, a leaking barrel or /add-spill. Not 2D, and
+  not health or damage. Footprints that sink: GroundKit. Stains on grass: GrassKit.
 ---
 
 # Godot — what a body spills (SpillKit)
@@ -21,7 +16,7 @@ Addon `addons/spill_kit/` in the **game** project. Reference: `addons/spill_kit/
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project spill_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project spill_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable plugin **SpillKit** (the cost line in the inspector; the nodes, their buttons and their warnings work without it). Bounded request: `/add-spill`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).
@@ -93,3 +88,4 @@ Start from `addons/spill_kit/examples/minimal_3d/minimal_3d.tscn` (a dummy that 
 - One material per body: one type per substance, shared.
 - Bodies on the floor's layer that are not the one bleeding: they get marks on top. Take them out of `floor_mask`.
 - `Decal` or `GPUParticles3D` for the blood of a game that ships on the web: Compatibility draws no `Decal` before Godot 4.8, and since then 64 per frame by default and 8 per surface. The kit uses MultiMesh and CPUParticles3D.
+- Using it for footprints in mud, snow or sand: a mark colours, it does not sink. That is [godot-ground-kit](../godot-ground-kit/SKILL.md) (Forward+).

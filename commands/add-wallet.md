@@ -1,5 +1,5 @@
 ---
-description: "Resources and coins (WalletKit addon): a whole number per key with limits, all-or-nothing payments, substitutes with a rate that cover what is missing, payment_for to show the cost, saving with to_dict."
+description: "Adds resources and currencies: costs, storage caps and substitutes (WalletKit)."
 ---
 
 Add **resources and coins** to the **game's Godot project** with the WalletKit addon:
@@ -17,7 +17,7 @@ Load: `godot-wallet-kit`, `godot-composition-first`.
 If `addons/wallet_kit/` is missing:
 
 ```bash
-./install.sh --addon /ABS/GODOT_ROOT wallet_kit
+bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT wallet_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable **WalletKit**. If `godot-studio-workflow` is loaded: orchestrator → tree (this chat if it is 1–3 files; otherwise `studio-tech-lead`) → OK → `studio-developer`. No extra subagent.
@@ -49,7 +49,7 @@ Start from `addons/wallet_kit/examples/minimal/minimal.tscn` (harvest, limits, b
 
 ## 3. Implement
 
-Follow [godot-wallet-kit](../skills/godot-wallet-kit/SKILL.md) and `addons/wallet_kit/README.md`.
+Follow `godot-wallet-kit` and `addons/wallet_kit/README.md`.
 
 - `start_amounts`, `limits` and `substitutes` in the `Wallet` inspector, in priority order (the most specific first).
 - The rules call `can_pay(cost)` and `pay(cost)`; `add(gains)` returns what the limit lost.

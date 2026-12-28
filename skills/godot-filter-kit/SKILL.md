@@ -1,22 +1,12 @@
 ---
 name: godot-filter-kit
 description: >-
-  Screen styles for a Godot 4 game, 2D or 3D, with the FilterKit addon: one
-  ScreenFilter draws the finished picture again under the HUD with a palette
-  (NEAREST in OKLab, a dithered dark-to-light ramp, or palettes chosen per
-  zone), big pixels, ordered dithering, an outline, a colour grade, a blur
-  band (miniature), bloom, tube-TV lines, film grain and a vignette, each
-  stage off at 0, mixed with the picture by amount. 22 styles (8-bit,
-  handhelds, PICO-8, 1 bit, sepia, noir, film, tube TV, diorama), overrides
-  over every style (a pixel-art game keeps its own pixels), Load palette from
-  a Lospec PNG, .hex, .txt or .gpl, shown in the editor's 2D and 3D views, in
-  Compatibility (WebGL 2), Forward+ and Mobile. Use when the user wants a
-  retro look, a palette, a colour filter, pixelation, dithering, a CRT or
-  scanlines, a Game Boy or NES look, 1-bit, sepia or black and white, film
-  grain, a colour grade over a 2D game, a tilt-shift miniature, a screen
-  shader over the whole game, look options in a settings menu, or
-  /add-filter. Not post-process that reads depth (PostKit: depth of field,
-  AO, god rays), nor a game's own art.
+  Retro look over the whole screen, 2D or 3D: pixelated, palette, Game Boy, CRT, sepia, film,
+  miniature. FilterKit addon: a ScreenFilter redraws the picture under the HUD with a palette (from
+  Lospec, for instance), big pixels, dithering, an outline, colour grading, glow, TV lines, grain
+  and a vignette; 22 ready styles, seen in the editor, and it runs on the web. Use for a colour
+  filter, dithering, 1 bit, noir, black and white, tilt-shift, a screen shader, look options in a
+  menu or /add-filter. It does not read depth: background blur, occlusion and god rays are PostKit.
 ---
 
 # Godot — screen styles (FilterKit)
@@ -26,7 +16,7 @@ Addon `addons/filter_kit/` in the **game's** project. Reference: `addons/filter_
 If the addon is missing:
 
 ```bash
-./install.sh --addon /path/to/godot-project filter_kit
+bash <repo>/install.sh --addon-only /path/to/godot-project filter_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
 Enable the **FilterKit** plugin (only for **Load palette**). Scoped request: `/add-filter`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).
