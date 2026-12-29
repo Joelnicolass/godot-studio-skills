@@ -28,7 +28,7 @@ If missing, ask in one batch:
 1. Which materials are there (mud, snow, sand, leaf litter, rock) and where does each go? Are there textures of their own?
 2. Where do the heights come from: a flat ground, an image, or the game's generator? What area does it take?
 3. Who leaves footprints, with which foot (boot, bare foot, other), and what else marks the ground?
-4. Are there puddles or rain?
+4. Are there puddles or rain? Should the puddles reflect what is around them (`water_reflections`)?
 5. Is there grass or trees on top? Then, the contact shade (`set_shade`, `shade_feet`).
 
 ## 2. Plan
