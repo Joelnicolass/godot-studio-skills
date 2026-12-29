@@ -82,7 +82,7 @@ func _on_look_picked(id: String) -> void:
 - **A linear screen.** In Forward+ and Mobile with HDR 2D on, the screen holds linear light: the filter encodes what it reads to the screen's values, works there (`amount` mixes there too, so half looks halfway), and decodes what it writes. Compatibility keeps the screen's values with HDR 2D too. It follows HDR 2D changed while the game runs.
 - **Alpha.** It writes the screen's alpha back: in Compatibility a transparent SubViewport stays transparent. Forward+ and Mobile read the screen's alpha as 1, so there what it covers turns opaque.
 - **Two filters** chain: the higher layer (on the same layer, the later in the tree) draws over the other's result.
-- **The lens.** `lens_curve` bows straight lines out toward the edges. The corners stay in place and the middle grows, so there are never black corners; in exchange less of the world fits and the middle loses some sharpness (0.08 leaves it 78% of its pixels; 0.25, 52%). `lens_fov(fov, aspect)` gives the `fov` for the `Camera3D` that still sees the same from top to bottom (62° become some 67° with 0.08). `lens_fringe` slides red and blue apart: nothing in the middle, more the farther from it.
+- **The lens.** `lens_curve` bows straight lines out toward the edges. The corners stay in place and the middle grows, so there are never black corners; in exchange less of the world fits and the middle loses some sharpness (0.08 leaves it 78% of its pixels; 0.25, 52%). `lens_fov(fov, aspect)` gives the `fov` for the `Camera3D` that still sees the same from top to bottom (62° become some 67° with 0.08). `lens_fringe` slides red and blue apart: nothing in the middle, more the farther from it. `lens_blur` softens the picture toward the corners and leaves the middle exactly as it is, as far as `lens_sharp` says. `lens_barrel` covers the corners with the round black rim of the barrel: it is the only thing of the lens that darkens them fully.
 - **The shutter** follows the `Camera3D` of the filter's viewport; the game tells it nothing. With `shutter_open` the picture smears along the turn, and with `shutter_roll` each row is read a little later than the one above, so upright things lean as it turns and wobble with a knock. They are in real seconds: the same at 30 and at 144 frames, and in slow motion. It follows the camera as it is drawn, with physics interpolation too. Only turning counts, not walking. A turn of over 45° in one frame is a cut and smears nothing; nor does an orthogonal camera. In the editor and while the game is paused it stands still.
 - **Compression** works only in the dark: faint detail goes and blocks of nearly one tone are left, as in a saved video.
 - **A hue that stays.** With `mono`, the colours near `mono_keep_color` stay as they are (`mono_keep`): blood in a black and white night. The picture's colour is judged before the colour fringes, so a red fringe does not stay for being red.
@@ -98,6 +98,9 @@ func _on_look_picked(id: String) -> void:
 | | `pixel_smooth` | 0 | 0: each big pixel takes the colour at its centre (crisp, it shimmers as the picture moves); 1: the mean of four taps in it |
 | Lens | `lens_curve` | 0 | How much a wide lens bends the picture (0.08 a small camera, 0.25 a fisheye), with no black corners |
 | | `lens_fringe` | 0 | How far red and blue slide apart in the corners, in pixels at 1080 lines; nothing in the middle |
+| | `lens_blur` | 0 | How far out of focus the corners are: the radius of the disc a point becomes, in pixels at 1080 lines (6 a phone, 16 a cheap wide lens) |
+| | `lens_sharp` | 0.45 | How far the picture stays sharp with `lens_blur`: 0 only the middle, 1 up to the corners |
+| | `lens_barrel` | 0 | How much of the corners the lens's barrel covers, black and round (0.4 an action camera, 1 a peephole) |
 | Shutter | `shutter_open` | 0 | Seconds the shutter stays open: how much the picture smears as the camera turns (0.02 film, 0.008 sharp) |
 | | `shutter_roll` | 0 | Seconds the sensor takes to read from top to bottom: how much upright things lean as the camera turns (0.015 a phone) |
 | Compression | `compression_strength`, `compression_size` | 0, 8 | How much a saved video lost in the dark, and the side of a block in pixels at 1080 lines |
@@ -148,9 +151,9 @@ func _on_look_picked(id: String) -> void:
 
 ## What each stage costs
 
-Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2 (the tube's and the lens's are the same ones), the shutter's smear 8 (only while the camera turns), compression 4, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, the lens's curve, the late rows, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. The heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel; it is not measured.
+Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2 (the tube's and the lens's are the same ones), the shutter's smear 8 (only while the camera turns), the lens's soft edges 14 (only where they blur, and there they include the shutter's), compression 4, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, the lens's curve, the late rows, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. The heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel; it is not measured.
 
-Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the same to 0.02 ms): the pass with a single arithmetic stage **0.38 ms**, and on top of it the lens's curve 0.00, `lens_fringe` 0.08, compression 0.06, `mono` with a hue that stays 0.02, grain 0.01, the shutter 0.00 still and 0.10 turning. All together, 0.55 ms still and 0.65 turning.
+Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the same to 0.02 ms): the pass with a single arithmetic stage **0.38 ms**, and on top of it the lens's curve 0.00, `lens_fringe` 0.08, compression 0.06, `mono` with a hue that stays 0.02, grain 0.01, the shutter 0.00 still and 0.10 turning. All together, 0.55 ms still and 0.65 turning. `lens_blur`, measured later inside a game (14 px, `lens_sharp` 0.5): about 0.4 ms, with a lot of noise in the measurement; `lens_barrel` is arithmetic.
 
 ## API
 
@@ -201,7 +204,7 @@ The values above; each change emits `changed` (but `title`'s, which draws nothin
 | A miniature | `styles/diorama.tres`; `blur_center` where the action is |
 | Black and white | `styles/noir.tres`, or `mono` 1 in any style |
 | Black and white where blood shows | `mono` 1, `mono_keep` 1 and the hue in `mono_keep_color` |
-| A body camera or a phone's | `lens_curve` 0.08, `lens_fringe` 2.5, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grain with `grain_shadows` 1 and a vignette; `camera.fov = style.lens_fov(62.0, aspect)` |
+| A body camera or a phone's | `lens_curve` 0.08, `lens_fringe` 2.5, `lens_blur` 10, `lens_barrel` 0.3, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grain with `grain_shadows` 1 and a vignette; `camera.fov = style.lens_fov(62.0, aspect)` |
 | No smear as the camera turns (an option for people who get motion sick) | `set_override(&"shutter_open", 0.0)`, and the same with `shutter_roll` and `lens_curve` |
 
 ## Tips

@@ -35,6 +35,8 @@ func test_draws_only_with_a_stage_on() -> void:
 		"pixel_size": 4.0,
 		"lens_curve": 0.08,
 		"lens_fringe": 2.0,
+		"lens_blur": 8.0,
+		"lens_barrel": 0.4,
 		"shutter_open": 0.01,
 		"shutter_roll": 0.01,
 		"compression_strength": 0.5,
@@ -65,9 +67,8 @@ func test_draws_only_with_a_stage_on() -> void:
 	check(not style_with({"pixel_size": 4.0, "amount": 0.0}).draws(), "amount 0 draws nothing")
 	# Settings of a stage that is off do not make it draw.
 	check(not (style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws()), "knobs alone")
-	check(
-		not style_with({"mono_keep": 1.0, "grain_shadows": 1.0, "compression_size": 16.0}).draws(), "nor the new ones"
-	)
+	var camera_knobs := {"mono_keep": 1.0, "grain_shadows": 1.0, "compression_size": 16.0, "lens_sharp": 0.2}
+	check(not style_with(camera_knobs).draws(), "nor a camera's")
 
 
 func test_uniforms_are_the_shaders() -> void:
