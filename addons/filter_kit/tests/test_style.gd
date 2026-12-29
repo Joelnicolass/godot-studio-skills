@@ -3,6 +3,7 @@ extends "res://addons/filter_kit/tests/filter_test.gd"
 ## FilterStyle: every stage is off at 0 and draws() says so, its uniforms are the shader's, the palette is prepared
 ## for each mode, palette files are read, and the 22 styles load and draw.
 
+const NEUTRAL_LUT := preload("res://addons/filter_kit/luts/neutral.png")
 const IDS: Array[String] = [
 	"bloom",
 	"cold",
@@ -52,6 +53,7 @@ func test_draws_only_with_a_stage_on() -> void:
 		"split_strength": 0.5,
 		"mono": 1.0,
 		"fade": 0.1,
+		"lut_picture": NEUTRAL_LUT,
 		"palette_colors": PackedColorArray([Color.BLACK, Color.WHITE]),
 		"levels": 8.0,
 		"crt_curve": 0.05,
@@ -69,6 +71,15 @@ func test_draws_only_with_a_stage_on() -> void:
 	check(not (style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws()), "knobs alone")
 	var camera_knobs := {"mono_keep": 1.0, "grain_shadows": 1.0, "compression_size": 16.0, "lens_sharp": 0.2}
 	check(not style_with(camera_knobs).draws(), "nor a camera's")
+
+
+func test_lut_size() -> void:
+	check(FilterStyle.new().lut_size() == 0, "no LUT")
+	check(style_with({"lut_picture": NEUTRAL_LUT}).lut_size() == 32, "the kit's strip is of 32 steps")
+	var wrong := ImageTexture.create_from_image(Image.create(64, 32, false, Image.FORMAT_RGB8))
+	var other := style_with({"lut_picture": wrong})
+	check(other.lut_size() == 0 and not other.draws(), "a picture of another shape draws nothing")
+	check(not style_with({"lut_picture": NEUTRAL_LUT, "lut_strength": 0.0}).draws(), "nor one at 0")
 
 
 func test_uniforms_are_the_shaders() -> void:
