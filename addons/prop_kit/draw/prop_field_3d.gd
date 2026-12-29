@@ -11,6 +11,10 @@ extends Node3D
 ## PropScatter3D and PropBatch3D. It draws in the editor too, and nothing with no display.
 
 const PropPart := preload("res://addons/prop_kit/draw/prop_part.gd")
+# The golden ratio: its multiples, without their whole part, never crowd together.
+const _SPREAD := 0.618034
+# How many props in a row share a start: see _luck_of.
+const _RUN := 8
 
 ## The side of the squares of props that are drawn together. With 0 each prop goes by itself and shows each level at
 ## its own distance: for the big ones, like trees. Small ones, like ferns or stones, go by squares: a small square
@@ -34,6 +38,13 @@ const PropPart := preload("res://addons/prop_kit/draw/prop_part.gd")
 	set(value):
 		moved_m = value
 		_build_again()
+## How many of the props are drawn, from none (0) to all (1). It can change in play, at once: a graphics option. The
+## ones that go are spread all over, and are always the same. Leave alone the props that the game gives a collision of
+## its own: it would stay where nothing is seen.
+@export_range(0.0, 1.0, 0.01) var amount_ratio := 1.0:
+	set(value):
+		amount_ratio = clampf(value, 0.0, 1.0)
+		_show_amount()
 
 var _props: Array[Prop] = []
 var _is_built := false
@@ -42,13 +53,17 @@ var _is_waiting := false
 var _drawn: Array[RID] = []
 var _places: Array[Transform3D] = []
 var _lots: Array[MultiMesh] = []
+# For each instance, the luck of its props, from least to most.
+var _lucks: Array[PackedFloat32Array] = []
 
 
 ## Sets a prop of `model` at `place`, as if it was a child of this node. It is drawn from the next `build` on.
 ## Nobody gets closer to it than `closest_m`, so the levels that are only for nearer than that are left out.
 ## `data` is its INSTANCE_CUSTOM, for a shader that reads it; it only goes with `square_m`.
 func add(model: PackedScene, place: Transform3D, closest_m := 0.0, data := Color(0.0, 0.0, 0.0, 0.0)) -> void:
-	_props.append(Prop.new(model, place, closest_m, data))
+	var prop := Prop.new(model, place, closest_m, data)
+	prop.luck = _luck_of(_props.size())
+	_props.append(prop)
 
 
 ## Draws all that was added.
@@ -74,8 +89,10 @@ func build() -> void:
 			else:
 				var one := _draw(part.mesh.get_rid(), prop.place * part.place, part, part.reach(levels))
 				RenderingServer.instance_set_custom_aabb(one, part.box(levels))
+				_lucks.append(PackedFloat32Array([prop.luck]))
 	for lot in together:
 		_draw_lot(lot[1], together[lot])
+	_show_amount()
 
 
 ## Takes everything out.
@@ -90,7 +107,7 @@ func prop_count() -> int:
 	return _props.size()
 
 
-## How many draws they take, if all of them were in view.
+## How many draws they take, if all of them were in view and `amount_ratio` was 1.
 func draw_count() -> int:
 	return _drawn.size()
 
@@ -123,12 +140,31 @@ func _notification(what: int) -> void:
 			for i in _drawn.size():
 				RenderingServer.instance_set_transform(_drawn[i], global_transform * _places[i])
 		NOTIFICATION_VISIBILITY_CHANGED:
-			for each in _drawn:
-				RenderingServer.instance_set_visible(each, is_visible_in_tree())
+			_show_amount()
+
+
+# The luck of the prop added in that place, from 0 up to 1. Each one is far from the ones added just before, which are
+# usually beside it: so they go spread all over. Every run starts somewhere else: with a single one, props planted in
+# even rows would go in stripes.
+static func _luck_of(order: int) -> float:
+	var start := hash(order / _RUN) / 4294967296.0
+	# Under 1 also with the 32 bits that it is kept in: with a ratio of 1 all are drawn.
+	return minf(fposmod(order * _SPREAD + start, 1.0), 0.9999)
+
+
+# A prop is out, with all its parts, when its luck is not under `amount_ratio`.
+func _show_amount() -> void:
+	for i in _drawn.size():
+		var is_any := _lucks[i][0] < amount_ratio
+		RenderingServer.instance_set_visible(_drawn[i], is_any and is_visible_in_tree())
+	for i in _lots.size():
+		_lots[i].visible_instance_count = _lucks[i].bsearch(amount_ratio)
 
 
 # The props of one square, with one part of their model.
 func _draw_lot(part: PropPart, props: Array) -> void:
+	props.sort_custom(func(a: Prop, b: Prop) -> bool: return a.luck < b.luck)
+	_lucks.append(PackedFloat32Array(props.map(func(prop: Prop) -> float: return prop.luck)))
 	var has_data := props.any(func(prop: Prop) -> bool: return prop.data != Color(0.0, 0.0, 0.0, 0.0))
 	var lot := MultiMesh.new()
 	lot.transform_format = MultiMesh.TRANSFORM_3D
@@ -158,7 +194,6 @@ func _draw_lot(part: PropPart, props: Array) -> void:
 func _draw(what: RID, place: Transform3D, part: PropPart, reach: Vector2) -> RID:
 	var one := RenderingServer.instance_create2(what, get_world_3d().scenario)
 	RenderingServer.instance_set_transform(one, global_transform * place)
-	RenderingServer.instance_set_visible(one, is_visible_in_tree())
 	RenderingServer.instance_set_layer_mask(one, part.layers)
 	RenderingServer.instance_set_extra_visibility_margin(one, moved_m)
 	var casts := part.casts_with(levels) as RenderingServer.ShadowCastingSetting
@@ -180,6 +215,7 @@ func _take_down() -> void:
 	_drawn.clear()
 	_places.clear()
 	_lots.clear()
+	_lucks.clear()
 
 
 # After a change in the inspector: once, however many changes there were.
@@ -202,6 +238,7 @@ class Prop:
 	var place: Transform3D
 	var closest_m: float
 	var data: Color
+	var luck := 0.0
 
 	func _init(new_model: PackedScene, new_place: Transform3D, closest: float, new_data: Color) -> void:
 		model = new_model

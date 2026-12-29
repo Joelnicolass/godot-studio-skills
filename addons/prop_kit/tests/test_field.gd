@@ -57,6 +57,54 @@ func test_each_by_itself_or_by_squares() -> void:
 	PropBatch3D.draw_anywhere = false
 
 
+func test_fewer_props() -> void:
+	var model := _model(["Trunk", "Leaves"])
+	var lots := _field(10.0)
+	var alone := _field(0.0)
+	for i in 40:
+		lots.add(model, Transform3D(Basis.IDENTITY, Vector3(i + 0.5, 0.0, 0.5)))
+		alone.add(model, Transform3D(Basis.IDENTITY, Vector3(i + 0.5, 0.0, 0.5)))
+	lots.build()
+	alone.build()
+	for ratio: float in [1.0, 0.5, 0.0, 0.5]:
+		lots.amount_ratio = ratio
+		alone.amount_ratio = ratio
+		var drawn := 0
+		var least := 10
+		for lot in lots._lots:
+			drawn += lot.visible_instance_count
+			least = mini(least, lot.visible_instance_count)
+		check(absi(drawn - roundi(80 * ratio)) <= 8, "%.1f of 80 parts: %d" % [ratio, drawn])
+		check(least >= floori(10 * ratio) - 2, "from every square: %d at least" % least)
+		var out := alone._lucks.filter(func(luck: PackedFloat32Array) -> bool: return luck[0] >= ratio)
+		check(80 - out.size() == drawn, "one by one, the same ones")
+	lots.build()
+	var again := 0
+	for lot in lots._lots:
+		again += lot.visible_instance_count
+	check(absi(again - 40) <= 8, "building again keeps the amount: %d" % again)
+	PropBatch3D.draw_anywhere = false
+
+
+func test_fewer_props_leave_no_stripes() -> void:
+	# In rows of 34 the plain golden ratio comes back almost to where it was: whole columns went together.
+	for width: int in [34, 42, 50, 55, 64]:
+		var kept := 0
+		var longest := 0
+		for x in width:
+			var run := 0
+			for y in width:
+				var is_drawn := PropField3D._luck_of(y * width + x) < 0.5
+				kept += int(is_drawn)
+				run = run + 1 if is_drawn else 0
+				longest = maxi(longest, run)
+		check(absf(float(kept) / (width * width) - 0.5) < 0.03, "half of rows of %d: %d" % [width, kept])
+		check(longest <= 16, "no column of %d in a row: %d" % [width, longest])
+	# 500000 times the ratio is a whole number.
+	for order in range(499990, 500010):
+		check(PropField3D._luck_of(order) < 1.0, "with a ratio of 1 all are drawn")
+
+
 func test_levels_by_name() -> void:
 	var levels := _levels(10.0, 50.0, 4.0, 20.0)
 	var parts := PropPart.of(_model(["Near", "Middle", "Crown", "Far", "Shadow"]))
