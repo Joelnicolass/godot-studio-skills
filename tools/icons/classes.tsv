@@ -60,6 +60,7 @@ impostor_kit	ImpostorStudio	node	Node	Node	addons/impostor_kit/photos/photo_stud
 jiggle_kit	Jiggle3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_3d.gd
 jiggle_kit	JiggleProfile	resource	Resource	Resource	addons/jiggle_kit/core/jiggle_profile.gd
 jiggle_kit	JiggleSphere3D	node	Node3D	Node3D	addons/jiggle_kit/nodes/jiggle_sphere_3d.gd
+mist_kit	MistBanks3D	node	Node3D	Node3D	addons/mist_kit/nodes/mist_banks_3d.gd
 mist_kit	MistField3D	node	Node3D	Node3D	addons/mist_kit/nodes/mist_field_3d.gd
 mist_kit	MistMap	resource	Resource	Resource	addons/mist_kit/core/mist_map.gd
 mist_kit	MistPush	resource	Resource	Resource	addons/mist_kit/core/mist_push.gd

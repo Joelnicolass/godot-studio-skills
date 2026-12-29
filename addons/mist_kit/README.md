@@ -3,6 +3,7 @@
 Low mist over the ground that reacts to what moves through it. A body walking through opens a furrow that fills back in, heaps the mist at its sides and leaves eddies behind; a sword's sweep drags it along, a gust blows it away, a spell lifts it. The mist lies in banks that the wind carries and that change shape as they go, like clouds on the ground, only where you paint it, over a world of any size.
 
 - **`MistField3D`** (Node3D): the mist. It simulates a window of the ground (24 × 24 m by default) on the GPU and draws it as a carpet that Godot lights like any material. With `follow` (the camera, the player) the window moves with it in whole cells: the mist stays where it is in the world.
+- **`MistBanks3D`** (Node3D): tall mist, a child of the field. Thick below and torn into banks and veils higher up: whoever stands in it shows in parts, which change with the wind. Forward+ only.
 - **`MistStirrer3D`** (Node3D): under a body, at its feet, or on a blade: it applies its effect while it moves, and once with `play()`.
 - **`MistPush`** (Resource): one effect (a step, a sweep, a gust, a whirl, a plume). `presets/` has five; tune one in the inspector and save your own.
 - **`MistMap`** (Resource): where the mist can lie, a grey image over the ground. Paint it in the 3D view with the field selected.
@@ -63,6 +64,22 @@ In the editor, the mist moves in the 3D view. **Try** on the field plays its `tr
 - **The window's edge.** The mist lies in the ellipse that fits in the window (its corners are empty). It fades out over `edge_fade` metres at the edge, frayed inward by the noise. Let the scene's own fog take over past it: the roaming example uses a fog density of 0.02 with a 48 m window and `edge_fade` 10.
 - **The mask.** `mask`, a `MistMap` over an area of the ground: white where the mist lies as the banks say, black where none does (a road, a house, a lake). Off its area, `mask_outside`. Select the field: **MistKit ▸ New mask over the window** (or over the ground's colliders) makes one in a file next to the scene, and the **Mask** brush paints it (Ctrl or Cmd erases). From code: `MistMap.new(area, metres = 0.25, level = 1)`, `paint()`, or `map.image = MistMap.grey_of(your_image)`.
 
+## Tall mist (`MistBanks3D`)
+
+The carpet reaches the knees. For somebody to show in pieces (the head, a shoulder, and the legs lost), put a `MistBanks3D` under the field:
+
+```
+MistField3D            # the carpet: the ground, the window, the wind
+└── MistBanks3D        # the tall banks
+```
+
+- It is written into Godot's volumetric fog: turn on `volumetric_fog_enabled` in the Environment (its density can be 0). The lights and their shadows cross it. **Forward+ only.**
+- The ground, the window, the wind, the mask and the furrows are the field's: where the mask is black there is no mist at any height, and where a body opens the carpet, the tall mist opens too, up to the waist.
+- How bright it is: in the shade, the Environment's `volumetric_fog_ambient_inject` (at 0, a bank with no direct light is black); under a light, that light's `light_volumetric_fog_energy`.
+- A silhouette reads when the mist behind it is lighter than it: a light or a clearing behind helps more than raising `density`.
+- `clear_near` keeps what is around the camera clean: what is near stays sharp and dark, and the mist starts farther away.
+- Details smaller than a cell of the volumetric fog (some 30 cm at 11 m) do not show; `rendering/environment/volumetric_fog/volume_size` makes them finer and costs more.
+
 ## Effects (`MistPush`)
 
 An effect is a resource. Its numbers are at full strength in its middle and fade to nothing at its `radius`, times the strength it is applied with. `clear`, `thicken` and `lift` are rates a second; `outward` and `swirl` are speeds. Its own velocity (a stirrer's, or the one given to `play()`) is capped at 8 m/s (`MistPatch.MAX_SPEED`).
@@ -90,6 +107,7 @@ Your own: in the FileSystem dock, **New Resource ▸ MistPush**, set its numbers
 
 - `examples/minimal/minimal.tscn` (the lab's main scene, F5): a carpet of morning mist around a post, carried by a light wind. The walker circles the post and hops; its stirrer opens a furrow that fills back in. Space hops, a click plays a gust, E a whirl around the walker, W turns the wind around.
 - `examples/roaming/roaming.tscn`: banks over a 160 m field, far bigger than the 48 m window, which follows the walker (WASD or the arrows, Shift runs). The banks drift and change shape; the mask (`roaming_mask.res`) keeps the road clear; C turns the coverage up and down, a click plays a gust.
+- `examples/banks/banks.tscn` (Forward+ only: `godot --path mistkit_lab --rendering-method forward_plus res://addons/mist_kit/examples/banks/banks.tscn`): at night, with a lamp behind, some figures that the tall mist hides in parts. B turns it on and off.
 
 ## How it works
 
@@ -118,6 +136,7 @@ Your own: in the FileSystem dock, **New Resource ▸ MistPush**, set its numbers
 | Mask: `mask: MistMap`, `mask_outside` (1) | |
 | Motion: `refill_seconds` (3), `calm_seconds` (1.2), `lift_height` (1.5 m), `settle_seconds` (2.5) | |
 | Look: `edge_fade` (6 m), `glow` (1), `receive_shadows` (true) | Off: no shadow falls on the mist |
+| Look: `direct_light` (1) | How much direct light the carpet takes, next to the ambient light, which it takes whole. Under a strong sun or moon, less keeps it from being a white sheet |
 | Look: `gi_mode` (Disabled) | How global illumination (SDFGI, VoxelGI, LightmapGI) takes the box the mist is drawn in, as a `GeometryInstance3D`'s. Disabled: out of it, the mist's own light the Environment's ambient light (what shows through it still takes the GI's). Static: SDFGI takes the box's faces, a lid over what lies under the mist. Dynamic: the mist lit by SDFGI's light without that lid (a cave, under trees), but a VoxelGI takes the box every frame; with a LightmapGI, lit from its probes |
 | Ground: `ground_from` (`COLLIDERS`, `FLAT`), `ground_mask` (1) | Button **Read ground** |
 | Cost: `resolution` (128), `sim_hz` (60), `steps` (8), `preview_in_editor` | |
@@ -127,9 +146,15 @@ Your own: in the FileSystem dock, **New Resource ▸ MistPush**, set its numbers
 | `play(effect, at, velocity = ZERO, strength = 1)` | Plays an effect once for its `seconds`, travelling with `velocity`; `strength` 0 to 1. Away from the mist or off the window, nothing |
 | `read_ground() -> int` | Reads the ground under the window again (after the level changed); how many cells found ground |
 | `sim_texture() -> Texture2D` | The simulation's newest step (r mist, g lift, ba velocity), for a shader of the game's (wet grass where the mist lies); null while it does not draw |
+| `ground_texture() -> Texture2D` | The height of the ground under the window (r, in the field's space); null while it does not draw |
+| `drift() -> Vector2` | How far the wind has carried the banks, in the field's space |
 | `is_drawing() -> bool` | False headless, on a dedicated server, or in the editor with the preview off |
 | Constants | `GROUP`, `WALK`, `NOISE`, `GROUND_REACH` (200 m), `GROUND_HITS` (6), `GROUND_READS_PER_FRAME` (256) |
 | Warnings | Scaled, tilted, no collider under the window, a mask with no image |
+
+### `MistBanks3D` (Node3D)
+
+`height` (2.6 m), `density` (0.35 per metre), `color`, `coverage` (0.6: how much of the ground has banks; the rest, low and thin mist), `torn` (0.7: how much they break up higher), `bank_size` (14 m), `evolve` (0.3), `clear_near` (2 m). Warnings: not a child of a `MistField3D`, moved off its field, another renderer, the Environment's volumetric fog off.
 
 ### `MistStirrer3D` (Node3D)
 
@@ -159,6 +184,7 @@ Select a field: the «MistKit» menu and the **Mask** brush show on top of the 3
 
 | You want | You write |
 |---|---|
+| Somebody who shows through the mist in parts | A `MistBanks3D` under the field, and light behind them |
 | Mist that parts around the player | A `MistStirrer3D` at the player's feet |
 | Mist the wind blows around a body standing still, a rock, a tent | A stirrer on it, `stir_in_wind` on (the default); off where it costs too many of a step's 16 pushes |
 | A sword that cuts through it | A stirrer on the blade with `presets/sweep.tres`, `stir_while_moving` on; or `play(SWEEP, tip, tip_velocity)` on the swing |

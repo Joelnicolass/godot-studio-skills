@@ -20,6 +20,7 @@ const ICONS := "res://addons/mist_kit/icons/"
 const TOOL_SCRIPT := "res://addons/mist_kit/editor/mist_paint_tool.gd"
 const CLASSES := {
 	&"MistField3D": ["Node3D", "mist_field_3d.svg"],
+	&"MistBanks3D": ["Node3D", "mist_banks_3d.svg"],
 	&"MistStirrer3D": ["Node3D", "mist_stirrer_3d.svg"],
 	&"MistPush": ["Resource", "mist_push.svg"],
 	&"MistMap": ["Resource", "mist_map.svg"],
@@ -106,7 +107,7 @@ func _check_example() -> void:
 	for property_name: StringName in [
 		&"size", &"height", &"density", &"color", &"wind", &"follow", &"coverage", &"shape_texture",
 		&"bank_size", &"evolve", &"breakup", &"mask", &"mask_outside", &"refill_seconds", &"calm_seconds",
-		&"lift_height", &"settle_seconds", &"edge_fade", &"glow", &"receive_shadows", &"ground_from", &"ground_mask",
+		&"lift_height", &"settle_seconds", &"edge_fade", &"glow", &"direct_light", &"receive_shadows", &"ground_from", &"ground_mask",
 		&"resolution", &"sim_hz", &"steps", &"preview_in_editor", &"try_push", &"try_velocity",
 	]:
 		_check("c: the field's inspector shows %s" % property_name, _property(property_name) != null)
@@ -233,6 +234,18 @@ func _check_new_nodes(root: Node) -> void:
 	stirrer.owner = root
 	await _frames(3)
 	_check("i: a new stirrer walks", stirrer.effect == MistField3D.WALK)
+	var banks := MistBanks3D.new()
+	field.add_child(banks)
+	banks.owner = root
+	await _frames(5)
+	var is_forward := RenderingServer.get_current_rendering_method() == "forward_plus"
+	_check("i: new tall banks draw in Forward+, and only there", (banks.get_child_count(true) == 1) == is_forward)
+	var said := banks._get_configuration_warnings().size()
+	_check("i: and say what the scene lacks for them", said == 1)
+	banks.position.x = 1.0
+	_check("i: and that they are off their field", banks._get_configuration_warnings().size() == said + 1)
+	await _select(banks)
+	_check("i: their inspector shows height", _property(&"height") != null)
 	field.queue_free()
 	stirrer.queue_free()
 	await _frames(3)

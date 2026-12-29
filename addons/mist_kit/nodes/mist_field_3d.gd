@@ -149,6 +149,12 @@ const GROUND_READS_PER_FRAME := 256
 	set(value):
 		glow = value
 		_set_draw(&"glow", glow)
+## How much of the lights' own light the mist takes, next to the ambient light, that it always takes
+## whole. Under a strong sun or moon, less keeps it from being a white sheet over the ground.
+@export_range(0.0, 2.0, 0.01) var direct_light := 1.0:
+	set(value):
+		direct_light = value
+		_set_draw(&"direct_light", direct_light)
 ## The lights' shadows (the sun's) fall on the mist. Off: it is lit everywhere and costs less (no
 ## shadow is looked up).
 @export var receive_shadows := true:
@@ -378,6 +384,17 @@ func sim_texture() -> Texture2D:
 	return _viewports[1 - _next].get_texture()
 
 
+## The ground's height under the window, in the field's space (r), as the draw reads it (null while it
+## does not draw).
+func ground_texture() -> Texture2D:
+	return _ground_texture if _draw != null else null
+
+
+## How far the wind has carried the banks, in the field's space.
+func drift() -> Vector2:
+	return _local(_drift)
+
+
 ## True while the field draws its mist (in the tree, with a display, shown in the editor).
 func is_drawing() -> bool:
 	return _draw != null
@@ -600,6 +617,7 @@ func _build() -> void:
 	_set_draw(&"noise_size", bank_size)
 	_set_draw(&"edge_fade", edge_fade)
 	_set_draw(&"glow", glow)
+	_set_draw(&"direct_light", direct_light)
 	_set_draw(&"steps", steps)
 	_mask_changed()
 	_shape_changed()
