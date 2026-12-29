@@ -1,5 +1,14 @@
 # FilterKit changes
 
+## 0.4.0
+
+- **A LUT**, in `FilterStyle`: `lut_picture` (a 1024 × 32 PNG strip, or another size as wide as its height squared) and `lut_strength`. It goes after the grade and before the palette. `luts/neutral.png` is the one that changes nothing, to start from. `lut_size()` says how many steps it has, and the node warns when the picture does not have that shape.
+- **`lens_fringe` shows in black and white too.** `mono` took the colour from the fringes along with the picture's; now each colour is graded in its own place. In the soft edges, red and blue are as far apart as where the picture is sharp.
+- `lens_fringe` reaches 32 px in the inspector.
+- **Tests:** 37. `filterkit_lab`: the pixel check looks at the LUT and at the colour fringes in black and white too.
+
+What to update: a style with `lens_fringe` and `mono` now shows the colour fringes; lower `lens_fringe` if they are too much.
+
 ## 0.3.0
 
 - **The edges of a small lens**, in `FilterStyle`, off at 0: `lens_blur` (the picture softens toward the corners, as what a cheap lens cannot bring into focus) and `lens_sharp` (how far it stays sharp); with `lens_fringe`, what is soft takes the colours of the fringes. `lens_barrel`: the round black corners of the lens's barrel.

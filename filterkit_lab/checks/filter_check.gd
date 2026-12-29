@@ -24,6 +24,10 @@ extends Node
 ##   lens edges  `lens_blur` leaves the middle to the bit and softens the corners; `lens_barrel` 1 leaves the corners
 ##               black and the middle to the bit.
 ##   camera      every big pixel is still one colour under the lens's soft edges and the shutter's smear.
+##   lut         the neutral strip leaves the picture as it is (with HDR 2D too); one that swaps the channels swaps
+##               them; with a ZONES palette it is the same as the palette over a picture the LUT had already changed.
+##   fringes     `lens_fringe` colours a black and white picture near the corners and not in the middle, and goes away
+##               where the blur band blurs.
 ##   mono_keep   with `mono`, the red band keeps its colour and the cyan one turns grey.
 ##   shutter     still, the picture to the bit; turning, `shutter_open` smears it, and `shutter_roll` moves the top one
 ##               way and the bottom the other, and not the middle row.
@@ -191,6 +195,22 @@ func _camera_cases(reference: Image) -> void:
 	_report("lens_barrel: the middle", _max_diff(round_shot, reference, middle), 0.0)
 	_report("lens_barrel: the corner", round_shot.get_pixel(size.x - 1, size.y - 1).get_luminance(), 0.0)
 
+	await _lut_cases(reference)
+	_filter.style = _style({"mono": 1.0, "lens_fringe": 16.0})
+	await _frames(3)
+	var fringed := await _shot()
+	_report("fringes: the middle in grey", _most_colour(fringed, middle), 2.0 * TOLERANCE)
+	_report("fringes: colour near the corner", -_most_colour(fringed, seam), -0.05)
+	var blurred := {"blur_size": 24.0, "blur_center": 0.0, "blur_band": 0.0, "blur_falloff": 0.3}
+	_filter.style = _style(blurred)
+	await _frames(3)
+	var blur_alone := await _shot()
+	blurred["lens_fringe"] = 16.0
+	_filter.style = _style(blurred)
+	await _case(
+		"fringes: none in a blur", reference, func(img: Image) -> float: return _max_diff(img, blur_alone, seam), 0.02
+	)
+
 	_filter.style = _style({"mono": 1.0, "mono_keep": 1.0, "mono_keep_color": Color(1.0, 0.1, 0.1)})
 	await _frames(3)
 	var kept := await _shot()
@@ -232,6 +252,40 @@ func _camera_cases(reference: Image) -> void:
 	var dark := Rect2i(8, size.y * 2 / 6 + 16, size.x / 8, size.y * 3 / 6 - 32)
 	_report("compression: the light parts", _max_diff(packed, reference, light), 2.0 * TOLERANCE)
 	_report("compression: the dark ones", -_max_diff(packed, reference, dark), -0.01)
+
+
+func _lut_cases(reference: Image) -> void:
+	var neutral := load("res://addons/filter_kit/luts/neutral.png") as Texture2D
+	_filter.style = _style({"lut_picture": neutral})
+	await _case("lut: neutral", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.01)
+	get_viewport().use_hdr_2d = true
+	await _frames(3)
+	var linear := await _shot_without_filter()
+	await _case("lut: neutral, HDR 2D", linear, func(img: Image) -> float: return _max_diff(img, linear, _all()), 0.015)
+	get_viewport().use_hdr_2d = false
+	await _frames(3)
+
+	# Red into green, green into blue, blue into red.
+	var strip := Image.create_empty(256, 16, false, Image.FORMAT_RGB8)
+	for y in 16:
+		for x in 256:
+			strip.set_pixel(x, y, Color((x / 16) / 15.0, (x % 16) / 15.0, y / 15.0))
+	var swap := ImageTexture.create_from_image(strip)
+	_filter.style = _style({"lut_picture": swap})
+	await _case("lut: channels swapped", reference, func(img: Image) -> float: return _off_swap(img, reference), 0.01)
+
+	var rows := PackedColorArray([Color.BLACK, Color(0.9, 0.2, 0.2), Color.BLACK, Color(0.2, 0.9, 0.2)])
+	var zones := {"palette_colors": rows, "palette_mode": 2, "palette_row_size": 2, "palette_zone_size": 32.0}
+	var second := ScreenFilter.new()
+	second.layer = 1
+	second.style = _style(zones)
+	add_child(second)
+	await _frames(3)
+	var in_two := await _shot()
+	second.free()
+	zones["lut_picture"] = swap
+	_filter.style = _style(zones)
+	await _case("lut under ZONES", reference, func(img: Image) -> float: return _share_off(img, in_two, _all()), 0.03)
 
 
 func _build(size: Vector2i) -> void:
@@ -545,6 +599,19 @@ func _share_shifted(img: Image, picture: Image, row: int, shift: int) -> float:
 
 func _apart(p: Color, q: Color, limit := 0.05) -> bool:
 	return maxf(absf(p.r - q.r), maxf(absf(p.g - q.g), absf(p.b - q.b))) > limit
+
+
+# How far each pixel is from the picture's with its channels moved one place on.
+func _off_swap(img: Image, picture: Image) -> float:
+	var worst := 0.0
+	var area := _all()
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			if not _hud.has_point(Vector2i(x, y)):
+				var p := img.get_pixel(x, y)
+				var q := picture.get_pixel(x, y)
+				worst = maxf(worst, maxf(absf(p.r - q.b), maxf(absf(p.g - q.r), absf(p.b - q.g))))
+	return worst
 
 
 func _most_colour(img: Image, area: Rect2i) -> float:

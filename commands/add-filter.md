@@ -26,7 +26,7 @@ Enable **FilterKit**. If `godot-studio-workflow` is loaded: orchestrator → tre
 If missing, ask in one batch:
 
 1. 2D or 3D? Is the art pixel art (then the styles should not pixelate it again)?
-2. Which looks: a console's palette, a handheld's, 1 bit, sepia or noir, film, a tube TV, a miniature, a body camera or a phone's, a grade. A reference (a screenshot, a palette from Lospec) helps.
+2. Which looks: a console's palette, a handheld's, 1 bit, sepia or noir, film, a tube TV, a miniature, a body camera or a phone's, a grade or a LUT they already have. A reference (a screenshot, a palette from Lospec) helps.
 3. Fixed per level, or chosen by the player in a settings menu?
 4. Where the HUD is (a CanvasLayer? which layer?), and whether it should be filtered.
 
