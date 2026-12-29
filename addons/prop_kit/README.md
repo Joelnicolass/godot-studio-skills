@@ -147,6 +147,7 @@ func _ready() -> void:
 - **`levels`** (`PropTreeLevels`) dice hasta dónde se ve cada malla según su nombre: la tabla está en [Hasta dónde se ve cada nivel](#niveles).
 - **`add(model, place, closest_m, data)`**: `closest_m` es lo más cerca que alguien puede llegar a ese prop, y deja afuera las mallas que nunca se verían. `data` llega al shader como INSTANCE_CUSTOM (sólo con `square_m`).
 - **`moved_m`**: cuánto corre tu shader a los props, por ejemplo con el viento, para que no desaparezcan en el borde de la pantalla.
+- **`amount_ratio`**: qué parte de los props se dibuja, de 0 a 1. Cambia en el momento, sin volver a plantar: sirve para una opción gráfica. Los que se van salen repartidos por todos lados y son siempre los mismos. Usalo en la vegetación que solo se mira: si tu juego le pone colisión a esos props, la colisión sigue ahí aunque no se vean.
 - **`materials()`** da los materiales de todo lo agregado, para pasarles lo que tus shaders pidan.
 - **`clear()`** saca todo. Se ve también en el editor; en un servidor dedicado o headless no dibuja.
 

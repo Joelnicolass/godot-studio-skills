@@ -1,5 +1,12 @@
 # Changelog de PropKit
 
+## 0.7.0
+
+- **Menos props sin volver a plantar:** `amount_ratio` en `PropField3D`, de 0 (ninguno) a 1 (todos). Cambia en el momento, para una opción gráfica de "vegetación". Los que se van salen repartidos por todos lados, también si los plantaste en filas, y son siempre los mismos.
+- **Tests:** 89.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.6.0
 
 - **Huecos de luz en las copas:** `gaps` y `gap_size_m` en `trees/shadow_leaves.tres` abren la sombra de las hojas para que entren manchas y haces de luz, sin cambiar las copas. Las manchas quedan en su lugar cuando se mueve el sol. Para la sombra de un árbol propio, `trees/light_gaps.gdshaderinc`. Apagado de fábrica.

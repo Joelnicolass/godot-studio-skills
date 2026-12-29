@@ -71,7 +71,7 @@ Un `GroundMark` es una imagen vista desde arriba, con el frente hacia arriba: gr
 - **Hasta cuatro capas** por suelo. La primera es la que hay donde ninguna imagen dice otra cosa.
 - **La colisión sigue a `heights`**, no a los terrones ni a las huellas: son centímetros, y así la cámara no tiembla.
 - **Charcos.** El agua aparece sola en lo bajo de una capa muy mojada. Para un charco en un lugar exacto, pasale a `set_shape` una cuarta imagen con la altura del agua, y `SoftGround3D.NO_WATER` donde no hay.
-- **Reflejos.** `water_reflections` hace que los charcos reflejen lo que se ve alrededor. Lo que queda fuera de la imagen no está, ni lo transparente (humo, niebla, vidrio): ahí reflejan el cielo. A más de 40 m, y con una cámara ortogonal, reflejan solo el cielo. Anda junto con una `ReflectionProbe` y con SDFGI. Si ya usás los reflejos del `Environment` (`ssr_enabled`), dejalo apagado: sería pagar dos veces.
+- **Reflejos.** `water_reflections` hace que los charcos reflejen lo que se ve alrededor. Lo que queda fuera de la imagen no está, ni lo transparente (humo, niebla, vidrio): ahí reflejan el cielo. A más de 40 m, y con una cámara ortogonal, reflejan solo el cielo. Anda junto con una `ReflectionProbe` y con SDFGI. Si ya usás los reflejos del `Environment` (`ssr_enabled`), dejalo apagado: sería pagar dos veces. `reflection_steps` (24) dice en cuántos pasos busca: con 10 cuesta menos, se pierden los troncos finos y lejanos y los bordes quedan con grano. Cambia en el momento: sirve para una opción gráfica.
 - **`wetness` del nodo** moja o seca todo junto: sirve para la lluvia.
 - **Las huellas aparecen de a poco**, por manchas de ruido, en `appear_s` segundos (0,5). Con 0 aparecen de golpe.
 - **Las huellas quedan.** Se recuerdan las últimas `max_marks` (8192) y se dibujan las que están cerca. No se guardan en la partida.
@@ -92,7 +92,7 @@ Un `GroundMark` es una imagen vista desde arriba, con el frente hacia arriba: gr
 | `marks.count()`, `marks.clear()`, `marks.near(at)` | Las que hay |
 | `height_at(where)`, `layers_at(where)` | Qué hay en un lugar |
 | `SoftGround3D.of(node)` | El suelo de la escena |
-| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `appear_s`, `max_marks`, `collision_layer` | Detalle y costo |
+| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `reflection_steps`, `appear_s`, `max_marks`, `collision_layer` | Detalle y costo |
 
 | Lo demás | |
 | --- | --- |

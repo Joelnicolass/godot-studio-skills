@@ -1,5 +1,12 @@
 # Cambios de GroundKit
 
+## 0.5.0
+
+- **Reflejos más baratos:** `reflection_steps` en `SoftGround3D` (24, de 4 a 64) dice en cuántos pasos busca el agua lo que refleja. Con menos cuesta menos, se pierde lo fino, como los troncos lejanos, y los bordes quedan con grano. Cambia en el momento, para una opción gráfica.
+- **Tests:** 21.
+
+Qué actualizar: nada.
+
 ## 0.4.0
 
 - **Reflejos en los charcos**, en `SoftGround3D`: `water_reflections`, apagado. El agua muestra lo que la cámara ve alrededor (árboles, paredes, un fuego, quien pasa), y donde no hay nada en pantalla sigue reflejando el cielo. Solo se dibuja de nuevo el agua: cuesta mucho menos que los reflejos del `Environment` (`ssr_enabled`), que paga toda la pantalla.

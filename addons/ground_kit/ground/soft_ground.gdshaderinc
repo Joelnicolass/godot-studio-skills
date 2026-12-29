@@ -41,7 +41,7 @@ uniform float detail_reach_m = 12.0;
 uniform bool fine_shadows = true;
 
 #ifdef REFLECTIONS
-const int REFLECTION_STEPS = 24;
+uniform int reflection_steps = 24;
 const int REFLECTION_HALVINGS = 5;
 // How far a reflection looks for something.
 const float REFLECTION_REACH_M = 60.0;
@@ -200,8 +200,8 @@ vec4 seen_along(vec3 from, vec3 way, mat4 projection, float start, float slack) 
 	span *= min(1.0, min(span.x == 0.0 ? 1.0 : room.x, span.y == 0.0 ? 1.0 : room.y));
 	float before = 0.0;
 	float before_m = -from.z;
-	for (int i = 0; i < REFLECTION_STEPS; i++) {
-		float now = (float(i) + start) / float(REFLECTION_STEPS);
+	for (int i = 0; i < reflection_steps; i++) {
+		float now = (float(i) + start) / float(reflection_steps);
 		vec3 point = here + span * now;
 		float now_m = meters_to(point, projection);
 		float least = slack * now_m * now_m;

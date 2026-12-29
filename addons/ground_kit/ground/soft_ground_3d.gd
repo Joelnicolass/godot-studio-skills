@@ -76,6 +76,12 @@ const FOOT_TEXEL_M := 0.25
 	set(value):
 		water_reflections = value
 		_show_water()
+## In how many steps a reflection looks for what it meets: fewer cost less, miss thin things, like far trunks, and leave
+## grain at the edges. It can change in play (a graphics option).
+@export_range(4, 64) var reflection_steps := 24:
+	set(value):
+		reflection_steps = clampi(value, 4, 64)
+		_set_in_shaders(&"reflection_steps", reflection_steps)
 ## The ground casts shadows on itself: banks, clods and hollows. A light close to the horizon needs them.
 @export var cast_shadows := true:
 	set(value):
