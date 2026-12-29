@@ -1,5 +1,14 @@
 # Cambios de FilterKit
 
+## 0.4.0
+
+- **Una LUT**, en `FilterStyle`: `lut_picture` (una tira PNG de 1024 × 32, o de otro tamaño tan ancha como su alto al cuadrado) y `lut_strength`. Va después de la corrección de color y antes de la paleta. `luts/neutral.png` es la que no cambia nada, para arrancar. `lut_size()` dice de cuántos pasos es, y el nodo avisa si la imagen no tiene esa forma.
+- **`lens_fringe` se ve también en blanco y negro.** `mono` le sacaba el color a las franjas junto con el de la imagen; ahora cada color se corrige en su lugar. En los bordes borrosos, el rojo y el azul quedan tan separados como donde la imagen es nítida.
+- `lens_fringe` llega a 32 px en el inspector.
+- **Tests:** 37. `filterkit_lab`: el chequeo de píxeles mira también la LUT y los bordes de color en blanco y negro.
+
+Qué actualizar: un estilo con `lens_fringe` y `mono` pasa a mostrar los bordes de color; bajá `lens_fringe` si es mucho.
+
 ## 0.3.0
 
 - **Los bordes de una lente chica**, en `FilterStyle`, apagados en 0: `lens_blur` (la imagen se ablanda hacia las esquinas, como lo que una lente barata no llega a enfocar) y `lens_sharp` (hasta dónde queda nítida); con `lens_fringe`, lo borroso toma los colores de los bordes. `lens_barrel`: las esquinas negras y redondas del tubo de la lente.

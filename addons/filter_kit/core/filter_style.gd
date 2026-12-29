@@ -5,9 +5,9 @@ extends Resource
 ## How a ScreenFilter draws the picture: one `.tres` per style (`styles/` has 22). Each stage is off at 0 (an empty
 ## palette, a size of 0, a strength of 0) and then costs nothing. The stages run in this order: tube curve, big
 ## pixels (and the tube's colour fringes), the camera's lens and shutter, `pixel_smooth`, compression, blur band and
-## bloom, outline, grade, palette or levels with dithering, the outline's colour, tube lines and `crt_brightness`,
-## grain, vignette and the lens's barrel; then `amount` mixes the result
-## with the picture as it is (so grain, vignette and tube lines darken or move the palette's colours). A value
+## bloom, outline, grade, LUT, palette or levels with dithering, the outline's colour, tube lines and
+## `crt_brightness`, grain, vignette and the lens's barrel; then `amount` mixes the result with the picture as it is
+## (so grain, vignette and tube lines darken or move the palette's colours). A value
 ## changed here (in the inspector too) emits `changed`: the filters using the style follow at once. To change a style
 ## for one game, duplicate its file and change the copy; to change one value over every style (no pixels in a
 ## pixel-art game), use ScreenFilter.overrides.
@@ -71,8 +71,9 @@ const MAX_ROWS := 16
 		lens_curve = value
 		emit_changed()
 ## How far red and blue slide apart in the corners, in pixels at 1080 lines: nothing in the middle, more toward the
-## edges, as in a real lens (`crt_fringe` moves the whole picture alike). 0: none. 2 taps a pixel.
-@export_range(0.0, 16.0, 0.1, "suffix:px") var lens_fringe := 0.0:
+## edges, as in a real lens (`crt_fringe` moves the whole picture alike). `mono` does not take them away. 0: none.
+## 2 taps a pixel.
+@export_range(0.0, 32.0, 0.1, "suffix:px") var lens_fringe := 0.0:
 	set(value):
 		lens_fringe = value
 		emit_changed()
@@ -276,6 +277,21 @@ const MAX_ROWS := 16
 		fade_color = value
 		emit_changed()
 
+@export_group("LUT", "lut_")
+## A colour look made outside (a film's, a colourist's): a strip of 32 squares, 1024 × 32, that says what each colour
+## turns into, after the grade. To make one, put `luts/neutral.png` in a corner of a screenshot, change the colours of
+## the whole image in any photo editor, and cut the strip out again as a PNG. Other sizes work while it is as wide as
+## its height squared (256 × 16). Empty: none. 2 taps a pixel.
+@export var lut_picture: Texture2D:
+	set(value):
+		lut_picture = value
+		emit_changed()
+## How much of it shows: 0 none, 1 in full.
+@export_range(0.0, 1.0, 0.01) var lut_strength := 1.0:
+	set(value):
+		lut_strength = value
+		emit_changed()
+
 @export_group("Palette", "palette_")
 ## The colours the picture is drawn with (up to 64). Empty: no palette. The inspector's **Load palette** button
 ## reads them from an image (a Lospec PNG), a `.hex` or a `.gpl` file. From code, assign a new array: a colour
@@ -425,6 +441,7 @@ func draws() -> bool:
 		or split_strength > 0.0
 		or mono > 0.0
 		or fade > 0.0
+		or (lut_size() > 0 and lut_strength > 0.0)
 	)
 	return (
 		graded
@@ -497,6 +514,9 @@ func uniforms() -> Dictionary:
 		&"mono_keep_range": deg_to_rad(mono_keep_range),
 		&"fade": fade,
 		&"fade_color": _rgb(fade_color),
+		&"lut_picture": lut_picture,
+		&"lut_size": float(lut_size()),
+		&"lut_strength": lut_strength,
 		&"palette_count": palette[&"count"],
 		&"palette_mode": int(palette_mode),
 		&"palette_row_size": palette[&"row"],
@@ -524,6 +544,14 @@ func uniforms() -> Dictionary:
 		&"vignette_strength": vignette_strength,
 		&"vignette_radius": vignette_radius,
 	}
+
+
+## How many steps a side `lut_picture` has (32 for one of 1024 × 32). 0 with none, or with a picture of another shape.
+func lut_size() -> int:
+	if lut_picture == null:
+		return 0
+	var steps := lut_picture.get_height()
+	return steps if steps > 1 and lut_picture.get_width() == steps * steps else 0
 
 
 ## How wide to open a camera (degrees, from top to bottom: Camera3D.fov) so that through `lens_curve` it still sees
