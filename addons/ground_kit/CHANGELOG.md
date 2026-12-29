@@ -1,5 +1,12 @@
 # GroundKit changelog
 
+## 0.5.0
+
+- **Cheaper reflections:** `reflection_steps` in `SoftGround3D` (24, from 4 to 64) says in how many steps the water looks for what it reflects. Fewer cost less, thin things like far trunks are lost and the edges get grainy. It changes at once, for a graphics option.
+- **Tests:** 21.
+
+What to update: nothing.
+
 ## 0.4.0
 
 - **Reflections in the puddles**, in `SoftGround3D`: `water_reflections`, off. The water shows what the camera sees around it (trees, walls, a fire, whoever walks by), and where there is nothing on the screen it goes on reflecting the sky. Only the water is drawn again: it costs much less than the reflections of the `Environment` (`ssr_enabled`), which the whole screen pays for.

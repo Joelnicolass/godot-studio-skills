@@ -71,7 +71,7 @@ A `GroundMark` is an image seen from above, with the front pointing up: middle g
 - **Up to four layers** per ground. The first is the one where no image says otherwise.
 - **The collision follows `heights`**, not the lumps or the footprints: they are centimetres, and that way the camera does not shake.
 - **Puddles.** Water shows up on its own in the low spots of a very wet layer. For a puddle in an exact place, give `set_shape` a fourth image with the height of the water, and `SoftGround3D.NO_WATER` where there is none.
-- **Reflections.** `water_reflections` makes the puddles reflect what is seen around them. What is out of the picture is not there, nor what is see-through (smoke, mist, glass): there they reflect the sky. Farther than 40 m, and with an orthogonal camera, they reflect only the sky. It works along with a `ReflectionProbe` and with SDFGI. If you already use the reflections of the `Environment` (`ssr_enabled`), leave it off: it would be paying twice.
+- **Reflections.** `water_reflections` makes the puddles reflect what is seen around them. What is out of the picture is not there, nor what is see-through (smoke, mist, glass): there they reflect the sky. Farther than 40 m, and with an orthogonal camera, they reflect only the sky. It works along with a `ReflectionProbe` and with SDFGI. If you already use the reflections of the `Environment` (`ssr_enabled`), leave it off: it would be paying twice. `reflection_steps` (24) says in how many steps it looks: with 10 it costs less, thin far trunks are lost and the edges get grainy. It changes at once: good for a graphics option.
 - **The node's `wetness`** wets or dries everything at once: it serves for rain.
 - **The footprints appear little by little**, in noise patches, over `appear_s` seconds (0.5). With 0 they appear at once.
 - **The footprints stay.** The last `max_marks` (8192) are remembered and the ones nearby are drawn. They are not saved with the game.
@@ -92,7 +92,7 @@ A `GroundMark` is an image seen from above, with the front pointing up: middle g
 | `marks.count()`, `marks.clear()`, `marks.near(at)` | The ones there are |
 | `height_at(where)`, `layers_at(where)` | What there is at a place |
 | `SoftGround3D.of(node)` | The scene's ground |
-| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `appear_s`, `max_marks`, `collision_layer` | Detail and cost |
+| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `reflection_steps`, `appear_s`, `max_marks`, `collision_layer` | Detail and cost |
 
 | The rest | |
 | --- | --- |

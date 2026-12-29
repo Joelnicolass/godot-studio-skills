@@ -1,5 +1,12 @@
 # PropKit changelog
 
+## 0.7.0
+
+- **Fewer props without planting again:** `amount_ratio` in `PropField3D`, from 0 (none) to 1 (all). It changes at once, for a "vegetation" graphics option. The ones that go are spread all over, also if you planted them in rows, and are always the same.
+- **Tests:** 89.
+
+Nothing to update in your project.
+
 ## 0.6.0
 
 - **Gaps of light in the crowns:** `gaps` and `gap_size_m` in `trees/shadow_leaves.tres` open the shadow of the leaves to let in patches and shafts of light, without changing the crowns. The patches stay where they are as the sun moves. For the shadow of a tree of your own, `trees/light_gaps.gdshaderinc`. Off as it comes.
