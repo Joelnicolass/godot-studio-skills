@@ -5,7 +5,7 @@ description: >-
   maqueta, cámara corporal. Addon FilterKit: un ScreenFilter vuelve a dibujar la imagen debajo del HUD con una paleta
   (de Lospec, por ejemplo), píxeles grandes, tramado, contorno, corrección de color, resplandor,
   líneas de televisor, grano y viñeta; 22 estilos listos, se ve en el editor y anda en la web. Usar
-  para un filtro de color, dithering, 1 bit, noir, blanco y negro, tilt-shift, un shader de
+  para un filtro de color, una LUT, dithering, 1 bit, noir, blanco y negro, tilt-shift, un shader de
   pantalla, opciones de look en un menú o /add-filter. No lee la profundidad: desenfoque de fondo,
   oclusión y rayos de sol son PostKit.
 ---
@@ -31,6 +31,7 @@ Habilitá el plugin **FilterKit** (solo para **Load palette**). Pedido acotado: 
 - **Un estilo es un `.tres`.** Un dueño por número: el estilo. Los estilos propios del juego son copias de los del kit (o `FilterStyle` nuevos) en las carpetas del juego; un menú de opciones los lista y pone `style` (null: ninguno), con `title` para la etiqueta. Nunca edites los estilos del kit en su lugar.
 - **Los overrides son las decisiones del juego sobre todos los estilos** (`set_override`, `clear_override`, o asignar un `overrides` nuevo): no valores escritos en cada estilo.
 - **Paletas desde archivos.** **Load palette** en un estilo lee un PNG de Lospec (a cualquier escala), un `.hex`, un `.txt` de paint.net o un `.gpl`. Hasta 64 colores; ZONES necesita por lo menos una fila entera (`palette_row_size`). NEAREST para muchos tonos, BRIGHTNESS para una rampa (una portátil, tinta y papel), ZONES para filas que son rampas cada una (las paletas de color de una portátil).
+- **El color de una película es una LUT.** `lut_picture` en el estilo: una tira de 1024 × 32 que se hace en un editor de fotos a partir de `luts/neutral.png` (los pasos, en el README). No escribas un shader para eso, y no la inventes: pedila, o ajustá la corrección de color.
 - **Una cámara corporal, de teléfono o de vigilancia** son las etapas de lente, obturador y compresión de un estilo propio (la receta está en el README). El barrido sigue solo el giro de la `Camera3D`: no lo conectes. Con `lens_curve`, abrí la cámara con `style.lens_fov(fov, aspect)`. Ofrecé apagar el barrido y la lente en las opciones, para quien se marea.
 - **No es PostKit.** FilterKit lee solo la imagen terminada (también 2D); la profundidad de campo, la oclusión ambiental, los rayos de sol y el encandilamiento que leen la profundidad son de PostKit (`/add-post`). Pueden correr los dos: el filtro dibuja encima de las pasadas de PostKit.
 - **Ningún kit depende de otro.** El juego pone `style` desde su propio menú.

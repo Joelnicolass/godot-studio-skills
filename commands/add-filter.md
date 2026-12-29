@@ -26,7 +26,7 @@ Habilitá **FilterKit**. Si está cargada `godot-studio-workflow`: orquestador �
 Si falta, preguntá en un solo lote:
 
 1. ¿2D o 3D? ¿El arte es pixel art (entonces los estilos no lo tienen que volver a pixelar)?
-2. Qué looks: la paleta de una consola, la de una portátil, 1 bit, sepia o noir, película, un televisor de tubo, una maqueta, una cámara corporal o de teléfono, una corrección de color. Una referencia (una captura, una paleta de Lospec) ayuda.
+2. Qué looks: la paleta de una consola, la de una portátil, 1 bit, sepia o noir, película, un televisor de tubo, una maqueta, una cámara corporal o de teléfono, una corrección de color o una LUT que ya tenga. Una referencia (una captura, una paleta de Lospec) ayuda.
 3. ¿Fijo por nivel, o lo elige el jugador en un menú de opciones?
 4. Dónde está el HUD (¿una CanvasLayer? ¿en qué capa?), y si se tiene que filtrar.
 

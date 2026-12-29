@@ -1,8 +1,8 @@
 // FilterKit: one full-screen pass over the finished picture, drawn by `ScreenFilter` on its canvas layer. It reads
 // what is under the layer (every 3D thing and every lower canvas layer) and writes it back in a style. Every stage
 // is off at 0 and then skips its taps: tube curve, pixels, lens and shutter, compression, blur band and bloom, outline,
-// grade, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount` mixes the result
-// with the picture.
+// grade, LUT, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount` mixes the
+// result with the picture.
 // The sums, and the mix, are done on the screen's values (sRGB, as a palette's colours are); a linear screen (HDR 2D)
 // is encoded first and decoded back. It writes the screen's alpha back, so a transparent SubViewport stays transparent
 // (in Compatibility: Forward+ and Mobile read the screen's alpha as 1).
@@ -67,6 +67,10 @@ uniform vec3 mono_keep_color = vec3(1.0, 0.2, 0.0);
 uniform float mono_keep_range = 0.785;
 uniform float fade = 0.0;
 uniform vec3 fade_color = vec3(0.5);
+
+uniform sampler2D lut_picture : filter_linear, repeat_disable;
+uniform float lut_size = 0.0;
+uniform float lut_strength = 1.0;
 
 uniform int palette_count = 0;
 uniform int palette_mode = 0;
@@ -209,6 +213,17 @@ vec3 grade(vec3 c, vec3 own) {
 	return c;
 }
 
+// The colour the LUT gives for `c`: its squares go from no blue to all of it; in each, red grows to the right and green
+// downward.
+vec3 through_lut(vec3 c) {
+	vec3 at = clamp(c, 0.0, 1.0) * (lut_size - 1.0);
+	float slice = min(floor(at.b), lut_size - 2.0);
+	vec2 cell = vec2((at.r + 0.5) / (lut_size * lut_size), (at.g + 0.5) / lut_size);
+	vec3 low = textureLod(lut_picture, cell + vec2(slice / lut_size, 0.0), 0.0).rgb;
+	vec3 high = textureLod(lut_picture, cell + vec2((slice + 1.0) / lut_size, 0.0), 0.0).rgb;
+	return mix(c, mix(low, high, at.b - slice), lut_strength);
+}
+
 // The palette colour for `c`, `t` the dithering threshold (-0.5 to 0.5, already scaled). `zone` is the mean colour
 // of the zone (ZONES only).
 vec3 to_palette(vec3 c, float t, vec3 zone) {
@@ -320,15 +335,22 @@ void fragment() {
 		if (lens_curve > 0.0) {
 			sample_uv = through_lens(sample_uv, aspect);
 		}
-		if (lens_fringe > 0.0) {
-			vec2 p = (on_screen - 0.5) * vec2(aspect, 1.0);
-			float corner = (aspect * aspect + 1.0) * 0.25;
-			fringe += p / sqrt(corner) * (dot(p, p) / corner) * lens_fringe * unit * px;
-			moved = true;
-		}
+		moved = moved || lens_fringe > 0.0;
 		c = read_cell(sample_uv, cell_uv, fringe, moved);
 		// The cell as it is, before blur, bloom or fringes: what the outline compares with its neighbours.
 		vec3 base = read_at(sample_uv, moved);
+		// The lens sees red farther out and blue farther in. What each of the two has there of more or less than here
+		// is kept apart up to the grade, so a black and white picture gets the fringes too.
+		vec2 part = vec2(0.0);
+		vec3 at_red = vec3(0.0);
+		vec3 at_blue = vec3(0.0);
+		if (lens_fringe > 0.0) {
+			vec2 p = (on_screen - 0.5) * vec2(aspect, 1.0);
+			float corner = (aspect * aspect + 1.0) * 0.25;
+			part = p / sqrt(corner) * (dot(p, p) / corner) * lens_fringe * unit * px;
+			at_red = read_at(sample_uv + part, moved) - base;
+			at_blue = read_at(sample_uv - part, moved) - base;
+		}
 
 		// What tells the hue for `mono_keep`: with no fringes, and as soft as the picture is there.
 		vec3 own = base;
@@ -351,23 +373,32 @@ void fragment() {
 			// stays one colour).
 			float start = filter_threshold(cell, 2);
 			vec3 smear = vec3(0.0);
-			vec3 weights = vec3(0.0);
-			vec3 plain = vec3(0.0);
+			vec3 red = vec3(0.0);
+			vec3 blue = vec3(0.0);
+			vec2 weights = vec2(0.0);
 			for (int i = 0; i < taps; i++) {
 				float along = (float(i) + 0.5 + start) / float(taps) - 0.5;
 				float turned = float(i) * GOLDEN_ANGLE + start * TAU;
 				vec2 disc = vec2(cos(turned), sin(turned)) * sqrt((float(i) + 0.5) / float(taps));
-				// Red gathers on the outer side of the disc and blue on the inner one, as `lens_fringe` parts them.
-				float side = lens_fringe > 0.0 && disc_px > 0.5 ? dot(disc, outward) : 0.0;
-				vec3 s = read_soft(sample_uv + path * along + disc * disc_px * px + fringe * side);
-				vec3 weight = vec3(1.0 + side, 1.0, 1.0 - side);
-				smear += s * weight;
+				// Red gathers on the outer side of the disc and blue on the inner one: weighed like this their middles are
+				// 0.4 of the way to its rim, so 2.5 times `part` leaves them as far apart as where nothing blurs.
+				float side = lens_fringe > 0.0 ? dot(disc, outward) : 0.0;
+				vec3 s = read_soft(sample_uv + path * along + disc * disc_px * px + part * side * 2.5);
+				vec2 weight = vec2(1.0 + side, 1.0 - side);
+				weight *= weight;
+				smear += s;
+				red += s * weight.x;
+				blue += s * weight.y;
 				weights += weight;
-				plain += s;
 			}
+			smear /= float(taps);
 			float shows = max(smoothstep(0.75, 3.0, path_px), smoothstep(0.5, 2.0, disc_px));
-			c = mix(c, smear / weights, shows);
-			own = mix(base, plain / float(taps), shows);
+			c = mix(c, smear, shows);
+			own = mix(base, smear, shows);
+			if (lens_fringe > 0.0) {
+				at_red = mix(at_red, red / weights.x - smear, shows);
+				at_blue = mix(at_blue, blue / weights.y - smear, shows);
+			}
 		}
 
 		if (compression_strength > 0.0) {
@@ -401,6 +432,9 @@ void fragment() {
 			}
 			if (focus > 0.001) {
 				c = sum / float(TAPS + 1);
+				// The fringes blur away with the picture.
+				at_red *= 1.0 - focus;
+				at_blue *= 1.0 - focus;
 			}
 			c += glow / float(TAPS) * bloom_strength * bloom_tint * 2.0;
 		}
@@ -417,7 +451,15 @@ void fragment() {
 			line = smoothstep(outline_threshold, outline_threshold * 1.6, edge);
 		}
 
-		c = grade(c, own);
+		if (lens_fringe > 0.0) {
+			c = vec3(grade(c + at_red, own).r, grade(c, own).g, grade(c + at_blue, own).b);
+		} else {
+			c = grade(c, own);
+		}
+		bool has_lut = lut_size > 1.0 && lut_strength > 0.0;
+		if (has_lut) {
+			c = through_lut(c);
+		}
 
 		if (palette_count > 0 || levels > 0.0) {
 			// The dithering cell: the pixel's cell, or squares of `dither_size`.
@@ -433,6 +475,7 @@ void fragment() {
 					zone = read_soft(zone_uv) + read_soft(zone_uv + vec2(-q.x, -q.y)) + read_soft(zone_uv + vec2(q.x, -q.y));
 					zone += read_soft(zone_uv + vec2(-q.x, q.y)) + read_soft(zone_uv + vec2(q.x, q.y));
 					zone = grade(zone * 0.2, zone * 0.2);
+					zone = has_lut ? through_lut(zone) : zone;
 				}
 				c = to_palette(clamp(c, 0.0, 1.0), t, clamp(zone, 0.0, 1.0));
 			} else {

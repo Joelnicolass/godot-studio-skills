@@ -205,6 +205,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		and drawn.palette_colors.size() < drawn.palette_row_size
 	):
 		out.append("The style's ZONES palette has fewer colours than one row (palette_row_size): it draws no palette.")
+	if drawn != null and drawn.lut_picture != null and drawn.lut_size() == 0:
+		out.append("The style's lut_picture is not a strip as wide as its height squared (1024 x 32): it draws no LUT.")
 	if Engine.is_editor_hint() and is_inside_tree() and layer <= 0:
 		var root := get_tree().edited_scene_root
 		if root != null and _has_world_2d(root):
