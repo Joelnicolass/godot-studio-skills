@@ -1,7 +1,8 @@
 // FilterKit: one full-screen pass over the finished picture, drawn by `ScreenFilter` on its canvas layer. It reads
 // what is under the layer (every 3D thing and every lower canvas layer) and writes it back in a style. Every stage
 // is off at 0 and then skips its taps: tube curve, pixels, lens and shutter, compression, blur band and bloom, outline,
-// grade, palette or levels with dithering, tube lines, grain, vignette; `amount` mixes the result with the picture.
+// grade, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount` mixes the result
+// with the picture.
 // The sums, and the mix, are done on the screen's values (sRGB, as a palette's colours are); a linear screen (HDR 2D)
 // is encoded first and decoded back. It writes the screen's alpha back, so a transparent SubViewport stays transparent
 // (in Compatibility: Forward+ and Mobile read the screen's alpha as 1).
@@ -29,6 +30,9 @@ uniform float pixel_smooth = 0.0;
 
 uniform float lens_curve = 0.0;
 uniform float lens_fringe = 0.0;
+uniform float lens_blur = 0.0;
+uniform float lens_sharp = 0.45;
+uniform float lens_barrel = 0.0;
 
 uniform float shutter_open = 0.0;
 uniform float shutter_roll = 0.0;
@@ -103,6 +107,7 @@ uniform float vignette_radius = 0.4;
 const int TAPS = 12;
 const float GOLDEN_ANGLE = 2.39996;
 const int SMEAR_TAPS = 8;
+const int LENS_TAPS = 14;
 // The farthest a turn moves or smears the picture, a share of the screen.
 const float TURN_LIMIT = 0.06;
 
@@ -145,6 +150,11 @@ vec2 through_lens(vec2 uv, float aspect) {
 	float corner = (aspect * aspect + 1.0) * 0.25;
 	float bend = 1.0 + lens_curve * r2 + lens_curve * 0.6 * r2 * r2;
 	return p * bend / (1.0 + lens_curve * corner + lens_curve * 0.6 * corner * corner) + 0.5;
+}
+
+// How far from the middle a place of the screen is: 0 there, 1 in the corners.
+float from_middle(vec2 uv, float aspect) {
+	return length((uv - 0.5) * vec2(aspect, 1.0)) / (0.5 * sqrt(aspect * aspect + 1.0));
 }
 
 // How fast the camera's turn moves the picture at a place of the screen (screens per second).
@@ -320,19 +330,44 @@ void fragment() {
 		// The cell as it is, before blur, bloom or fringes: what the outline compares with its neighbours.
 		vec3 base = read_at(sample_uv, moved);
 
+		// What tells the hue for `mono_keep`: with no fringes, and as soft as the picture is there.
+		vec3 own = base;
+
+		// The shutter and the edges of the lens in one go: each tap is a moment of the turn and a place of the disc a
+		// point out of focus becomes.
+		vec2 path = vec2(0.0);
 		if (shutter_open > 0.0 && turning) {
-			vec2 path = clamp(turn_at(on_screen, aspect) * shutter_open, -TURN_LIMIT, TURN_LIMIT);
-			float path_px = length(path / px);
-			if (path_px > 0.75) {
-				// Starting each pixel's taps at a place of its own turns the gaps between them into fine noise.
-				float start = filter_threshold(floor(FRAGCOORD.xy), 2);
-				vec3 smear = vec3(0.0);
-				for (int i = 0; i < SMEAR_TAPS; i++) {
-					float along = (float(i) + 0.5 + start) / float(SMEAR_TAPS) - 0.5;
-					smear += read_soft(sample_uv + path * along);
-				}
-				c = mix(c, smear / float(SMEAR_TAPS), smoothstep(0.75, 3.0, path_px));
+			path = clamp(turn_at(on_screen, aspect) * shutter_open, -TURN_LIMIT, TURN_LIMIT);
+		}
+		float path_px = length(path / px);
+		float disc_px = 0.0;
+		if (lens_blur > 0.0) {
+			disc_px = lens_blur * unit * smoothstep(min(lens_sharp, 0.95), 1.0, from_middle(on_screen, aspect));
+		}
+		if (path_px > 0.75 || disc_px > 0.5) {
+			int taps = disc_px > 0.5 ? LENS_TAPS : SMEAR_TAPS;
+			vec2 outward = normalize((on_screen - 0.5) * vec2(aspect, 1.0) + vec2(0.00001));
+			// Starting each cell's taps at a place of its own turns the gaps between them into fine noise (a big pixel
+			// stays one colour).
+			float start = filter_threshold(cell, 2);
+			vec3 smear = vec3(0.0);
+			vec3 weights = vec3(0.0);
+			vec3 plain = vec3(0.0);
+			for (int i = 0; i < taps; i++) {
+				float along = (float(i) + 0.5 + start) / float(taps) - 0.5;
+				float turned = float(i) * GOLDEN_ANGLE + start * TAU;
+				vec2 disc = vec2(cos(turned), sin(turned)) * sqrt((float(i) + 0.5) / float(taps));
+				// Red gathers on the outer side of the disc and blue on the inner one, as `lens_fringe` parts them.
+				float side = lens_fringe > 0.0 && disc_px > 0.5 ? dot(disc, outward) : 0.0;
+				vec3 s = read_soft(sample_uv + path * along + disc * disc_px * px + fringe * side);
+				vec3 weight = vec3(1.0 + side, 1.0, 1.0 - side);
+				smear += s * weight;
+				weights += weight;
+				plain += s;
 			}
+			float shows = max(smoothstep(0.75, 3.0, path_px), smoothstep(0.5, 2.0, disc_px));
+			c = mix(c, smear / weights, shows);
+			own = mix(base, plain / float(taps), shows);
 		}
 
 		if (compression_strength > 0.0) {
@@ -382,7 +417,7 @@ void fragment() {
 			line = smoothstep(outline_threshold, outline_threshold * 1.6, edge);
 		}
 
-		c = grade(c, base);
+		c = grade(c, own);
 
 		if (palette_count > 0 || levels > 0.0) {
 			// The dithering cell: the pixel's cell, or squares of `dither_size`.
@@ -424,7 +459,8 @@ void fragment() {
 		c *= crt_brightness;
 
 		if (grain_strength > 0.0) {
-			vec2 grain_cell = floor(frag / max(1.0, grain_size * unit));
+			// Whole pixels: grains of one and a half would draw a grid.
+			vec2 grain_cell = floor(frag / max(1.0, floor(grain_size * unit + 0.5)));
 			float l = filter_luma(c);
 			float shows = mix(1.0 - abs(l - 0.5), 1.0 - 0.9 * smoothstep(0.0, 0.6, l), grain_shadows);
 			c += filter_hash(grain_cell + grain_frame * vec2(17.0, 31.0)) * grain_strength * shows;
@@ -432,6 +468,10 @@ void fragment() {
 		if (vignette_strength > 0.0) {
 			float d = length((uv - 0.5) * vec2(1.15, 1.0));
 			c *= 1.0 - vignette_strength * smoothstep(vignette_radius, vignette_radius + 0.45, d);
+		}
+		if (lens_barrel > 0.0) {
+			float rim = mix(1.0, 0.7, lens_barrel);
+			c *= 1.0 - smoothstep(rim, rim + 0.14, from_middle(uv, aspect));
 		}
 	}
 	// Mixed on the screen's values, so half the amount looks halfway with HDR 2D too.

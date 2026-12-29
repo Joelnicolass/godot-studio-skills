@@ -6,7 +6,7 @@ extends Resource
 ## palette, a size of 0, a strength of 0) and then costs nothing. The stages run in this order: tube curve, big
 ## pixels (and the tube's colour fringes), the camera's lens and shutter, `pixel_smooth`, compression, blur band and
 ## bloom, outline, grade, palette or levels with dithering, the outline's colour, tube lines and `crt_brightness`,
-## grain, vignette; then `amount` mixes the result
+## grain, vignette and the lens's barrel; then `amount` mixes the result
 ## with the picture as it is (so grain, vignette and tube lines darken or move the palette's colours). A value
 ## changed here (in the inspector too) emits `changed`: the filters using the style follow at once. To change a style
 ## for one game, duplicate its file and change the copy; to change one value over every style (no pixels in a
@@ -64,7 +64,8 @@ const MAX_ROWS := 16
 @export_group("Lens", "lens_")
 ## How much a wide lens bends the picture: straight lines bow out toward the edges, more the farther from the middle
 ## (0.08 a small camera's, 0.25 a fisheye). The corners stay where they are and the middle grows, so there are never
-## black corners, but less of the world fits: `lens_fov()` says how wide to open the camera. 0: none.
+## black corners by itself (`lens_barrel` puts them), but less of the world fits: `lens_fov()` says how wide to open
+## the camera. 0: none.
 @export_range(0.0, 0.5, 0.005) var lens_curve := 0.0:
 	set(value):
 		lens_curve = value
@@ -74,6 +75,24 @@ const MAX_ROWS := 16
 @export_range(0.0, 16.0, 0.1, "suffix:px") var lens_fringe := 0.0:
 	set(value):
 		lens_fringe = value
+		emit_changed()
+## How soft the picture gets toward the corners, where a small lens does not focus: the radius of the disc a point
+## becomes there, in pixels at 1080 lines (6 a phone, 16 a cheap wide lens). With `lens_fringe` its rim gets the
+## fringes' colours. 0: none. 14 taps a pixel where it blurs.
+@export_range(0.0, 40.0, 0.5, "suffix:px") var lens_blur := 0.0:
+	set(value):
+		lens_blur = value
+		emit_changed()
+## How far from the middle the picture stays sharp with `lens_blur`: 0 only the middle, 1 up to the corners.
+@export_range(0.0, 0.95, 0.01) var lens_sharp := 0.45:
+	set(value):
+		lens_sharp = value
+		emit_changed()
+## How much of the corners the inside of the lens covers, black and round (0.4 an action camera, 1 a peephole). 0:
+## none.
+@export_range(0.0, 1.0, 0.01) var lens_barrel := 0.0:
+	set(value):
+		lens_barrel = value
 		emit_changed()
 
 @export_group("Shutter", "shutter_")
@@ -412,6 +431,8 @@ func draws() -> bool:
 		or pixel_size > 0.0
 		or lens_curve > 0.0
 		or lens_fringe > 0.0
+		or lens_blur > 0.0
+		or lens_barrel > 0.0
 		or shutter_open > 0.0
 		or shutter_roll > 0.0
 		or compression_strength > 0.0
@@ -440,6 +461,9 @@ func uniforms() -> Dictionary:
 		&"pixel_smooth": pixel_smooth,
 		&"lens_curve": lens_curve,
 		&"lens_fringe": lens_fringe,
+		&"lens_blur": lens_blur,
+		&"lens_sharp": lens_sharp,
+		&"lens_barrel": lens_barrel,
 		&"shutter_open": shutter_open,
 		&"shutter_roll": shutter_roll,
 		&"compression_strength": compression_strength,
