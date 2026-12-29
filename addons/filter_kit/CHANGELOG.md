@@ -1,5 +1,15 @@
 # FilterKit changes
 
+## 0.3.0
+
+- **The edges of a small lens**, in `FilterStyle`, off at 0: `lens_blur` (the picture softens toward the corners, as what a cheap lens cannot bring into focus) and `lens_sharp` (how far it stays sharp); with `lens_fringe`, what is soft takes the colours of the fringes. `lens_barrel`: the round black corners of the lens's barrel.
+- The shutter and the soft edges are read in one go: with both on, the reads do not add up.
+- **Fix:** a `grain_size` that was not a whole number of screen pixels (1.5 at 1080 lines) drew a grid over the grain. It is rounded now.
+- **Fix:** with `pixel_size`, the shutter's smear dirtied the big pixels; each one is a single colour again.
+- `filterkit_lab`: the pixel check looks at the soft edges, the barrel and the big pixels under the lens and the shutter too.
+
+What to update: nothing. A `grain_size` with decimals may look a little finer or coarser.
+
 ## 0.2.0
 
 - **What a real camera does to a picture**, in `FilterStyle`, each stage off at 0 like the rest: `lens_curve` (a wide lens with no black corners) and `lens_fringe` (fringes that are zero in the middle); `shutter_open` (the picture smears as the camera turns) and `shutter_roll` (the sensor reads from top to bottom: upright things lean), in seconds; `compression_strength` and `compression_size` (blocks and lost detail in the dark).
