@@ -1,5 +1,13 @@
 # GroundKit changelog
 
+## 0.4.0
+
+- **Reflections in the puddles**, in `SoftGround3D`: `water_reflections`, off. The water shows what the camera sees around it (trees, walls, a fire, whoever walks by), and where there is nothing on the screen it goes on reflecting the sky. Only the water is drawn again: it costs much less than the reflections of the `Environment` (`ssr_enabled`), which the whole screen pays for.
+- The ground's shader moved to `soft_ground.gdshaderinc`, which the ground and its water share. The ground looks as it did, pixel by pixel.
+- **Tests:** 21.
+
+What to update: nothing.
+
 ## 0.3.0
 
 - **Fixed: the footprints came out turned over**, with the toes pointing back. Now the front of each mark goes where the walker goes. If you had turned an image of yours to make up for it, put it back with the front pointing up.
