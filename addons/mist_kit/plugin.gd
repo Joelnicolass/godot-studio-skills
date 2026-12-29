@@ -4,7 +4,7 @@ extends EditorPlugin
 ## MistKit in the editor. Select a MistField3D and the 3D view gets the «MistKit» menu and the
 ## «Mask» brush on top, its settings under it (editor/mist_paint_tool.gd): paint where the mist can
 ## lie, and it fills in or clears as you paint. The 3D view also shows a field's window over the
-## ground it read, how high the mist reaches and its mask's area, and a MistStirrer3D's effect radius
+## ground it read, how high the mist (and a MistBanks3D) reaches, its mask's area, and a MistStirrer3D's effect radius
 ## (editor/mist_gizmo_3d.gd). The mist moves in the 3D view, and the nodes and their buttons (Read
 ## ground, Try, Play) work without the plugin. The masks are saved in their own files when the scene
 ## is saved.

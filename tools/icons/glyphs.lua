@@ -478,6 +478,18 @@ G.mist_low = {
 	"##############",
 }
 
+-- tall banks torn higher up over the low mist (MistBanks3D)
+G.mist_tall = {
+	"....++........",
+	"...++++...++..",
+	"...+++...++++.",
+	"..++++++..+++.",
+	"..#####..####.",
+	".########.####",
+	"##############",
+	"##############",
+}
+
 -- mist pushed away from a point (MistPush)
 G.mist_push = {
 	"..............",

@@ -1,5 +1,15 @@
 # Cambios de MistKit
 
+## 0.3.0
+
+- **Bruma alta: `MistBanks3D`**, un hijo de `MistField3D`. Un `FogVolume` con su shader (`mist_banks.gdshader`): espesa en el suelo, cada banco con su altura, y rota en velos más arriba, así quien está parado en ella se ve por partes que cambian con el viento. Toma del campo el suelo, la ventana, el viento, la máscara y los surcos. `height`, `density`, `color`, `coverage`, `torn`, `bank_size`, `evolve`, `clear_near`. Solo Forward+, con la niebla volumétrica prendida. Medido en un juego (M4, 1600 × 900 a escala 0,75): menos de 0,5 ms sobre una niebla volumétrica que ya estaba prendida. Avisa en el editor si está corrido de su campo, si el renderer es otro o si el Environment tiene apagada la niebla volumétrica; la vista 3D muestra hasta dónde trepa.
+- Ejemplo nuevo: `examples/banks/banks.tscn`.
+- `MistField3D.direct_light` (1): cuánta luz directa toma la alfombra.
+- `MistField3D.ground_texture()` y `drift()`: el suelo y el viento del campo, para otro shader.
+- **Tests:** 50. `mistkit_lab/probe/banks_check.gd` mira lo que dibuja la bruma alta.
+
+Qué actualizar: nada.
+
 ## 0.2.0
 
 - **La caja donde se dibuja la bruma queda fuera de la iluminación global** (pedido en el lab de la pradera, con SDFGI). `MistField3D.gi_mode` (un `GeometryInstance3D.GIMode`, en Look) fija cómo la toman SDFGI, VoxelGI y LightmapGI, en el acto. **Disabled por defecto:** en 0.1.0 la caja era Static, el default del motor, y SDFGI tomaba sus caras como superficies, una tapa sobre lo que queda debajo de la bruma (en el lab de la pradera todo lo de abajo se volvía oscuro y frío). En Disabled la luz propia de la bruma es la luz ambiental del Environment (lo que se ve a través de ella sigue tomando la de la GI); Dynamic la ilumina con la luz de SDFGI sin que SDFGI tome la caja (un VoxelGI la toma en cada frame). Static devuelve el comportamiento de antes. Medido en Forward+ con SDFGI: una tapa opaca en Static oscurece lo que tiene abajo, en Dynamic o Disabled no; la bruma en Dynamic o Static toma la luz de SDFGI, en Disabled la que tiene con SDFGI apagado.

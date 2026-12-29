@@ -3,6 +3,7 @@
 Bruma baja sobre el suelo que reacciona a lo que se mueve a través de ella. Un cuerpo que la cruza caminando abre un surco que se vuelve a llenar, amontona la bruma a sus costados y deja remolinos detrás; el barrido de una espada la arrastra, una ráfaga la sopla lejos, un hechizo la levanta. La bruma forma bancos que el viento lleva y que cambian de forma mientras avanzan, como nubes sobre el suelo, solo donde la pintás, sobre un mundo de cualquier tamaño.
 
 - **`MistField3D`** (Node3D): la bruma. Simula una ventana del suelo (24 × 24 m por defecto) en la GPU y la dibuja como una alfombra que Godot ilumina como cualquier material. Con `follow` (la cámara, el jugador) la ventana se mueve con él de a celdas enteras: la bruma se queda donde está en el mundo.
+- **`MistBanks3D`** (Node3D): bruma alta, un hijo del campo. Espesa abajo y rota en bancos y velos más arriba: quien está parado en ella se ve por partes, que cambian con el viento. Solo Forward+.
 - **`MistStirrer3D`** (Node3D): un agitador bajo un cuerpo, a sus pies, o en una hoja de espada: aplica su efecto mientras se mueve, y una vez con `play()`.
 - **`MistPush`** (Resource): un efecto (un paso, un barrido, una ráfaga, un torbellino, un penacho). `presets/` trae cinco; ajustá uno en el inspector y guardá los tuyos.
 - **`MistMap`** (Resource): dónde puede haber bruma, una imagen gris sobre el suelo. Pintala en la vista 3D con el campo seleccionado.
@@ -63,6 +64,22 @@ En el editor, la bruma se mueve en la vista 3D. **Try** en el campo reproduce su
 - **El borde de la ventana.** La bruma está en la elipse que entra en la ventana (sus esquinas quedan vacías). Se desvanece a lo largo de `edge_fade` metros en el borde, deshilachada hacia adentro por el ruido. Dejá que la niebla propia de la escena siga más allá: el ejemplo roaming usa una densidad de niebla de 0.02 con una ventana de 48 m y `edge_fade` 10.
 - **La máscara.** `mask`, un `MistMap` sobre un área del suelo: blanco donde hay bruma según los bancos, negro donde no hay (un camino, una casa, un lago). Fuera de su área, `mask_outside`. Seleccioná el campo: **MistKit ▸ New mask over the window** (o sobre los colliders del suelo) crea una en un archivo al lado de la escena, y el pincel **Mask** la pinta (Ctrl o Cmd borra). Desde código: `MistMap.new(area, metres = 0.25, level = 1)`, `paint()`, o `map.image = MistMap.grey_of(your_image)`.
 
+## Bruma alta (`MistBanks3D`)
+
+La alfombra llega a las rodillas. Para que alguien aparezca de a pedazos (la cabeza, un hombro, y las piernas perdidas), poné un `MistBanks3D` como hijo del campo:
+
+```
+MistField3D            # la alfombra: el suelo, la ventana, el viento
+└── MistBanks3D        # los bancos altos
+```
+
+- Se escribe en la niebla volumétrica de Godot: prendé `volumetric_fog_enabled` en el Environment (su densidad puede ser 0). Las luces y sus sombras la cruzan. **Solo en Forward+.**
+- El suelo, la ventana, el viento, la máscara y los surcos son los del campo: donde la máscara es negra no hay bruma a ninguna altura, y donde un cuerpo abre la alfombra, la bruma alta también se abre hasta la cintura.
+- Cuánto alumbra: a la sombra, `volumetric_fog_ambient_inject` del Environment (en 0, un banco sin luz directa es negro); bajo una luz, el `light_volumetric_fog_energy` de esa luz.
+- Una silueta se lee cuando la bruma de atrás es más clara que ella: una luz o un claro detrás ayudan más que subir `density`.
+- `clear_near` deja limpio lo que rodea a la cámara: lo cercano queda nítido y oscuro, y la bruma empieza más allá.
+- Los detalles más chicos que una celda de la niebla volumétrica (unos 30 cm a 11 m) no se ven; `rendering/environment/volumetric_fog/volume_size` las hace más finas y cuesta más.
+
 ## Efectos (`MistPush`)
 
 Un efecto es un recurso. Sus números están a pleno en su centro y se desvanecen hasta nada en su `radius`, multiplicados por la fuerza con la que se aplica. `clear`, `thicken` y `lift` son tasas por segundo; `outward` y `swirl` son velocidades. Su propia velocidad (la de un agitador, o la que recibe `play()`) tiene un tope de 8 m/s (`MistPatch.MAX_SPEED`).
@@ -90,6 +107,7 @@ Uno propio: en el FileSystem, **New Resource ▸ MistPush**, poné sus números 
 
 - `examples/minimal/minimal.tscn` (la escena principal del lab, F5): una alfombra de bruma de la mañana alrededor de un poste, llevada por un viento suave. El caminante da vueltas alrededor del poste y salta; su agitador abre un surco que se vuelve a llenar. Espacio salta, un clic reproduce una ráfaga, E un torbellino alrededor del caminante, W da vuelta el viento.
 - `examples/roaming/roaming.tscn`: bancos sobre un campo de 160 m, mucho más grande que la ventana de 48 m, que sigue al caminante (WASD o las flechas, Shift corre). Los bancos se desplazan y cambian de forma; la máscara (`roaming_mask.res`) mantiene despejado el camino; C sube y baja la cobertura, un clic reproduce una ráfaga.
+- `examples/banks/banks.tscn` (solo Forward+: `godot --path mistkit_lab --rendering-method forward_plus res://addons/mist_kit/examples/banks/banks.tscn`): de noche, con una lámpara detrás, unas figuras que la bruma alta tapa por partes. B la prende y la apaga.
 
 ## Cómo funciona
 
@@ -118,6 +136,7 @@ Uno propio: en el FileSystem, **New Resource ▸ MistPush**, poné sus números 
 | Máscara: `mask: MistMap`, `mask_outside` (1) | |
 | Movimiento: `refill_seconds` (3), `calm_seconds` (1.2), `lift_height` (1.5 m), `settle_seconds` (2.5) | |
 | Aspecto: `edge_fade` (6 m), `glow` (1), `receive_shadows` (true) | Apagado: no cae ninguna sombra sobre la bruma |
+| Aspecto: `direct_light` (1) | Cuánta luz directa toma la alfombra, al lado de la ambiental, que toma entera. Bajo un sol o una luna fuertes, menos evita que sea una sábana blanca |
 | Aspecto: `gi_mode` (Disabled) | Cómo toma la iluminación global (SDFGI, VoxelGI, LightmapGI) la caja donde se dibuja la bruma, como el de un `GeometryInstance3D`. Disabled: afuera, la luz propia de la bruma es la luz ambiental del Environment (lo que se ve a través de ella sigue tomando la de la GI). Static: SDFGI toma las caras de la caja, una tapa sobre lo que queda debajo de la bruma. Dynamic: la bruma iluminada con la luz de SDFGI sin esa tapa (una cueva, bajo los árboles), pero un VoxelGI toma la caja en cada frame; con un LightmapGI, iluminada con sus sondas |
 | Suelo: `ground_from` (`COLLIDERS`, `FLAT`), `ground_mask` (1) | Botón **Read ground** |
 | Costo: `resolution` (128), `sim_hz` (60), `steps` (8), `preview_in_editor` | |
@@ -127,9 +146,15 @@ Uno propio: en el FileSystem, **New Resource ▸ MistPush**, poné sus números 
 | `play(effect, at, velocity = ZERO, strength = 1)` | Reproduce un efecto una vez durante sus `seconds`, viajando con `velocity`; `strength` de 0 a 1. Lejos de la bruma o fuera de la ventana, nada |
 | `read_ground() -> int` | Vuelve a leer el suelo debajo de la ventana (después de que cambió el nivel); cuántas celdas encontraron suelo |
 | `sim_texture() -> Texture2D` | El paso más nuevo de la simulación (r bruma, g levantada, ba velocidad), para un shader del juego (pasto mojado donde hay bruma); null mientras no dibuja |
+| `ground_texture() -> Texture2D` | La altura del suelo debajo de la ventana (r, en el espacio del campo); null mientras no dibuja |
+| `drift() -> Vector2` | Hasta dónde llevó el viento a los bancos, en el espacio del campo |
 | `is_drawing() -> bool` | False en headless, en un servidor dedicado, o en el editor con la vista previa apagada |
 | Constantes | `GROUP`, `WALK`, `NOISE`, `GROUND_REACH` (200 m), `GROUND_HITS` (6), `GROUND_READS_PER_FRAME` (256) |
 | Avisos | Escalado, inclinado, ningún collider debajo de la ventana, una máscara sin imagen |
+
+### `MistBanks3D` (Node3D)
+
+`height` (2.6 m), `density` (0.35 por metro), `color`, `coverage` (0.6: cuánto suelo tiene bancos; el resto, bruma baja y fina), `torn` (0.7: cuánto se rompen más arriba), `bank_size` (14 m), `evolve` (0.3), `clear_near` (2 m). Avisos: no es hijo de un `MistField3D`, corrido de su campo, otro renderer, la niebla volumétrica del Environment apagada.
 
 ### `MistStirrer3D` (Node3D)
 
@@ -159,6 +184,7 @@ Seleccioná un campo: el menú «MistKit» y el pincel **Mask** aparecen arriba 
 
 | Querés | Escribís |
 |---|---|
+| Alguien que aparece entre la bruma por partes | Un `MistBanks3D` bajo el campo, y luz detrás de él |
 | Bruma que se abre alrededor del jugador | Un `MistStirrer3D` a los pies del jugador |
 | Bruma que el viento sopla alrededor de un cuerpo quieto, una roca, una carpa | Un agitador en él, con `stir_in_wind` prendido (el de por defecto); apagado donde gasta demasiados de los 16 empujes de un paso |
 | Una espada que la corta | Un agitador en la hoja con `presets/sweep.tres`, `stir_while_moving` prendido; o `play(SWEEP, tip, tip_velocity)` en el golpe |

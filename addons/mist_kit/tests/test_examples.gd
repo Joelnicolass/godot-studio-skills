@@ -5,6 +5,7 @@ extends "res://addons/mist_kit/tests/mist_test.gd"
 
 const EXAMPLE := "res://addons/mist_kit/examples/minimal/minimal.tscn"
 const ROAMING := "res://addons/mist_kit/examples/roaming/roaming.tscn"
+const BANKS := "res://addons/mist_kit/examples/banks/banks.tscn"
 
 
 func test_minimal_runs() -> void:
@@ -57,5 +58,20 @@ func test_roaming_runs() -> void:
 	walker.global_position += Vector3(-20.0, 0.0, 0.0)
 	await frames(3)
 	check(field.patch.center.distance_to(Vector2(-6.0, 30.0)) < 1.0, "and moves with it: %s" % field.patch.center)
+	scene.queue_free()
+	await frames(1)
+
+
+func test_banks_runs() -> void:
+	var scene := (load(BANKS) as PackedScene).instantiate() as Node3D
+	tree.root.add_child(scene)
+	await physics_frames(3)
+	var banks := scene.get_node("%MistBanks3D") as MistBanks3D
+	check(banks != null and banks.get_parent() is MistField3D, "tall banks under a field")
+	check(not banks._is_fog_off(), "its volumetric fog is on")
+	var walker := scene.get_node("%Walker") as CharacterBody3D
+	var from := walker.position.x
+	await physics_frames(20)
+	check(walker.position.x > from + 0.2, "the walker crosses it: %.2f to %.2f" % [from, walker.position.x])
 	scene.queue_free()
 	await frames(1)

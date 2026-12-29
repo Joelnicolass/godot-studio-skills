@@ -27,7 +27,7 @@ Habilitá **MistKit**. Si está cargada `godot-studio-workflow`: orquestador →
 Si falta, preguntá en un solo lote:
 
 1. Dónde está la bruma: un lugar (un pantano, un cementerio, un campo) o todo un mundo grande; dónde no tiene que estar (caminos, adentro, el agua).
-2. Cómo se ve: una alfombra fina o una gruesa, en todos lados o en bancos que se desplazan; una referencia (un video, un juego) ayuda.
+2. Cómo se ve: una alfombra fina o una gruesa, en todos lados o en bancos que se desplazan; si tiene que tapar a alguien por partes (bruma alta, solo Forward+); una referencia (un video, un juego) ayuda.
 3. Qué la agita: quién camina a través de ella, hojas de espada, vehículos; qué ataques, hechizos o explosiones la empujan, y cómo (la despejan, la soplan lejos, la arremolinan, la levantan).
 4. El viento del juego, si tiene, y su niebla y su luz (un `Environment`, un ciclo de día).
 5. El destino más lento (la web, un teléfono).
@@ -53,6 +53,7 @@ Arrancá desde `addons/mist_kit/examples/minimal/minimal.tscn` o `examples/roami
 Seguí `godot-mist-kit` y `addons/mist_kit/README.md`.
 
 - El campo: `size` para un lugar, o `follow` para un mundo grande con la niebla de la escena más allá de la ventana; `height` y `density` según el alcance; `coverage`, `bank_size` y `evolve` para los bancos. El suelo en `ground_mask`; los cuerpos que se mueven, no.
+- Bruma alta, si la piden y el juego usa Forward+: un `MistBanks3D` como hijo del campo, `volumetric_fog_enabled` en el Environment, y una luz detrás de lo que tiene que recortarse.
 - La máscara: seleccioná el campo, **MistKit ▸ New mask over the window** (o sobre los colliders del suelo; con la escena guardada antes), pintá con **Mask** (Ctrl borra).
 - Un `MistStirrer3D` a los pies de cada cuerpo que camina; en una hoja de espada o un vehículo, con `sweep.tres` o un `MistPush` del juego.
 - Los ataques y hechizos del juego: `play(effect, at, velocity)`; los efectos como `.tres`, ajustados con **Try** en el campo.

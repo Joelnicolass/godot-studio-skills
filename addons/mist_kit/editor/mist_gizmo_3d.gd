@@ -4,6 +4,7 @@ extends EditorNode3DGizmoPlugin
 ## Editor only, in the 3D view:
 ## - a MistField3D: its window over the ground it read, how high the mist reaches, and its mask's
 ##   area.
+## - a MistBanks3D: how high it climbs over that ground.
 ## - a MistStirrer3D: how far its effect reaches, as a circle.
 
 ## Points on a stirrer's circle.
@@ -24,7 +25,7 @@ func _get_gizmo_name() -> String:
 
 
 func _has_gizmo(node: Node3D) -> bool:
-	return node is MistField3D or node is MistStirrer3D
+	return node is MistField3D or node is MistStirrer3D or node is MistBanks3D
 
 
 func _redraw(gizmo: EditorNode3DGizmo) -> void:
@@ -36,17 +37,22 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 		if radius > 0.0:
 			gizmo.add_lines(circle_lines(radius), get_material("stirrer", gizmo))
 		return
+	if node is MistBanks3D:
+		var under := node.get_parent() as MistField3D
+		if under != null:
+			gizmo.add_lines(patch_lines(under, (node as MistBanks3D).height)[1], get_material("top", gizmo))
+		return
 	var field := node as MistField3D
-	var lines := patch_lines(field)
+	var lines := patch_lines(field, field.height)
 	gizmo.add_lines(lines[0], get_material("ground", gizmo))
 	gizmo.add_lines(lines[1], get_material("top", gizmo))
 	if field.mask != null:
 		gizmo.add_lines(area_lines(field.mask.area), get_material("mask", gizmo))
 
 
-## [the patch's edge on the ground, its edge at the mist's height and the corners] of `field`, in
-## its own space.
-static func patch_lines(field: MistField3D) -> Array[PackedVector3Array]:
+## [the patch's edge on the ground, its edge `height` over it and the corners] of `field`, in its own
+## space.
+static func patch_lines(field: MistField3D, height: float) -> Array[PackedVector3Array]:
 	var ground := PackedVector3Array()
 	var top := PackedVector3Array()
 	var patch := field.patch
@@ -59,12 +65,12 @@ static func patch_lines(field: MistField3D) -> Array[PackedVector3Array]:
 				var at := patch.local_of(a.lerp(b, float(i + end) / SIDE_POINTS))
 				at.y = patch.ground_at(at)
 				ground.append(at)
-				top.append(at + Vector3.UP * field.height)
+				top.append(at + Vector3.UP * height)
 	for corner in 4:
 		var at := patch.local_of(corners[corner])
 		at.y = patch.ground_at(at)
 		top.append(at)
-		top.append(at + Vector3.UP * field.height)
+		top.append(at + Vector3.UP * height)
 	return [ground, top]
 
 
