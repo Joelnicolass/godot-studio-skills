@@ -18,6 +18,7 @@ dice_kit	DieData	resource	Resource	Resource	addons/dice_kit/resources/die_data.g
 dice_kit	DieFace	resource	Resource	Resource	addons/dice_kit/resources/die_face.gd
 filter_kit	FilterStyle	resource	Resource	Resource	addons/filter_kit/core/filter_style.gd
 filter_kit	ScreenFilter	node	Node	Node	addons/filter_kit/nodes/screen_filter.gd
+filter_kit	ScreenWarp3D	node	Node3D	Node3D	addons/filter_kit/nodes/screen_warp_3d.gd
 fsm_kit	FsmMachine	node	Node	Node	addons/fsm_kit/fsm_machine.gd
 fsm_kit	FsmState	node	Node	Node	addons/fsm_kit/fsm_state.gd
 gesture_kit	GestureArea	node	Control	Control	addons/gesture_kit/nodes/gesture_area.gd

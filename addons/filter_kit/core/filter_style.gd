@@ -4,13 +4,13 @@ class_name FilterStyle
 extends Resource
 ## How a ScreenFilter draws the picture: one `.tres` per style (`styles/` has 22). Each stage is off at 0 (an empty
 ## palette, a size of 0, a strength of 0) and then costs nothing. The stages run in this order: tube curve, big
-## pixels (and the tube's colour fringes), the camera's lens and shutter, `pixel_smooth`, compression, blur band and
-## bloom, outline, grade, LUT, palette or levels with dithering, the outline's colour, tube lines and
-## `crt_brightness`, grain, vignette and the lens's barrel; then `amount` mixes the result with the picture as it is
-## (so grain, vignette and tube lines darken or move the palette's colours). A value
-## changed here (in the inspector too) emits `changed`: the filters using the style follow at once. To change a style
-## for one game, duplicate its file and change the copy; to change one value over every style (no pixels in a
-## pixel-art game), use ScreenFilter.overrides.
+## pixels (and the tube's colour fringes), the camera's lens and shutter, the warp, `pixel_smooth`, compression,
+## blur band and bloom, outline, grade, LUT, palette or levels with dithering, the outline's colour, tube lines and
+## `crt_brightness`, grain, vignette and the lens's barrel; then `amount` mixes the result with the picture as it
+## is (so grain, vignette and tube lines darken or move the palette's colours). A value changed here (in the
+## inspector too) emits `changed`: the filters using the style follow at once. To change a style for one game,
+## duplicate its file and change the copy; to change one value over every style (no pixels in a pixel-art game),
+## use ScreenFilter.overrides.
 
 ## How the palette's colours are picked.
 enum PaletteMode {
@@ -109,6 +109,46 @@ const MAX_ROWS := 16
 @export_range(0.0, 0.05, 0.001, "suffix:s") var shutter_roll := 0.0:
 	set(value):
 		shutter_roll = value
+		emit_changed()
+
+@export_group("Warp", "warp_")
+## How far the air around a ScreenWarp3D pushes the picture, as a hot thing or a heavy lens would, in pixels at 1080
+## lines. 0: none. It costs nothing with no ScreenWarp3D in sight, and next to nothing where none of them reaches.
+@export_range(0.0, 120.0, 1.0, "suffix:px") var warp_bend := 0.0:
+	set(value):
+		warp_bend = value
+		emit_changed()
+## How long the streaks are that the picture smears into there, along the same whorls, in pixels at 1080 lines. 0:
+## none. 18 taps a pixel where it smears.
+@export_range(0.0, 240.0, 1.0, "suffix:px") var warp_smear := 0.0:
+	set(value):
+		warp_smear = value
+		emit_changed()
+## How much the streaks open into colours, as in a prism: red at one end and blue at the other. `mono` does not take
+## them away. It needs `warp_smear`.
+@export_range(0.0, 1.0, 0.01) var warp_fringe := 0.0:
+	set(value):
+		warp_fringe = value
+		emit_changed()
+## How far from the rim of each ScreenWarp3D it goes on, in radii.
+@export_range(0.1, 6.0, 0.05) var warp_reach := 1.0:
+	set(value):
+		warp_reach = value
+		emit_changed()
+## How much of it the inside of each ScreenWarp3D is spared, so what is there can be read. 0: as warped as its rim.
+@export_range(0.0, 1.0, 0.01) var warp_calm := 0.8:
+	set(value):
+		warp_calm = value
+		emit_changed()
+## The size of a whorl, in pixels at 1080 lines.
+@export_range(10.0, 600.0, 1.0, "suffix:px") var warp_size := 160.0:
+	set(value):
+		warp_size = value
+		emit_changed()
+## How fast the whorls flow, in whorls a second.
+@export_range(0.0, 4.0, 0.01) var warp_speed := 0.4:
+	set(value):
+		warp_speed = value
 		emit_changed()
 
 @export_group("Compression", "compression_")
@@ -452,6 +492,7 @@ func draws() -> bool:
 		or lens_barrel > 0.0
 		or shutter_open > 0.0
 		or shutter_roll > 0.0
+		or warps()
 		or compression_strength > 0.0
 		or blur_size > 0.0
 		or bloom_strength > 0.0
@@ -468,8 +509,13 @@ func draws() -> bool:
 	)
 
 
-## The shader's uniforms and their values, named as the style's (ScreenFilter writes them, and `grain_fps` is how
-## it counts `grain_frame`). The arrays are copies.
+## Whether the picture warps around the ScreenWarp3D in sight.
+func warps() -> bool:
+	return warp_bend > 0.0 or warp_smear > 0.0
+
+
+## The shader's uniforms and their values, named as the style's (ScreenFilter writes them: `grain_fps` is how it
+## counts `grain_frame`, and `warp_speed` how `warp_time` grows). The arrays are copies.
 func uniforms() -> Dictionary:
 	var palette := _palette()
 	return {
@@ -483,6 +529,12 @@ func uniforms() -> Dictionary:
 		&"lens_barrel": lens_barrel,
 		&"shutter_open": shutter_open,
 		&"shutter_roll": shutter_roll,
+		&"warp_bend": warp_bend,
+		&"warp_smear": warp_smear,
+		&"warp_fringe": warp_fringe,
+		&"warp_reach": warp_reach,
+		&"warp_calm": warp_calm,
+		&"warp_size": warp_size,
 		&"compression_strength": compression_strength,
 		&"compression_size": compression_size,
 		&"blur_size": blur_size,

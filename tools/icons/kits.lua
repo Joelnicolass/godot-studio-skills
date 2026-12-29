@@ -68,6 +68,7 @@ local icons = {
 	-- filter_kit
 	FilterStyle = { "palette_tiles" },
 	ScreenFilter = { "filtered_screen" },
+	ScreenWarp3D = { "air_waves" },
 
 	-- fsm_kit
 	FsmMachine = { "state_graph" },

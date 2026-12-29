@@ -1,5 +1,14 @@
 # Cambios de FilterKit
 
+## 0.5.0
+
+- **La imagen que se deforma alrededor de algo**: aire caliente sobre un fuego, un portal, una criatura que no tendría que estar ahí. Un nodo nuevo, `ScreenWarp3D` (`radius`, `strength`), en el medio de la cosa; el `ScreenFilter` de ese viewport lo dibuja solo. Cómo se ve va en el grupo **Warp** de `FilterStyle`, apagado en 0: `warp_bend` (cuánto empuja la imagen), `warp_smear` (vetas curvas), `warp_fringe` (las vetas se abren en colores, también en blanco y negro), `warp_reach`, `warp_calm` (cuánto se respeta lo de adentro), `warp_size` y `warp_speed`. Hasta 8 a la vez, entre los que llegan a la pantalla; juntos hacen un solo contorno.
+- **En el editor**: la deformación se ve, quieta, en las vistas 3D; el tamaño del nodo son tres círculos con una manija, y el nodo avisa si ningún filtro de la escena deforma. `warps()` en `FilterStyle` dice si un estilo lo hace.
+- Ejemplo nuevo: `examples/warp/warp.tscn`.
+- **Tests:** 46. `filterkit_lab`: el chequeo de píxeles y el del editor miran también la deformación.
+
+Qué actualizar: nada. Los 22 estilos se ven igual.
+
 ## 0.4.0
 
 - **Una LUT**, en `FilterStyle`: `lut_picture` (una tira PNG de 1024 × 32, o de otro tamaño tan ancha como su alto al cuadrado) y `lut_strength`. Va después de la corrección de color y antes de la paleta. `luts/neutral.png` es la que no cambia nada, para arrancar. `lut_size()` dice de cuántos pasos es, y el nodo avisa si la imagen no tiene esa forma.
