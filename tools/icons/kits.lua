@@ -130,6 +130,7 @@ local icons = {
 	JiggleSphere3D = { "ball" },
 
 	-- mist_kit
+	MistBanks3D = { "mist_tall" },
 	MistField3D = { "mist_low" },
 	MistMap = { "mist_map" },
 	MistPush = { "mist_push" },

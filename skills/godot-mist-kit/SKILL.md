@@ -4,8 +4,9 @@ description: >-
   Low fog on the ground that opens when somebody walks through it; 3D, on the web too. MistKit
   addon: a MistField3D simulates a carpet of mist on the GPU; a body opens a wake that fills again
   and a sword, a gust or a spell push it. It forms banks the wind carries, only where a mask lets
-  it, over a world of any size. Use for mist, haze, swamp or graveyard fog, swirls, or /add-mist.
-  Not distance or volumetric fog (the Environment), clouds (SkyKit), smoke, or fog of war (GridKit).
+  it, over a world of any size; a MistBanks3D adds tall mist that hides a person in parts (Forward+
+  only). Use for mist, haze, swamp or graveyard fog, silhouettes in the fog, swirls, or /add-mist.
+  Not distance fog (the Environment), clouds (SkyKit), smoke, or fog of war (GridKit).
 ---
 
 # Godot — low mist that reacts (MistKit)
@@ -26,6 +27,7 @@ Enable the **MistKit** plugin (the window and the mask's area in the 3D view, th
 - **One field per area of mist.** A small place: a field around it (`size`). A big world: one field with `follow` = the camera or the player; only its window is simulated and drawn, and the scene's fog takes over past it.
 - **The ground is the colliders of `ground_mask`.** The mist lies on the lowest one under each spot, so posts, rocks and houses on it poke out. The bodies that walk through are on another layer. A level that changes calls `read_ground()`.
 - **Where it lies is a mask.** Black where no mist lies (a road, indoors, a lake), painted with the brush or made from an image (`MistMap.grey_of`). Banks with `coverage` below 1 and `evolve` above 0; their shape from `shape_texture`.
+- **Somebody who shows through the mist is `MistBanks3D`, not more `height`.** A child of the field that hides in parts: only in Forward+ and with `volumetric_fog_enabled` in the Environment (check the renderer before offering it). It uses the field's ground, wind, mask and furrows. A silhouette reads with light behind it; in the shade, the light is `volumetric_fog_ambient_inject`. On the web or a phone only the carpet is left: the scene has to read without it.
 - **Effects are resources.** A stirrer at a body's feet uses the walk; a blade's stirrer `presets/sweep.tres`; the game's attacks and spells `play()` a preset or its own `MistPush` `.tres`, tuned with **Try** in the inspector. One owner per number: the effect's resource, never numbers in the game's code.
 - **The wind is the game's.** The game writes `wind` (metres a second on x and z) from its own wind; no kit reads another. A stirrer standing still in it parts the mist around it (`stir_in_wind`, on by default).
 - **Unscaled and upright** (turning it around Y is fine). `size` and `height` set the window and the carpet.
@@ -42,6 +44,7 @@ Level (Node3D)
 │   ├── MistStirrer3D                     # at the feet: the walk
 │   └── Sword/Blade/MistStirrer3D         # effect = sweep.tres
 └── MistField3D                           # follow = Player, coverage 0.7, mask = level_mask.res
+    └── MistBanks3D                       # optional, Forward+ only: tall mist
 ```
 
 ```gdscript
@@ -52,7 +55,7 @@ func _on_stomp(at: Vector3) -> void:
 	%MistField3D.play(GUST, at)
 ```
 
-Start from `addons/mist_kit/examples/minimal/minimal.tscn` (a carpet around a post, a walker) or `examples/roaming/roaming.tscn` (banks over a big field, the window following the walker, a mask).
+Start from `addons/mist_kit/examples/minimal/minimal.tscn` (a carpet around a post, a walker) or `examples/roaming/roaming.tscn` (banks over a big field, the window following the walker, a mask). The tall mist: `examples/banks/banks.tscn`.
 
 ## What goes where
 
@@ -74,7 +77,7 @@ Start from `addons/mist_kit/examples/minimal/minimal.tscn` (a carpet around a po
 ## Antipatterns
 
 - A field the size of the whole world at a high `resolution`: use `follow`.
-- `FogVolume`s or particle sprites to fake a reacting carpet: they do not part or fill back in, and FogVolume is Forward+ only.
+- `FogVolume`s of your own or particle sprites to fake a reacting carpet: they do not part or fill back in, and FogVolume is Forward+ only.
 - The bodies that walk through on `ground_mask`: the mist lies on their heads.
 - Effects as numbers in the game's code: a `MistPush` resource.
 - Reading the mist for game rules (stealth, damage): the game's own areas decide that.

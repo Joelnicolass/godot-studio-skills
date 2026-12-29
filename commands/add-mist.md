@@ -27,7 +27,7 @@ Enable **MistKit**. If `godot-studio-workflow` is loaded: orchestrator → tree 
 If missing, ask in one batch:
 
 1. Where the mist lies: one place (a swamp, a graveyard, a field) or all over a big world; where it must not (roads, indoors, water).
-2. What it looks like: a thin carpet or a thick one, everywhere or in banks that drift; a reference (a video, a game) helps.
+2. What it looks like: a thin carpet or a thick one, everywhere or in banks that drift; whether it has to hide somebody in parts (tall mist, Forward+ only); a reference (a video, a game) helps.
 3. What stirs it: who walks through it, blades, vehicles; which attacks, spells or explosions push it, and how (clear it, blow it away, swirl it, lift it).
 4. The game's wind, if it has one, and its fog and light (an `Environment`, a day cycle).
 5. The slowest target (the web, a phone).
@@ -53,6 +53,7 @@ Start from `addons/mist_kit/examples/minimal/minimal.tscn` or `examples/roaming/
 Follow `godot-mist-kit` and `addons/mist_kit/README.md`.
 
 - The field: `size` for a place, or `follow` for a big world with the scene's fog past the window; `height` and `density` from the scope; `coverage`, `bank_size` and `evolve` for banks. The ground on `ground_mask`, the moving bodies off it.
+- Tall mist, if they ask for it and the game uses Forward+: a `MistBanks3D` under the field, `volumetric_fog_enabled` in the Environment, and a light behind what has to stand out.
 - The mask: select the field, **MistKit ▸ New mask over the window** (or over the ground's colliders; the scene saved first), paint with **Mask** (Ctrl erases).
 - A `MistStirrer3D` at each walking body's feet; on a blade or a vehicle, with `sweep.tres` or a `MistPush` of the game's.
 - The game's attacks and spells: `play(effect, at, velocity)`; effects as `.tres`, tuned with **Try** on the field.

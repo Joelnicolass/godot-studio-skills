@@ -56,7 +56,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | Finger gestures: swipe, double tap, pinch, hold | GestureKit | [godot-gesture-kit](../godot-gesture-kit/SKILL.md) | `/add-gestures` | 2D and 3D | `addons/gesture_kit/examples/minimal/` |
 | The game hitches the first time something shows up; a loading screen | WarmupKit | [godot-warmup-kit](../godot-warmup-kit/SKILL.md) | `/add-warmup` | 2D and 3D | `addons/warmup_kit/examples/minimal/` |
 | A sky, day and night, clouds, storms, lightning | SkyKit | [godot-sky-kit](../godot-sky-kit/SKILL.md) | `/add-sky` | 3D | `addons/sky_kit/examples/minimal/` |
-| Low fog that opens when somebody walks | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
+| Low fog that opens when somebody walks; tall mist that hides in parts (Forward+) | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
 | Blurred background, god rays, explosion waves, occlusion, vignette | PostKit | [godot-post-kit](../godot-post-kit/SKILL.md) | `/add-post` | 3D | `addons/post_kit/examples/minimal/` |
 | A look for the whole screen: pixelated, palette, CRT, Game Boy, sepia, film, body cam | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D and 3D | `addons/filter_kit/examples/minimal/` |
 | Hair, stubble, a braid or a ponytail, a furry animal | HairKit | [godot-hair-kit](../godot-hair-kit/SKILL.md) | `/add-hair` | 3D | `addons/hair_kit/examples/minimal/` |
@@ -80,7 +80,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | The game is slow because of the models | Far away and in Forward+: ImpostorKit. At middle distance, or on the web: PropKit's levels and the skill `godot-meshoptimizer` |
 | A tail | A ponytail, or made of hair: HairKit. An animal's, with no bones: JiggleKit |
 | An effect over the whole screen | It uses the distance (background blur, occlusion, god rays): PostKit. Only the picture (palette, pixels, film), or the smear as the camera turns: FilterKit. The blur of running fast: PostKit |
-| Fog | Low on the ground, and it opens: MistKit. Of war, on a board: GridKit. The one on the horizon: the `Environment` |
+| Fog | Low on the ground, and it opens, or tall and with silhouettes: MistKit. Of war, on a board: GridKit. The one on the horizon: the `Environment` |
 | The game hitches | Only the first time something shows up: WarmupKit. All the time: the profiler, not a kit |
 
 ## 4. There is no kit
