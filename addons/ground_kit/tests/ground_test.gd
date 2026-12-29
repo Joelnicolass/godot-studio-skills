@@ -17,6 +17,13 @@ func check(ok: bool, what: String) -> void:
 		print("  FAIL %s" % what)
 
 
+## Draws, `frames` times. By hand: macOS stops drawing a window that another one covers.
+func drawn(frames := 1) -> void:
+	for i in frames:
+		await tree.process_frame
+		RenderingServer.force_draw(false, 0.02)
+
+
 ## A layer without textures.
 func layer(softness: float, rim := 1.0, holds_shape := 1.0) -> GroundLayer:
 	var made := GroundLayer.new()

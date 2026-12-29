@@ -39,9 +39,7 @@ func test_the_map_is_in_meters() -> void:
 	tree.root.add_child(marks)
 	marks.add(_print_at(Vector2(0.0, 0.0)))
 	marks.refresh(Vector2.ZERO)
-	for i in 3:
-		await tree.process_frame
-	await RenderingServer.frame_post_draw
+	await drawn(3)
 	var image := marks.get_texture().get_image()
 	var deepest := 0.0
 	var highest := 0.0
@@ -86,9 +84,7 @@ func test_the_front_of_a_mark_goes_ahead() -> void:
 # The middle of what is pressed down on the map, in meters from its center.
 func _deepest_of(marks: GroundMarks) -> Vector2:
 	marks.refresh(Vector2.ZERO)
-	for i in 2:
-		await tree.process_frame
-	RenderingServer.force_draw(false, 0.02)
+	await drawn(2)
 	var image := marks.get_texture().get_image()
 	var per_m := image.get_width() / marks.area_m
 	var reach := int(per_m)
@@ -141,9 +137,7 @@ func test_a_mark_comes_up_in_patches_that_stay_put() -> void:
 # All that the marks go down on the map, `delta` seconds later.
 func _sum_of(marks: GroundMarks, center: Vector2, delta: float) -> float:
 	marks.refresh(center, delta)
-	for i in 3:
-		await tree.process_frame
-	await RenderingServer.frame_post_draw
+	await drawn(3)
 	var image := marks.get_texture().get_image()
 	var sum := 0.0
 	for y in image.get_height():

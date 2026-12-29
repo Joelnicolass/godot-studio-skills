@@ -31,6 +31,7 @@ No hay nada que habilitar. Pedido acotado: `/add-ground`. Composición: [godot-c
 - **Cada marca es otro.** Un `GroundMark` es una imagen vista desde arriba, **con el frente hacia arriba** y del pie derecho: gris medio es el ras del suelo, negro lo hondo, blanco lo que sube alrededor.
 - **El terreno son dos imágenes.** `set_shape(heights, cover, area)`: metros en el rojo de una, y cuánto hay de cada capa en los cuatro canales de la otra. El juego las genera o las carga; el kit no trae un editor de terreno.
 - **La colisión sigue a las alturas, no a las huellas.** Son centímetros, y así la cámara no tiembla. No la uses para que alguien se hunda: eso es del movimiento del juego.
+- **Que los charcos reflejen lo que hay alrededor es una casilla.** `water_reflections`, apagada de fábrica: árboles, paredes, quien pasa. No prendas los reflejos del `Environment` (`ssr_enabled`) solo por los charcos: los paga toda la pantalla.
 - **Solo presentación.** Ninguna regla lee las huellas. Lo que frena en el barro se pregunta con `layers_at(where)`.
 - **No las guarda ni las manda por red.** Cada peer dibuja las suyas desde sus propios personajes; no se guardan en la partida.
 - **La sombra de lo que hay encima entra como imagen.** `set_shade(image)` toma cualquier imagen (rojo, de 0 a 1) y `shade_feet(places, radii)` oscurece al pie de árboles y postes. Con GrassKit, el juego las une: `ground.set_shade(grass_ground.shade_image())`. Ningún kit nombra al otro.
@@ -62,7 +63,7 @@ Arrancá desde `addons/ground_kit/examples/surfaces/surfaces.tscn` (barro, arena
 - El suelo no muestra avisos y se ve en el editor.
 - Al caminar, los dedos apuntan hacia donde va el personaje, y el pie izquierdo queda a la izquierda.
 - Las huellas no aparecen en un salto, y la cámara no tiembla.
-- El costo entra en el presupuesto del hardware objetivo (si no: menos `cells`, o `fine_shadows` y `cast_shadows` apagados).
+- El costo entra en el presupuesto del hardware objetivo (si no: menos `cells`, o `fine_shadows`, `cast_shadows` y `water_reflections` apagados).
 - `godot --headless --path groundkit_lab --script res://addons/ground_kit/tests/ground_test_runner.gd` da `GROUNDKIT TESTS PASS` (en el repo del kit).
 
 ## Antipatrones
