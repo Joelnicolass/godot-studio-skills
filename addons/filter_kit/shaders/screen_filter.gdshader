@@ -1,8 +1,8 @@
 // FilterKit: one full-screen pass over the finished picture, drawn by `ScreenFilter` on its canvas layer. It reads
 // what is under the layer (every 3D thing and every lower canvas layer) and writes it back in a style. Every stage
-// is off at 0 and then skips its taps: tube curve, pixels, lens and shutter, compression, blur band and bloom, outline,
-// grade, LUT, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount` mixes the
-// result with the picture.
+// is off at 0 and then skips its taps: tube curve, pixels, lens, shutter and warp, compression, blur band and bloom,
+// outline, grade, LUT, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount`
+// mixes the result with the picture.
 // The sums, and the mix, are done on the screen's values (sRGB, as a palette's colours are); a linear screen (HDR 2D)
 // is encoded first and decoded back. It writes the screen's alpha back, so a transparent SubViewport stays transparent
 // (in Compatibility: Forward+ and Mobile read the screen's alpha as 1).
@@ -24,6 +24,11 @@ uniform float grain_frame = 0.0;
 // How the camera's turn moves the picture: x and y in screens per second at the middle, z in radians per second
 // around it (right, down and clockwise are positive).
 uniform vec3 turn = vec3(0.0);
+// What warps the picture around it (every ScreenWarp3D in sight): where its middle is in the picture (heights of the
+// screen from the middle), its radius (heights) and its strength. And how many whorls have flowed out of them.
+uniform vec4 warps[8];
+uniform int warp_count = 0;
+uniform float warp_time = 0.0;
 
 uniform float pixel_size = 0.0;
 uniform float pixel_smooth = 0.0;
@@ -36,6 +41,13 @@ uniform float lens_barrel = 0.0;
 
 uniform float shutter_open = 0.0;
 uniform float shutter_roll = 0.0;
+
+uniform float warp_reach = 1.0;
+uniform float warp_bend = 0.0;
+uniform float warp_smear = 0.0;
+uniform float warp_fringe = 0.0;
+uniform float warp_size = 160.0;
+uniform float warp_calm = 0.8;
 
 uniform float compression_strength = 0.0;
 uniform float compression_size = 8.0;
@@ -112,6 +124,7 @@ const int TAPS = 12;
 const float GOLDEN_ANGLE = 2.39996;
 const int SMEAR_TAPS = 8;
 const int LENS_TAPS = 14;
+const int WARP_TAPS = 18;
 // The farthest a turn moves or smears the picture, a share of the screen.
 const float TURN_LIMIT = 0.06;
 
@@ -165,6 +178,45 @@ float from_middle(vec2 uv, float aspect) {
 vec2 turn_at(vec2 uv, float aspect) {
 	vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 	return turn.xy + turn.z * vec2(-p.y / aspect, p.x);
+}
+
+// A soft noise, -1 to 1, and how it slopes.
+vec3 sloped_noise(vec2 at) {
+	vec2 cell = floor(at);
+	vec2 f = at - cell;
+	vec2 s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	vec2 slope = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+	float a = filter_hash(cell);
+	float b = filter_hash(cell + vec2(1.0, 0.0));
+	float c = filter_hash(cell + vec2(0.0, 1.0));
+	float d = filter_hash(cell + vec2(1.0, 1.0));
+	float both = a - b - c + d;
+	return 2.0 * vec3(a + (b - a) * s.x + (c - a) * s.y + both * s.x * s.y, slope * (vec2(b - a, c - a) + both * s.yx));
+}
+
+// How much the picture is warped at `p` (heights of the screen from the middle), 0 to 1, and the way out of what warps
+// it (one long, and less where no way is out: in the middle of a thing and between two). It is the most at the rim,
+// less inside, and nothing `warp_reach` radii farther out.
+float warp_at(vec2 p, out vec2 outward) {
+	float still = 1.0;
+	float shown = 1.0;
+	float sum = 0.0;
+	outward = vec2(0.0);
+	for (int i = 0; i < 8; i++) {
+		if (i >= warp_count) {
+			break;
+		}
+		vec2 away = p - warps[i].xy;
+		float far = length(away) / max(warps[i].z, 0.0001);
+		float near = 1.0 - smoothstep(1.0, 1.0 + warp_reach, far);
+		float much = warps[i].w * near * near;
+		still *= 1.0 - much;
+		shown *= 1.0 - smoothstep(0.0, 0.2, warps[i].w) * warp_calm * (1.0 - smoothstep(0.85, 1.3, far));
+		outward += away / max(length(away), 0.0001) * much * smoothstep(0.0, 0.5, far);
+		sum += much;
+	}
+	outward /= max(sum, 0.0001);
+	return (1.0 - still) * shown;
 }
 
 // What a video keeps of a dark place: the block's mean in steps, and only the detail that stands out from it.
@@ -335,6 +387,30 @@ void fragment() {
 		if (lens_curve > 0.0) {
 			sample_uv = through_lens(sample_uv, aspect);
 		}
+		// The air that boils around something: it pushes the picture along whorls that flow out of it, and smears it
+		// that way with its colours apart, in a curve.
+		vec2 streak = vec2(0.0);
+		vec2 curl = vec2(0.0);
+		float warped = 0.0;
+		if (warp_count > 0) {
+			vec2 p = (sample_uv - 0.5) * vec2(aspect, 1.0);
+			vec2 out_way;
+			warped = warp_at(p, out_way);
+			if (warped > 0.004) {
+				vec2 at = p * 1080.0 / max(warp_size, 1.0);
+				vec3 slow = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
+				vec3 fast = sloped_noise(at * 2.3 + slow.yz * 0.25 + warp_time * vec2(-0.6, 1.9));
+				// Along the slope's side the noise makes whorls; the way out opens them.
+				vec2 way = vec2(-slow.z, slow.y) * 0.5 + vec2(-fast.z, fast.y) * 0.22 + out_way * 0.55;
+				vec2 to_uv = unit * px * warped;
+				sample_uv += (way * (0.6 + 0.4 * fast.x)) * warp_bend * to_uv;
+				streak = way * warp_smear * to_uv;
+				curl = vec2(-way.y, way.x) * slow.x * 0.7 * warp_smear * to_uv;
+				moved = true;
+			} else {
+				warped = 0.0;
+			}
+		}
 		moved = moved || lens_fringe > 0.0;
 		c = read_cell(sample_uv, cell_uv, fringe, moved);
 		// The cell as it is, before blur, bloom or fringes: what the outline compares with its neighbours.
@@ -361,13 +437,15 @@ void fragment() {
 		if (shutter_open > 0.0 && turning) {
 			path = clamp(turn_at(on_screen, aspect) * shutter_open, -TURN_LIMIT, TURN_LIMIT);
 		}
+		path += streak;
 		float path_px = length(path / px);
 		float disc_px = 0.0;
 		if (lens_blur > 0.0) {
 			disc_px = lens_blur * unit * smoothstep(min(lens_sharp, 0.95), 1.0, from_middle(on_screen, aspect));
 		}
 		if (path_px > 0.75 || disc_px > 0.5) {
-			int taps = disc_px > 0.5 ? LENS_TAPS : SMEAR_TAPS;
+			int taps = warped > 0.0 ? WARP_TAPS : (disc_px > 0.5 ? LENS_TAPS : SMEAR_TAPS);
+			float apart = warped > 0.0 ? warp_fringe : 0.0;
 			vec2 outward = normalize((on_screen - 0.5) * vec2(aspect, 1.0) + vec2(0.00001));
 			// Starting each cell's taps at a place of its own turns the gaps between them into fine noise (a big pixel
 			// stays one colour).
@@ -375,7 +453,7 @@ void fragment() {
 			vec3 smear = vec3(0.0);
 			vec3 red = vec3(0.0);
 			vec3 blue = vec3(0.0);
-			vec2 weights = vec2(0.0);
+			vec3 weights = vec3(0.0);
 			for (int i = 0; i < taps; i++) {
 				float along = (float(i) + 0.5 + start) / float(taps) - 0.5;
 				float turned = float(i) * GOLDEN_ANGLE + start * TAU;
@@ -383,21 +461,25 @@ void fragment() {
 				// Red gathers on the outer side of the disc and blue on the inner one: weighed like this their middles are
 				// 0.4 of the way to its rim, so 2.5 times `part` leaves them as far apart as where nothing blurs.
 				float side = lens_fringe > 0.0 ? dot(disc, outward) : 0.0;
-				vec3 s = read_soft(sample_uv + path * along + disc * disc_px * px + part * side * 2.5);
-				vec2 weight = vec2(1.0 + side, 1.0 - side);
-				weight *= weight;
-				smear += s;
+				vec2 bow = curl * (4.0 * along * along - 0.33);
+				vec3 s = read_soft(sample_uv + path * along + bow + disc * disc_px * px + part * side * 2.5);
+				// A warp opens the colours along the smear, as a prism does: red at one end, green in the middle and blue at
+				// the other.
+				side = clamp(side + 2.0 * along * apart, -1.0, 1.0);
+				vec3 weight = vec3(1.0 + side, 1.0 - 4.0 * along * along * apart, 1.0 - side);
+				weight.xz *= weight.xz;
+				smear += s * weight.y;
 				red += s * weight.x;
-				blue += s * weight.y;
+				blue += s * weight.z;
 				weights += weight;
 			}
-			smear /= float(taps);
+			smear /= weights.y;
 			float shows = max(smoothstep(0.75, 3.0, path_px), smoothstep(0.5, 2.0, disc_px));
 			c = mix(c, smear, shows);
 			own = mix(base, smear, shows);
-			if (lens_fringe > 0.0) {
+			if (lens_fringe > 0.0 || apart > 0.0) {
 				at_red = mix(at_red, red / weights.x - smear, shows);
-				at_blue = mix(at_blue, blue / weights.y - smear, shows);
+				at_blue = mix(at_blue, blue / weights.z - smear, shows);
 			}
 		}
 
@@ -408,7 +490,7 @@ void fragment() {
 			vec2 q = 0.25 * block_px * px;
 			vec3 mean = read_soft(block + vec2(-q.x, -q.y)) + read_soft(block + vec2(q.x, -q.y));
 			mean += read_soft(block + vec2(-q.x, q.y)) + read_soft(block + vec2(q.x, q.y));
-			c = compress(c, mean * 0.25);
+			c = mix(compress(c, mean * 0.25), c, warped);
 		}
 
 		if (blur_size > 0.0 || bloom_strength > 0.0) {
@@ -451,7 +533,7 @@ void fragment() {
 			line = smoothstep(outline_threshold, outline_threshold * 1.6, edge);
 		}
 
-		if (lens_fringe > 0.0) {
+		if (lens_fringe > 0.0 || (warped > 0.0 && warp_fringe > 0.0)) {
 			c = vec3(grade(c + at_red, own).r, grade(c, own).g, grade(c + at_blue, own).b);
 		} else {
 			c = grade(c, own);

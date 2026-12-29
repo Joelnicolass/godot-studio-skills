@@ -2451,6 +2451,20 @@ G.filtered_screen = {
 	"....######....",
 }
 
+-- hot air rising: the picture bent into waves (ScreenWarp3D)
+G.air_waves = {
+	"..##..++..##..",
+	".##..++..##...",
+	".##..++..##...",
+	"..##..++..##..",
+	"...##..++..##.",
+	"...##..++..##.",
+	"..##..++..##..",
+	".##..++..##...",
+	".##..++..##...",
+	"..##..++..##..",
+}
+
 -- four colour tiles, two of them dithered (FilterStyle)
 G.palette_tiles = {
 	"#####.+++++",
