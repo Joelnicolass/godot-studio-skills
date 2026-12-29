@@ -21,6 +21,9 @@ extends Node
 ##   layers      at layer -1 it draws the 3D half and leaves the 2D half (layer 0) alone.
 ##   lens        the picture where `lens_curve` says (the corners in their place, the middle bigger), and with a ZONES
 ##               palette the same as the palette over a picture the lens had already bent.
+##   lens edges  `lens_blur` leaves the middle to the bit and softens the corners; `lens_barrel` 1 leaves the corners
+##               black and the middle to the bit.
+##   camera      every big pixel is still one colour under the lens's soft edges and the shutter's smear.
 ##   mono_keep   with `mono`, the red band keeps its colour and the cyan one turns grey.
 ##   shutter     still, the picture to the bit; turning, `shutter_open` smears it, and `shutter_roll` moves the top one
 ##               way and the bottom the other, and not the middle row.
@@ -173,10 +176,24 @@ func _camera_cases(reference: Image) -> void:
 	_filter.style = _style(zones)
 	await _case("lens under ZONES", reference, func(img: Image) -> float: return _share_off(img, in_two, _all()), 0.03)
 
+	var size := reference.get_size()
+	var middle := Rect2i(size * 3 / 8, size / 4)
+	# Where two patches meet, by the left edge: the corners themselves are smooth.
+	var seam := Rect2i(0, size.y * 5 / 6 - 8, size.x / 16, 16)
+	_filter.style = _style({"lens_blur": 24.0, "lens_sharp": 0.4})
+	await _frames(3)
+	var soft := await _shot()
+	_report("lens_blur: the middle", _max_diff(soft, reference, middle), 0.0)
+	_report("lens_blur: a seam near the corner", -_max_diff(soft, reference, seam), -0.05)
+	_filter.style = _style({"lens_barrel": 1.0})
+	await _frames(3)
+	var round_shot := await _shot()
+	_report("lens_barrel: the middle", _max_diff(round_shot, reference, middle), 0.0)
+	_report("lens_barrel: the corner", round_shot.get_pixel(size.x - 1, size.y - 1).get_luminance(), 0.0)
+
 	_filter.style = _style({"mono": 1.0, "mono_keep": 1.0, "mono_keep_color": Color(1.0, 0.1, 0.1)})
 	await _frames(3)
 	var kept := await _shot()
-	var size := kept.get_size()
 	var red := Rect2i(size.x / 4 + 8, 4, size.x / 4 - 16, size.y / 6 - 8)
 	var cyan := Rect2i(8, size.y / 2 + 4, size.x / 2 - 16, size.y / 6 - 8)
 	_report("mono_keep: the red band stays", _max_diff(kept, reference, red), 2.0 * TOLERANCE)
@@ -192,6 +209,10 @@ func _camera_cases(reference: Image) -> void:
 	await _frames(3)
 	# The picture is smooth: only the edges of its patches and stripes change.
 	_report("shutter_open: smeared", -_share_off(await _shot(), reference, _all()), -0.02)
+	_filter.style = _style({"pixel_size": 6.0, "shutter_open": 0.05, "lens_blur": 24.0, "lens_sharp": 0.0})
+	_filter.set_process(false)
+	await _frames(3)
+	_report("camera: big pixels", _cells_mixed(await _shot(), maxi(1, roundi(6.0 * size.y / 1080.0))), 0.0)
 	_filter.style = _style({"shutter_roll": 0.05})
 	_filter.set_process(false)
 	await _frames(3)
@@ -290,7 +311,7 @@ func _report(what: String, value: float, limit: float) -> void:
 
 # The frame as the screen shows it. With HDR 2D, Forward+ and Mobile keep the 2D in linear light: encoded here.
 func _shot() -> Image:
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false, 0.016)
 	var img := get_viewport().get_texture().get_image()
 	if ScreenFilter.linear_screen(get_viewport()):
 		img.convert(Image.FORMAT_RGBAF)
@@ -310,9 +331,11 @@ func _shot_without_filter() -> Image:
 	return img
 
 
+# Drawn by hand: macOS stops drawing a window that another one covers.
 func _frames(count: int) -> void:
 	for i in count:
-		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
+		RenderingServer.force_draw(false, 0.016)
 
 
 # The whole screen but the HUD, whose pixels never change.

@@ -1,5 +1,15 @@
 # Cambios de FilterKit
 
+## 0.3.0
+
+- **Los bordes de una lente chica**, en `FilterStyle`, apagados en 0: `lens_blur` (la imagen se ablanda hacia las esquinas, como lo que una lente barata no llega a enfocar) y `lens_sharp` (hasta dónde queda nítida); con `lens_fringe`, lo borroso toma los colores de los bordes. `lens_barrel`: las esquinas negras y redondas del tubo de la lente.
+- El obturador y los bordes borrosos se leen en una sola vuelta: con los dos prendidos no se suman las lecturas.
+- **Arreglo:** un `grain_size` que no daba píxeles enteros de pantalla (1.5 a 1080 líneas) dibujaba una cuadrícula sobre el grano. Ahora se redondea.
+- **Arreglo:** con `pixel_size`, el barrido del obturador ensuciaba los píxeles grandes; cada uno vuelve a ser de un solo color.
+- `filterkit_lab`: el chequeo de píxeles mira también los bordes borrosos, el tubo y los píxeles grandes debajo de la lente y el obturador.
+
+Qué actualizar: nada. Un `grain_size` con decimales puede verse un poco más fino o más grueso.
+
 ## 0.2.0
 
 - **Lo que le hace a la imagen una cámara de verdad**, en `FilterStyle`, cada etapa apagada en 0 como las demás: `lens_curve` (una lente ancha sin esquinas negras) y `lens_fringe` (aberración que es cero en el centro); `shutter_open` (la imagen se barre al girar) y `shutter_roll` (el sensor lee de arriba a abajo: lo vertical se inclina), en segundos; `compression_strength` y `compression_size` (bloques y detalle perdido en lo oscuro).
