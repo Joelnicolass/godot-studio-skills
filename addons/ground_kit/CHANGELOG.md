@@ -1,5 +1,13 @@
 # Cambios de GroundKit
 
+## 0.4.0
+
+- **Reflejos en los charcos**, en `SoftGround3D`: `water_reflections`, apagado. El agua muestra lo que la cámara ve alrededor (árboles, paredes, un fuego, quien pasa), y donde no hay nada en pantalla sigue reflejando el cielo. Solo se dibuja de nuevo el agua: cuesta mucho menos que los reflejos del `Environment` (`ssr_enabled`), que paga toda la pantalla.
+- El shader del suelo pasó a `soft_ground.gdshaderinc`, que comparten el suelo y su agua. El suelo se ve igual que antes, píxel a píxel.
+- **Tests:** 21.
+
+Qué actualizar: nada.
+
 ## 0.3.0
 
 - **Arreglado: las huellas salían dadas vuelta**, con los dedos hacia atrás. Ahora el frente de cada marca va hacia donde se camina. Si habías girado una imagen tuya para compensarlo, volvela a poner con el frente hacia arriba.

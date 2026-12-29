@@ -9,10 +9,13 @@ extends Node3D
 ## else with `press`. For Forward+: Mobile draws it too, and Compatibility cannot.
 
 const SHADER := preload("res://addons/ground_kit/ground/soft_ground.gdshader")
+const WATER_SHADER := preload("res://addons/ground_kit/ground/soft_ground_water.gdshader")
 const LUMPS := preload("res://addons/ground_kit/ground/lumps.exr")
 ## Every ground is in this group.
 const GROUP := &"soft_ground"
 const MAX_LAYERS := 4
+## Water farther than this reflects only the sky.
+const REFLECTED_M := 40.0
 
 # How far below and above the ground its relief, marks and rims can get.
 const _MARGIN_M := 0.8
@@ -58,14 +61,21 @@ const FOOT_TEXEL_M := 0.25
 @export_range(4.0, 40.0, 0.5, "suffix:m") var detail_reach_m := 12.0:
 	set(value):
 		detail_reach_m = value
-		_material.set_shader_parameter(&"detail_reach_m", value)
+		_set_in_shaders(&"detail_reach_m", value)
 		_restart_marks()
 ## The relief and the marks cast shadows of a few centimeters.
 @export var fine_shadows := true:
 	set(value):
 		fine_shadows = value
-		_material.set_shader_parameter(&"fine_shadows", value)
+		_set_in_shaders(&"fine_shadows", value)
 
+## The puddles reflect what the camera sees around them: trees, walls, a fire, whoever walks by. What is out of the
+## picture is not there, and they reflect the sky instead. Much cheaper than the reflections of the Environment
+## (`ssr_enabled`), which every pixel pays for; with those on, leave this off. With an orthogonal camera, only the sky.
+@export var water_reflections := false:
+	set(value):
+		water_reflections = value
+		_show_water()
 ## The ground casts shadows on itself: banks, clods and hollows. A light close to the horizon needs them.
 @export var cast_shadows := true:
 	set(value):
@@ -105,6 +115,7 @@ var _shade: Image
 var _map := HeightMapShape3D.new()
 var _step_m := 1.0
 var _material := ShaderMaterial.new()
+var _water := ShaderMaterial.new()
 var _mesh := Node3D.new()
 var _body: StaticBody3D
 var _is_blocks_queued := false
@@ -112,7 +123,11 @@ var _is_blocks_queued := false
 
 func _init() -> void:
 	_material.shader = SHADER
-	_material.set_shader_parameter(&"lumps", LUMPS)
+	_water.shader = WATER_SHADER
+	# Before anything see-through: mist, smoke and glass are in front of the water, never under it.
+	_water.render_priority = Material.RENDER_PRIORITY_MIN
+	_set_in_shaders(&"lumps", LUMPS)
+	_water.set_shader_parameter(&"reflected_m", REFLECTED_M)
 	add_to_group(GROUP)
 	add_child(_mesh, false, Node.INTERNAL_MODE_BACK)
 	_restart_marks()
@@ -126,17 +141,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_material.set_shader_parameter(&"origin", global_position)
+	_set_in_shaders(&"origin", global_position)
 	var camera := _camera()
 	if camera == null:
 		return
 	var at := camera.global_position - global_position
-	_material.set_shader_parameter(&"eye", at)
+	_set_in_shaders(&"eye", at)
 	var place := Vector3(snappedf(at.x, _step_m), 0.0, snappedf(at.z, _step_m))
 	if place != _mesh.position:
 		_move_mesh(place)
 	marks.refresh(Vector2(snappedf(at.x, 1.0), snappedf(at.z, 1.0)), delta)
-	_material.set_shader_parameter(&"marks_area", Vector3(marks.center.x, marks.center.y, marks.area_m))
+	_set_in_shaders(&"marks_area", Vector3(marks.center.x, marks.center.y, marks.area_m))
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -183,10 +198,10 @@ func set_shape(heights: Image, cover: Image, area: Rect2, water: Image = null) -
 	if water == null:
 		water = Image.create_empty(1, 1, false, Image.FORMAT_RF)
 		water.fill(Color(NO_WATER, 0.0, 0.0))
-	_material.set_shader_parameter(&"heights", ImageTexture.create_from_image(smaller_too))
-	_material.set_shader_parameter(&"still_water", ImageTexture.create_from_image(water))
-	_material.set_shader_parameter(&"cover", ImageTexture.create_from_image(_cover))
-	_material.set_shader_parameter(&"area", Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
+	_set_in_shaders(&"heights", ImageTexture.create_from_image(smaller_too))
+	_set_in_shaders(&"still_water", ImageTexture.create_from_image(water))
+	_set_in_shaders(&"cover", ImageTexture.create_from_image(_cover))
+	_set_in_shaders(&"area", Vector4(area.position.x, area.position.y, area.size.x, area.size.y))
 	_shape_body()
 	_queue_blocks()
 
@@ -196,7 +211,7 @@ func set_shape(heights: Image, cover: Image, area: Rect2, water: Image = null) -
 func set_shade(shade: Image) -> void:
 	_shade = shade
 	var texture := ImageTexture.create_from_image(shade) if shade != null else null
-	_material.set_shader_parameter(&"shade", texture)
+	_set_in_shaders(&"shade", texture)
 
 
 ## Adds to the shade the foot of each thing that stands on the ground: trees, posts, rocks. `places` are in the world
@@ -304,14 +319,14 @@ func _show_layers() -> void:
 		lumps_m[i] = shown.lumps_m if layer != null else 0.0
 		var pixels := shown.detail.get_width() if shown.detail != null else 1
 		shapes.append(Vector4(shown.tile_m, shown.relief_m, minf(shown.wetness * wetness, 1.0), pixels / shown.tile_m))
-	_material.set_shader_parameter(&"colors", colors)
-	_material.set_shader_parameter(&"normals", normals)
-	_material.set_shader_parameter(&"details", details)
-	_material.set_shader_parameter(&"tints", tints)
-	_material.set_shader_parameter(&"pressed_tints", pressed_tints)
-	_material.set_shader_parameter(&"shapes", shapes)
-	_material.set_shader_parameter(&"lumps_m", lumps_m)
-	_material.set_shader_parameter(&"layer_count", mini(layers.size(), MAX_LAYERS))
+	_set_in_shaders(&"colors", colors)
+	_set_in_shaders(&"normals", normals)
+	_set_in_shaders(&"details", details)
+	_set_in_shaders(&"tints", tints)
+	_set_in_shaders(&"pressed_tints", pressed_tints)
+	_set_in_shaders(&"shapes", shapes)
+	_set_in_shaders(&"lumps_m", lumps_m)
+	_set_in_shaders(&"layer_count", mini(layers.size(), MAX_LAYERS))
 	update_configuration_warnings()
 
 
@@ -336,11 +351,27 @@ func _make_blocks() -> void:
 	_step_m = GroundBlocks.step_m(finest_cell_m, rings)
 	var lowest := _map.get_min_height() - _MARGIN_M
 	var highest := _map.get_max_height() + _MARGIN_M
-	_material.set_shader_parameter(&"finest_m", finest_cell_m)
-	_material.set_shader_parameter(&"cell_per_m", 4.0 / cells)
+	_set_in_shaders(&"finest_m", finest_cell_m)
+	_set_in_shaders(&"cell_per_m", 4.0 / cells)
 	for block in GroundBlocks.make(cells, finest_cell_m, rings, lowest, highest, cast_shadows):
 		block.material_override = _material
 		_mesh.add_child(block)
+	_show_water()
+
+
+# The water is drawn over the blocks that get close enough to reflect something.
+func _show_water() -> void:
+	for block: MeshInstance3D in _mesh.get_children():
+		var box := block.transform * block.mesh.get_aabb()
+		var nearest := box.position.max(-box.end).max(Vector3.ZERO)
+		var is_near := Vector2(nearest.x, nearest.z).length() < REFLECTED_M
+		block.material_overlay = _water if water_reflections and is_near else null
+
+
+# The ground and its water read the same.
+func _set_in_shaders(value_name: StringName, value: Variant) -> void:
+	_material.set_shader_parameter(value_name, value)
+	_water.set_shader_parameter(value_name, value)
 
 
 # The mesh jumps and the ground stays. Whoever smooths over time (TAA, FSR 2, MetalFX) has to know, or it takes the
@@ -362,7 +393,7 @@ func _restart_marks() -> void:
 		marks.take_from(before)
 		before.queue_free()
 	add_child(marks, false, Node.INTERNAL_MODE_BACK)
-	_material.set_shader_parameter(&"marks", marks.get_texture())
+	_set_in_shaders(&"marks", marks.get_texture())
 
 
 # A height map has a meter between points, so the node that holds it is scaled.

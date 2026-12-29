@@ -28,7 +28,7 @@ Si falta, preguntá en un solo lote:
 1. ¿Qué materiales hay (barro, nieve, arena, hojarasca, roca) y dónde va cada uno? ¿Hay texturas propias?
 2. ¿De dónde salen las alturas: un suelo plano, una imagen, o el generador del juego? ¿Qué área ocupa?
 3. ¿Quién deja huellas, con qué pie (borcego, pie descalzo, otro), y qué más marca el suelo?
-4. ¿Hay charcos o lluvia?
+4. ¿Hay charcos o lluvia? ¿Los charcos tienen que reflejar lo que hay alrededor (`water_reflections`)?
 5. ¿Hay pasto o árboles encima? Entonces, la sombra de contacto (`set_shade`, `shade_feet`).
 
 ## 2. Plan

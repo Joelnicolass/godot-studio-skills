@@ -102,3 +102,78 @@ func test_it_warns_where_it_cannot_be_drawn() -> void:
 	var is_compatibility := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	check(said.contains("Compatibility") == is_compatibility, "only in Compatibility: '%s'" % said)
 	ground.free()
+
+
+func test_only_near_blocks_draw_reflections() -> void:
+	var ground := slope_ground(layer(1.0))
+	check(_overlaid(ground) == 0, "none until they are asked for")
+	ground.water_reflections = true
+	var all := ground._mesh.get_child_count()
+	check(_overlaid(ground) > 0 and _overlaid(ground) < all, "%d of %d blocks" % [_overlaid(ground), all])
+	ground.wetness = 0.5
+	var dry: Variant = ground._material.get_shader_parameter(&"shapes")
+	check(ground._water.get_shader_parameter(&"shapes") == dry, "the water reads the same as the ground")
+	check(ground._water.render_priority == Material.RENDER_PRIORITY_MIN, "mist and glass are drawn over it")
+	ground.water_reflections = false
+	check(_overlaid(ground) == 0, "and none again")
+	ground.free()
+
+
+# Needs a window: without one nothing is drawn.
+func test_the_water_reflects_what_is_on_the_screen() -> void:
+	if DisplayServer.get_name() == "headless":
+		check(true, "nothing to see")
+		return
+	var view := SubViewport.new()
+	view.size = Vector2i(320, 180)
+	view.own_world_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	tree.root.add_child(view)
+	var ground := SoftGround3D.new()
+	view.add_child(ground)
+	var heights := Image.create_empty(2, 2, false, Image.FORMAT_RF)
+	var water := Image.create_empty(1, 1, false, Image.FORMAT_RF)
+	water.fill(Color(0.1, 0.0, 0.0))
+	ground.set_shape(heights, null, Rect2(-20.0, -20.0, 40.0, 40.0), water)
+	# A red wall on the left half of the picture, 4 m behind the water that is looked at.
+	var wall := MeshInstance3D.new()
+	wall.mesh = BoxMesh.new()
+	wall.mesh.size = Vector3(6.0, 4.0, 0.2)
+	var red := StandardMaterial3D.new()
+	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	red.albedo_color = Color(1.0, 0.0, 0.0)
+	wall.material_override = red
+	wall.position = Vector3(-3.0, 2.1, -8.0)
+	view.add_child(wall)
+	var camera := Camera3D.new()
+	view.add_child(camera)
+	camera.look_at_from_position(Vector3(0.0, 1.5, 0.0), Vector3(0.0, 0.8, -4.0))
+	camera.make_current()
+	var plain := await _red_in(view)
+	ground.water_reflections = true
+	var mirrored := await _red_in(view)
+	check(mirrored.x > plain.x + 0.05, "red under the wall: %.2f, and %.2f without" % [mirrored.x, plain.x])
+	check(absf(mirrored.y - plain.y) < 0.02, "and nothing where there is no wall")
+	var probe := ReflectionProbe.new()
+	probe.size = Vector3(30.0, 10.0, 30.0)
+	view.add_child(probe)
+	var probed := await _red_in(view)
+	check(absf(probed.x - mirrored.x) < 0.03, "a ReflectionProbe does not cover it: %.2f" % probed.x)
+	view.free()
+
+
+# How red the water is under the wall and beside it.
+func _red_in(view: SubViewport) -> Vector2:
+	await drawn(6)
+	var image := view.get_texture().get_image()
+	var left := image.get_pixel(90, 135)
+	var right := image.get_pixel(270, 135)
+	return Vector2(left.r - left.g, right.r - right.g)
+
+
+func _overlaid(ground: SoftGround3D) -> int:
+	return ground._mesh.get_children().filter(_has_overlay).size()
+
+
+func _has_overlay(block: MeshInstance3D) -> bool:
+	return block.material_overlay != null
