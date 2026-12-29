@@ -30,7 +30,7 @@ There is nothing to enable. Bounded request: `/add-ground`. Composition: [godot-
 - **Each mark is another.** A `GroundMark` is an image seen from above, **with the front pointing up** and of the right foot: middle grey is the level of the ground, black the deep part, white what rises around it.
 - **The terrain is two images.** `set_shape(heights, cover, area)`: metres in the red of one, and how much of each layer there is in the four channels of the other. The game generates or loads them; the kit brings no terrain editor.
 - **The collision follows the heights, not the footprints.** They are centimetres, and that way the camera does not shake. Do not use it to make somebody sink: that belongs to the game's movement.
-- **Puddles that reflect what is around them are one checkbox.** `water_reflections`, off by default: trees, walls, whoever walks by. Do not turn on the reflections of the `Environment` (`ssr_enabled`) just for the puddles: the whole screen pays for them.
+- **Puddles that reflect what is around them are one checkbox.** `water_reflections`, off by default: trees, walls, whoever walks by. Do not turn on the reflections of the `Environment` (`ssr_enabled`) just for the puddles: the whole screen pays for them. For a graphics option, `reflection_steps` (24; with 10 it costs less and loses what is thin).
 - **Presentation only.** No rule reads the footprints. What slows down in the mud is asked with `layers_at(where)`.
 - **It neither saves them nor sends them over the network.** Each peer draws its own from its own characters; they are not saved with the game.
 - **The shade of what stands on it comes in as an image.** `set_shade(image)` takes any image (red, from 0 to 1) and `shade_feet(places, radii)` darkens the foot of trees and posts. With GrassKit, the game joins them: `ground.set_shade(grass_ground.shade_image())`. Neither kit names the other.
@@ -62,7 +62,7 @@ Start from `addons/ground_kit/examples/surfaces/surfaces.tscn` (mud, sand and sn
 - The ground shows no warnings and is seen in the editor.
 - Walking, the toes point where the character goes, and the left foot stays on the left.
 - No footprints show up in a jump, and the camera does not shake.
-- The cost fits the budget of the target hardware (if not: fewer `cells`, or `fine_shadows`, `cast_shadows` and `water_reflections` off).
+- The cost fits the budget of the target hardware (if not: fewer `cells`, or `fine_shadows`, `cast_shadows` and `water_reflections` off, or fewer `reflection_steps`).
 - `godot --headless --path groundkit_lab --script res://addons/ground_kit/tests/ground_test_runner.gd` gives `GROUNDKIT TESTS PASS` (in the kit's repo).
 
 ## Anti-patterns

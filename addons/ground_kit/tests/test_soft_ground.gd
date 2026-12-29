@@ -110,6 +110,8 @@ func test_only_near_blocks_draw_reflections() -> void:
 	ground.water_reflections = true
 	var all := ground._mesh.get_child_count()
 	check(_overlaid(ground) > 0 and _overlaid(ground) < all, "%d of %d blocks" % [_overlaid(ground), all])
+	ground.reflection_steps = 0
+	check(ground._water.get_shader_parameter(&"reflection_steps") == 4, "it looks in 4 steps at least")
 	ground.wetness = 0.5
 	var dry: Variant = ground._material.get_shader_parameter(&"shapes")
 	check(ground._water.get_shader_parameter(&"shapes") == dry, "the water reads the same as the ground")
@@ -154,6 +156,10 @@ func test_the_water_reflects_what_is_on_the_screen() -> void:
 	var mirrored := await _red_in(view)
 	check(mirrored.x > plain.x + 0.05, "red under the wall: %.2f, and %.2f without" % [mirrored.x, plain.x])
 	check(absf(mirrored.y - plain.y) < 0.02, "and nothing where there is no wall")
+	ground.reflection_steps = 8
+	var quick := await _red_in(view)
+	check(quick.x > plain.x + 0.05, "with fewer steps too: %.2f" % quick.x)
+	ground.reflection_steps = 24
 	var probe := ReflectionProbe.new()
 	probe.size = Vector3(30.0, 10.0, 30.0)
 	view.add_child(probe)
@@ -162,13 +168,20 @@ func test_the_water_reflects_what_is_on_the_screen() -> void:
 	view.free()
 
 
-# How red the water is under the wall and beside it.
+# How red the water is under the wall and beside it. All of a patch: the search has grain, so a single pixel is luck.
 func _red_in(view: SubViewport) -> Vector2:
 	await drawn(6)
 	var image := view.get_texture().get_image()
-	var left := image.get_pixel(90, 135)
-	var right := image.get_pixel(270, 135)
-	return Vector2(left.r - left.g, right.r - right.g)
+	return Vector2(_redness(image, Rect2i(80, 100, 40, 30)), _redness(image, Rect2i(220, 100, 40, 30)))
+
+
+func _redness(image: Image, patch: Rect2i) -> float:
+	var sum := 0.0
+	for y in range(patch.position.y, patch.end.y):
+		for x in range(patch.position.x, patch.end.x):
+			var color := image.get_pixel(x, y)
+			sum += color.r - color.g
+	return sum / patch.get_area()
 
 
 func _overlaid(ground: SoftGround3D) -> int:

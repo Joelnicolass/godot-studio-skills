@@ -147,6 +147,7 @@ func _ready() -> void:
 - **`levels`** (`PropTreeLevels`) says how far each mesh is seen, by its name: the table is in [How far each level is seen](#levels).
 - **`add(model, place, closest_m, data)`**: `closest_m` is the closest anybody can get to that prop, and leaves out the meshes that would never be seen. `data` reaches the shader as INSTANCE_CUSTOM (only with `square_m`).
 - **`moved_m`**: how far your shader moves the props, with the wind for instance, so that they do not disappear at the edge of the screen.
+- **`amount_ratio`**: how many of the props are drawn, from 0 to 1. It changes at once, without planting again: good for a graphics option. The ones that go are spread all over and are always the same. Use it for vegetation that is only looked at: if your game gives those props a collision, it stays there even when they are not seen.
 - **`materials()`** gives the materials of all that was added, to hand them what your shaders ask for.
 - **`clear()`** takes everything out. It shows in the editor too; on a dedicated or headless server it draws nothing.
 
