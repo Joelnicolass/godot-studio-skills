@@ -56,7 +56,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Gestos con los dedos: swipe, doble toque, pellizcar, mantener | GestureKit | [godot-gesture-kit](../godot-gesture-kit/SKILL.md) | `/add-gestures` | 2D y 3D | `addons/gesture_kit/examples/minimal/` |
 | El juego se traba la primera vez que aparece algo; una pantalla de carga | WarmupKit | [godot-warmup-kit](../godot-warmup-kit/SKILL.md) | `/add-warmup` | 2D y 3D | `addons/warmup_kit/examples/minimal/` |
 | Un cielo, día y noche, nubes, tormentas, relámpagos | SkyKit | [godot-sky-kit](../godot-sky-kit/SKILL.md) | `/add-sky` | 3D | `addons/sky_kit/examples/minimal/` |
-| Niebla baja que se abre cuando alguien camina | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
+| Niebla baja que se abre cuando alguien camina; bruma alta que tapa por partes (Forward+) | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
 | Fondo desenfocado, rayos de sol, ondas de explosión, oclusión, viñeta | PostKit | [godot-post-kit](../godot-post-kit/SKILL.md) | `/add-post` | 3D | `addons/post_kit/examples/minimal/` |
 | Look de toda la pantalla: pixelado, paleta, CRT, Game Boy, sepia, película, cámara corporal | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D y 3D | `addons/filter_kit/examples/minimal/` |
 | Pelo, barba, una trenza o una cola de caballo, un animal peludo | HairKit | [godot-hair-kit](../godot-hair-kit/SKILL.md) | `/add-hair` | 3D | `addons/hair_kit/examples/minimal/` |
@@ -80,7 +80,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | El juego va lento por los modelos | Lejos y en Forward+: ImpostorKit. A media distancia, o en la web: los niveles de PropKit y la skill `godot-meshoptimizer` |
 | Una cola | De caballo, o de pelo: HairKit. De un animal, sin huesos: JiggleKit |
 | Un efecto sobre toda la pantalla | Usa la distancia (desenfoque del fondo, oclusión, rayos de sol): PostKit. Solo la imagen (paleta, píxeles, película), o el barrido al girar la cámara: FilterKit. El desenfoque al correr: PostKit |
-| Niebla | Al ras del suelo y se abre: MistKit. De guerra, en un tablero: GridKit. La del horizonte: el `Environment` |
+| Niebla | Al ras del suelo y se abre, o alta y con siluetas: MistKit. De guerra, en un tablero: GridKit. La del horizonte: el `Environment` |
 | El juego se traba | Solo la primera vez que aparece algo: WarmupKit. Siempre: el perfilador, no un kit |
 
 ## 4. No hay kit

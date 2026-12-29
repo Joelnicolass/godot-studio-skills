@@ -44,6 +44,8 @@ uniform bool temporal_dither = false;
 // How much brighter the mist is looking toward the light (it scatters light forward). At 1 it can
 // reach twice a white wall's light: a tonemapper (Filmic, ACES, AgX) keeps it from clipping.
 uniform float glow = 1.0;
+// How much of the lights' own light it takes (the ambient light, whole).
+uniform float direct_light = 1.0;
 
 // Interleaved gradient noise (J. Jimenez, "Next Generation Post Processing in Call of Duty: Advanced
 // Warfare", SIGGRAPH 2014): a different start for each pixel, so few steps leave no bands.
@@ -214,5 +216,5 @@ void light() {
 	float above = smoothstep(-0.6, -0.1, lit);
 	float facing = clamp((lit + 0.6) / 1.6, 0.0, 1.0);
 	float forward = pow(clamp(dot(LIGHT, -VIEW), 0.0, 1.0), 3.0);
-	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * above * (0.45 + 0.75 * facing + glow * forward) / PI;
+	DIFFUSE_LIGHT += direct_light * LIGHT_COLOR * ATTENUATION * above * (0.45 + 0.75 * facing + glow * forward) / PI;
 }
