@@ -47,6 +47,7 @@ dice_kit	DieData	resource	Resource	addons/dice_kit/resources/die_data.gd	addons/
 dice_kit	DieFace	resource	Resource	addons/dice_kit/resources/die_face.gd	addons/dice_kit/icons/die_face.svg	die_face	
 filter_kit	FilterStyle	resource	Resource	addons/filter_kit/core/filter_style.gd	addons/filter_kit/icons/filter_style.svg	palette_tiles	
 filter_kit	ScreenFilter	node	Node	addons/filter_kit/nodes/screen_filter.gd	addons/filter_kit/icons/screen_filter.svg	filtered_screen	
+filter_kit	ScreenWarp3D	node	Node3D	addons/filter_kit/nodes/screen_warp_3d.gd	addons/filter_kit/icons/screen_warp_3d.svg	air_waves	
 fsm_kit	FsmMachine	node	Node	addons/fsm_kit/fsm_machine.gd	addons/fsm_kit/icons/fsm_machine.svg	state_graph	
 fsm_kit	FsmState	node	Node	addons/fsm_kit/fsm_state.gd	addons/fsm_kit/icons/fsm_state.svg	state	
 gesture_kit	GestureArea	node	Control	addons/gesture_kit/nodes/gesture_area.gd	addons/gesture_kit/icons/gesture_area.svg	pointing_hand	

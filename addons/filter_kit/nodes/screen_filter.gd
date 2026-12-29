@@ -69,6 +69,8 @@ var _grain_frame := -1.0
 var _camera: Camera3D
 var _camera_basis := Basis.IDENTITY
 var _turn := Vector3.ZERO
+# How many whorls have flowed out of every ScreenWarp3D: added up, so a new `warp_speed` does not make them jump.
+var _warp_time := 0.0
 # The editor's 3D views each get a rectangle of their own over the picture, and its own material (a view's screen
 # may be linear when the game's is not).
 var _overlays: Array[ColorRect] = []
@@ -126,6 +128,10 @@ func _process(delta: float) -> void:
 					(overlay.material as ShaderMaterial).set_shader_parameter(&"grain_frame", fmod(frame, 4096.0))
 	if _drawn != null and not Engine.is_editor_hint():
 		_follow_turn(delta)
+	if _drawn != null and _drawn.warps():
+		if not Engine.is_editor_hint():
+			_warp_time = fmod(_warp_time + delta * _drawn.warp_speed, 4096.0)
+		_follow_warps.call_deferred()
 
 
 ## What it draws: `style` with `overrides` over it. With no overrides it is `style` itself, shared with every filter
@@ -223,6 +229,8 @@ func _refresh() -> void:
 		_write(_material, _rect)
 	_show(true)
 	update_configuration_warnings()
+	if Engine.is_editor_hint():
+		ScreenWarp3D.refresh_warnings()
 
 
 # Shown or hidden, and the amount: all `amount` and `enabled` change.
@@ -234,12 +242,16 @@ func _show(rewrite := false) -> void:
 	_material.set_shader_parameter(&"amount", mixed)
 	if _rect != null:
 		_rect.visible = showing
+	var fresh := showing and (rewrite or not _shown)
 	_shown = showing
 	if not showing:
 		_forget_turn()
 	if is_inside_tree():
 		set_process(showing)
 	_sync_overlays(showing, rewrite, mixed)
+	# Before its first frame is drawn: what is left in the shader is from when it was last seen.
+	if fresh:
+		_follow_warps.call_deferred()
 
 
 func _write(target: ShaderMaterial, rect: CanvasItem) -> void:
@@ -279,6 +291,34 @@ func _follow_turn(delta: float) -> void:
 		_camera_basis = basis
 	_camera = camera
 	_set_turn(turn)
+
+
+# Where every ScreenWarp3D is on the screen now. Always deferred: every node has moved by then, so the picture warps
+# where the thing is drawn and not where it was a frame ago (and the filter may have been hidden or taken out since).
+func _follow_warps() -> void:
+	if not _shown or _drawn == null or not is_inside_tree():
+		return
+	if not Engine.is_editor_hint():
+		_material.set_shader_parameter(&"warp_time", _warp_time)
+		_write_warps(_material, _rect.get_viewport())
+	# In the editor's 3D views the whorls stand still, as the grain does.
+	for overlay in _overlays:
+		if is_instance_valid(overlay):
+			_write_warps(overlay.material as ShaderMaterial, overlay.get_viewport())
+
+
+func _write_warps(target: ShaderMaterial, viewport: Viewport) -> void:
+	var camera := viewport.get_camera_3d() if viewport != null else null
+	var seen := PackedVector4Array()
+	if camera != null and _drawn.warps():
+		seen = ScreenWarp3D.seen_by(camera, _drawn.warp_reach)
+	var count := seen.size()
+	# Only what changed: writing the same again would keep the editor drawing.
+	if count != target.get_shader_parameter(&"warp_count"):
+		target.set_shader_parameter(&"warp_count", count)
+	seen.resize(ScreenWarp3D.MOST)
+	if count > 0 and seen != target.get_shader_parameter(&"warps"):
+		target.set_shader_parameter(&"warps", seen)
 
 
 # How the camera stood is old by the time the filter follows it again.

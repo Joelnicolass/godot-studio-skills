@@ -1,9 +1,10 @@
 extends "res://addons/filter_kit/tests/filter_test.gd"
 
-## The minimal example runs as a person would use it: its filter has a style and no warning, Left and Right change
+## The examples run as a person would use them. Minimal: its filter has a style and no warning, Left and Right change
 ## the style, Up and Down the amount, P keeps the picture's own pixels in every style, 0 draws none.
 
 const EXAMPLE := "res://addons/filter_kit/examples/minimal/minimal.tscn"
+const WARP := "res://addons/filter_kit/examples/warp/warp.tscn"
 
 
 func test_minimal_runs() -> void:
@@ -38,4 +39,29 @@ func test_minimal_runs() -> void:
 	scene.call(&"_unhandled_key_input", key)
 	check(filter.style == null, "0: no style")
 	check(scene.get_node("%Help").text.contains("No style"), "and the help says so")
+	scene.free()
+
+
+## The warp example: its filter sees the warp in both looks, and Space takes it away and brings it back.
+func test_warp_runs() -> void:
+	var scene := (load(WARP) as PackedScene).instantiate() as Node3D
+	tree.root.add_child(scene)
+	scene.set("fade_time", 0.05)
+	await frames(2)
+	var filter := scene.get_node("%ScreenFilter") as ScreenFilter
+	var warp := scene.get_node("%ScreenWarp3D") as ScreenWarp3D
+	check(filter._get_configuration_warnings().is_empty(), "no warning")
+	check(filter.material().get_shader_parameter(&"warp_count") == 1, "the filter sees the warp")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_2
+	scene.call(&"_unhandled_key_input", key)
+	check(filter.style.warp_fringe == 1.0, "2: the colours apart")
+	key.keycode = KEY_SPACE
+	scene.call(&"_unhandled_key_input", key)
+	await tree.create_timer(0.15).timeout
+	check(warp.strength == 0.0, "Space takes it away")
+	scene.call(&"_unhandled_key_input", key)
+	await tree.create_timer(0.15).timeout
+	check(warp.strength == 1.0, "and brings it back")
 	scene.free()

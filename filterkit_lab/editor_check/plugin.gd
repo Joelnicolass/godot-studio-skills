@@ -5,8 +5,9 @@ extends EditorPlugin
 ## example opened as a person would (no warnings, nothing added to the scene, the style drawn over the 3D view),
 ## preview_in_editor, the style and the overrides changed in the inspector and undone with the shortcut, a value tuned
 ## in the style's file reaching the 3D view, a saved copy carrying none of the preview, HDR 2D on the 3D view followed,
-## a second filter and one inside a SubViewport, the Load palette button and its undo, the 2D-scene warning and
-## another scene's preview gone when the scene changes. It does nothing at all unless the editor was started with
+## a second filter and one inside a SubViewport, a ScreenWarp3D (drawn, still, in the 3D view; its warning; its size
+## dragged and undone), the Load palette button and its undo, the 2D-scene warning and another scene's preview gone
+## when the scene changes. It does nothing at all unless the editor was started with
 ## `--filterkit-editor-check`:
 ##   godot --editor --path filterkit_lab -- --filterkit-editor-check
 ## It prints one PASS or FAIL line per check, then FILTERKIT EDITOR CHECK PASS (n) or FAIL: k of n, and exits with 0
@@ -15,11 +16,13 @@ extends EditorPlugin
 const ARG := "--filterkit-editor-check"
 const TMP := "res://editor_check/tmp"
 const EXAMPLE := "res://addons/filter_kit/examples/minimal/minimal.tscn"
+const WARP := "res://addons/filter_kit/examples/warp/warp.tscn"
 const NES := "res://addons/filter_kit/styles/nes.tres"
 const WARM := "res://addons/filter_kit/styles/warm.tres"
 const CLASSES := {
 	&"ScreenFilter": ["Node", "res://addons/filter_kit/icons/screen_filter.svg"],
 	&"FilterStyle": ["Resource", "res://addons/filter_kit/icons/filter_style.svg"],
+	&"ScreenWarp3D": ["Node3D", "res://addons/filter_kit/icons/screen_warp_3d.svg"],
 }
 const TIMEOUT_SECONDS := 120.0
 
@@ -44,6 +47,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TMP))
 	_check_the_classes()
 	await _check_example()
+	await _check_warp()
 	await _check_load_palette()
 	await _check_a_2d_scene()
 	_check(
@@ -171,6 +175,45 @@ func _check_example() -> void:
 	await _frames(3)
 	_check("l: a filter inside a SubViewport draws over that viewport, not the 3D view", _overlay_count() == 1)
 	holder.free()
+
+
+func _check_warp() -> void:
+	EditorInterface.open_scene_from_path(WARP)
+	await _frames(20)
+	var root := EditorInterface.get_edited_scene_root()
+	var warp := root.get_node(^"%ScreenWarp3D") as ScreenWarp3D
+	var filter := root.get_node(^"%ScreenFilter") as ScreenFilter
+	var view := EditorInterface.get_editor_viewport_3d(0)
+	view.get_camera_3d().look_at_from_position(warp.global_position + Vector3(0.0, 0.5, 4.0), warp.global_position)
+	await _frames(5)
+	_check("m: the 3D view warps around it", _param(_overlay(), &"warp_count") == 1)
+	var seen: PackedVector4Array = _param(_overlay(), &"warps")
+	_check("m: in the middle of that view's camera", Vector2(seen[0].x, seen[0].y).length() < 0.01)
+	_check("m: still", not _param(_overlay(), &"warp_time"))
+	_check("m: no warning", warp._get_configuration_warnings().is_empty())
+	var look := filter.style
+	filter.style = load(WARM)
+	await _frames(3)
+	_check("m: with a style that does not warp it says so", warp._get_configuration_warnings().size() == 1)
+	_check("m: and the view lets it go", _param(_overlay(), &"warp_count") == 0)
+	filter.style = look
+	await _frames(3)
+
+	var gizmos := load("res://addons/filter_kit/editor/warp_gizmo_3d.gd") as GDScript
+	await _select(warp)
+	_check("n: it has its gizmo", warp.get_gizmos().any(func(g: Object) -> bool: return g is EditorNode3DGizmo))
+	var middle := warp.global_position
+	gizmos.call(&"drag", warp, middle + Vector3(1.25, 0.0, 5.0), Vector3(0.0, 0.0, -1.0))
+	_check("n: its handle dragged to 1.25 m", is_equal_approx(warp.radius, 1.25))
+	warp.scale = Vector3.ONE * 2.0
+	gizmos.call(&"drag", warp, middle + Vector3(0.8, 0.0, 5.0), Vector3(0.0, 0.0, -1.0))
+	_check("n: in metres, whatever its scale", is_equal_approx(warp.radius, 0.8))
+	warp.scale = Vector3.ONE
+	warp.radius = 0.6
+	await _set_in_inspector(warp, &"radius", 0.9)
+	_check("n: radius in the inspector", is_equal_approx(warp.radius, 0.9))
+	await _editor_undo()
+	_check("n: undone with the shortcut", is_equal_approx(warp.radius, 0.6))
 
 
 func _check_load_palette() -> void:

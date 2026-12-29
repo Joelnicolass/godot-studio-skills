@@ -4,20 +4,26 @@ extends EditorPlugin
 ## FilterKit in the editor: ScreenFilter and FilterStyle are classes with their icons, so they show in Create Node
 ## and in the FileSystem without the plugin. A ScreenFilter shows its style in the 2D and 3D views on its own. The
 ## plugin adds a **Load palette** button over a FilterStyle's colours: it reads an image (a Lospec PNG), a `.hex`, a
-## paint.net `.txt` or a `.gpl` file into them, with undo.
+## paint.net `.txt` or a `.gpl` file into them, with undo; and a ScreenWarp3D's size in the 3D view, with a handle
+## (editor/warp_gizmo_3d.gd).
 
 var _inspector: EditorInspectorPlugin
+var _gizmos: EditorNode3DGizmoPlugin
 
 
 func _enter_tree() -> void:
 	_inspector = PaletteButton.new()
 	(_inspector as PaletteButton).plugin = self
 	add_inspector_plugin(_inspector)
+	_gizmos = preload("editor/warp_gizmo_3d.gd").new()
+	add_node_3d_gizmo_plugin(_gizmos)
 
 
 func _exit_tree() -> void:
 	remove_inspector_plugin(_inspector)
 	_inspector = null
+	remove_node_3d_gizmo_plugin(_gizmos)
+	_gizmos = null
 
 
 ## Puts the colours of the palette file at `path` in `style`, as one action Ctrl+Z undoes. False (and nothing changed)

@@ -1,0 +1,227 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/examples/warp/warp.gd" id="1_i3wfk"]
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="2_yfrdu"]
+[ext_resource type="Resource" path="res://addons/filter_kit/examples/warp/heat.tres" id="3_eyikn"]
+[ext_resource type="Resource" path="res://addons/filter_kit/examples/warp/uncanny.tres" id="4_ovhwl"]
+[ext_resource type="Script" path="res://addons/filter_kit/nodes/screen_warp_3d.gd" id="5_3mck8"]
+[ext_resource type="Script" path="res://addons/filter_kit/nodes/screen_filter.gd" id="6_w2xf2"]
+
+[sub_resource type="Environment" id="Environment_t8ecu"]
+background_mode = 1
+background_color = Color(0.09, 0.1, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.58, 0.8, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ueadt"]
+albedo_color = Color(0.24, 0.24, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_w5f87"]
+material = SubResource("StandardMaterial3D_ueadt")
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1egj5"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_4om4l"]
+material = SubResource("StandardMaterial3D_1egj5")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2f3i"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_tg3y7"]
+material = SubResource("StandardMaterial3D_k2f3i")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2120a"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_flp2x"]
+material = SubResource("StandardMaterial3D_2120a")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0rjwh"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ast4q"]
+material = SubResource("StandardMaterial3D_0rjwh")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qis6e"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_b645s"]
+material = SubResource("StandardMaterial3D_qis6e")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_prdg0"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_8gef1"]
+material = SubResource("StandardMaterial3D_prdg0")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ubjlf"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_pknvb"]
+material = SubResource("StandardMaterial3D_ubjlf")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hbhdn"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_maxxw"]
+material = SubResource("StandardMaterial3D_hbhdn")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxp56"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_54ptu"]
+material = SubResource("StandardMaterial3D_jxp56")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hr1rw"]
+albedo_color = Color(0.5, 0.45, 0.4, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_u3kk4"]
+material = SubResource("StandardMaterial3D_hr1rw")
+size = Vector3(10.6, 0.35, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_15vkg"]
+albedo_color = Color(0.16, 0.15, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d0o22"]
+material = SubResource("StandardMaterial3D_15vkg")
+bottom_radius = 0.32
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfsvy"]
+albedo_color = Color(0.1, 0.04, 0.02, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.36, 0.08, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_u01jd"]
+material = SubResource("StandardMaterial3D_pfsvy")
+radius = 0.42
+height = 0.34
+
+[node name="Warp" type="Node3D" unique_id=1040148083]
+script = ExtResource("1_i3wfk")
+looks = Array[ExtResource("2_yfrdu")]([ExtResource("3_eyikn"), ExtResource("4_ovhwl")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=262637088]
+environment = SubResource("Environment_t8ecu")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1087310700]
+transform = Transform3D(0.81915206, -0.3686878, 0.43938506, 0, 0.76604444, 0.6427876, -0.57357645, -0.52654076, 0.62750685, 0, 0, 0)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=606669902]
+mesh = SubResource("PlaneMesh_w5f87")
+
+[node name="Pillars" type="Node3D" parent="." unique_id=2126317783]
+
+[node name="Pillar1" type="MeshInstance3D" parent="Pillars" unique_id=136950535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.6, -3)
+mesh = SubResource("BoxMesh_4om4l")
+
+[node name="Pillar2" type="MeshInstance3D" parent="Pillars" unique_id=1310815875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.6, -3)
+mesh = SubResource("BoxMesh_tg3y7")
+
+[node name="Pillar3" type="MeshInstance3D" parent="Pillars" unique_id=850838582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.6, -3)
+mesh = SubResource("BoxMesh_flp2x")
+
+[node name="Pillar4" type="MeshInstance3D" parent="Pillars" unique_id=1622651751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.6, -3)
+mesh = SubResource("BoxMesh_ast4q")
+
+[node name="Pillar5" type="MeshInstance3D" parent="Pillars" unique_id=443109032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3)
+mesh = SubResource("BoxMesh_b645s")
+
+[node name="Pillar6" type="MeshInstance3D" parent="Pillars" unique_id=59335854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.6, -3)
+mesh = SubResource("BoxMesh_8gef1")
+
+[node name="Pillar7" type="MeshInstance3D" parent="Pillars" unique_id=343672352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6, -3)
+mesh = SubResource("BoxMesh_pknvb")
+
+[node name="Pillar8" type="MeshInstance3D" parent="Pillars" unique_id=290364066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.6, -3)
+mesh = SubResource("BoxMesh_maxxw")
+
+[node name="Pillar9" type="MeshInstance3D" parent="Pillars" unique_id=2089078087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, -3)
+mesh = SubResource("BoxMesh_54ptu")
+
+[node name="Beam" type="MeshInstance3D" parent="Pillars" unique_id=728311291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -3)
+mesh = SubResource("BoxMesh_u3kk4")
+
+[node name="Pot" type="MeshInstance3D" parent="." unique_id=1693855883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("CylinderMesh_d0o22")
+
+[node name="Coals" type="MeshInstance3D" parent="." unique_id=779484816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("SphereMesh_u01jd")
+
+[node name="Light" type="OmniLight3D" parent="Coals" unique_id=1737980218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+light_color = Color(1, 0.55, 0.25, 1)
+light_energy = 1.8
+omni_range = 6.0
+
+[node name="ScreenWarp3D" type="Node3D" parent="Coals" unique_id=1301893804]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+script = ExtResource("5_3mck8")
+radius = 0.6
+
+[node name="Pivot" type="Node3D" parent="." unique_id=629064310]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="Camera" type="Camera3D" parent="Pivot" unique_id=1943572220]
+transform = Transform3D(1, 0, 0, 0, 0.9975641, 0.06975647, 0, -0.06975647, 0.9975641, 0, 0.35, 5)
+fov = 50.0
+
+[node name="ScreenFilter" type="Node" parent="." unique_id=1111802832]
+unique_name_in_owner = true
+script = ExtResource("6_w2xf2")
+style = ExtResource("3_eyikn")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=69536469]
+
+[node name="Help" type="Label" parent="Hud" unique_id=567948087]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "1 hot air   2 uncanny   Space: fade out and in"

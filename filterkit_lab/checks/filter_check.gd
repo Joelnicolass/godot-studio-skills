@@ -32,6 +32,9 @@ extends Node
 ##   shutter     still, the picture to the bit; turning, `shutter_open` smears it, and `shutter_roll` moves the top one
 ##               way and the bottom the other, and not the middle row.
 ##   compression the light parts stay as they are and the dark ones do not.
+##   warp        around a ScreenWarp3D the picture moves; farther than its reach, inside with `warp_calm` 1, and
+##               everywhere at strength 0, it is the picture to the bit; the same with HDR 2D; its whorls flow; with
+##               `warp_fringe` it colours a black and white picture there; every big pixel is still one colour.
 
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
@@ -135,6 +138,7 @@ func _ready() -> void:
 	second.free()
 
 	await _camera_cases(reference)
+	await _warp_cases(reference)
 
 	var worst := 0.0
 	for file in ResourceLoader.list_directory("res://addons/filter_kit/styles/"):
@@ -252,6 +256,83 @@ func _camera_cases(reference: Image) -> void:
 	var dark := Rect2i(8, size.y * 2 / 6 + 16, size.x / 8, size.y * 3 / 6 - 32)
 	_report("compression: the light parts", _max_diff(packed, reference, light), 2.0 * TOLERANCE)
 	_report("compression: the dark ones", -_max_diff(packed, reference, dark), -0.01)
+
+
+# A ScreenWarp3D in the middle of the 3D half.
+func _warp_cases(reference: Image) -> void:
+	var size := Vector2(reference.get_size())
+	var camera := get_viewport().get_camera_3d()
+	var warp := ScreenWarp3D.new()
+	warp.radius = 0.6
+	add_child(warp)
+	warp.global_position = camera.project_position(size * Vector2(0.75, 0.5), 4.0)
+	var middle := size * Vector2(0.75, 0.5)
+	var rim := camera.unproject_position(warp.global_position + Vector3.UP * warp.radius).distance_to(middle)
+	var values := {"warp_bend": 60.0, "warp_smear": 60.0, "warp_calm": 1.0, "warp_speed": 0.0}
+	_filter.style = _style(values)
+	await _frames(3)
+	var still := await _shot()
+	_report("warp: the picture moves at the rim", -_ring_off(still, reference, middle, rim, rim * 1.5), -0.1)
+	_report("warp: not past its reach", _ring_off(still, reference, middle, rim * 2.05, size.x), 0.0)
+	_report("warp: nor inside, all calm", _ring_off(still, reference, middle, 0.0, rim * 0.8), 0.0)
+	get_viewport().use_hdr_2d = true
+	await _frames(3)
+	var linear := await _shot()
+	_report("warp, HDR 2D: the same", _share_off(linear, still, _all()), 0.02)
+	get_viewport().use_hdr_2d = false
+	await _frames(3)
+
+	values["warp_speed"] = 4.0
+	_filter.style = _style(values)
+	# By the clock, not by frames: a fast machine draws many in no time.
+	var since := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - since < 300:
+		await _frames(1)
+	_report("warp: it flows", -_ring_off(await _shot(), still, middle, rim, rim * 1.5), -0.1)
+
+	values["warp_speed"] = 0.0
+	values["mono"] = 1.0
+	_filter.style = _style(values)
+	var around := Rect2i(Vector2i(middle - Vector2(rim, rim) * 1.5), Vector2i(Vector2(rim, rim) * 3.0))
+	# A white post by the rim: the picture is smooth, and colours come apart at an edge.
+	var post := MeshInstance3D.new()
+	post.mesh = QuadMesh.new()
+	(post.mesh as QuadMesh).size = Vector2(0.15, 3.0)
+	var white := StandardMaterial3D.new()
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	post.material_override = white
+	add_child(post)
+	post.global_position = warp.global_position + Vector3.RIGHT * warp.radius * 1.2
+	await _case("warp: grey", reference, func(img: Image) -> float: return _most_colour(img, around), 2.0 * TOLERANCE)
+	values["warp_fringe"] = 1.0
+	_filter.style = _style(values)
+	await _case("warp: colours apart", reference, func(img: Image) -> float: return -_most_colour(img, around), -0.05)
+	values["pixel_size"] = 6.0
+	_filter.style = _style(values)
+	var cell := maxi(1, roundi(6.0 * size.y / 1080.0))
+	await _case("warp: big pixels", reference, func(img: Image) -> float: return _cells_mixed(img, cell), 0.0)
+
+	post.free()
+	values.erase("mono")
+	values.erase("pixel_size")
+	_filter.style = _style(values)
+	warp.strength = 0.0
+	await _case("warp: strength 0", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
+	warp.free()
+
+
+# The share of pixels more than a step away from another image's, from `from` to `to` pixels of `middle`.
+func _ring_off(a: Image, b: Image, middle: Vector2, from: float, to: float) -> float:
+	var off := 0
+	var count := 0
+	var area := _all()
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			var away := (Vector2(x, y) + Vector2(0.5, 0.5)).distance_to(middle)
+			if away >= from and away <= to and not _hud.has_point(Vector2i(x, y)):
+				count += 1
+				off += int(_apart(a.get_pixel(x, y), b.get_pixel(x, y), TOLERANCE))
+	return float(off) / maxi(count, 1)
 
 
 func _lut_cases(reference: Image) -> void:
