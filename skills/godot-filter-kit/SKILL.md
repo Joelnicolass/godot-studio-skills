@@ -4,9 +4,10 @@ description: >-
   Retro look over the whole screen, 2D or 3D: pixelated, palette, Game Boy, CRT, sepia, film,
   miniature, body cam. FilterKit addon: a ScreenFilter redraws the picture under the HUD with a palette (from
   Lospec, for instance), big pixels, dithering, an outline, colour grading, glow, TV lines, grain
-  and a vignette; 22 ready styles, seen in the editor, and it runs on the web. Use for a colour
-  filter, a LUT, dithering, 1 bit, noir, black and white, tilt-shift, a screen shader, look options in a
-  menu or /add-filter. It does not read depth: background blur, occlusion and god rays are PostKit.
+  and a vignette; 22 ready styles, seen in the editor, and it runs on the web; a ScreenWarp3D warps
+  the picture around something. Use for a colour filter, a LUT, dithering, 1 bit, noir, black and white,
+  tilt-shift, heat haze over a fire, a portal that distorts, a screen shader, look options in a menu or
+  /add-filter. It does not read depth: background blur, occlusion and god rays are PostKit.
 ---
 
 # Godot — screen styles (FilterKit)
@@ -19,7 +20,7 @@ If the addon is missing:
 bash <repo>/install.sh --addon-only /path/to/godot-project filter_kit  # <repo>: the clone of the kits (skill godot-kits, §5)
 ```
 
-Enable the **FilterKit** plugin (only for **Load palette**). Scoped request: `/add-filter`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).
+Enable the **FilterKit** plugin (only for **Load palette** and the handle of a `ScreenWarp3D`). Scoped request: `/add-filter`. Composition: [godot-composition-first](../godot-composition-first/SKILL.md).
 
 ## Rules
 
@@ -32,6 +33,7 @@ Enable the **FilterKit** plugin (only for **Load palette**). Scoped request: `/a
 - **Palettes from files.** **Load palette** on a style reads a Lospec PNG (any scale), a `.hex`, a paint.net `.txt` or a `.gpl`. Up to 64 colours; ZONES needs at least one full row (`palette_row_size`). NEAREST for many hues, BRIGHTNESS for a ramp (a handheld, ink and paper), ZONES for rows of a ramp each (a handheld's colour palettes).
 - **A film's colour is a LUT.** `lut_picture` in the style: a 1024 × 32 strip made in a photo editor from `luts/neutral.png` (the steps are in the README). Do not write a shader for it, and do not make one up: ask for it, or use the grade.
 - **A body camera, a phone's or a security one** is the lens, shutter and compression stages of a style of the game's own (the recipe is in the README). The smear follows the turn of the `Camera3D` by itself: do not wire it. With `lens_curve`, open the camera with `style.lens_fov(fov, aspect)`. Offer to turn the smear and the lens off in the options, for people who get motion sick.
+- **What warps the picture around something is `ScreenWarp3D`**: hot air, a portal, an apparition. It goes inside the thing's own scene (`radius`, its size); the look is set once, in the `ScreenFilter`'s style (`warp_bend`, `warp_smear`, `warp_fringe`) or in its `overrides`, and is the same for all of them. The game moves only `strength`, with a tween. Up to 8 at once. It does not read depth: behind a wall it warps the wall. The ring that grows out of an explosion is PostKit's.
 - **Not PostKit.** FilterKit reads only the finished picture (2D too); depth of field, AO, god rays and glare that read depth are PostKit's (`/add-post`). Both can run: the filter draws over PostKit's passes.
 - **No kit depends on another.** The game sets `style` from its own menu.
 
@@ -53,7 +55,7 @@ Level (Node2D)
 └── Hud (CanvasLayer)                 # layer 2
 ```
 
-Start from `addons/filter_kit/examples/minimal/minimal.tscn` (← / → styles, ↑ / ↓ amount, P keeps the picture's own pixels).
+Start from `addons/filter_kit/examples/minimal/minimal.tscn` (← / → styles, ↑ / ↓ amount, P keeps the picture's own pixels). The warp: `examples/warp/warp.tscn`.
 
 ## What goes where
 
@@ -75,4 +77,4 @@ Start from `addons/filter_kit/examples/minimal/minimal.tscn` (← / → styles, 
 - Pixelating a pixel-art game again: a second grid over its own. Use `pixel_size` 0.
 - The filter on layer −1 in a 2D game: the world is drawn over it.
 - Changing a kit style at runtime to tweak one filter: it changes every filter using it, and its file in the editor. Use `overrides` or a copy.
-- A screen shader of the game's own for a palette or a grade: FilterKit's stages are each off at 0 and tested in every renderer.
+- A screen shader of the game's own for a palette, a grade or heat haze: FilterKit's stages are each off at 0 and tested in every renderer.

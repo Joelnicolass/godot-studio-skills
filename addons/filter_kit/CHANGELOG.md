@@ -1,5 +1,14 @@
 # FilterKit changes
 
+## 0.5.0
+
+- **The picture that warps around something**: hot air over a fire, a portal, a creature that should not be there. A new node, `ScreenWarp3D` (`radius`, `strength`), in the middle of the thing; the `ScreenFilter` of that viewport draws it on its own. How it looks is in the **Warp** group of `FilterStyle`, off at 0: `warp_bend` (how far it pushes the picture), `warp_smear` (curved streaks), `warp_fringe` (the streaks open into colours, in black and white too), `warp_reach`, `warp_calm` (how much what is inside is spared), `warp_size` and `warp_speed`. Up to 8 at once, among those that reach the screen; together they make one outline.
+- **In the editor**: the warp shows, still, in the 3D views; the node's size is three circles with a handle, and the node warns when no filter of the scene warps. `warps()` in `FilterStyle` says whether a style does.
+- New example: `examples/warp/warp.tscn`.
+- **Tests:** 46. `filterkit_lab`: the pixel check and the editor check look at the warp too.
+
+What to update: nothing. The 22 styles look the same.
+
 ## 0.4.0
 
 - **A LUT**, in `FilterStyle`: `lut_picture` (a 1024 × 32 PNG strip, or another size as wide as its height squared) and `lut_strength`. It goes after the grade and before the palette. `luts/neutral.png` is the one that changes nothing, to start from. `lut_size()` says how many steps it has, and the node warns when the picture does not have that shape.
