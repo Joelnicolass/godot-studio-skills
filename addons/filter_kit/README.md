@@ -1,6 +1,6 @@
 # <img src="icons/filter_kit.svg" width="32" height="32" alt=""> FilterKit
 
-Screen styles for a 2D or 3D game: the finished picture drawn again with a palette (an 8-bit console's, a handheld's four greens, black ink on paper), big pixels, dithering, an outline, a colour grade, a blur band (a miniature), bloom, tube-TV lines, film grain, a vignette, what a real camera does to a picture (lens, shutter, compression), the air that boils around something, or a round spot to look through. One `ScreenFilter` draws it in one full-screen pass under the HUD, in Compatibility (WebGL 2), Forward+ and Mobile, and in the editor's 2D and 3D views.
+Screen styles for a 2D or 3D game: the finished picture drawn again with a palette (an 8-bit console's, a handheld's four greens, black ink on paper), big pixels, dithering, an outline, a colour grade, a blur band (a miniature), bloom, tube-TV lines, film grain, a vignette, what a real camera does to a picture (lens, shutter, compression), the air that boils around something, the whole picture adrift or seen double, or a round spot to look through. One `ScreenFilter` draws it in one full-screen pass under the HUD, in Compatibility (WebGL 2), Forward+ and Mobile, and in the editor's 2D and 3D views.
 
 - **`ScreenFilter`** (Node): goes anywhere in the scene. It draws its `style` on a canvas layer of its own (`layer`, −1 by default): over the 3D picture and the canvas layers under that layer, under the rest (the HUD). `amount` mixes it with the picture. `overrides` change a value over every style: a pixel-art game keeps its own pixels with `pixel_size` 0.
 - **`FilterStyle`** (Resource): what it looks like. Every stage is off at 0 and then costs nothing. `styles/` has 22.
@@ -84,7 +84,24 @@ ScreenFilter                  # the level's: warp_bend 20, warp_smear 60, warp_f
 2. In the `ScreenFilter`'s style, raise `warp_bend` and `warp_smear` (the **Warp** group). With one of the 22 styles, set them in `overrides`. The 3D view shows it, still.
 3. From the game, a tween of `strength`: 0 when it dies out, 1 when it burns.
 
-`examples/warp/warp.tscn`: a pot of coals in front of some pillars. 1 is hot air, 2 something uncanny (the colours apart), Space puts it out and lights it again.
+`examples/warp/warp.tscn`: a pot of coals in front of some pillars. 1 is hot air, 2 something uncanny (the colours apart), Space puts it out and lights it again, and 3 is a daze.
+
+## A daze, a dream: the whole picture (`adrift`, `echoes`)
+
+1. In the `ScreenFilter`'s style, raise `warp_bend` and `warp_smear` (the **Warp** group). With one of the 22 styles, put them in `overrides`. `echoes` needs nothing from the style.
+2. In the `ScreenFilter`, try `adrift` and `echoes` (the **Adrift** group). They show in the editor's views, still.
+3. From the game, a tween of both that always comes back to 0:
+
+```gdscript
+func daze() -> void:
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_parallel()
+	tween.tween_property(filter, "adrift", 2.0, 1.0)
+	tween.tween_property(filter, "echoes", 0.75, 1.0)
+	tween.chain().tween_property(filter, "adrift", 0.0, 3.0)
+	tween.tween_property(filter, "echoes", 0.0, 3.0)
+```
+
+`examples/warp/warp.tscn`: the 3 key.
 
 ## Looking through a spot: a scope, a torch (`spot_`)
 
@@ -111,7 +128,7 @@ func _process(_delta: float) -> void:      # after the camera has moved
 ## How it works
 
 - **One pass.** The filter's canvas layer holds one rectangle over the whole screen with `shaders/screen_filter.gdshader`. It reads the screen as drawn so far (the 3D picture and the canvas layers under `layer`) and writes it back in the style; the canvas layers over it are drawn after, as they are. The layer and its rectangle are the node's own (internal children): nothing is added to the scene or saved with it.
-- **The stages**, in this order, each off at 0: tube curve → big pixels (and colour fringes) → the camera's lens and shutter, and the warp → `pixel_smooth` → compression → blur band and bloom → outline → grade → LUT → palette or levels, with dithering → the outline's colour → scanlines and the tube's columns, `crt_brightness` → grain → vignette → `amount`. The tube's lines, the grain and the vignette come after the palette, so they darken or move its colours. The outline compares the picture itself, not the blur or the glow.
+- **The stages**, in this order, each off at 0: tube curve → big pixels (and colour fringes) → the camera's lens and shutter, and the warp → `pixel_smooth` → compression → blur band and bloom → the picture seen again (`echoes`) → outline → grade → LUT → palette or levels, with dithering → the outline's colour → scanlines and the tube's columns, `crt_brightness` → grain → vignette → `amount`. The tube's lines, the grain and the vignette come after the palette, so they darken or move its colours. The outline compares the picture itself, not the blur or the glow.
 - **Sizes follow the screen's height.** They are in pixels at 1080 lines: `pixel_size` 4 is 4 screen pixels at 1080 lines, 2 at 540 and 8 at 2160. A big pixel and a tube line are rounded to whole screen pixels, so every one is the same size; a tube line is at least 2 (one lit, one dark). `crt_mask_size` is in screen pixels.
 - **Palettes.** The style sorts its colours once on the CPU and hands them to the shader (up to 64, `MAX_COLORS`). **NEAREST** takes the colour nearest each pixel's in OKLab, where distances are what the eye sees. **BRIGHTNESS** takes the palette as a ramp from dark to light (sorted by sRGB lightness, 0.299 R + 0.587 G + 0.114 B): the picture's lightness is spread over the ramp's, falls between two of its colours, and the dither picks one of the two. **ZONES** takes the palette in rows of `palette_row_size` colours, each a ramp: each square zone of the screen (`palette_zone_size`) takes the row whose mean colour is nearest the zone's, then its pixels go along that row as in BRIGHTNESS. A last row that is not full is left out, and so are rows past 16 (`MAX_ROWS`); a palette shorter than one row draws no palette, and the filter warns. Past 64 colours, the first 64 are kept.
 - **Reading the picture.** `palette_keep_light` moves each picked colour's lightness toward the picture's (OKLab): with a short palette, shapes stay apart instead of turning into flat patches. The colours are then no longer only the palette's. `levels` posterizes when there is no palette: each channel keeps that many values, black and white included (2: each channel off or full).
@@ -124,6 +141,7 @@ func _process(_delta: float) -> void:      # after the camera has moved
 - **The lens.** `lens_curve` bows straight lines out toward the edges. The corners stay in place and the middle grows, so there are never black corners; in exchange less of the world fits and the middle loses some sharpness (0.08 leaves it 78% of its pixels; 0.25, 52%). `lens_fov(fov, aspect)` gives the `fov` for the `Camera3D` that still sees the same from top to bottom (62° become some 67° with 0.08). `lens_fringe` slides red and blue apart: nothing in the middle, more the farther from it. `lens_blur` softens the picture toward the corners and leaves the middle exactly as it is, as far as `lens_sharp` says. `lens_barrel` covers the corners with the round black rim of the barrel: it is the only thing of the lens that darkens them fully.
 - **The shutter** follows the `Camera3D` of the filter's viewport; the game tells it nothing. With `shutter_open` the picture smears along the turn, and with `shutter_roll` each row is read a little later than the one above, so upright things lean as it turns and wobble with a knock. They are in real seconds: the same at 30 and at 144 frames, and in slow motion. It follows the camera as it is drawn, with physics interpolation too. Only turning counts, not walking. A turn of over 45° in one frame is a cut and smears nothing; nor does an orthogonal camera. In the editor and while the game is paused it stands still.
 - **The warp.** Each `ScreenWarp3D` in sight pushes the picture along whorls that flow outward (`warp_bend`), smears it into curved streaks (`warp_smear`) and opens those streaks like a prism, red at one end and blue at the other (`warp_fringe`). It is strongest at the rim of the thing, goes on for `warp_reach` radii farther out, and hardly touches the inside (`warp_calm`), so what is there still reads. Several together make one outline: put one in each part of something that is not round. It warps everything the camera sees there, what is in front too. Of those that reach the screen, the 8 biggest and strongest win. Every camera of the same 3D world with its own filter sees it, and it is drawn where the thing is in that frame. When the camera goes through it, it fades between the rim and the middle. In the editor's 3D views it shows still.
+- **The whole picture.** `adrift` warps all of it with no `ScreenWarp3D`, along the same whorls: 1 is what the style's Warp group says, and over 1 it pushes and smears that many times farther. It goes in swells wider than the things in the picture, so it is never even; where there is a `ScreenWarp3D` too, the stronger of the two wins. `echoes` adds the picture again, a little bigger and sliding slowly, in patches that come and go: it only lightens, so it shows most over the dark. Its colours come apart, and show in black and white too. Both move at `warp_speed`, in real seconds in slow motion too (and so do that filter's `ScreenWarp3D`s meanwhile), and leave `spot_keep_center` alone while the spot is on.
 - **A spot to look through.** `spot_strength` turns it on, and `spot_center` (0.5, 0.5 is the middle of the screen) and `spot_radius` (in heights of the screen) place it; to follow something in the world, `camera.unproject_position()` divided by the viewport's size. `spot_stir` multiplies how hard the air boils outside (over 1, faster too) and `spot_reach` says how far it gets: the two are what a charge animates. While it boils, the air goes in real seconds, so slow motion does not freeze it, nor that of the `ScreenWarp3D`s of that filter (with the spot off, theirs goes with the game's time). Inside the spot the picture stays as it is (with `spot_warp`, the air already boils a little just before the rim). With `spot_radius` 0 it is closed: nothing is clear. If the style has only the Spot group, the filter costs nothing while the spot is off.
 - **Compression** works only in the dark: faint detail goes and blocks of nearly one tone are left, as in a saved video.
 - **A hue that stays.** With `mono`, the colours near `mono_keep_color` stay as they are (`mono_keep`): blood in a black and white night. The picture's colour is judged before the colour fringes, so a red fringe does not stay for being red. Black and white takes the colour from the picture, not from the lens: the fringes of `lens_fringe` still show.
@@ -202,9 +220,9 @@ func _process(_delta: float) -> void:      # after the camera has moved
 
 ## What each stage costs
 
-Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2 (the tube's and the lens's are the same ones), the shutter's smear 8 (only while the camera turns), the lens's soft edges 14 (only where they blur, and there they include the shutter's), the warp's streaks 18 (only where it warps, and there they include the shutter's, the lens's and the spot's), what is out of focus outside the spot 14 (the same ones as the lens's), compression 4, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The LUT reads its own picture twice. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, the lens's curve, the late rows, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. The heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel; it is not measured.
+Screen reads per pixel, where the stage is on: the picture and its cell 2, colour fringes 2 (the tube's and the lens's are the same ones), the shutter's smear 8 (only while the camera turns), the lens's soft edges 14 (only where they blur, and there they include the shutter's), the warp's streaks 18 (only where it warps, and there they include the shutter's, the lens's and the spot's; with `adrift`, over the whole screen), the picture seen again 3 (only where it shows), what is out of focus outside the spot 14 (the same ones as the lens's), compression 4, `pixel_smooth` 4, the blur band 12 (where it blurs), bloom 12, the outline 4, ZONES 5. The LUT reads its own picture twice. The palette compares each pixel with every colour (NEAREST, up to 64) or walks the ramp (BRIGHTNESS and ZONES), with no reads. The grade, the lens's curve, the late rows, dithering, screen lines, grain and vignette are arithmetic. Every stage that is off is skipped. The heaviest style, `diorama_polished` (blur band and bloom), reads the screen 26 times a pixel; it is not measured.
 
-Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the same to 0.02 ms): the pass with a single arithmetic stage **0.38 ms**, and on top of it the lens's curve 0.00, `lens_fringe` 0.08, compression 0.06, `mono` with a hue that stays 0.02, grain 0.01, the shutter 0.00 still and 0.10 turning. All together, 0.55 ms still and 0.65 turning. `lens_blur`, measured later inside a game (14 px, `lens_sharp` 0.5): about 0.4 ms, with a lot of noise in the measurement; `lens_barrel` is arithmetic. A LUT, measured the same way: about 0.1 ms. The warp, measured in a game at 1920 × 1080 with eight `ScreenWarp3D` in the middle of the screen: 0.5 ms while they show, nothing when they do not. The spot, measured in a game at 1920 × 1080 with version 0.6.0 (blur 7, `spot_warp` 1, `spot_stir` 2): 0.5 ms while it shows, together with the warp of what was inside it.
+Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the same to 0.02 ms): the pass with a single arithmetic stage **0.38 ms**, and on top of it the lens's curve 0.00, `lens_fringe` 0.08, compression 0.06, `mono` with a hue that stays 0.02, grain 0.01, the shutter 0.00 still and 0.10 turning. All together, 0.55 ms still and 0.65 turning. `lens_blur`, measured later inside a game (14 px, `lens_sharp` 0.5): about 0.4 ms, with a lot of noise in the measurement; `lens_barrel` is arithmetic. A LUT, measured the same way: about 0.1 ms. The warp, measured in a game at 1920 × 1080 with eight `ScreenWarp3D` in the middle of the screen: 0.5 ms while they show, nothing when they do not. The spot, measured in a game at 1920 × 1080 with version 0.6.0 (blur 7, `spot_warp` 1, `spot_stir` 2): 0.5 ms while it shows, together with the warp of what was inside it. The whole picture, measured in the example at 1600 × 900 in Forward+: `adrift` about 1.5 ms, the same at 1 as at 3 (streaks of 120), `echoes` alone 0.3, and both together 1.5; in a game, both together, some 3.5 ms. They are the most expensive thing in the kit: for a moment, not for a whole game on a small machine.
 
 ## API
 
@@ -218,6 +236,8 @@ Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the sa
 | `spot_strength`, `spot_center`, `spot_radius` | The spot to look through: how much of it, 0 to 1 (0), where it is on the screen (0.5, 0.5) and its radius in heights of the screen (0.3; 0 is closed). How the outside looks is the style's, group Spot |
 | `spot_stir` | How hard the air boils outside the spot, times the style's `spot_warp` (1): over 1 it pushes the picture that many times farther and boils faster |
 | `spot_reach` | How far out from the rim it boils, in radii of the spot (1; at 0, nothing). It goes in tongues: some fall short and some get nearly twice as far |
+| `adrift` | How much the whole picture warps (0): 1 is what the style's Warp group says, and over 1 it pushes that many times farther. A tween can animate it |
+| `echoes` | How much of the picture is seen again over itself, 0 to 1 (0). It works with any style |
 | `layer` | The canvas layer it draws on (−1): it covers the 3D picture and the layers under it |
 | `overrides: Dictionary` | Values over every style, by name (`String` or `StringName` keys). Assign a new dictionary: a value changed inside it is not seen |
 | `set_override(name, value)`, `clear_override(name)` | One override, set or given back to the style. A name that is not a value, or a value of the wrong type, is warned |
@@ -227,7 +247,7 @@ Measured on an M4, Forward+, 1600 × 900 (median of 40 frames, two rounds the sa
 | `picture_turn(before, after, delta, projection) -> Vector3` (static) | How a camera that turned from one `Basis` to another moves the picture: what the shutter uses |
 | `linear_screen(viewport) -> bool` (static) | Whether that viewport's 2D is in linear light (HDR 2D in Forward+ or Mobile) |
 | `SHADER` | `shaders/screen_filter.gdshader` |
-| Warnings | No style; an override that is not a style value or has the wrong type; a ZONES palette shorter than one row; a `lut_picture` that is not a strip as wide as its height squared; the spot on with a style that changes nothing outside it; 2D nodes on layer 0 with `layer` 0 or less |
+| Warnings | No style; an override that is not a style value or has the wrong type; a ZONES palette shorter than one row; a `lut_picture` that is not a strip as wide as its height squared; the spot on with a style that changes nothing outside it; `adrift` on with a style that does not warp; 2D nodes on layer 0 with `layer` 0 or less |
 
 ### `ScreenWarp3D` (Node3D)
 
@@ -244,7 +264,7 @@ The values above; each change emits `changed` (but `title`'s, which draws nothin
 
 ### Shader
 
-`shaders/screen_filter.gdshader` includes `filter_color.gdshaderinc` (lightness, sRGB to linear and back, OKLab, the dithering patterns, a hash). Its uniforms are the style's values with the same names (but `title`, `grain_fps` and `warp_speed`), plus `amount`, `linear_screen`, `grain_frame`, `turn`, `warps`, `warp_count`, `warp_time`, `spot`, `spot_stir` and `spot_reach`, which the filter writes. It reads no `TIME`: a still filter costs the editor nothing.
+`shaders/screen_filter.gdshader` includes `filter_color.gdshaderinc` (lightness, sRGB to linear and back, OKLab, the dithering patterns, a hash). Its uniforms are the style's values with the same names (but `title`, `grain_fps` and `warp_speed`), plus `amount`, `linear_screen`, `grain_frame`, `turn`, `warps`, `warp_count`, `warp_time`, `spot`, `spot_stir`, `spot_reach`, `adrift` and `echoes`, which the filter writes. It reads no `TIME`: a still filter costs the editor nothing.
 
 ## You want → you write
 
@@ -271,9 +291,11 @@ The values above; each change emits `changed` (but `title`'s, which draws nothin
 | A body camera or a phone's | `lens_curve` 0.08, `lens_fringe` 2.5, `lens_blur` 10, `lens_barrel` 0.3, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grain with `grain_shadows` 1 and a vignette; `camera.fov = style.lens_fov(62.0, aspect)` |
 | Hot air around a fire | A `ScreenWarp3D` in the fire; in the style `warp_bend` 20, `warp_smear` 60, `warp_fringe` 0.3 (`examples/warp/heat.tres`) |
 | Something uncanny, the picture broken into colours | The same with `warp_smear` 120 and `warp_fringe` 1; a tween of `strength` when it appears |
+| A daze, a dream, a blow, a place that changes | `warp_bend` 30, `warp_smear` 120 and `warp_fringe` 1 in the style; a tween of `adrift` to 2 and of `echoes` to 0.75, and both back to 0 |
+| Seeing double, with nothing warped | A tween of `echoes`, with any style |
 | A lens that charges, or a torch that burns | `spot_dim` 0.5, `spot_blur` 7, `spot_soft` 1.3, `spot_warp` 1; in every frame, `spot_center` over the thing, and `spot_stir` and `spot_reach` with the charge (`examples/spot/lens.tres`) |
 | A rifle scope, a spyglass | `spot_dim` 1 and `spot_soft` 0 (`examples/spot/scope.tres`); `spot_strength` 1 while aiming and 0 after |
-| No smear as the camera turns (an option for people who get motion sick) | `set_override(&"shutter_open", 0.0)`, and the same with `shutter_roll` and `lens_curve` |
+| No smear as the camera turns (an option for people who get motion sick) | `set_override(&"shutter_open", 0.0)`, and the same with `shutter_roll` and `lens_curve`; and the game does not move `adrift` nor `echoes`, or moves them less |
 
 ## Tips
 

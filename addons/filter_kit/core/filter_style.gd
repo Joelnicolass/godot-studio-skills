@@ -113,7 +113,8 @@ const MAX_ROWS := 16
 
 @export_group("Warp", "warp_")
 ## How far the air around a ScreenWarp3D pushes the picture, as a hot thing or a heavy lens would, in pixels at 1080
-## lines. 0: none. It costs nothing with no ScreenWarp3D in sight, and next to nothing where none of them reaches.
+## lines. 0: none. It costs nothing with no ScreenWarp3D in sight, and next to nothing where none of them reaches. A
+## ScreenFilter's `adrift` takes it, the smear and the colours to the whole picture.
 @export_range(0.0, 120.0, 1.0, "suffix:px") var warp_bend := 0.0:
 	set(value):
 		warp_bend = value
