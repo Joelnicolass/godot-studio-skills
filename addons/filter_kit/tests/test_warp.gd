@@ -59,6 +59,48 @@ func test_only_those_that_reach_the_screen() -> void:
 	world.free()
 
 
+## Each with its own fray, in the order they are drawn, also two in the same place; and a ragged one gets farther, so it
+## is not left out before its air is gone.
+func test_each_brings_its_fray() -> void:
+	var world := _world()
+	var camera: Camera3D = world.get_node("Camera")
+	_warp(world, Vector3(0.0, 0.0, -4.0), 0.2, 1.0).fray = 0.25
+	var biggest := _warp(world, Vector3(1.0, 0.0, -4.0), 0.8, 1.0)
+	biggest.fray = 0.75
+	_warp(world, Vector3(0.0, 0.0, -4.0), 0.2, 1.0).fray = 0.5
+	var frays := PackedVector2Array([Vector2(9.0, 9.0)])
+	var seen := ScreenWarp3D.seen_by(camera, 1.0, frays)
+	check(seen.size() == 3 and frays.size() == 3, "one for each, and nothing of before")
+	check(is_equal_approx(frays[0].x, 0.75), "the biggest first")
+	check(is_equal_approx(frays[1].x + frays[2].x, 0.75) and frays[1].x != frays[2].x, "two in the same place: both")
+	check(frays[0].y != frays[1].y and frays[1].y != frays[2].y, "and no two with the same swells")
+	var filter := filter_in_tree(func(f: ScreenFilter) -> void: f.style = style_with({"warp_bend": 20.0}))
+	await frames(2)
+	var drawn: PackedVector2Array = filter.material().get_shader_parameter(&"warp_frays")
+	check(drawn.size() == ScreenWarp3D.MOST and is_equal_approx(drawn[0].x, 0.75), "the shader has them")
+	biggest.fray = 0.5
+	await frames(2)
+	drawn = filter.material().get_shader_parameter(&"warp_frays")
+	check(is_equal_approx(drawn[0].x, 0.5), "one that changes with nothing moving gets there too")
+	biggest.fray = 2.0
+	check(biggest.fray == 1.0, "never more than all")
+	world.free()
+	drop(filter)
+
+
+func test_a_ragged_one_gets_farther() -> void:
+	var world := _world()
+	var camera: Camera3D = world.get_node("Camera")
+	var warp := _warp(world, Vector3(0.0, 0.0, -4.0), 0.5, 1.0)
+	# 1.2 m past the screen's edge: its even air ends at 1 m, and the ragged one at 1.3 m.
+	var screen := camera.get_viewport().get_visible_rect().size
+	warp.position.x = 4.0 * tan(deg_to_rad(camera.fov) * 0.5) * screen.x / screen.y + 1.2
+	check(ScreenWarp3D.seen_by(camera, 1.0).is_empty(), "even: it does not get to the screen")
+	warp.fray = 0.5
+	check(ScreenWarp3D.seen_by(camera, 1.0).size() == 1, "ragged: it does")
+	world.free()
+
+
 func test_a_camera_that_goes_through() -> void:
 	var world := _world()
 	var camera: Camera3D = world.get_node("Camera")
