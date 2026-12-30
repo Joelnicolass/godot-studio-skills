@@ -125,6 +125,8 @@ var _cells: Dictionary[Vector2i, Node3D] = {}
 var _tiers: Dictionary[Vector2i, int] = {}
 var _bounds: Dictionary[Vector2i, AABB] = {}
 var _pool: Array[Node3D] = []
+# The room over the cells for a wave (m).
+var _lifted_m := 0.0
 var _center := Vector2.INF
 var _ring_center := Vector2.INF
 var _clearings_timer := 0.0
@@ -324,6 +326,7 @@ func refresh_clearings() -> void:
 
 
 func _process(delta: float) -> void:
+	GrassWind.forget_wave()
 	if ground_bake_view:
 		_write_bake_globals()
 	elif wind != null:
@@ -347,6 +350,7 @@ func _process(delta: float) -> void:
 		_clearings_timer = 0.0
 		_apply_clearings()
 	_apply_stamps(delta)
+	_lift_cells()
 	_count(view)
 
 
@@ -585,9 +589,22 @@ func _new_cell() -> Node3D:
 		)
 		kind.gi_mode = _quality.gi_mode
 		kind.lod_bias = _quality.lod_bias
+		kind.extra_cull_margin = _lifted_m
 		cell.add_child(kind)
 	add_child(cell, false, Node.INTERNAL_MODE_BACK)
 	return cell
+
+
+# A wave lifts the grass out of its cells' bounds: without room for it, Godot takes away the ones right
+# under the camera. In whole metres, so a wave that grows does not touch them in every frame.
+func _lift_cells() -> void:
+	var room := ceilf(GrassWind.wave_height)
+	if room == _lifted_m:
+		return
+	_lifted_m = room
+	for cell: Node3D in _cells.values() + _pool:
+		for kind in cell.get_children():
+			(kind as MultiMeshInstance3D).extra_cull_margin = room
 
 
 ## The cell's bounds in its own space: its ground's lowest to highest point plus the tallest blade

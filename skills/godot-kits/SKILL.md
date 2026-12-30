@@ -83,6 +83,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | An effect over the whole screen | It uses the distance (background blur, occlusion, god rays): PostKit. Only the picture (palette, pixels, film), or the smear as the camera turns: FilterKit. The blur of running fast: PostKit. A warped picture: around something that stays (hot air, a portal), FilterKit; a ring that grows (an explosion), PostKit; along a path (a slash), StrokeKit |
 | A trail | Only colour, behind a bullet or a wheel: `TrailFx` of `godot-juicy`. With an edge, a drawing or air that bends: StrokeKit. Stains or footprints that stay: SpillKit or GroundKit |
 | Fog | Low on the ground, and it opens, or tall and with silhouettes: MistKit. Of war, on a board: GridKit. The one on the horizon: the `Environment` |
+| A ring that grows | Over the picture, touching nothing: PostKit. One that lifts the ground as it goes by: `show_wave` of GroundKit (the ground) and of GrassKit (the grass and the trees) |
 | The game hitches | Only the first time something shows up: WarmupKit. All the time: the profiler, not a kit |
 
 ## 4. There is no kit

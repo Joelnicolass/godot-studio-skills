@@ -1,5 +1,12 @@
 # GroundKit changelog
 
+## 0.6.0
+
+- **A wave that runs over the ground:** `SoftGround3D.show_wave(center, radius, height, width)` lifts it where the crest is, with its water. Only to look at: neither what stands on it nor the collision moves. Call it in every frame while it runs, and with a `height` of 0 when it is over.
+- **Tests:** 22.
+
+What to update: nothing.
+
 ## 0.5.0
 
 - **Cheaper reflections:** `reflection_steps` in `SoftGround3D` (24, from 4 to 64) says in how many steps the water looks for what it reflects. Fewer cost less, thin things like far trunks are lost and the edges get grainy. It changes at once, for a graphics option.

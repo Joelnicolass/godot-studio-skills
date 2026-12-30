@@ -1,5 +1,13 @@
 # GrassKit changelog
 
+## 0.12.0
+
+- **A wave that runs over the ground:** `GrassWind.show_wave(center, radius, speed, height, width, leans)` lifts the grass and everything that sways with the kit where the crest is, and bends it as it goes by. Call it in every frame while it runs. It ends with a `height` of 0, or on its own a moment after the last call: a level left halfway does not hand its wave to the next one. A shader of your own reads it with `grasskit_wave_offset(xz, above)`, from `field/grass_wind.gdshaderinc`.
+- **New global uniforms:** `grasskit_wave` and `grasskit_wave_shape`. The plugin adds them by itself.
+- **Tests:** 104.
+
+Nothing to update in your project.
+
 ## 0.11.0
 
 - **`sharp_in_wind`**, in `GrassQuality` (the grass) and in `GrassSway` (its `materials`): on, as until now, what the wind moves looks sharp with TAA, FSR 2 and MetalFX. Off, Godot works out each vertex only once and a soft trail is left in the gusts. It can change in play, for a graphics options menu.

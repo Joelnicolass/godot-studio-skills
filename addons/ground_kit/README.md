@@ -78,6 +78,7 @@ A `GroundMark` is an image seen from above, with the front pointing up: middle g
 - **The node moves, but it is not turned or scaled.**
 - **With several grounds in the scene**, pick in `ground` which one each `GroundSteps3D` treads. Empty, it uses the first.
 - **One camera per ground**: the detail follows the active camera.
+- **The wave is only to look at.** `show_wave` moves neither the collision, nor the footprints, nor what stands on it: the game lifts the characters, if it needs to. With TAA, FSR 2 or MetalFX it may leave a soft trail where it goes by, as Godot does not know that ground moved.
 - **Cost.** On an Apple M4, at 1600×900 and with four layers, about 3.3 ms of GPU plus the light's shadow. To lower it: fewer `cells`, or turn off `fine_shadows` (0.8 ms) or `cast_shadows` (0.5 ms). `water_reflections` adds between 1.4 and 1.6 ms, measured inside a game with the forest on both sides; those of the `Environment`, in the same scene, 5.3. With water over all the ground in view, 3.1 ms.
 
 ## API
@@ -89,6 +90,7 @@ A `GroundMark` is an image seen from above, with the front pointing up: middle g
 | `set_shade(image)` | How much light whatever stands on it takes away (red, 0 to 1): the contact shade |
 | `shade_feet(places, radii)` | The same at the foot of each tree, post or rock |
 | `press(mark, where, angle, strength, is_mirrored)` | Leaves a mark |
+| `show_wave(center, radius, height, width)` | A wave that lifts it as it goes by. Called in every frame while it runs |
 | `marks.count()`, `marks.clear()`, `marks.near(at)` | The ones there are |
 | `height_at(where)`, `layers_at(where)` | What there is at a place |
 | `SoftGround3D.of(node)` | The scene's ground |
