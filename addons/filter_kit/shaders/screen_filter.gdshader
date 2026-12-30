@@ -29,6 +29,11 @@ uniform vec3 turn = vec3(0.0);
 uniform vec4 warps[8];
 uniform int warp_count = 0;
 uniform float warp_time = 0.0;
+// The spot the picture is clear in: its middle on the screen, its radius (heights of the screen) and how much of what
+// is outside it shows.
+uniform vec4 spot = vec4(0.5, 0.5, 0.3, 0.0);
+// How hard the air boils outside it.
+uniform float spot_stir = 1.0;
 
 uniform float pixel_size = 0.0;
 uniform float pixel_smooth = 0.0;
@@ -48,6 +53,13 @@ uniform float warp_smear = 0.0;
 uniform float warp_fringe = 0.0;
 uniform float warp_size = 160.0;
 uniform float warp_calm = 0.8;
+
+uniform float spot_dim = 0.0;
+uniform float spot_blur = 0.0;
+uniform float spot_soft = 0.5;
+uniform float spot_warp = 0.0;
+uniform vec2 spot_keep_center = vec2(0.5, 0.8);
+uniform float spot_keep_radius = 0.0;
 
 uniform float compression_strength = 0.0;
 uniform float compression_size = 8.0;
@@ -194,13 +206,14 @@ vec3 sloped_noise(vec2 at) {
 	return 2.0 * vec3(a + (b - a) * s.x + (c - a) * s.y + both * s.x * s.y, slope * (vec2(b - a, c - a) + both * s.yx));
 }
 
-// How much the picture is warped at `p` (heights of the screen from the middle), 0 to 1, and the way out of what warps
-// it (one long, and less where no way is out: in the middle of a thing and between two). It is the most at the rim,
-// less inside, and nothing `warp_reach` radii farther out.
+// How much the picture is warped at `p` (heights of the screen from the middle): 1 is as the style says, and a warp's
+// strength can take it over. And the way out of what warps it (one long, and less where no way is out: in the middle of
+// a thing and between two). It is the most at the rim, less inside, and nothing `warp_reach` radii farther out.
 float warp_at(vec2 p, out vec2 outward) {
 	float still = 1.0;
 	float shown = 1.0;
 	float sum = 0.0;
+	float harder = 0.0;
 	outward = vec2(0.0);
 	for (int i = 0; i < 8; i++) {
 		if (i >= warp_count) {
@@ -209,14 +222,36 @@ float warp_at(vec2 p, out vec2 outward) {
 		vec2 away = p - warps[i].xy;
 		float far = length(away) / max(warps[i].z, 0.0001);
 		float near = 1.0 - smoothstep(1.0, 1.0 + warp_reach, far);
-		float much = warps[i].w * near * near;
+		float much = min(warps[i].w, 1.0) * near * near;
 		still *= 1.0 - much;
+		harder += much * max(warps[i].w, 1.0);
 		shown *= 1.0 - smoothstep(0.0, 0.2, warps[i].w) * warp_calm * (1.0 - smoothstep(0.85, 1.3, far));
 		outward += away / max(length(away), 0.0001) * much * smoothstep(0.0, 0.5, far);
 		sum += much;
 	}
 	outward /= max(sum, 0.0001);
-	return (1.0 - still) * shown;
+	return (1.0 - still) * shown * harder / max(sum, 0.0001);
+}
+
+// How far outside the spot a place of the picture is: 0 inside it and in the place that is kept, `spot.w` past the rim.
+// `rim` is how much the air boils there, `outward` the way out of the spot, and `kept` is 0 in the place that is kept.
+// `pixel` is one pixel of the screen, in heights of it.
+float past_spot(vec2 uv, float aspect, float pixel, out float rim, out vec2 outward, out float kept) {
+	vec2 p = (uv - spot.xy) * vec2(aspect, 1.0);
+	float radius = max(spot.z, 0.0001);
+	// A closed spot leaves not even the pixel in its middle clear.
+	float far = (length(p) + (spot.z > 0.0 ? 0.0 : 2.0 * pixel)) / radius;
+	// The rim is a pixel wide at least: a cut with no teeth, and no smoothstep from a number to itself.
+	float soft = max(spot_soft, pixel / radius);
+	outward = p / max(length(p), 0.0001);
+	kept = 1.0;
+	if (spot_keep_radius > 0.0) {
+		kept = smoothstep(0.7, 1.0, length((uv - spot_keep_center) * vec2(aspect, 1.0)) / spot_keep_radius);
+	}
+	// Little inside, so what is there still reads; outside, the harder it boils the farther it goes.
+	float reach = 1.0 - smoothstep(0.0, soft * (0.7 + spot_stir), far - 1.0);
+	rim = smoothstep(-0.12, 0.12, far - 1.0) * reach * reach * spot_warp * spot_stir * spot.w * kept;
+	return smoothstep(1.0, 1.0 + soft, far) * spot.w * kept;
 }
 
 // What a video keeps of a dark place: the block's mean in steps, and only the detail that stands out from it.
@@ -364,6 +399,7 @@ void fragment() {
 		frag = uv / px;
 	}
 	vec3 c = vec3(0.0);
+	float past = 0.0;
 	if (!outside) {
 		// The cell: a square of whole screen pixels, so every cell is the same size.
 		float cell_px = pixel_size > 0.0 ? max(1.0, floor(pixel_size * unit + 0.5)) : 1.0;
@@ -392,16 +428,28 @@ void fragment() {
 		vec2 streak = vec2(0.0);
 		vec2 curl = vec2(0.0);
 		float warped = 0.0;
-		if (warp_count > 0) {
+		float spot_rim = 0.0;
+		float kept = 1.0;
+		vec2 out_of_spot = vec2(0.0);
+		if (spot.w > 0.0) {
+			past = past_spot(sample_uv, aspect, px.y, spot_rim, out_of_spot, kept);
+		}
+		if (warp_count > 0 || spot_rim > 0.004) {
 			vec2 p = (sample_uv - 0.5) * vec2(aspect, 1.0);
-			vec2 out_way;
-			warped = warp_at(p, out_way);
+			vec2 out_way = vec2(0.0);
+			if (warp_count > 0) {
+				// What boils elsewhere leaves the kept place alone too.
+				warped = warp_at(p, out_way) * mix(1.0, kept, spot.w);
+			}
+			out_way = (out_way * warped + out_of_spot * spot_rim) / max(warped + spot_rim, 0.0001);
+			warped = max(warped, spot_rim);
 			if (warped > 0.004) {
 				vec2 at = p * 1080.0 / max(warp_size, 1.0);
 				vec3 slow = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
 				vec3 fast = sloped_noise(at * 2.3 + slow.yz * 0.25 + warp_time * vec2(-0.6, 1.9));
 				// Along the slope's side the noise makes whorls; the way out opens them.
 				vec2 way = vec2(-slow.z, slow.y) * 0.5 + vec2(-fast.z, fast.y) * 0.22 + out_way * 0.55;
+				way += out_of_spot * 0.7 * spot_rim / max(warped, 0.0001);
 				vec2 to_uv = unit * px * warped;
 				sample_uv += (way * (0.6 + 0.4 * fast.x)) * warp_bend * to_uv;
 				streak = way * warp_smear * to_uv;
@@ -443,9 +491,11 @@ void fragment() {
 		if (lens_blur > 0.0) {
 			disc_px = lens_blur * unit * smoothstep(min(lens_sharp, 0.95), 1.0, from_middle(on_screen, aspect));
 		}
+		disc_px = max(disc_px, spot_blur * unit * past);
 		if (path_px > 0.75 || disc_px > 0.5) {
 			int taps = warped > 0.0 ? WARP_TAPS : (disc_px > 0.5 ? LENS_TAPS : SMEAR_TAPS);
-			float apart = warped > 0.0 ? warp_fringe : 0.0;
+			// The colours open along the smear: the more of the blur is the disc's, the less they do.
+			float apart = warped > 0.0 ? warp_fringe * path_px / (path_px + disc_px) : 0.0;
 			vec2 outward = normalize((on_screen - 0.5) * vec2(aspect, 1.0) + vec2(0.00001));
 			// Starting each cell's taps at a place of its own turns the gaps between them into fine noise (a big pixel
 			// stays one colour).
@@ -490,7 +540,7 @@ void fragment() {
 			vec2 q = 0.25 * block_px * px;
 			vec3 mean = read_soft(block + vec2(-q.x, -q.y)) + read_soft(block + vec2(q.x, -q.y));
 			mean += read_soft(block + vec2(-q.x, q.y)) + read_soft(block + vec2(q.x, q.y));
-			c = mix(compress(c, mean * 0.25), c, warped);
+			c = mix(compress(c, mean * 0.25), c, min(warped, 1.0));
 		}
 
 		if (blur_size > 0.0 || bloom_strength > 0.0) {
@@ -594,6 +644,7 @@ void fragment() {
 			float d = length((uv - 0.5) * vec2(1.15, 1.0));
 			c *= 1.0 - vignette_strength * smoothstep(vignette_radius, vignette_radius + 0.45, d);
 		}
+		c *= 1.0 - spot_dim * past;
 		if (lens_barrel > 0.0) {
 			float rim = mix(1.0, 0.7, lens_barrel);
 			c *= 1.0 - smoothstep(rim, rim + 0.14, from_middle(uv, aspect));

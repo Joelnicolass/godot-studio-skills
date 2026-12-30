@@ -5,6 +5,7 @@ extends "res://addons/filter_kit/tests/filter_test.gd"
 
 const EXAMPLE := "res://addons/filter_kit/examples/minimal/minimal.tscn"
 const WARP := "res://addons/filter_kit/examples/warp/warp.tscn"
+const SPOT := "res://addons/filter_kit/examples/spot/spot.tscn"
 
 
 func test_minimal_runs() -> void:
@@ -64,4 +65,42 @@ func test_warp_runs() -> void:
 	scene.call(&"_unhandled_key_input", key)
 	await tree.create_timer(0.15).timeout
 	check(warp.strength == 1.0, "and brings it back")
+	scene.free()
+
+
+## The spot example: it follows the lantern, Space closes it and stirs the air, and 2 is a scope.
+func test_spot_runs() -> void:
+	var scene := (load(SPOT) as PackedScene).instantiate() as Node3D
+	tree.root.add_child(scene)
+	scene.set("charge_time", 0.05)
+	await frames(2)
+	var filter := scene.get_node("%ScreenFilter") as ScreenFilter
+	var lantern := scene.get_node("%Lantern") as Node3D
+	check(filter._get_configuration_warnings().is_empty(), "no warning")
+	check(filter.spot_strength == 1.0, "the spot is on")
+	lantern.position.x = -1.0
+	scene.call(&"follow")
+	var left := filter.spot_center.x
+	lantern.position.x = 1.0
+	scene.call(&"follow")
+	check(left < 0.5 and filter.spot_center.x > 0.5, "it goes with the lantern")
+	var open := filter.spot_radius
+	var calm := filter.spot_stir
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.keycode = KEY_SPACE
+	scene.call(&"_unhandled_key_input", key)
+	await tree.create_timer(0.15).timeout
+	check(filter.spot_radius < open * 0.8 and filter.spot_stir > calm, "Space: it closes, and the air boils harder")
+	key.pressed = false
+	scene.call(&"_unhandled_key_input", key)
+	await tree.create_timer(0.15).timeout
+	check(is_equal_approx(filter.spot_stir, calm), "let go: it opens again")
+	key.pressed = true
+	key.keycode = KEY_2
+	scene.call(&"_unhandled_key_input", key)
+	check(filter.style.spot_dim == 1.0 and filter.style.spot_soft == 0.0, "2: a scope")
+	lantern.position.z = 50.0
+	scene.call(&"follow")
+	check(filter.spot_strength == 0.0, "behind the camera there is no spot")
 	scene.free()

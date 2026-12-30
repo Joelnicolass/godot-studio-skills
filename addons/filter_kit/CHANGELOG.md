@@ -1,5 +1,15 @@
 # FilterKit changes
 
+## 0.6.0
+
+- **Looking through a spot**: a scope, a torch, a camera that looks for something. Inside, the picture stays as it is; outside it gets dark, out of focus, and the air boils. Where and how much is the `ScreenFilter`'s: `spot_strength` (0 off), `spot_center`, `spot_radius` and `spot_stir` (how hard it boils, to grow with a charge). All four can move in every frame: they only change numbers in the shader. How it looks is in the **Spot** group of `FilterStyle`, off at 0: `spot_dim`, `spot_blur`, `spot_soft`, `spot_warp` (with the push, the streaks and the colours of the Warp group), and `spot_keep_center` and `spot_keep_radius`, a second place that is spared, for what is held in the hands. `spots()` says whether a style does it. If the style has only that group, the filter costs nothing while the spot is off; the filter warns when it is on and the style changes nothing outside.
+- New example: `examples/spot/spot.tscn`.
+- **`ScreenWarp3D.strength` goes over 1**: it pushes and smears the picture that many times farther. It used to stop at 1.
+- **The warp's colours** (`warp_fringe`) open only along the streak: where the lens blurs more than the warp smears, they no longer tint the blur.
+- **Tests:** 49. `filterkit_lab`: the pixel check and the editor check look at the spot too.
+
+What to update: if a tween or a sum gave `strength` more than 1 and counted on the stop, wrap it in `minf(…, 1.0)`.
+
 ## 0.5.0
 
 - **The picture that warps around something**: hot air over a fire, a portal, a creature that should not be there. A new node, `ScreenWarp3D` (`radius`, `strength`), in the middle of the thing; the `ScreenFilter` of that viewport draws it on its own. How it looks is in the **Warp** group of `FilterStyle`, off at 0: `warp_bend` (how far it pushes the picture), `warp_smear` (curved streaks), `warp_fringe` (the streaks open into colours, in black and white too), `warp_reach`, `warp_calm` (how much what is inside is spared), `warp_size` and `warp_speed`. Up to 8 at once, among those that reach the screen; together they make one outline.

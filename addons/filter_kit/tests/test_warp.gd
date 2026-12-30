@@ -67,7 +67,9 @@ func test_a_camera_that_goes_through() -> void:
 	warp.position.z = -0.25
 	check(is_equal_approx(ScreenWarp3D.seen_by(camera)[0].w, 0.2), "a quarter of the way in: a quarter")
 	warp.strength = 3.0
-	check(warp.strength == 1.0, "strength stays in 0 to 1")
+	check(warp.strength == 3.0, "strength goes over what the style says")
+	warp.strength = -1.0
+	check(warp.strength == 0.0, "but not under 0")
 	world.free()
 
 

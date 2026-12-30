@@ -17,6 +17,8 @@ const ARG := "--filterkit-editor-check"
 const TMP := "res://editor_check/tmp"
 const EXAMPLE := "res://addons/filter_kit/examples/minimal/minimal.tscn"
 const WARP := "res://addons/filter_kit/examples/warp/warp.tscn"
+const SPOT := "res://addons/filter_kit/examples/spot/spot.tscn"
+const SCOPE := "res://addons/filter_kit/examples/spot/scope.tres"
 const NES := "res://addons/filter_kit/styles/nes.tres"
 const WARM := "res://addons/filter_kit/styles/warm.tres"
 const CLASSES := {
@@ -48,6 +50,7 @@ func _run() -> void:
 	_check_the_classes()
 	await _check_example()
 	await _check_warp()
+	await _check_spot()
 	await _check_load_palette()
 	await _check_a_2d_scene()
 	_check(
@@ -214,6 +217,31 @@ func _check_warp() -> void:
 	_check("n: radius in the inspector", is_equal_approx(warp.radius, 0.9))
 	await _editor_undo()
 	_check("n: undone with the shortcut", is_equal_approx(warp.radius, 0.6))
+
+
+func _check_spot() -> void:
+	EditorInterface.open_scene_from_path(SPOT)
+	await _frames(20)
+	var filter := EditorInterface.get_edited_scene_root().get_node(^"%ScreenFilter") as ScreenFilter
+	_check("o: the 3D view shows the spot", _param(_overlay(), &"spot") == Vector4(0.5, 0.5, 0.3, 1.0))
+	_check("o: no warning", filter._get_configuration_warnings().is_empty())
+	await _select(filter)
+	await _set_in_inspector(filter, &"spot_radius", 0.5)
+	_check("o: its radius in the inspector reaches the view", (_param(_overlay(), &"spot") as Vector4).z == 0.5)
+	await _editor_undo()
+	_check("o: undone with the shortcut", is_equal_approx((_param(_overlay(), &"spot") as Vector4).z, 0.3))
+	var look := filter.style
+	filter.style = load(WARM)
+	await _frames(3)
+	_check("o: with a style that has none it says so", filter._get_configuration_warnings().size() == 1)
+	filter.style = load(SCOPE)
+	filter.spot_strength = 0.0
+	await _frames(3)
+	_check("o: off, a style that is only a spot leaves the view", _overlay_count() == 0)
+	filter.spot_strength = 1.0
+	await _frames(3)
+	_check("o: and comes back", _overlay_count() > 0)
+	filter.style = look
 
 
 func _check_load_palette() -> void:

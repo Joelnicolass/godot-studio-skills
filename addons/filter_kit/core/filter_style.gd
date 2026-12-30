@@ -4,13 +4,13 @@ class_name FilterStyle
 extends Resource
 ## How a ScreenFilter draws the picture: one `.tres` per style (`styles/` has 22). Each stage is off at 0 (an empty
 ## palette, a size of 0, a strength of 0) and then costs nothing. The stages run in this order: tube curve, big
-## pixels (and the tube's colour fringes), the camera's lens and shutter, the warp, `pixel_smooth`, compression,
-## blur band and bloom, outline, grade, LUT, palette or levels with dithering, the outline's colour, tube lines and
-## `crt_brightness`, grain, vignette and the lens's barrel; then `amount` mixes the result with the picture as it
-## is (so grain, vignette and tube lines darken or move the palette's colours). A value changed here (in the
-## inspector too) emits `changed`: the filters using the style follow at once. To change a style for one game,
-## duplicate its file and change the copy; to change one value over every style (no pixels in a pixel-art game),
-## use ScreenFilter.overrides.
+## pixels (and the tube's colour fringes), the camera's lens and shutter, the warp, the spot's blur,
+## `pixel_smooth`, compression, blur band and bloom, outline, grade, LUT, palette or levels with dithering, the
+## outline's colour, tube lines and `crt_brightness`, grain, vignette, the spot's dark and the lens's barrel; then
+## `amount` mixes the result with the picture as it is (so grain, vignette and tube lines darken or move the palette's
+## colours). A value changed here (in the inspector too) emits `changed`: the filters using the style follow at once.
+## To change a style for one game, duplicate its file and change the copy; to change one value over every style (no
+## pixels in a pixel-art game), use ScreenFilter.overrides.
 
 ## How the palette's colours are picked.
 enum PaletteMode {
@@ -149,6 +149,42 @@ const MAX_ROWS := 16
 @export_range(0.0, 4.0, 0.01) var warp_speed := 0.4:
 	set(value):
 		warp_speed = value
+		emit_changed()
+
+@export_group("Spot", "spot_")
+## How dark the picture gets outside the round spot a ScreenFilter leaves clear (its own `spot_center`, `spot_radius`
+## and `spot_strength`): 1 is black. 0: none.
+@export_range(0.0, 1.0, 0.01) var spot_dim := 0.0:
+	set(value):
+		spot_dim = value
+		emit_changed()
+## How far out of focus it gets there: the radius of the disc a point becomes, in pixels at 1080 lines. 0: none. 14
+## taps a pixel where it blurs, the ones `lens_blur` takes.
+@export_range(0.0, 40.0, 0.5, "suffix:px") var spot_blur := 0.0:
+	set(value):
+		spot_blur = value
+		emit_changed()
+## How wide the rim is, from clear to all of it, a share of the spot's radius: 0 is a cut. The air boils as far as it
+## goes, too.
+@export_range(0.0, 4.0, 0.01) var spot_soft := 0.5:
+	set(value):
+		spot_soft = value
+		emit_changed()
+## How much the air boils outside the rim, as around a ScreenWarp3D, smeared outward: with the bend, the smear and the
+## colours of the **Warp** group. 0: none. A ScreenFilter's `spot_stir` moves it.
+@export_range(0.0, 1.0, 0.01) var spot_warp := 0.0:
+	set(value):
+		spot_warp = value
+		emit_changed()
+## A second round place that stays as it is, with no warp either, for what is in the hands of whoever looks: where its
+## middle is on the screen (0.5, 0.5 is the middle) and its radius, a share of the screen's height. Radius 0: none.
+@export var spot_keep_center := Vector2(0.5, 0.8):
+	set(value):
+		spot_keep_center = value
+		emit_changed()
+@export_range(0.0, 1.0, 0.01) var spot_keep_radius := 0.0:
+	set(value):
+		spot_keep_radius = value
 		emit_changed()
 
 @export_group("Compression", "compression_")
@@ -467,8 +503,9 @@ var _prepared := {}
 
 
 ## Whether drawing the style changes the picture: false when `amount` is 0 or every stage is off (a ZONES palette
-## shorter than one row draws nothing).
-func draws() -> bool:
+## shorter than one row draws nothing). `spot_on` false: while a ScreenFilter's spot is off, so the **Spot** group does
+## not count.
+func draws(spot_on := true) -> bool:
 	if amount <= 0.0:
 		return false
 	var graded := (
@@ -493,6 +530,7 @@ func draws() -> bool:
 		or shutter_open > 0.0
 		or shutter_roll > 0.0
 		or warps()
+		or (spot_on and spots())
 		or compression_strength > 0.0
 		or blur_size > 0.0
 		or bloom_strength > 0.0
@@ -512,6 +550,11 @@ func draws() -> bool:
 ## Whether the picture warps around the ScreenWarp3D in sight.
 func warps() -> bool:
 	return warp_bend > 0.0 or warp_smear > 0.0
+
+
+## Whether anything changes outside a ScreenFilter's spot.
+func spots() -> bool:
+	return spot_dim > 0.0 or spot_blur > 0.0 or (spot_warp > 0.0 and warps())
 
 
 ## The shader's uniforms and their values, named as the style's (ScreenFilter writes them: `grain_fps` is how it
@@ -535,6 +578,12 @@ func uniforms() -> Dictionary:
 		&"warp_reach": warp_reach,
 		&"warp_calm": warp_calm,
 		&"warp_size": warp_size,
+		&"spot_dim": spot_dim,
+		&"spot_blur": spot_blur,
+		&"spot_soft": spot_soft,
+		&"spot_warp": spot_warp if warps() else 0.0,
+		&"spot_keep_center": spot_keep_center,
+		&"spot_keep_radius": spot_keep_radius,
 		&"compression_strength": compression_strength,
 		&"compression_size": compression_size,
 		&"blur_size": blur_size,
