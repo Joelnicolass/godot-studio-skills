@@ -69,6 +69,8 @@ Order for a **new game**:
 
 Research (Godot API, a pattern, an addon, a shader): exploration subagent (`Explore` in Claude Code, `explore` in Cursor) or a targeted read (Godot Shaders, Shadertoy). 2D sprites: **ask** if they want MCP/art and ask for references. If **3D**: **ask** and install the Blender MCP only with OK + references. The orchestrator summarizes; do not paste dumps.
 
+If **which mechanic, which loop or which pacing** is still to be decided (a PRD, a new feature, something that works but is boring): skill [godot-game-design](../godot-game-design/SKILL.md). Propose two or three of its 20 mechanics, each with the decision it adds and what it clashes with; the user chooses. The `F<n>` carries the number of the card and its "Testing it".
+
 If the user wants a mechanic or feature “like in X” (another game): say you can research how it works, on the web (its wiki, devlogs and talks, source code, frame data, gameplay video) and, if the game can be opened, by decompiling it. You run the research (not a developer) and it lands in the `F<n>` with its sources; then `/implement-feature`. Skill [godot-feature-research](../godot-feature-research/SKILL.md) / `/research-feature`.
 
 Mid-work scope changes: `/manage-changes`.
