@@ -127,6 +127,16 @@ func test_a_wave_runs_over_it() -> void:
 	ground.free()
 
 
+func test_the_rain_reaches_the_ground_and_its_water() -> void:
+	var ground := slope_ground(layer(1.0))
+	ground.rain = 0.4
+	check(ground._material.get_shader_parameter(&"rain") == 0.4, "on the ground")
+	check(ground._water.get_shader_parameter(&"rain") == 0.4, "and on what its water reflects")
+	ground.rain = 3.0
+	check(ground.rain == 1.0, "never harder than 1")
+	ground.free()
+
+
 func test_only_near_blocks_draw_reflections() -> void:
 	var ground := slope_ground(layer(1.0))
 	check(_overlaid(ground) == 0, "none until they are asked for")

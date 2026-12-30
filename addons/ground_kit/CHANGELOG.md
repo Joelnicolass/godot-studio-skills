@@ -1,5 +1,12 @@
 # GroundKit changelog
 
+## 0.7.0
+
+- **Rings of rain in the puddles:** `SoftGround3D.rain`, from 0 to 1. Each drop makes one, and it bends what the water reflects too. They are seen up to `detail_reach_m`, and fade where they would be thinner than a pixel. It changes at once.
+- **Tests:** 23. In the lab, `checks/rain_check.gd` looks at what is drawn.
+
+What to update: nothing.
+
 ## 0.6.0
 
 - **A wave that runs over the ground:** `SoftGround3D.show_wave(center, radius, height, width)` lifts it where the crest is, with its water. Only to look at: neither what stands on it nor the collision moves. Call it in every frame while it runs, and with a `height` of 0 when it is over.

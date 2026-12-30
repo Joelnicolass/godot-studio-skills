@@ -13,6 +13,7 @@ local kits = {
 	{ id = "deck_kit", name = "DeckKit", color = "#ff6f91" }, -- rose
 	{ id = "dice_kit", name = "DiceKit", color = "#eef2f7" }, -- bone
 	{ id = "filter_kit", name = "FilterKit", color = "#e488ff" }, -- orchid
+	{ id = "fire_kit", name = "FireKit", color = "#ff9500" }, -- amber
 	{ id = "fsm_kit", name = "FsmKit", color = "#ea62c2" }, -- magenta
 	{ id = "gesture_kit", name = "GestureKit", color = "#ffa98c" }, -- peach
 	{ id = "graph_kit", name = "GraphKit", color = "#b5a642" }, -- brass
@@ -70,6 +71,11 @@ local icons = {
 	FilterStyle = { "palette_tiles" },
 	ScreenFilter = { "filtered_screen" },
 	ScreenWarp3D = { "air_waves" },
+
+	-- fire_kit
+	FlameStyle = { "flame_colors" },
+	Flames2D = { "bonfire", dim = "2d" },
+	Flames3D = { "bonfire", dim = "3d" },
 
 	-- fsm_kit
 	FsmMachine = { "state_graph" },

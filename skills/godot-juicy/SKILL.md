@@ -40,6 +40,7 @@ No default. Evaluate the clip, same as animation.
 | Impact / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (CPU if budget is low) |
 | A trail behind a sword, a projectile, a wheel (3D) | `TrailFx` ([trail_fx.gd](trail_fx.gd): Godot 4.8's `Trail3D` with two of its faults put right), emitting only while it moves fast: [catalog](catalog.md#3d-trail-godot-48). 2D has none: a `Line2D` you feed points |
 | A slash, claws, a trail with a fiery edge or that bends what is behind, a magic circle (2D or 3D) | StrokeKit: skill [godot-stroke-kit](../godot-stroke-kit/SKILL.md), `/add-stroke`. Do not write another shader |
+| Fire that burns for a while: a campfire, a torch, an enemy or a title in flames (2D or 3D) | FireKit: skill [godot-fire-kit](../godot-fire-kit/SKILL.md), `/add-fire`. The sparks, the smoke and the sound go here |
 | Flash / vignette / hit tint | `ColorRect` + modulate, or a pass |
 | Bloom, grain, chromatic, freeze-frame look | Packed pass (`BackBufferCopy` + `ColorRect` + shader). Godot Shaders catalog / Shadertoy port |
 | 3D: a shockwave ring where a blast is, glare, speed blur, depth of field, god rays, vignette (also on the web) | PostKit's `PostStack` (`fire(point, strength, kick)`; `godot-post-kit`, `/add-post`) |

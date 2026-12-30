@@ -45,6 +45,7 @@ Enable the **StrokeKit** plugin (only for the shape buttons). Bounded request: `
 | Hot air or a portal around something that stays | `ScreenWarp3D` (FilterKit) |
 | Only the ring of an explosion | PostKit |
 | The blood the slash leaves | SpillKit |
+| Something that goes on burning: a body, a ring, a campfire | FireKit |
 
 ## Tree
 

@@ -4,6 +4,7 @@ command_kit	CommandKit	emblem			addons/command_kit/icons/command_kit.svg	command
 deck_kit	DeckKit	emblem			addons/deck_kit/icons/deck_kit.svg	deck_kit	
 dice_kit	DiceKit	emblem			addons/dice_kit/icons/dice_kit.svg	dice_kit	
 filter_kit	FilterKit	emblem			addons/filter_kit/icons/filter_kit.svg	filter_kit	
+fire_kit	FireKit	emblem			addons/fire_kit/icons/fire_kit.svg	fire_kit	
 fsm_kit	FsmKit	emblem			addons/fsm_kit/icons/fsm_kit.svg	fsm_kit	
 gesture_kit	GestureKit	emblem			addons/gesture_kit/icons/gesture_kit.svg	gesture_kit	
 graph_kit	GraphKit	emblem			addons/graph_kit/icons/graph_kit.svg	graph_kit	
@@ -49,6 +50,9 @@ dice_kit	DieFace	resource	Resource	addons/dice_kit/resources/die_face.gd	addons/
 filter_kit	FilterStyle	resource	Resource	addons/filter_kit/core/filter_style.gd	addons/filter_kit/icons/filter_style.svg	palette_tiles	
 filter_kit	ScreenFilter	node	Node	addons/filter_kit/nodes/screen_filter.gd	addons/filter_kit/icons/screen_filter.svg	filtered_screen	
 filter_kit	ScreenWarp3D	node	Node3D	addons/filter_kit/nodes/screen_warp_3d.gd	addons/filter_kit/icons/screen_warp_3d.svg	air_waves	
+fire_kit	FlameStyle	resource	Resource	addons/fire_kit/core/flame_style.gd	addons/fire_kit/icons/flame_style.svg	flame_colors	
+fire_kit	Flames2D	node	Node2D	addons/fire_kit/nodes/flames_2d.gd	addons/fire_kit/icons/flames_2d.svg	bonfire	2d
+fire_kit	Flames3D	node	Node3D	addons/fire_kit/nodes/flames_3d.gd	addons/fire_kit/icons/flames_3d.svg	bonfire	3d
 fsm_kit	FsmMachine	node	Node	addons/fsm_kit/fsm_machine.gd	addons/fsm_kit/icons/fsm_machine.svg	state_graph	
 fsm_kit	FsmState	node	Node	addons/fsm_kit/fsm_state.gd	addons/fsm_kit/icons/fsm_state.svg	state	
 gesture_kit	GestureArea	node	Control	addons/gesture_kit/nodes/gesture_area.gd	addons/gesture_kit/icons/gesture_area.svg	pointing_hand	
