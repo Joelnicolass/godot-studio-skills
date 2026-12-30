@@ -59,6 +59,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | Low fog that opens when somebody walks; tall mist that hides in parts (Forward+) | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
 | Blurred background, god rays, explosion waves, occlusion, vignette | PostKit | [godot-post-kit](../godot-post-kit/SKILL.md) | `/add-post` | 3D | `addons/post_kit/examples/minimal/` |
 | A look for the whole screen: pixelated, palette, CRT, Game Boy, sepia, film, body cam; heat haze or a portal that warps the picture; looking through a round spot (a scope, a spyglass) | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D and 3D | `addons/filter_kit/examples/minimal/` |
+| A slash, claws, a sword swing, a trail with an effect, a magic circle, a crack, a gust; something that tears the screen | StrokeKit | [godot-stroke-kit](../godot-stroke-kit/SKILL.md) | `/add-stroke` | 2D and 3D | `addons/stroke_kit/examples/minimal/` |
 | Hair, stubble, a braid or a ponytail, a furry animal | HairKit | [godot-hair-kit](../godot-hair-kit/SKILL.md) | `/add-hair` | 3D | `addons/hair_kit/examples/minimal/` |
 | Soft parts that wobble: ears, a hat, a belly, a jelly | JiggleKit | [godot-jiggle-kit](../godot-jiggle-kit/SKILL.md) | `/add-jiggle` | 3D | `addons/jiggle_kit/examples/minimal/` |
 | Stepped animation: stop motion, Spider-Verse style | RotoKit | [godot-roto-kit](../godot-roto-kit/SKILL.md) | `/add-rotoscope` | 2D and 3D | `addons/roto_kit/examples/minimal/` |
@@ -79,13 +80,14 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | Trees | Planting them, and eight ready: PropKit. Making them sway, and the light of their crown: GrassKit. Thousands up to the horizon: ImpostorKit |
 | The game is slow because of the models | Far away and in Forward+: ImpostorKit. At middle distance, or on the web: PropKit's levels and the skill `godot-meshoptimizer` |
 | A tail | A ponytail, or made of hair: HairKit. An animal's, with no bones: JiggleKit |
-| An effect over the whole screen | It uses the distance (background blur, occlusion, god rays): PostKit. Only the picture (palette, pixels, film), or the smear as the camera turns: FilterKit. The blur of running fast: PostKit. A warped picture: around something that stays (hot air, a portal), FilterKit; a ring that grows (an explosion), PostKit |
+| An effect over the whole screen | It uses the distance (background blur, occlusion, god rays): PostKit. Only the picture (palette, pixels, film), or the smear as the camera turns: FilterKit. The blur of running fast: PostKit. A warped picture: around something that stays (hot air, a portal), FilterKit; a ring that grows (an explosion), PostKit; along a path (a slash), StrokeKit |
+| A trail | Only colour, behind a bullet or a wheel: `TrailFx` of `godot-juicy`. With an edge, a drawing or air that bends: StrokeKit. Stains or footprints that stay: SpillKit or GroundKit |
 | Fog | Low on the ground, and it opens, or tall and with silhouettes: MistKit. Of war, on a board: GridKit. The one on the horizon: the `Environment` |
 | The game hitches | Only the first time something shows up: WarmupKit. All the time: the profiler, not a kit |
 
 ## 4. There is no kit
 
-- **Camera shake, hit-stop, particles, trails, interface sounds:** skill `godot-juicy` (`/add-juicy`).
+- **Camera shake, hit-stop, particles, plain trails, interface sounds:** skill `godot-juicy` (`/add-juicy`).
 - **Textures and materials:** skill `godot-material-maker`. **Models with variants:** `godot-infinigen`.
 - **Falling rain or snow:** the game's particles. SkyKit brings the storm, the light and the lightning.
 - **Blood, grass or a sky in 2D:** those kits are 3D.

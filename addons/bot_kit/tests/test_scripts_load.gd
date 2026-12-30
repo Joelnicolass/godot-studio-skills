@@ -69,5 +69,6 @@ func test_no_other_kit_or_game() -> void:
 					"graph_kit", "LinkGraph", "LinkCurves", "LinkLayout",
 					"ground_kit", "SoftGround3D", "GroundLayer", "GroundMark", "GroundSteps3D", "GroundBlocks",
 					"impostor_kit", "Impostor3D", "ImpostorSet",
+					"stroke_kit", "Stroke2D", "Stroke3D", "StrokeStyle", "StrokeRun", "StrokeLine", "StrokeTrace", "StrokeShapes",
 					"Intervendoom", "Eternauta", "Sacrifice", "Albores"]:
 				check(not code.contains(word), "%s names no other kit or game (%s)" % [file, word])

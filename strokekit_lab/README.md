@@ -1,0 +1,11 @@
+# strokekit_lab
+
+- **What it is:** a small Godot project that runs StrokeKit's examples, tests, pixel check, editor check and probes, with no game.
+- **What it is not:** a game. `addons/stroke_kit` is a symlink to the kit's canonical copy. It uses the Compatibility renderer, the one a web build gets.
+- **Verify:** `godot --headless --path strokekit_lab --script res://addons/stroke_kit/tests/stroke_test_runner.gd` → `STROKEKIT TESTS PASS (n)`. The first time, import before (`godot --headless --path strokekit_lab --import`).
+- **Play:** open the project and press F5: drag to slash. The other examples, with F6.
+- **The pixels:** `godot --path strokekit_lab --resolution 640x360 res://checks/stroke_check.tscn` → `STROKE CHECK PASS`, once per renderer (add `--rendering-method forward_plus` or `mobile`). At rest, finished, or farther than its reach, the picture is the same to the bit; the fill covers or adds light with its colours, with HDR 2D too; the width in metres is the pixels the camera says, orthogonal too, and in 2D the zoom's; the air moves the picture; each style is the same with the grid laid out in another way, with no seam; a post hides the one in the world and not the one over the picture; a line that goes behind the camera is cut there; in 2D one bends the one under it, and a `CanvasModulate` does not darken twice. Checked on a Mac in the three renderers.
+- **Look at the styles:** `godot --path strokekit_lab --resolution 960x540 res://probe/shot.tscn -- --out=<folder>` saves the eight in a picture; `--beat`, each at four moments; `--world`, in the world; `--only=claw,ink`, some.
+- **Measure:** `godot --path strokekit_lab --resolution 1600x900 res://probe/cost.tscn` gives the milliseconds of each style (`-- --world`, in the world).
+- **Editor check:** `godot --editor --path strokekit_lab -- --strokekit-editor-check` → `STROKEKIT EDITOR CHECK PASS (n)`. It needs a window. It checks the classes and their icons, the preview in 3D and in 2D, `preview_at`, a point of the curve moved and undone, the shape buttons, **Play**, the change to `World`, and that a saved scene carries none of the preview. Without that argument, the lab opens as usual.
+- **The noise:** `tools/noise.gd` makes `textures/stroke_noise.png` again.

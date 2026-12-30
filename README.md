@@ -23,14 +23,14 @@ With the kit:
 - Standard Godot code: proven patterns (signals, `Events` bus, FSM, components…), real typing, `gdformat` / `gdlint`, and GUT + CI when there are tests (skill `godot-code-quality`).
 - One RFC at a time, with a **file tree** approved, review, playtest and visual pass if you ask
 - MpKit kept off gameplay; notes across sessions in Engram or `.studio/MEMORY.md` if needed.
-- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit, GraphKit, GroundKit, ImpostorKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- The game lives in **another** repo; this one has skills, commands, agents, and addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit, GraphKit, GroundKit, ImpostorKit, StrokeKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Piece               | Where                                                                          | What it is                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orchestrator        | `skills/godot-studio-workflow/`                                                | The chat agent: interview + `/implement-feature` (PRD/RFC optional)                              |
 | How to write Godot  | `skills/`                                                                      | Architecture, composition, code quality, MpKit, FSM, 2D platformer, RTS controls, props and their navmesh, grass, perception, blood and other substances, bots, boards, turns, resources and moves, touch gestures, a loading screen that warms shaders, juicy, materials, feature research, visual, memory, tests and CI, a determinism bench (with AgentKit) |
 | Subagents           | `agents/`                                                                      | Tech lead, developer, reviewer; optional tester and visual. Playtester: playtest module         |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/add-stroke`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer with nodes and no hand-written RPCs: the game in one `.tres` (`MpGame`), the world in one node (`MpWorld`), the match's verbs in `Mp`, plus `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (the moves of a turn-based game, or one with no pawns), `MpSeatState` (what only one seat sees) and `MpSeatBots` (bots in the free seats). Prediction, adaptive buffers, lag compensation and network quality; LAN, dedicated, online rooms, private matches, web, a relay for servers without a public IP (Railway), VPS deploy and a *Setup game* wizard. **Zero** gameplay. Start with `addons/mp_kit/QUICKSTART.md` (step by step: `GUIDE.md`); game-free checks in `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | Agent CLI + harness. This kit installs it; it is not maintained here.                            |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. No autoload.                                                          |
@@ -61,6 +61,7 @@ With the kit:
 | GraphKit            | `addons/graph_kit/`                                                            | Points joined by links, for any game: rooms and doors, cities and roads, the lines of a dialogue. A `LinkGraph` with links both ways or one way, that open and close without cutting anybody off, paths with a cost of your own, and an organic map or a grid from one call; `LinkGraph2D` and `LinkGraph3D` put your scene on each point and each link, `LinkCurves` makes curved trails that never touch, and `LinkGraphMap` draws the map. The luck is always the match's. No game rules. Start with `addons/graph_kit/README.md`; tests in `graphkit_lab/`. |
 | GroundKit           | `addons/ground_kit/`                                                           | A 3D ground that gives way: mud, snow, sand or anything you want in up to four layers, with lumps that move the mesh, puddles (which can reflect what is around them), and footprints that really sink it (`SoftGround3D`, `GroundSteps3D`, `press`). The terrain comes from two images. For Forward+ (Mobile too; not the web). No game rules. Start with `addons/ground_kit/README.md`; tests in `groundkit_lab/`. |
 | ImpostorKit         | `addons/impostor_kit/`                                                         | Thousands of trees, rocks or houses far away for next to nothing: an `ImpostorSet` takes photos of each model from every angle and a shader blends them as the camera moves, with the light and the shadows of the moment. `Impostor3D` swaps a model for its photo at a distance and `make_field()` draws thousands. Only for Forward+. No game rules. Start with `addons/impostor_kit/README.md`; tests in `impostorkit_lab/`. |
+| StrokeKit           | `addons/stroke_kit/`                                                           | Slashes, claws, trails and glowing shapes with no shader to write: a `Stroke3D` or `Stroke2D` draws a line (with Godot's own handles, between two places or behind a weapon) in a `StrokeStyle`: its shape, fill, ember edge, air that bends the picture, wave and the beat of the blow. Eight styles, a preview in the editor, over the picture or in the world. Works on the web. No damage, no sound. Start with `addons/stroke_kit/README.md`; tests in `strokekit_lab/`. |
 
 What **does not** belong here: score, product copy, a title’s scenes, `GameSession`, `SceneDirector`. That is game code.
 
@@ -138,10 +139,11 @@ Short path (default):
 28. `/add-graph` — points joined by links: rooms, roads, trails or a dialogue that open and close during the match without cutting anybody off, made with the match's rng, and their map (GraphKit addon)
 29. `/add-ground` — a ground that gives way: mud, snow or sand with footprints that sink it, lumps and puddles, in Forward+ (GroundKit addon)
 30. `/add-impostors` — photos in place of distant models: thousands of trees, rocks or houses up to the horizon, in Forward+ (ImpostorKit addon)
-31. `/new-mp-feature` — MpKit actor scaffold only
-32. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-33. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
-34. `/workflow-status`
+31. `/add-stroke` — slashes, claws, trails or shapes that glow and bend the picture, 2D or 3D (StrokeKit addon)
+32. `/new-mp-feature` — MpKit actor scaffold only
+33. `/create-material` — procedural material / texture with [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+34. `/research-feature` — understand a mechanic of a similar game (web research, and decompiling it when it can be opened) before implementing it
+35. `/workflow-status`
 
 Written contract, if you ask:
 
@@ -188,6 +190,7 @@ Written contract, if you ask:
 ./install.sh --addon /path/to/godot-project graph_kit  # GraphKit
 ./install.sh --addon /path/to/godot-project ground_kit # GroundKit
 ./install.sh --addon /path/to/godot-project impostor_kit # ImpostorKit
+./install.sh --addon /path/to/godot-project stroke_kit # StrokeKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (fetched from the playtest repo)
 ```
 
@@ -232,6 +235,7 @@ Every kit ships a **minimal example**: the smallest integration that works, to o
 | GraphKit | `addons/graph_kit/examples/minimal/minimal.tscn`: 20 points with their curved links and the map in the corner; **New** makes another one and **Change** closes a link and opens another | — | [README](addons/graph_kit/README.md) | `graphkit_lab/` |
 | GroundKit | `addons/ground_kit/examples/surfaces/surfaces.tscn`: mud, sand and snow, with two walkers that leave footprints; a click leaves a round mark | — | [README](addons/ground_kit/README.md) | `groundkit_lab/` |
 | ImpostorKit | `addons/impostor_kit/examples/minimal/minimal.tscn`: a tree and a house beside their photos, and 4000 behind | — | [README](addons/impostor_kit/README.md) | `impostorkit_lab/` |
+| StrokeKit | `addons/stroke_kit/examples/minimal/minimal.tscn`: a drag slashes, in eight styles; `examples/blade`: a sword that draws its own; `examples/minimal_2d`: in 2D | — | [README](addons/stroke_kit/README.md) | `strokekit_lab/` |
 
 Each lab is a small Godot project with the kit as a symlink; its README says how to run the tests.
 
@@ -269,6 +273,7 @@ addons/filter_kit/
 addons/graph_kit/
 addons/ground_kit/
 addons/impostor_kit/
+addons/stroke_kit/
 mpkit_lab/                     # MpKit's tests, network runs and examples, no game
 fsmkit_lab/                    # FsmKit's tests and example, no game
 platkit_lab/                   # PlatKit's tests and example, no game
@@ -294,6 +299,7 @@ filterkit_lab/                 # FilterKit tests, examples, pixel check, editor 
 graphkit_lab/                  # GraphKit tests, example and editor check, no game
 groundkit_lab/                 # GroundKit tests, example, editor check and screenshot probe (Forward+), no game
 impostorkit_lab/               # ImpostorKit tests and example (Forward+), no game
+strokekit_lab/                 # StrokeKit tests, examples, pixel check, editor check and probes, no game
 meadow_lab/                    # GrassKit, SkyKit and PostKit together: a photoreal meadow with a clock, no game
 grasskit_lab/                  # GrassKit's tests and examples, no game
 perceptionkit_lab/             # PerceptionKit's tests and examples, no game
@@ -339,6 +345,7 @@ skills/
   godot-graph-kit/
   godot-ground-kit/
   godot-impostor-kit/
+  godot-stroke-kit/
   godot-material-maker/
   godot-infinigen/
   godot-blender-skills/

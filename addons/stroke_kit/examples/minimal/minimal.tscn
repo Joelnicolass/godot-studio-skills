@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/examples/minimal/minimal.gd" id="1_main"]
+[ext_resource type="Script" path="res://addons/stroke_kit/nodes/stroke_3d.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="3_style"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/claw.tres" id="10_claw"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/blade.tres" id="11_blade"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/crescent.tres" id="12_crescent"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/fire_whip.tres" id="13_fire_whip"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/magic_circle.tres" id="14_magic_circle"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/ink.tres" id="15_ink"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/ice_crack.tres" id="16_ice_crack"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/gust.tres" id="17_gust"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.1, 0.11, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.62, 0.85, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="Gradient" id="Tiles"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5)
+colors = PackedColorArray(0.27, 0.27, 0.32, 1, 0.38, 0.36, 0.36, 1)
+
+[sub_resource type="GradientTexture2D" id="TilesTexture"]
+gradient = SubResource("Tiles")
+width = 64
+height = 64
+fill = 3
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Stone"]
+albedo_texture = SubResource("TilesTexture")
+roughness = 0.9
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="Warm"]
+albedo_color = Color(0.72, 0.5, 0.36, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Cool"]
+albedo_color = Color(0.34, 0.5, 0.62, 1)
+roughness = 0.8
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("Stone")
+size = Vector2(30, 30)
+
+[sub_resource type="BoxMesh" id="Wall"]
+material = SubResource("Stone")
+size = Vector3(30, 7, 0.4)
+
+[sub_resource type="BoxMesh" id="Post"]
+size = Vector3(0.35, 2.8, 0.35)
+
+[sub_resource type="Curve3D" id="Arc"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0.55, 0.75, 0, -1.1, -0.3, 0, -0.55, 0.75, 0, 0, 0, 0, 1.1, -0.3, 0),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Ring"]
+_data = {
+"points": PackedVector3Array(-0.6627, 0, 0, 0.6627, 0, 0, 0, -1.2, 0, 0, -0.6627, 0, 0, 0.6627, 0, 1.2, 0, 0, 0.6627, 0, 0, -0.6627, 0, 0, 0, 1.2, 0, 0, 0.6627, 0, 0, -0.6627, 0, -1.2, 0, 0, -0.6627, 0, 0, 0.6627, 0, 0, 0, -1.2, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1_main")
+styles = Array[ExtResource("3_style")]([ExtResource("10_claw"), ExtResource("11_blade"), ExtResource("12_crescent"), ExtResource("13_fire_whip"), ExtResource("14_magic_circle"), ExtResource("15_ink"), ExtResource("16_ice_crack"), ExtResource("17_gust")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.82, -0.36, 0.44, 0, 0.77, 0.63, -0.57, -0.52, 0.63, 0, 6, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Floor")
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -4)
+mesh = SubResource("Wall")
+
+[node name="Post1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.4, -1.2)
+mesh = SubResource("Post")
+material_override = SubResource("Warm")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 1.4, 0.9)
+mesh = SubResource("Post")
+material_override = SubResource("Cool")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 1.4, -0.8)
+mesh = SubResource("Post")
+material_override = SubResource("Warm")
+
+[node name="Post4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 1.4, 0.4)
+mesh = SubResource("Post")
+material_override = SubResource("Cool")
+
+[node name="Stroke3D" type="Path3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0, 1.6, 0.4)
+curve = SubResource("Arc")
+script = ExtResource("2_stroke")
+style = ExtResource("10_claw")
+width = 0.36
+
+[node name="MagicCircle" type="Path3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.3, 0.03, 0.9)
+curve = SubResource("Ring")
+script = ExtResource("2_stroke")
+style = ExtResource("14_magic_circle")
+width = 0.25
+draws_on = 1
+
+[node name="Pivot" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0, 2.1, 4)
+fov = 60.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="Hud"]
+unique_name_in_owner = true
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -60.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)

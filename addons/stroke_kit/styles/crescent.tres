@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="StrokeStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="1_fnqjy"]
+
+[sub_resource type="Gradient" id="Gradient_id4t4"]
+colors = PackedColorArray(0.41568628, 0.1254902, 1, 1, 1, 0.6039216, 0.9607843, 1)
+
+[sub_resource type="Gradient" id="Gradient_sg7nv"]
+offsets = PackedFloat32Array(0, 0.45, 0.72, 0.86, 1)
+colors = PackedColorArray(0.35686275, 0.12156863, 0.8392157, 1, 0.69411767, 0.23529412, 1, 1, 1, 0.5411765, 0.9411765, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+
+[resource]
+script = ExtResource("1_fnqjy")
+title = "Crescent"
+lean = 1.0
+fill = SubResource("Gradient_sg7nv")
+edge = SubResource("Gradient_id4t4")
+edge_energy = 0.9
+edge_width = 0.01
+edge_glow = 0.4
+edge_glow_size = 0.12
+arrive_time = 0.09
+arrive_ease = 0.5
+stay_time = 0.06
+close_time = 0.32
+close_from_tail = 0.6
+dissolve = 1.0

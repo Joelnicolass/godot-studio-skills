@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StrokeStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="1_rrvya"]
+
+[sub_resource type="Gradient" id="Gradient_ofk7s"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[resource]
+script = ExtResource("1_rrvya")
+title = "Gust of wind"
+cuts = 3
+thickness = 0.5
+uneven = 0.8
+fill = SubResource("Gradient_ofk7s")
+fill_light = 0.5
+streaks = 0.9
+streak_length = 12.0
+tail_fade = 0.6
+air_reach = 0.9
+air_drag = 0.35
+air_boil = 0.25
+air_smear = 1.4
+air_fringe = 0.15
+arrive_time = 0.25
+arrive_ease = 0.6
+stay_time = 0.05
+close_time = 0.4
+close_from_tail = 1.0
+flow = 3.0
