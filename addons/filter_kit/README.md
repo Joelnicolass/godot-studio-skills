@@ -1,6 +1,6 @@
 # <img src="icons/filter_kit.svg" width="32" height="32" alt=""> FilterKit
 
-Estilos de pantalla para un juego 2D o 3D: la imagen terminada dibujada otra vez con una paleta (la de una consola de 8 bits, los cuatro verdes de una portátil, tinta negra sobre papel), píxeles grandes, tramado, un contorno, una corrección de color, una franja de desenfoque (una maqueta), resplandor, líneas de televisor de tubo, grano de película, una viñeta, lo que le hace a la imagen una cámara de verdad (lente, obturador, compresión), o el aire que hierve alrededor de algo. Un `ScreenFilter` lo dibuja en una sola pasada a pantalla completa debajo del HUD, en Compatibility (WebGL 2), Forward+ y Mobile, y en las vistas 2D y 3D del editor.
+Estilos de pantalla para un juego 2D o 3D: la imagen terminada dibujada otra vez con una paleta (la de una consola de 8 bits, los cuatro verdes de una portátil, tinta negra sobre papel), píxeles grandes, tramado, un contorno, una corrección de color, una franja de desenfoque (una maqueta), resplandor, líneas de televisor de tubo, grano de película, una viñeta, lo que le hace a la imagen una cámara de verdad (lente, obturador, compresión), el aire que hierve alrededor de algo, o un círculo por el que se mira. Un `ScreenFilter` lo dibuja en una sola pasada a pantalla completa debajo del HUD, en Compatibility (WebGL 2), Forward+ y Mobile, y en las vistas 2D y 3D del editor.
 
 - **`ScreenFilter`** (Node): va en cualquier lugar de la escena. Dibuja su `style` en una capa de canvas propia (`layer`, −1 por defecto): encima de la imagen 3D y de las capas de canvas debajo de esa capa, debajo del resto (el HUD). `amount` lo mezcla con la imagen. `overrides` cambian un valor sobre todos los estilos: un juego de pixel art conserva sus propios píxeles con `pixel_size` 0.
 - **`FilterStyle`** (Resource): cómo se ve. Cada etapa está apagada en 0 y entonces no cuesta nada. `styles/` trae 22.
@@ -86,6 +86,28 @@ ScreenFilter                  # el del nivel: warp_bend 20, warp_smear 60, warp_
 
 `examples/warp/warp.tscn`: una olla de brasas delante de unas columnas. 1 es aire caliente, 2 algo sobrenatural (los colores separados), Espacio lo apaga y lo prende.
 
+## Mirar por un círculo: una mira, una linterna (`spot_`)
+
+1. En el estilo del `ScreenFilter`, subí `spot_dim` y `spot_blur` (grupo **Spot**). Con uno de los 22 estilos, ponelos en `overrides`.
+2. En el `ScreenFilter`, `spot_strength` prende el círculo, y `spot_center` y `spot_radius` dicen dónde está. Se ve en las vistas del editor.
+3. Desde el juego, movelos en cada frame. Para seguir algo en 3D:
+
+```gdscript
+func _process(_delta: float) -> void:      # después de mover la cámara
+	var at := target.global_position
+	if camera.is_position_behind(at):
+		filter.spot_strength = 0.0
+		return
+	var size := camera.get_viewport().get_visible_rect().size
+	var middle := camera.unproject_position(at)
+	var rim := camera.unproject_position(at + camera.global_basis.y * radius)   # en metros
+	filter.spot_center = middle / size
+	filter.spot_radius = middle.distance_to(rim) / size.y
+	filter.spot_strength = 1.0
+```
+
+`examples/spot/spot.tscn`: una lente que sigue a un farol delante de unas columnas. 1 es una lente (oscura, sin foco y con el aire que hierve), 2 una mira (negra, de borde cortado); con Espacio apretado se carga: el círculo se cierra y el aire hierve más.
+
 ## Cómo funciona
 
 - **Una pasada.** La capa de canvas del filtro tiene un rectángulo sobre toda la pantalla con `shaders/screen_filter.gdshader`. Lee la pantalla como está dibujada hasta ahí (la imagen 3D y las capas de canvas debajo de `layer`) y la vuelve a escribir en el estilo; las capas de canvas encima se dibujan después, como son. La capa y su rectángulo son del nodo (hijos internos): no se agrega nada a la escena ni se guarda con ella.
@@ -102,6 +124,7 @@ ScreenFilter                  # el del nivel: warp_bend 20, warp_smear 60, warp_
 - **La lente.** `lens_curve` curva las líneas hacia los bordes. Las esquinas quedan en su lugar y el centro crece, así nunca hay esquinas negras; a cambio entra menos mundo y el centro pierde algo de nitidez (0.08 le deja el 78 % de sus píxeles; 0.25, el 52 %). `lens_fov(fov, aspect)` da el `fov` para la `Camera3D` con el que se sigue viendo lo mismo de arriba a abajo (62° pasan a unos 67° con 0.08). `lens_fringe` separa el rojo y el azul: nada en el centro, más cuanto más lejos. `lens_blur` ablanda la imagen hacia las esquinas y deja el centro exactamente igual, hasta donde dice `lens_sharp`. `lens_barrel` tapa las esquinas con el borde redondo y negro del tubo: es lo único de la lente que las oscurece del todo.
 - **El obturador** sigue a la `Camera3D` del viewport del filtro, sin que el juego le avise nada: con `shutter_open` la imagen se barre por donde gira, y con `shutter_roll` cada fila se lee un poco después que la de arriba, así lo vertical se inclina al girar y tiembla con un golpe. Van en segundos reales: dan lo mismo a 30 que a 144 frames, y en cámara lenta. Sigue a la cámara como se dibuja, también con interpolación de física. Solo cuenta el giro, no caminar. Un giro de más de 45° en un frame es un corte y no barre nada; una cámara ortogonal, tampoco. En el editor y en la pausa queda quieto.
 - **La deformación.** Cada `ScreenWarp3D` a la vista empuja la imagen por remolinos que fluyen hacia afuera (`warp_bend`), la barre en vetas curvas (`warp_smear`) y abre esas vetas como un prisma, rojo en una punta y azul en la otra (`warp_fringe`). Es más fuerte en el borde de la cosa, llega `warp_reach` radios más afuera, y adentro casi no toca (`warp_calm`), así lo que hay ahí se sigue leyendo. Varios juntos hacen un solo contorno: poné uno por parte de algo que no es redondo. Deforma todo lo que la cámara ve en ese lugar, también lo que está adelante. De los que llegan a la pantalla, ganan los 8 más grandes y fuertes. Lo ve toda cámara del mismo mundo 3D que tenga su filtro, y se dibuja donde la cosa está en ese frame. Cuando la cámara lo atraviesa, se apaga de a poco entre el borde y el centro. En las vistas 3D del editor se ve quieto.
+- **Un círculo por el que se mira.** `spot_strength` lo prende, y `spot_center` (0.5, 0.5 es el centro de la pantalla) y `spot_radius` (en altos de pantalla) lo ubican; para seguir algo del mundo, `camera.unproject_position()` dividido por el tamaño del viewport. `spot_stir` multiplica lo que hierve el aire afuera, y con más de 1 también llega más lejos: es lo que se anima con una carga. Adentro del círculo la imagen queda como es (con `spot_warp`, el aire ya hierve un poco justo antes del borde). Con `spot_radius` 0 está cerrado: no queda nada claro. Si el estilo solo tiene el grupo Spot, el filtro no cuesta nada mientras el círculo está apagado.
 - **La compresión** trabaja solo en lo oscuro: el detalle débil se pierde y quedan bloques de casi un tono, como en un video guardado.
 - **Un tono que se salva.** Con `mono`, los colores cerca de `mono_keep_color` se quedan como son (`mono_keep`): sangre en una noche en blanco y negro. Se juzga el color de la imagen antes de los bordes de color, así la aberración no se salva por roja. El blanco y negro le saca el color a la imagen, no a la lente: los bordes de `lens_fringe` se siguen viendo.
 - **Un color de cine.** Poné `luts/neutral.png` en una esquina de una captura del juego, cambiale los colores a la imagen entera en cualquier editor de fotos, recortá la tira y guardala como PNG: esa es la `lut_picture`. En Godot se importa como viene (sin compresión y sin mipmaps).
@@ -126,6 +149,10 @@ ScreenFilter                  # el del nivel: warp_bend 20, warp_smear 60, warp_
 | | `warp_smear`, `warp_fringe` | 0, 0 | El largo de las vetas en que se barre ahí (píxeles a 1080 líneas), y cuánto se abren en colores |
 | | `warp_reach`, `warp_calm` | 1, 0.8 | Hasta dónde llega desde el borde, en radios, y cuánto se respeta lo de adentro |
 | | `warp_size`, `warp_speed` | 160, 0.4 | El tamaño de un remolino (píxeles a 1080 líneas), y cuántos pasan por segundo |
+| Spot | `spot_dim`, `spot_blur` | 0, 0 | Cuánto se oscurece la imagen afuera del círculo del `ScreenFilter`, y cuánto se desenfoca (el radio del disco, en píxeles a 1080 líneas) |
+| | `spot_soft` | 0.5 | En cuánto llega a eso desde el borde, en radios: 0 es un corte. También hasta dónde hierve el aire |
+| | `spot_warp` | 0 | Cuánto hierve el aire desde el borde hacia afuera, con el empuje, las vetas y los colores del grupo Warp (con `warp_bend` y `warp_smear` en 0, nada) |
+| | `spot_keep_center`, `spot_keep_radius` | (0.5, 0.8), 0 | Otro lugar redondo que queda como es, también sin deformar: su centro en la pantalla y su radio, en altos de pantalla |
 | Compression | `compression_strength`, `compression_size` | 0, 8 | Cuánto perdió en lo oscuro un video guardado, y el lado de un bloque en píxeles a 1080 líneas |
 | Blur band | `blur_size` | 0 | Cuánto se desenfoca la imagen lejos de una franja nítida (una maqueta, tilt-shift), en píxeles a 1080 líneas |
 | | `blur_center`, `blur_band`, `blur_falloff` | 0.55, 0.15, 0.3 | Dónde está la franja (0 arriba, 1 abajo), la mitad de su alto, y a qué distancia de ella el desenfoque es pleno (fracciones de la pantalla) |
@@ -177,9 +204,9 @@ Los títulos están en inglés, como el resto del kit; un juego traducido los us
 
 ## Cuánto cuesta cada etapa
 
-Lecturas de pantalla por píxel, donde la etapa está prendida: la imagen y su celda 2, los bordes de color 2 (los del tubo y los de la lente son las mismas), el barrido del obturador 8 (solo mientras la cámara gira), los bordes borrosos de la lente 14 (solo donde desenfocan, y ahí incluyen las del obturador), las vetas de la deformación 18 (solo donde deforma, y ahí incluyen las del obturador y la lente), la compresión 4, `pixel_smooth` 4, la franja de desenfoque 12 (donde desenfoca), el resplandor 12, el contorno 4, ZONES 5. La LUT lee 2 veces su propia imagen. La paleta compara cada píxel con cada color (NEAREST, hasta 64) o recorre la rampa (BRIGHTNESS y ZONES), sin lecturas. La corrección de color, la curva de la lente, las filas atrasadas, el tramado, las líneas de pantalla, el grano y la viñeta son aritmética. Cada etapa apagada se saltea. El estilo más pesado, `diorama_polished` (franja de desenfoque y resplandor), lee la pantalla 26 veces por píxel; no está medido.
+Lecturas de pantalla por píxel, donde la etapa está prendida: la imagen y su celda 2, los bordes de color 2 (los del tubo y los de la lente son las mismas), el barrido del obturador 8 (solo mientras la cámara gira), los bordes borrosos de la lente 14 (solo donde desenfocan, y ahí incluyen las del obturador), las vetas de la deformación 18 (solo donde deforma, y ahí incluyen las del obturador, la lente y el círculo), lo desenfocado afuera del círculo 14 (son las mismas que las de la lente), la compresión 4, `pixel_smooth` 4, la franja de desenfoque 12 (donde desenfoca), el resplandor 12, el contorno 4, ZONES 5. La LUT lee 2 veces su propia imagen. La paleta compara cada píxel con cada color (NEAREST, hasta 64) o recorre la rampa (BRIGHTNESS y ZONES), sin lecturas. La corrección de color, la curva de la lente, las filas atrasadas, el tramado, las líneas de pantalla, el grano y la viñeta son aritmética. Cada etapa apagada se saltea. El estilo más pesado, `diorama_polished` (franja de desenfoque y resplandor), lee la pantalla 26 veces por píxel; no está medido.
 
-Medido en una M4, Forward+, 1600 × 900 (mediana de 40 frames, dos rondas iguales hasta 0,02 ms): la pasada con una sola etapa de aritmética **0,38 ms**, y encima de eso la curva de la lente 0,00, `lens_fringe` 0,08, la compresión 0,06, `mono` con un tono que se salva 0,02, el grano 0,01, el obturador 0,00 quieto y 0,10 girando. Todas juntas, 0,55 ms quieto y 0,65 girando. `lens_blur`, medido después adentro de un juego (14 px, `lens_sharp` 0.5): cerca de 0,4 ms, con mucho ruido en la medición; `lens_barrel` es aritmética. Una LUT, medida igual: cerca de 0,1 ms. La deformación, medida en un juego a 1920 × 1080 con ocho `ScreenWarp3D` en el centro de la pantalla: 0,5 ms mientras se ven, nada cuando no.
+Medido en una M4, Forward+, 1600 × 900 (mediana de 40 frames, dos rondas iguales hasta 0,02 ms): la pasada con una sola etapa de aritmética **0,38 ms**, y encima de eso la curva de la lente 0,00, `lens_fringe` 0,08, la compresión 0,06, `mono` con un tono que se salva 0,02, el grano 0,01, el obturador 0,00 quieto y 0,10 girando. Todas juntas, 0,55 ms quieto y 0,65 girando. `lens_blur`, medido después adentro de un juego (14 px, `lens_sharp` 0.5): cerca de 0,4 ms, con mucho ruido en la medición; `lens_barrel` es aritmética. Una LUT, medida igual: cerca de 0,1 ms. La deformación, medida en un juego a 1920 × 1080 con ocho `ScreenWarp3D` en el centro de la pantalla: 0,5 ms mientras se ven, nada cuando no. El círculo, medido en un juego a 1920 × 1080 (desenfoque 7, `spot_warp` 1, `spot_stir` 2): 0,5 ms mientras se ve, junto con la deformación de lo que tenía adentro.
 
 ## API
 
@@ -190,6 +217,8 @@ Medido en una M4, Forward+, 1600 × 900 (mediana de 40 frames, dos rondas iguale
 | `style: FilterStyle` | Cómo se ve (vacío: no se dibuja nada). Un valor cambiado en él llega al filtro enseguida |
 | `enabled` | Apagado: no se dibuja nada, y `amount` se conserva (true) |
 | `amount` | Multiplica el `amount` del estilo (1). Solo cambia ese número en el shader: se puede animar con un tween |
+| `spot_strength`, `spot_center`, `spot_radius` | El círculo por el que se mira: cuánto se nota, de 0 a 1 (0), dónde está en la pantalla (0.5, 0.5) y su radio en altos de pantalla (0.3; 0 es cerrado). Cómo se ve lo de afuera es del estilo, grupo Spot |
+| `spot_stir` | Cuánto hierve el aire afuera del círculo, por el `spot_warp` del estilo (1): con más de 1 llega más lejos |
 | `layer` | La capa de canvas donde dibuja (−1): tapa la imagen 3D y las capas de debajo |
 | `overrides: Dictionary` | Valores sobre todos los estilos, por nombre (claves `String` o `StringName`). Asigná un diccionario nuevo: un valor cambiado adentro no se ve |
 | `set_override(name, value)`, `clear_override(name)` | Un override, puesto o devuelto al estilo. Un nombre que no es un valor, o un valor del tipo equivocado, se avisa |
@@ -199,24 +228,24 @@ Medido en una M4, Forward+, 1600 × 900 (mediana de 40 frames, dos rondas iguale
 | `picture_turn(before, after, delta, projection) -> Vector3` (static) | Cómo mueve la imagen una cámara que giró de una `Basis` a otra: lo que usa el obturador |
 | `linear_screen(viewport) -> bool` (static) | Si el 2D de ese viewport está en luz lineal (HDR 2D en Forward+ o Mobile) |
 | `SHADER` | `shaders/screen_filter.gdshader` |
-| Avisos | Sin estilo; un override que no es un valor del estilo o tiene el tipo equivocado; una paleta ZONES más corta que una fila; una `lut_picture` que no es una tira tan ancha como su alto al cuadrado; nodos 2D en la capa 0 con `layer` 0 o menos |
+| Avisos | Sin estilo; un override que no es un valor del estilo o tiene el tipo equivocado; una paleta ZONES más corta que una fila; una `lut_picture` que no es una tira tan ancha como su alto al cuadrado; el círculo prendido con un estilo que no cambia nada afuera; nodos 2D en la capa 0 con `layer` 0 o menos |
 
 ### `ScreenWarp3D` (Node3D)
 
 | | |
 |---|---|
 | `radius` | El tamaño de la cosa, en metros (0.5; la escala del nodo no lo cambia): la imagen se deforma desde ahí hacia afuera |
-| `strength` | Cuánto, de 0 a 1 (1). En 0 no cuesta nada; se puede animar con un tween |
+| `strength` | Cuánto (1): 1 es lo que dice el estilo, y con más empuja y barre esa cantidad de veces más lejos. En 0 no cuesta nada; se puede animar con un tween |
 | `seen_by(camera, reach = 1.0) -> PackedVector4Array` (static) | Los que ve esa cámara, como los recibe el shader; `reach` es el `warp_reach` del estilo. `MOST` (8) es el máximo |
 | Aviso | Los filtros de la escena no deforman: `warp_bend` y `warp_smear` en 0 (sin ningún filtro en la escena no dice nada) |
 
 ### `FilterStyle` (Resource)
 
-Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no dibuja nada). `amount` queda entre 0 y 1. `draws()` (false cuando `amount` es 0, todas las etapas están apagadas o una paleta ZONES es más corta que una fila), `warps()` (si deforma alrededor de un `ScreenWarp3D`), `uniforms() -> Dictionary` (los uniforms del shader; los arrays son copias), `palette_order()` (los colores como los recibe el shader), `lens_fov(fov, aspect) -> float` (cuánto abrir la cámara para ver lo mismo a través de la lente), `lut_size() -> int` (los pasos de la LUT: 32 en una tira de 1024 × 32; 0 sin ella o con otra forma). Asigná a `palette_colors` un array nuevo: un color agregado en el lugar llega a los filtros en su próximo cambio. Static: `read_palette(path, limit = 64)` (una imagen, un `.hex`, un `.txt` de paint.net o un `.gpl`; vacía si no se puede leer), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
+Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no dibuja nada). `amount` queda entre 0 y 1. `draws(spot_on = true)` (false cuando `amount` es 0, todas las etapas están apagadas o una paleta ZONES es más corta que una fila; con `spot_on` false no cuenta el grupo Spot), `warps()` (si deforma alrededor de un `ScreenWarp3D`), `spots()` (si cambia algo afuera del círculo), `uniforms() -> Dictionary` (los uniforms del shader; los arrays son copias), `palette_order()` (los colores como los recibe el shader), `lens_fov(fov, aspect) -> float` (cuánto abrir la cámara para ver lo mismo a través de la lente), `lut_size() -> int` (los pasos de la LUT: 32 en una tira de 1024 × 32; 0 sin ella o con otra forma). Asigná a `palette_colors` un array nuevo: un color agregado en el lugar llega a los filtros en su próximo cambio. Static: `read_palette(path, limit = 64)` (una imagen, un `.hex`, un `.txt` de paint.net o un `.gpl`; vacía si no se puede leer), `palette_from_image(image, limit = 64)`, `palette_from_text(text)`, `palette_from_gpl(text)`, `to_oklab(color)`, `lightness(color)`. `PaletteMode` (`NEAREST`, `BRIGHTNESS`, `ZONES`), `DitherPattern` (`BAYER_4`, `BAYER_8`, `NOISE`), `MAX_COLORS` (64), `MAX_ROWS` (16).
 
 ### Shader
 
-`shaders/screen_filter.gdshader` incluye `filter_color.gdshaderinc` (luminosidad, sRGB a lineal y de vuelta, OKLab, los patrones de tramado, un hash). Sus uniforms son los valores del estilo con los mismos nombres (menos `title`, `grain_fps` y `warp_speed`), más `amount`, `linear_screen`, `grain_frame`, `turn`, `warps`, `warp_count` y `warp_time`, que escribe el filtro. No lee `TIME`: un filtro quieto no le cuesta nada al editor.
+`shaders/screen_filter.gdshader` incluye `filter_color.gdshaderinc` (luminosidad, sRGB a lineal y de vuelta, OKLab, los patrones de tramado, un hash). Sus uniforms son los valores del estilo con los mismos nombres (menos `title`, `grain_fps` y `warp_speed`), más `amount`, `linear_screen`, `grain_frame`, `turn`, `warps`, `warp_count`, `warp_time`, `spot` y `spot_stir`, que escribe el filtro. No lee `TIME`: un filtro quieto no le cuesta nada al editor.
 
 ## Querés → escribís
 
@@ -243,6 +272,8 @@ Los valores de arriba; cada cambio emite `changed` (menos el de `title`, que no 
 | La cámara de un cuerpo o de un teléfono | `lens_curve` 0.08, `lens_fringe` 2.5, `lens_blur` 10, `lens_barrel` 0.3, `shutter_open` 0.012, `shutter_roll` 0.014, `compression_strength` 0.45, grano con `grain_shadows` 1 y una viñeta; `camera.fov = style.lens_fov(62.0, aspect)` |
 | Aire caliente alrededor de un fuego | Un `ScreenWarp3D` en el fuego; en el estilo `warp_bend` 20, `warp_smear` 60, `warp_fringe` 0.3 (`examples/warp/heat.tres`) |
 | Algo sobrenatural, con la imagen rota en colores | Lo mismo con `warp_smear` 120 y `warp_fringe` 1; un tween de `strength` cuando aparece |
+| Una mira que se carga, o una linterna que quema | `spot_dim` 0.5, `spot_blur` 7, `spot_soft` 1.3, `spot_warp` 1; en cada frame, `spot_center` sobre la cosa y `spot_stir` con la carga (`examples/spot/lens.tres`) |
+| Una mira de rifle, un catalejo | `spot_dim` 1 y `spot_soft` 0 (`examples/spot/scope.tres`); `spot_strength` 1 al apuntar y 0 al dejar |
 | Que la imagen no se barra al girar (una opción para quien se marea) | `set_override(&"shutter_open", 0.0)`, y lo mismo con `shutter_roll` y `lens_curve` |
 
 ## Consejos

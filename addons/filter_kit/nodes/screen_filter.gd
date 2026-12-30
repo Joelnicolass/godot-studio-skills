@@ -46,6 +46,36 @@ static var _names := {}
 		if _layer != null:
 			_layer.layer = value
 		update_configuration_warnings()
+@export_group("Spot", "spot_")
+## A round spot the picture is clear in; outside it gets what the style's **Spot** group says (a lens that closes
+## around something, a torch, a peephole). How much of it: 0 none. These only change numbers in the shader, so a
+## game can set them in every frame: after the camera has moved, or the spot goes a frame behind.
+@export_range(0.0, 1.0, 0.01) var spot_strength := 0.0:
+	set(value):
+		var was_on := spot_strength > 0.0
+		spot_strength = clampf(value, 0.0, 1.0)
+		_place_spot()
+		if was_on != (spot_strength > 0.0):
+			# A style that is only a spot draws nothing while it is off.
+			_show()
+			update_configuration_warnings()
+## Where its middle is on the screen: 0.5, 0.5 is the middle. For a thing in 3D, `camera.unproject_position()` divided
+## by the viewport's size (`lens_curve` carries the spot with the picture).
+@export var spot_center := Vector2(0.5, 0.5):
+	set(value):
+		spot_center = value
+		_place_spot()
+## Its radius, a share of the screen's height. 0: it is closed, and nothing is clear.
+@export_range(0.0, 1.0, 0.01, "or_greater") var spot_radius := 0.3:
+	set(value):
+		spot_radius = maxf(value, 0.0)
+		_place_spot()
+## How hard the air boils outside it, times the style's `spot_warp`: over 1 it goes farther out too.
+@export_range(0.0, 1.0, 0.01, "or_greater") var spot_stir := 1.0:
+	set(value):
+		spot_stir = maxf(value, 0.0)
+		_place_spot()
+@export_group("")
 ## Values that win over every style's own, by name (`pixel_size` 0 keeps a pixel-art game's own pixels in every
 ## style). The style's file is not changed. From code, `set_override()` and `clear_override()`, or assign a whole new
 ## dictionary (a value changed inside this one is not seen).
@@ -213,6 +243,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		out.append("The style's ZONES palette has fewer colours than one row (palette_row_size): it draws no palette.")
 	if drawn != null and drawn.lut_picture != null and drawn.lut_size() == 0:
 		out.append("The style's lut_picture is not a strip as wide as its height squared (1024 x 32): it draws no LUT.")
+	if drawn != null and spot_strength > 0.0 and not drawn.spots():
+		out.append("The spot is on and the style changes nothing outside it: raise spot_dim or spot_blur (group Spot).")
 	if Engine.is_editor_hint() and is_inside_tree() and layer <= 0:
 		var root := get_tree().edited_scene_root
 		if root != null and _has_world_2d(root):
@@ -233,9 +265,9 @@ func _refresh() -> void:
 		ScreenWarp3D.refresh_warnings()
 
 
-# Shown or hidden, and the amount: all `amount` and `enabled` change.
+# Shown or hidden, and the amount: all that `amount`, `enabled` and turning the spot on or off change.
 func _show(rewrite := false) -> void:
-	var showing := _drawn != null and enabled and amount > 0.0 and _drawn.draws()
+	var showing := _drawn != null and enabled and amount > 0.0 and _drawn.draws(spot_strength > 0.0)
 	if Engine.is_editor_hint() and not preview_in_editor:
 		showing = false
 	var mixed := _drawn.amount * amount if _drawn != null else 0.0
@@ -259,7 +291,21 @@ func _write(target: ShaderMaterial, rect: CanvasItem) -> void:
 	values[&"amount"] = _drawn.amount * amount
 	for key: StringName in values:
 		target.set_shader_parameter(key, values[key])
+	_write_spot(target)
 	_follow_screen(target, rect)
+
+
+func _place_spot() -> void:
+	_write_spot(_material)
+	for overlay in _overlays:
+		if is_instance_valid(overlay):
+			_write_spot(overlay.material as ShaderMaterial)
+
+
+# The spot, in the shader's order: its middle, its radius and how much of it.
+func _write_spot(target: ShaderMaterial) -> void:
+	target.set_shader_parameter(&"spot", Vector4(spot_center.x, spot_center.y, spot_radius, spot_strength))
+	target.set_shader_parameter(&"spot_stir", spot_stir)
 
 
 func _follow_screen(target: ShaderMaterial, rect: CanvasItem) -> void:

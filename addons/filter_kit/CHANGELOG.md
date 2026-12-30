@@ -1,5 +1,15 @@
 # Cambios de FilterKit
 
+## 0.6.0
+
+- **Mirar por un círculo**: una mira, una linterna, una cámara que busca algo. Adentro la imagen queda como es; afuera se oscurece, se desenfoca y el aire hierve. Dónde y cuánto lo dice el `ScreenFilter`: `spot_strength` (0 apagado), `spot_center`, `spot_radius` y `spot_stir` (cuánto hierve, para que crezca con una carga). Los cuatro se pueden mover en cada frame: solo cambian números del shader. Cómo se ve va en el grupo **Spot** de `FilterStyle`, apagado en 0: `spot_dim`, `spot_blur`, `spot_soft`, `spot_warp` (con el empuje, las vetas y los colores del grupo Warp), y `spot_keep_center` y `spot_keep_radius`, un segundo lugar que se respeta, para lo que se tiene en las manos. `spots()` dice si un estilo lo hace. Si el estilo solo tiene ese grupo, con el círculo apagado el filtro no cuesta nada; el filtro avisa si está prendido y el estilo no cambia nada afuera.
+- Ejemplo nuevo: `examples/spot/spot.tscn`.
+- **`ScreenWarp3D.strength` pasa de 1**: empuja y barre la imagen esa cantidad de veces más lejos. Antes se cortaba en 1.
+- **Los colores de la deformación** (`warp_fringe`) se abren solo a lo largo de la veta: donde la lente desenfoca más de lo que se barre, ya no tiñen el desenfoque.
+- **Tests:** 49. `filterkit_lab`: el chequeo de píxeles y el del editor miran también el círculo.
+
+Qué actualizar: si un tween o una cuenta le daba a `strength` más de 1 y contaba con el corte, ponele un `minf(…, 1.0)`.
+
 ## 0.5.0
 
 - **La imagen que se deforma alrededor de algo**: aire caliente sobre un fuego, un portal, una criatura que no tendría que estar ahí. Un nodo nuevo, `ScreenWarp3D` (`radius`, `strength`), en el medio de la cosa; el `ScreenFilter` de ese viewport lo dibuja solo. Cómo se ve va en el grupo **Warp** de `FilterStyle`, apagado en 0: `warp_bend` (cuánto empuja la imagen), `warp_smear` (vetas curvas), `warp_fringe` (las vetas se abren en colores, también en blanco y negro), `warp_reach`, `warp_calm` (cuánto se respeta lo de adentro), `warp_size` y `warp_speed`. Hasta 8 a la vez, entre los que llegan a la pantalla; juntos hacen un solo contorno.

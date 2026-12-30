@@ -42,6 +42,8 @@ func test_draws_only_with_a_stage_on() -> void:
 		"shutter_roll": 0.01,
 		"warp_bend": 10.0,
 		"warp_smear": 10.0,
+		"spot_dim": 0.5,
+		"spot_blur": 8.0,
 		"compression_strength": 0.5,
 		"blur_size": 4.0,
 		"bloom_strength": 0.5,
@@ -72,9 +74,17 @@ func test_draws_only_with_a_stage_on() -> void:
 	# Settings of a stage that is off do not make it draw.
 	check(not (style_with({"dither_strength": 1.0, "blur_center": 0.2, "bloom_threshold": 0.1}).draws()), "knobs alone")
 	var camera_knobs := {
-		"mono_keep": 1.0, "grain_shadows": 1.0, "compression_size": 16.0, "lens_sharp": 0.2, "warp_fringe": 1.0
+		"mono_keep": 1.0,
+		"grain_shadows": 1.0,
+		"compression_size": 16.0,
+		"lens_sharp": 0.2,
+		"warp_fringe": 1.0,
+		"spot_warp": 1.0
 	}
 	check(not style_with(camera_knobs).draws(), "nor a camera's")
+	check(not style_with({"spot_dim": 1.0}).draws(false), "nor a spot, while the filter's is off")
+	check(style_with({"spot_dim": 1.0, "mono": 1.0}).draws(false), "but the rest does")
+	check(style_with(camera_knobs).uniforms()[&"spot_warp"] == 0.0, "a spot does not boil with no warp")
 
 
 func test_lut_size() -> void:
@@ -92,6 +102,7 @@ func test_uniforms_are_the_shaders() -> void:
 		shader_names[StringName(info["name"])] = true
 	var fed := {&"linear_screen": true, &"grain_frame": true, &"turn": true}
 	fed.merge({&"warps": true, &"warp_count": true, &"warp_time": true})
+	fed.merge({&"spot": true, &"spot_stir": true})
 	var style_names := FilterStyle.new().uniforms()
 	for key: StringName in style_names:
 		check(shader_names.has(key), "the shader has %s" % key)

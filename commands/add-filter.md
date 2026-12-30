@@ -54,6 +54,7 @@ Seguí `godot-filter-kit` y `addons/filter_kit/README.md`.
 - Un estilo que tapa la imagen: `palette_keep_light`, un `pixel_size` más chico, o `amount` debajo de 1.
 - Una cámara corporal: las etapas de lente, obturador y compresión en un estilo propio (receta en el README), `camera.fov = style.lens_fov(fov, aspect)`, y una opción que apague el barrido.
 - Aire caliente, un portal: un `ScreenWarp3D` en la escena de la cosa, `warp_bend` y `warp_smear` en el estilo (o en `overrides`), y el juego mueve `strength`. Arrancá desde `examples/warp/warp.tscn`.
+- Una mira, una linterna, una lente que busca algo: `spot_dim` y `spot_blur` en el estilo (o en `overrides`), y el juego mueve `spot_strength`, `spot_center` y `spot_radius` del `ScreenFilter`. Arrancá desde `examples/spot/spot.tscn`.
 - Un menú de opciones pone `style` (null: ninguno) y muestra `title`.
 - Decile a la persona cómo revisarlo: cambiar de estilo en el menú, en la escena más oscura y más cargada.
 
