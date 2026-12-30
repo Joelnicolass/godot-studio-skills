@@ -1,7 +1,7 @@
 extends Node3D
 ## A lens that looks for something: the ScreenFilter keeps a round spot clear over a lantern that sways, and its style
 ## says what happens to the rest. 1 is a lens (dark, out of focus and boiling), 2 a scope (black, with a cut). While
-## Space is held it charges: the spot closes and the air around it boils harder.
+## Space is held it charges: the spot closes and the air around it boils harder and farther out.
 
 ## The styles that 1 and 2 give the filter.
 @export var looks: Array[FilterStyle] = []
@@ -11,6 +11,9 @@ extends Node3D
 ## How hard the air boils outside, still and charged, and the seconds a charge takes.
 @export_range(0.0, 4.0, 0.1) var calm_stir := 0.4
 @export_range(0.0, 4.0, 0.1) var charged_stir := 2.0
+## How far from the rim it boils, still and charged, in sizes of the spot.
+@export_range(0.0, 6.0, 0.1) var calm_reach := 0.3
+@export_range(0.0, 6.0, 0.1) var charged_reach := 1.6
 @export_range(0.05, 10.0, 0.05, "suffix:s") var charge_time := 1.5
 ## How far the lantern goes to each side, and the seconds it takes to come back.
 @export_range(0.0, 5.0, 0.1, "suffix:m") var sway := 1.8
@@ -57,4 +60,5 @@ func follow() -> void:
 	filter.spot_center = middle / size
 	filter.spot_radius = middle.distance_to(rim) / size.y * lerpf(1.0, closed, _charge)
 	filter.spot_stir = lerpf(calm_stir, charged_stir, _charge)
+	filter.spot_reach = lerpf(calm_reach, charged_reach, _charge)
 	filter.spot_strength = 1.0

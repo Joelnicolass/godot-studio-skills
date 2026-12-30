@@ -32,8 +32,9 @@ uniform float warp_time = 0.0;
 // The spot the picture is clear in: its middle on the screen, its radius (heights of the screen) and how much of what
 // is outside it shows.
 uniform vec4 spot = vec4(0.5, 0.5, 0.3, 0.0);
-// How hard the air boils outside it.
+// How hard the air boils outside it, and how far out from its rim, in radii of the spot.
 uniform float spot_stir = 1.0;
+uniform float spot_reach = 1.0;
 
 uniform float pixel_size = 0.0;
 uniform float pixel_smooth = 0.0;
@@ -248,9 +249,16 @@ float past_spot(vec2 uv, float aspect, float pixel, out float rim, out vec2 outw
 	if (spot_keep_radius > 0.0) {
 		kept = smoothstep(0.7, 1.0, length((uv - spot_keep_center) * vec2(aspect, 1.0)) / spot_keep_radius);
 	}
-	// Little inside, so what is there still reads; outside, the harder it boils the farther it goes.
-	float reach = 1.0 - smoothstep(0.0, soft * (0.7 + spot_stir), far - 1.0);
-	rim = smoothstep(-0.12, 0.12, far - 1.0) * reach * reach * spot_warp * spot_stir * spot.w * kept;
+	rim = 0.0;
+	if (spot_warp > 0.0 && spot_reach > 0.0) {
+		// Outside, it goes in tongues that lick around the rim: from a tenth of `spot_reach` to nearly twice that far.
+		float tongue = sloped_noise(outward * 1.9 + warp_time * vec2(0.8, -0.55)).x;
+		tongue += 0.6 * sloped_noise(outward * 4.7 - warp_time * vec2(0.7, 1.3)).x;
+		float reach = 1.0 - smoothstep(0.0, max(spot_reach, 0.001) * (1.0 + 0.55 * tongue), far - 1.0);
+		// Little inside, so what is there still reads, and none at all as `spot_reach` gets to 0.
+		rim = smoothstep(-0.12, 0.12, far - 1.0) * smoothstep(0.0, 0.12, spot_reach) * reach * reach;
+		rim *= spot_warp * spot_stir * spot.w * kept;
+	}
 	return smoothstep(1.0, 1.0 + soft, far) * spot.w * kept;
 }
 

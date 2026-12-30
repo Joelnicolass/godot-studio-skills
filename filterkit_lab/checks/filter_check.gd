@@ -38,8 +38,9 @@ extends Node
 ##               strength of 2 pushes farther than 1.
 ##   spot        inside a ScreenFilter's spot, in the place that is kept, and everywhere while it is off, the picture
 ##               to the bit; outside, as dark as `spot_dim` says and out of focus, up to a cut with `spot_soft` 0 and
-##               all of it with the spot closed; the air boils from the rim outward, and farther with more `spot_stir`;
-##               the blur has no colours of its own; the same with HDR 2D; every big pixel is still one colour.
+##               all of it with the spot closed; the air boils from the rim outward, as far as `spot_reach` says and not
+##               at all with 0, and `spot_stir` pushes it more; the blur has no colours of its own; the same with
+##               HDR 2D; every big pixel is still one colour.
 
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
@@ -387,6 +388,11 @@ func _spot_cases(reference: Image) -> void:
 
 	var boil := {"spot_warp": 1.0, "spot_soft": 0.5, "warp_bend": 60.0, "warp_smear": 60.0, "warp_speed": 0.0}
 	_filter.style = _style(boil)
+	_filter.spot_reach = 0.0
+	await _case(
+		"spot: no reach, no boil", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0
+	)
+	_filter.spot_reach = 0.4
 	await _frames(3)
 	var calm := await _shot()
 	_report("spot: it boils from the rim", -_ring_off(calm, reference, middle, rim, rim * 1.4), -0.1)
@@ -394,7 +400,14 @@ func _spot_cases(reference: Image) -> void:
 	_report("spot: nor far out", _ring_off(calm, reference, middle, rim * 1.9, size.x), 0.0)
 	_filter.spot_stir = 2.0
 	await _case(
-		"spot: stirred, farther",
+		"spot: stirred, harder",
+		reference,
+		func(img: Image) -> float: return -_ring_off(img, calm, middle, rim, rim * 1.4),
+		-0.1
+	)
+	_filter.spot_reach = 2.0
+	await _case(
+		"spot: farther with more reach",
 		reference,
 		func(img: Image) -> float: return -_ring_off(img, reference, middle, rim * 1.9, rim * 2.1),
 		-0.02
@@ -414,6 +427,7 @@ func _spot_cases(reference: Image) -> void:
 	await _case("spot: big pixels", reference, func(img: Image) -> float: return _cells_mixed(img, cell), 0.0)
 	_filter.spot_strength = 0.0
 	_filter.spot_stir = 1.0
+	_filter.spot_reach = 1.0
 
 
 # The farthest a pixel, more than `from` pixels from `middle`, is from that share of the picture's light.

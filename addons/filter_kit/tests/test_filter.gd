@@ -293,11 +293,43 @@ func test_the_spot_moves_alone() -> void:
 	filter.spot_radius = 0.2
 	filter.spot_strength = 0.5
 	filter.spot_stir = 2.0
+	filter.spot_reach = 0.5
 	check(filter.material().get_shader_parameter(&"spot") == Vector4(0.25, 0.75, 0.2, 0.5), "where the game says")
 	check(filter.material().get_shader_parameter(&"spot_stir") == 2.0, "boiling as hard as the game says")
+	check(filter.material().get_shader_parameter(&"spot_reach") == 0.5, "and as far")
 	check(filter.drawn_style() == style, "with the same style")
 	filter.spot_radius = -1.0
 	check(filter.spot_radius == 0.0, "closed, and no smaller")
+	filter.spot_reach = -1.0
+	check(filter.spot_reach == 0.0, "nor does it boil inward")
+
+
+## Slow motion slows the air around the things of the world; around the spot it is the lens's, in real seconds.
+func test_the_spot_boils_in_real_seconds() -> void:
+	var style := style_with({"warp_bend": 20.0, "warp_speed": 1.0, "spot_warp": 1.0})
+	var filter := filter_in_tree(func(f: ScreenFilter) -> void: f.style = style)
+	filter.set_process(false)
+	check(is_equal_approx(_flowed(filter, 0.02), 0.02), "a second of whorls in a second")
+	Engine.time_scale = 0.05
+	check(is_equal_approx(_flowed(filter, 0.001), 0.001), "slow motion slows them")
+	filter.spot_strength = 1.0
+	filter.spot_stir = 0.4
+	check(is_equal_approx(_flowed(filter, 0.001), 0.02), "not while the spot boils")
+	filter.spot_stir = 2.0
+	check(is_equal_approx(_flowed(filter, 0.001), 0.04), "stirred: twice as fast")
+	filter.spot_reach = 0.0
+	check(is_equal_approx(_flowed(filter, 0.001), 0.001), "a spot that does not boil leaves them alone")
+	filter.spot_reach = 1.0
+	Engine.time_scale = 0.0
+	check(_flowed(filter, 0.0) == 0.0, "a stopped game: still")
+	Engine.time_scale = 1.0
+	drop(filter)
+
+
+func _flowed(filter: ScreenFilter, delta: float) -> float:
+	filter._warp_time = 0.0
+	filter._process(delta)
+	return filter._warp_time
 
 
 ## A style that is only a spot costs nothing while it is off, and one that has none says so when it is on.

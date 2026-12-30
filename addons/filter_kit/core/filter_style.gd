@@ -164,14 +164,13 @@ const MAX_ROWS := 16
 	set(value):
 		spot_blur = value
 		emit_changed()
-## How wide the rim is, from clear to all of it, a share of the spot's radius: 0 is a cut. The air boils as far as it
-## goes, too.
+## How wide the rim is, from clear to all of it, a share of the spot's radius: 0 is a cut.
 @export_range(0.0, 4.0, 0.01) var spot_soft := 0.5:
 	set(value):
 		spot_soft = value
 		emit_changed()
 ## How much the air boils outside the rim, as around a ScreenWarp3D, smeared outward: with the bend, the smear and the
-## colours of the **Warp** group. 0: none. A ScreenFilter's `spot_stir` moves it.
+## colours of the **Warp** group. 0: none. A ScreenFilter's `spot_stir` and `spot_reach` move it.
 @export_range(0.0, 1.0, 0.01) var spot_warp := 0.0:
 	set(value):
 		spot_warp = value
