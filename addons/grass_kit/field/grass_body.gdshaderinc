@@ -367,6 +367,7 @@ void vertex() {
 			// gusts lighting the tips; far away, towards where the ground's colour and the grass's meet.
 			// The ground's colour under the root goes apart: fragment() lays it over the blade's
 			// own colour and texture at the root (ground_tint), giving way up to ground_reach.
+			world += grasskit_wave_offset(xz, above);
 			// The ground's colour map covers the look's ground colour by its alpha.
 			vec3 ground_rgb = ground_color;
 			if (has_ground_colors) {

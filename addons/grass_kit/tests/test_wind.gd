@@ -220,3 +220,24 @@ func test_the_wind_particles_take_their_box_and_amount_from_their_root() -> void
 		other.get_shader_parameter(&"box_center_m") == Vector3(0.0, 3.0, -20.0),
 		"another copy keeps its own box (each copy has its own materials)"
 	)
+
+
+## A wave is shown in every frame while it runs. A level left halfway stops showing it, and the next one starts without.
+func test_a_wave_no_one_shows_ends() -> void:
+	check(GrassGlobals.ALL.has(&"grasskit_wave") and GrassGlobals.ALL.has(&"grasskit_wave_shape"), "two more globals")
+	var ticker := GrassWindTicker.new()
+	ticker.wind = GrassWind.new()
+	root.add_child(ticker)
+	var until := Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		GrassWind.show_wave(Vector3.ZERO, 5.0, 10.0, 1.2)
+		await tree.process_frame
+	check(near(GrassWind.wave_height, 1.2), "it stays while it is shown")
+	await tree.process_frame
+	check(near(GrassWind.wave_height, 1.2), "a frame without it does not end it: physics runs at its own pace")
+	until = Time.get_ticks_msec() + 400
+	while Time.get_ticks_msec() < until:
+		await tree.process_frame
+	check(GrassWind.wave_height == 0.0, "and it ends on its own once no one does")
+	GrassWind.show_wave(Vector3.ZERO, 5.0, 10.0, -2.0, 0.0)
+	check(GrassWind.wave_height == 0.0, "less than nothing is nothing")

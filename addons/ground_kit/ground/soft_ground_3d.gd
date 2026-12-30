@@ -125,6 +125,8 @@ var _water := ShaderMaterial.new()
 var _mesh := Node3D.new()
 var _body: StaticBody3D
 var _is_blocks_queued := false
+# The room over the blocks for a wave (m).
+var _lifted_m := 0.0
 
 
 func _init() -> void:
@@ -295,6 +297,22 @@ func press(mark: GroundMark, where: Vector3, angle := 0.0, strength := 1.0, is_m
 		marks.add(added)
 
 
+## A wave running over the ground: it lifts it by `height` meters where its crest is, `radius` meters from `center` (in
+## the world), `width` meters wide. Only to look at: what stands on the ground is not moved. Call it every frame while
+## it runs, and with a `height` of 0 when it is over.
+func show_wave(center: Vector3, radius: float, height: float, width := 5.0) -> void:
+	var from := center - global_position
+	_set_in_shaders(&"wave", Vector4(from.x, from.z, radius, maxf(height, 0.0)))
+	_set_in_shaders(&"wave_width", maxf(width, 0.01))
+	# Without room for it, Godot takes away the blocks right under the camera. In whole meters: a wave that grows does
+	# not touch them in every frame.
+	var room := ceilf(maxf(height, 0.0))
+	if room != _lifted_m:
+		_lifted_m = room
+		for block: MeshInstance3D in _mesh.get_children():
+			block.extra_cull_margin = room
+
+
 func _to_area(where: Vector3) -> Vector2:
 	var at := where - global_position
 	return (Vector2(at.x, at.z) - _area.position) / _area.size
@@ -361,6 +379,7 @@ func _make_blocks() -> void:
 	_set_in_shaders(&"cell_per_m", 4.0 / cells)
 	for block in GroundBlocks.make(cells, finest_cell_m, rings, lowest, highest, cast_shadows):
 		block.material_override = _material
+		block.extra_cull_margin = _lifted_m
 		_mesh.add_child(block)
 	_show_water()
 

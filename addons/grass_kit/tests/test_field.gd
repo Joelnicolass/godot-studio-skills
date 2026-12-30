@@ -439,3 +439,25 @@ func test_cells_take_the_level_of_detail_bias() -> void:
 		"a change reaches every cell, those made later too: %s" % [biases.keys()]
 	)
 	_after()
+
+
+## The grass a wave lifts leaves its cells' bounds: they get room for it, or the ones under the camera go away.
+func test_a_wave_makes_room_over_the_cells() -> void:
+	var field := _field()
+	await _frames()
+	GrassWind.show_wave(Vector3.ZERO, 5.0, 10.0, 1.2)
+	await _frames(2)
+	var least := INF
+	for cell in _cells(field):
+		least = minf(least, _kind(cell).extra_cull_margin)
+	check(least == 2.0, "in whole metres, over every cell (%s)" % least)
+	_aim(Vector3(60, 0, 0))
+	GrassWind.show_wave(Vector3.ZERO, 5.0, 10.0, 1.4)
+	await _frames(2)
+	for cell in _cells(field):
+		least = minf(least, _kind(cell).extra_cull_margin)
+	check(least == 2.0, "and over the ones that come with the camera")
+	GrassWind.show_wave(Vector3.ZERO, 0.0, 0.0, 0.0)
+	await _frames(2)
+	check(_kind(_cells(field)[0]).extra_cull_margin == 0.0, "none once it is over")
+	_after()

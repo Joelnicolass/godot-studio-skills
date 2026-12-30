@@ -20,6 +20,8 @@ const ALL := {
 	&"grasskit_wind_time": [RenderingServer.GLOBAL_VAR_TYPE_FLOAT, 0.0],
 	&"grasskit_wind_flow": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO],
 	&"grasskit_wind_noise": [RenderingServer.GLOBAL_VAR_TYPE_SAMPLER2D, NOISE_PATH],
+	&"grasskit_wave": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO],
+	&"grasskit_wave_shape": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 1.0, 0.0, 0.0)],
 	&"grasskit_field": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 0.0, 0.0, 0.0)],
 	&"grasskit_grass": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.3, 0.45, 0.12, 0.0)],
 	&"grasskit_under": [RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 0.0, 0.1, 0.0)],
