@@ -68,6 +68,8 @@ Orden para un **juego nuevo**:
 
 Investigación (API Godot, un patrón, un addon, un shader): subagente de exploración (`Explore` en Claude Code, `explore` en Cursor) o lectura puntual (Godot Shaders, Shadertoy). Sprites 2D: **preguntá** si quiere MCP/arte y pedí referencias. Si es **3D**: **preguntá** e instalá el MCP de Blender solo con OK + referencias. El orquestador resume al usuario; no pegues dumps.
 
+Si hay que decidir **qué mecánica, qué loop o qué ritmo** (un PRD, una feature nueva, algo que funciona pero aburre): skill [godot-game-design](../godot-game-design/SKILL.md). Proponé dos o tres de sus 20 mecánicas, cada una con la decisión que agrega y con qué choca; elige el usuario. El `F<n>` lleva el número de la ficha y su «Se prueba».
+
 Si el usuario quiere una mecánica o feature “como en X” (otro juego): decí que podés investigar cómo funciona, en la web (su wiki, devlogs y charlas, código fuente, frame data, video de gameplay) y, si el juego se puede abrir, decompilándolo. La investigación la corrés vos (no un developer) y queda en el `F<n>` con sus fuentes; después, `/implement-feature`. Skill [godot-feature-research](../godot-feature-research/SKILL.md) / `/research-feature`.
 
 Cambios de alcance a mitad de un RFC grande: `/manage-changes`. Feature nueva chica: `/implement-feature`.

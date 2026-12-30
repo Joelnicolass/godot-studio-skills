@@ -22,6 +22,7 @@ Si el pedido es vago, preguntá en un lote (`AskUserQuestion` en Claude Code / `
 3. ¿Hay red? Si sí: local/WiFi u online. Si no: cero RPCs.
 4. 2D / 3D. Arte: placeholder salvo OK + referencias. Si hay superficies (piso, pared, terreno): ofrecé Material Maker.
 5. ¿Es “como en X” (otro juego / app)? Ofrecé investigarlo (web, y decompilarlo si el juego se puede abrir; `/research-feature`), y usá el informe para los criterios.
+6. ¿Falta decidir la mecánica, o la que hay funciona pero aburre? Cargá `godot-game-design` y proponé dos o tres; elige el usuario. El número de la ficha y su «Se prueba» van al `F<n>`.
 
 No entrevistas un GDD completo. No corras `/create-prd` ni `/generate-rfcs` “por las dudas”.
 

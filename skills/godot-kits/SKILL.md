@@ -88,6 +88,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 ## 4. No hay kit
 
 - **Temblor de cámara, hit-stop, partículas, estelas simples, sonidos de la interfaz:** skill `godot-juicy` (`/add-juicy`).
+- **Qué mecánica sumar, el loop central, el ritmo:** skill `godot-game-design`. Dice también qué kit ayuda a cada mecánica.
 - **Texturas y materiales:** skill `godot-material-maker`. **Modelos con variantes:** `godot-infinigen`.
 - **Lluvia o nieve que cae:** partículas del juego. SkyKit trae la tormenta, la luz y los relámpagos.
 - **Sangre, pasto o cielo en 2D:** esos kits son 3D.

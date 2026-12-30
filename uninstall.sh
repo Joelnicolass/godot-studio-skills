@@ -55,6 +55,7 @@ SKILL_NAMES=(
   godot-lygia
   godot-hyperframes
   godot-feature-research
+  godot-game-design
   godot-visual-qa
   godot-studio-memory
   godot-playtest
