@@ -66,6 +66,7 @@ SKILL_NAMES=(
   godot-lygia
   godot-hyperframes
   godot-feature-research
+  godot-game-design
   godot-visual-qa
   godot-studio-memory
 )
@@ -802,6 +803,7 @@ install_harness() {
     echo "  modelos 3D:   godot-infinigen, godot-blender-skills, godot-blender-mcp, godot-unirig, godot-meshoptimizer"
     echo "  herramientas: godot-rapier (física), godot-lygia (shaders), godot-hyperframes (tráiler)"
     echo "  investigar:   godot-feature-research"
+    echo "  mecánicas:    godot-game-design"
   fi
 
   if [[ "$DO_COMMANDS" -eq 1 ]]; then

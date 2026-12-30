@@ -20,6 +20,8 @@ El archivo sigue llamándose `PRD.md` (el resto de commands lo busca), pero el c
 
 Preguntá y documentá: fantasía y pilares, no-goals, loop central, feel (cámara, juicy, how-to-fail), duración de sesión, plataformas, dispositivos de input, **2D / 3D / ambos**, **tipo de multiplayer** (sin MP · local/WiFi · online), slice vertical jugable.
 
+Para el loop central, los ganchos y el ritmo, cargá `godot-game-design`: escribí una línea por escala con la plantilla de su `loops.md`, y proponé dos o tres mecánicas, no veinte. Elige el usuario.
+
 Omití salvo que el usuario lo pida: modelo de negocio, SQL/inyección, auth de usuarios, diseño responsive web, APIs REST, personas de marketing. En su lugar: loop, feel, contenido (tipos como datos), y qué queda fuera del primer slice.
 
 Preguntá el tamaño del proyecto (por entidad, el recomendado, o sistemas + contenido) si aún no está en RULES.md / el chat (ver skill `godot-layered-architecture`). Preguntá el tipo de MP si aún no está (ver `godot-mp-kit`): sin MP no copies el addon; local/WiFi = listen-server; online = dedicated (mismo proyecto, VPS). Preguntá 2D/3D: Aseprite MCP solo con OK; si es 3D, preguntá e instalá el MCP de Blender ([lab/mcp-server](https://www.blender.org/lab/mcp-server/)) solo con OK + referencias. Si hay estilo o referencias visuales, anotalas; después `/create-visual-guide` → `VISUAL.md` (no las dejes solo en el chat).
