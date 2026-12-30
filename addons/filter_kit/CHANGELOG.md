@@ -1,5 +1,15 @@
 # FilterKit changes
 
+## 0.7.0
+
+- **`spot_reach`**, on the `ScreenFilter`: how far out from the spot the air boils, in radii (1; at 0 it does not boil). It used to come from `spot_soft` and `spot_stir`, so a wide rim always boiled far out; now it can start at the rim and grow with a charge.
+- **What boils goes in tongues** that move around the spot: some fall short, and some get nearly twice as far as `spot_reach`.
+- **While the spot boils, the air goes in real seconds**, as the shutter does: slow motion no longer freezes it. With `spot_stir` over 1 it boils faster too. Both go for all the air of that filter, the `ScreenWarp3D`s' too; with the spot off, theirs still goes with the game's time.
+- `examples/spot/`: with Space, the air gets farther too.
+- **Tests:** 50. `filterkit_lab`: the pixel check looks at the reach too.
+
+What to update: if you used `spot_warp`, choose `spot_reach`; what it was before is `spot_soft * (0.7 + spot_stir)`. `spot_soft` now only says how wide the rim of the dark and the blur is.
+
 ## 0.6.0
 
 - **Looking through a spot**: a scope, a torch, a camera that looks for something. Inside, the picture stays as it is; outside it gets dark, out of focus, and the air boils. Where and how much is the `ScreenFilter`'s: `spot_strength` (0 off), `spot_center`, `spot_radius` and `spot_stir` (how hard it boils, to grow with a charge). All four can move in every frame: they only change numbers in the shader. How it looks is in the **Spot** group of `FilterStyle`, off at 0: `spot_dim`, `spot_blur`, `spot_soft`, `spot_warp` (with the push, the streaks and the colours of the Warp group), and `spot_keep_center` and `spot_keep_radius`, a second place that is spared, for what is held in the hands. `spots()` says whether a style does it. If the style has only that group, the filter costs nothing while the spot is off; the filter warns when it is on and the style changes nothing outside.
