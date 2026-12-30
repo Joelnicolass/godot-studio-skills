@@ -137,6 +137,8 @@ Uno propio: en el FileSystem, **New Resource ▸ MistPush**, poné sus números 
 | Movimiento: `refill_seconds` (3), `calm_seconds` (1.2), `lift_height` (1.5 m), `settle_seconds` (2.5) | |
 | Aspecto: `edge_fade` (6 m), `glow` (1), `receive_shadows` (true) | Apagado: no cae ninguna sombra sobre la bruma |
 | Aspecto: `direct_light` (1) | Cuánta luz directa toma la alfombra, al lado de la ambiental, que toma entera. Bajo un sol o una luna fuertes, menos evita que sea una sábana blanca |
+| Aspecto: `shadow_depth` (1) | Cuán oscuras caen las sombras del sol. Con menos, la luz se reparte adentro de la bruma; las lámparas no cambian |
+| Lomos: `billows` (0), `billow_size` (5 m), `billow_stretch` (3), `billow_turn`, `hollow` (0) | La alfombra ondula como un mar de niebla. `hollow` la afina entre dos lomos: con mucho, subí `steps` a 16 o queda un tramado fino. Lee la textura varias veces más por paso: medilo en el destino más lento |
 | Aspecto: `gi_mode` (Disabled) | Cómo toma la iluminación global (SDFGI, VoxelGI, LightmapGI) la caja donde se dibuja la bruma, como el de un `GeometryInstance3D`. Disabled: afuera, la luz propia de la bruma es la luz ambiental del Environment (lo que se ve a través de ella sigue tomando la de la GI). Static: SDFGI toma las caras de la caja, una tapa sobre lo que queda debajo de la bruma. Dynamic: la bruma iluminada con la luz de SDFGI sin esa tapa (una cueva, bajo los árboles), pero un VoxelGI toma la caja en cada frame; con un LightmapGI, iluminada con sus sondas |
 | Suelo: `ground_from` (`COLLIDERS`, `FLAT`), `ground_mask` (1) | Botón **Read ground** |
 | Costo: `resolution` (128), `sim_hz` (60), `steps` (8), `preview_in_editor` | |

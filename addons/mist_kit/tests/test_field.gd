@@ -276,3 +276,52 @@ func test_warnings() -> void:
 	field.rotation.x = 0.3
 	check(field._get_configuration_warnings().size() == 1, "tilted: it warns")
 	drop(holder)
+
+
+func test_billows() -> void:
+	var holder := world()
+	var field: MistField3D = await field_in(holder)
+	field.billow_size = 0.0
+	field.billow_stretch = 0.0
+	check(field.billow_size == 0.5 and field.billow_stretch == 1.0, "never so small that nothing is left")
+	check(field.billows == 0.0 and field.hollow == 0.0 and field.shadow_depth == 1.0, "off until they are asked for")
+	drop(holder)
+
+
+# Needs a window: without one nothing is drawn.
+func test_shadow_depth_leaves_the_lamps_alone() -> void:
+	if DisplayServer.get_name() == "headless":
+		check(true, "nothing to see")
+		return
+	var view := SubViewport.new()
+	view.size = Vector2i(160, 90)
+	view.own_world_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	tree.root.add_child(view)
+	var holder := Node3D.new()
+	view.add_child(holder)
+	holder.add_child(box_body(Vector3(200.0, 1.0, 200.0), Vector3(0.0, -0.5, 0.0)))
+	var field: MistField3D = await field_in(holder)
+	var camera := Camera3D.new()
+	view.add_child(camera)
+	camera.look_at_from_position(Vector3(0.0, 2.0, 6.0), Vector3.ZERO)
+	camera.make_current()
+	var dark := await _brightness(view)
+	var lamp := OmniLight3D.new()
+	lamp.light_energy = 2.0
+	lamp.omni_range = 4.0
+	lamp.position = Vector3(0.0, 2.0, 0.0)
+	view.add_child(lamp)
+	var lit := await _brightness(view)
+	check(lit > dark + 0.005, "the lamp lights the mist: %.4f, and %.4f without it" % [lit, dark])
+	field.shadow_depth = 0.0
+	var spread := await _brightness(view)
+	check(absf(spread - lit) < 0.002, "and as much with softer shadows: %.4f and %.4f" % [spread, lit])
+	view.free()
+
+
+func _brightness(view: SubViewport) -> float:
+	await frames(12)
+	var image := view.get_texture().get_image()
+	image.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+	return image.get_pixel(0, 0).srgb_to_linear().get_luminance()

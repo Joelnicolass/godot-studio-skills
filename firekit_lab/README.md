@@ -1,0 +1,11 @@
+# firekit_lab
+
+- **Qué es:** un proyecto Godot chico que corre los ejemplos, los tests, el chequeo de píxeles, el chequeo en el editor y las sondas de FireKit, sin juego.
+- **Qué no es:** un juego. `addons/fire_kit` es un symlink a la copia canónica del kit. Usa el renderer Compatibility, el que recibe un build web.
+- **Verificar:** `godot --headless --path firekit_lab --script res://addons/fire_kit/tests/fire_test_runner.gd` → `FIREKIT TESTS PASS (n)`. La primera vez, importá antes (`godot --headless --path firekit_lab --import`).
+- **Jugar:** abrí el proyecto y apretá F5: Espacio carga el aro, B prende al muñeco. El otro ejemplo, con F6.
+- **Los píxeles:** `godot --path firekit_lab --script res://checks/fire_check.gd` → `FIRE CHECK PASS`, una vez por renderer (sumá `--rendering-method forward_plus` o `mobile`). Las llamas miden lo que dice `flame_height`; su ventana no se ve, tampoco con niebla; apagado, la imagen es la de antes bit a bit; un aro a media carga arde de un solo lado; un dibujo arde donde está dibujado y en el orden de su verde; un cuerpo arde desde abajo y el de al lado no; una pared lo tapa; en movimiento deja las llamas atrás; a 30 pasos por segundo es igual de grande que a 60; con texturas de 8 bits también se apaga; en 2D, lo mismo. Con una carpeta después de `--`, guarda lo que vio cada caso que falla. Revisado en una Mac en los tres renderers.
+- **Mirar los estilos:** `godot --path firekit_lab --script res://probe/look.gd -- <carpeta>` guarda los seis en 3D y en 2D. `res://probe/shot.gd -- <carpeta> 2.0 0.5:B 3.0` abre un ejemplo, aprieta teclas y guarda imágenes.
+- **Medir:** `godot --path firekit_lab --resolution 1600x900 --script res://probe/cost.gd` da los milisegundos de cada tipo de fuego.
+- **Chequeo en el editor:** `godot --editor --path firekit_lab -- --firekit-editor-check` → `FIREKIT EDITOR CHECK PASS (n)`. Necesita una ventana. Revisa las clases y sus íconos, la vista previa en 3D y en 2D, el inspector y su deshacer, que un cuerpo en llamas conserve sus capas, y que una escena guardada no lleve nada de la vista previa. Sin ese argumento, el lab abre normal.
+- **Las texturas:** `tools/noise.gd` vuelve a hacer el ruido, y `tools/runes.gd`, las runas del ejemplo.

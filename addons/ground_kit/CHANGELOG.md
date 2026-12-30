@@ -1,5 +1,12 @@
 # Cambios de GroundKit
 
+## 0.7.0
+
+- **Anillos de lluvia en los charcos:** `SoftGround3D.rain`, de 0 a 1. Cada gota hace uno, y tuerce también lo que el agua refleja. Se ven hasta `detail_reach_m`, y se apagan donde serían más finos que un píxel. Cambia en el momento.
+- **Tests:** 23. En el lab, `checks/rain_check.gd` mira lo que se dibuja.
+
+Qué actualizar: nada.
+
 ## 0.6.0
 
 - **Una ola que corre por el suelo:** `SoftGround3D.show_wave(center, radius, height, width)` lo levanta donde está la cresta, con su agua. Solo se ve: ni lo que está parado encima ni la colisión se mueven. Se llama en cada cuadro mientras corre, y con `height` en 0 al terminar.

@@ -1,0 +1,252 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fire_kit/examples/minimal/minimal.gd" id="1"]
+[ext_resource type="Script" path="res://addons/fire_kit/nodes/flames_3d.gd" id="2"]
+[ext_resource type="Script" path="res://addons/fire_kit/core/flame_style.gd" id="3"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/campfire.tres" id="4"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/crimson.tres" id="5"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/blue_gas.tres" id="6"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/witch.tres" id="7"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/shadow.tres" id="8"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/cartoon.tres" id="9"]
+[ext_resource type="Texture2D" path="res://addons/fire_kit/examples/minimal/runes.png" id="10"]
+
+[sub_resource type="Environment" id="Night"]
+background_mode = 1
+background_color = Color(0.03, 0.045, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.4, 0.58, 1)
+ambient_light_energy = 0.35
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Earth"]
+albedo_color = Color(0.32, 0.29, 0.26, 1)
+roughness = 0.95
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("Earth")
+size = Vector2(30, 30)
+
+[sub_resource type="StandardMaterial3D" id="Bark"]
+albedo_color = Color(0.2, 0.13, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="Log"]
+material = SubResource("Bark")
+top_radius = 0.07
+bottom_radius = 0.08
+height = 0.85
+radial_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="Straw"]
+albedo_color = Color(0.62, 0.52, 0.34, 1)
+roughness = 0.95
+
+[sub_resource type="CapsuleMesh" id="Trunk"]
+material = SubResource("Straw")
+radius = 0.24
+height = 1.1
+
+[sub_resource type="SphereMesh" id="Head"]
+material = SubResource("Straw")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="CapsuleMesh" id="Arms"]
+material = SubResource("Straw")
+radius = 0.09
+height = 1.3
+
+[sub_resource type="CylinderMesh" id="Post"]
+material = SubResource("Bark")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Spark"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.18, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.15, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="SparkMesh"]
+material = SubResource("Spark")
+size = Vector3(0.012, 0.012, 0.012)
+
+[sub_resource type="Curve" id="Shrink"]
+_data = [Vector2(0, 1), 0.0, -0.3, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="ShrinkTexture"]
+curve = SubResource("Shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="Rise"]
+lifetime_randomness = 0.5
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.6
+gravity = Vector3(0, 0.4, 0)
+scale_curve = SubResource("ShrinkTexture")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 3.0
+
+[sub_resource type="ParticleProcessMaterial" id="Fly"]
+lifetime_randomness = 0.6
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.3
+initial_velocity_max = 1.2
+gravity = Vector3(0, -1.2, 0)
+scale_curve = SubResource("ShrinkTexture")
+
+[node name="Minimal" type="Node3D"]
+script = ExtResource("1")
+styles = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Night")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368688, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 6, 0)
+light_color = Color(0.6, 0.72, 1, 1)
+light_energy = 0.25
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground")
+
+[node name="Logs" type="Node3D" parent="."]
+
+[node name="LogA" type="MeshInstance3D" parent="Logs"]
+transform = Transform3D(0.939693, -0.336824, 0.0593912, 0, 0.173648, 0.984808, -0.34202, -0.925417, 0.163176, 0.02, 0.09, 0.05)
+mesh = SubResource("Log")
+
+[node name="LogB" type="MeshInstance3D" parent="Logs"]
+transform = Transform3D(-0.34202, -0.925417, -0.163176, 0, 0.173648, -0.984808, 0.939693, -0.336824, -0.0593912, 0, 0.12, 0)
+mesh = SubResource("Log")
+
+[node name="LogC" type="MeshInstance3D" parent="Logs"]
+transform = Transform3D(0.642788, 0.754407, -0.133022, 0, 0.173648, 0.984808, 0.766044, -0.633022, 0.111619, -0.03, 0.17, -0.02)
+mesh = SubResource("Log")
+
+[node name="Campfire" type="Node3D" parent="." node_paths=PackedStringArray("light")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+script = ExtResource("2")
+style = ExtResource("4")
+flame_height = 1.0
+thickness = 0.16
+light = NodePath("../CampfireLight")
+
+[node name="CampfireLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.2)
+light_color = Color(1, 0.55, 0.24, 1)
+light_energy = 2.0
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+cast_shadow = 0
+amount = 24
+lifetime = 1.8
+process_material = SubResource("Rise")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Ring" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.25, 0)
+script = ExtResource("2")
+style = ExtResource("4")
+lit = 0.0
+flame_height = 0.55
+shape = 1
+width = 1.2
+thickness = 0.08
+faces = 0
+unlit = 0.3
+unlit_gaps = 0.5
+room = 1.8
+resolution = 384
+
+[node name="Runes" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.25, 0)
+visible = false
+script = ExtResource("2")
+style = ExtResource("5")
+lit = 0.0
+flame_height = 0.3
+shape = 2
+width = 1.7
+image = ExtResource("10")
+catches = 4
+covers = 0.15
+faces = 0
+unlit = 0.12
+resolution = 512
+
+[node name="TipSparks" type="GPUParticles3D" parent="."]
+unique_name_in_owner = true
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.7
+process_material = SubResource("Fly")
+draw_pass_1 = SubResource("SparkMesh")
+
+[node name="Dummy" type="Node3D" parent="."]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -2, 0, 0)
+
+[node name="Post" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("Post")
+
+[node name="Trunk" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("Trunk")
+
+[node name="Head" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+mesh = SubResource("Head")
+
+[node name="Arms" type="MeshInstance3D" parent="Dummy"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("Arms")
+
+[node name="OnFire" type="Node3D" parent="Dummy" node_paths=PackedStringArray("light")]
+unique_name_in_owner = true
+script = ExtResource("2")
+style = ExtResource("4")
+burning = false
+lit = 0.0
+flame_height = 0.9
+shape = 3
+light = NodePath("Light")
+light_energy = 1.5
+
+[node name="Light" type="OmniLight3D" parent="Dummy/OnFire"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.2, 0.7)
+light_color = Color(1, 0.5, 0.2, 1)
+light_energy = 0.0
+omni_range = 5.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 1.9, 5.2)
+current = true
+fov = 50.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="UI"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 38.0

@@ -7,6 +7,7 @@ const OTHER_KITS: Array[String] = [
 	"graph_kit",
 	"ground_kit",
 	"stroke_kit",
+	"fire_kit",
 	"mp_kit",
 	"fsm_kit",
 	"rts_kit",
@@ -99,7 +100,12 @@ const OTHER_KITS: Array[String] = [
 	"StrokeRun",
 	"StrokeLine",
 	"StrokeTrace",
-	"StrokeShapes"
+	"StrokeShapes",
+	"Flames2D",
+	"Flames3D",
+	"FlameStyle",
+	"FlameFluid",
+	"FlameOutline",
 ]
 
 

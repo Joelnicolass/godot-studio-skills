@@ -45,6 +45,7 @@ Habilitá el plugin **StrokeKit** (solo para los botones de formas). Pedido acot
 | Aire caliente o un portal alrededor de algo quieto | `ScreenWarp3D` (FilterKit) |
 | Solo el anillo de una explosión | PostKit |
 | La sangre que deja el tajo | SpillKit |
+| Algo que queda ardiendo: un cuerpo, un aro, una fogata | FireKit |
 
 ## Árbol
 

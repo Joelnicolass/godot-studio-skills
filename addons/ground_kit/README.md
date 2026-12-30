@@ -78,6 +78,7 @@ Un `GroundMark` es una imagen vista desde arriba, con el frente hacia arriba: gr
 - **El nodo se mueve, pero no se gira ni se escala.**
 - **Con varios suelos en la escena**, elegí en `ground` cuál pisa cada `GroundSteps3D`. Vacío, usa el primero.
 - **Una cámara por suelo**: el detalle sigue a la cámara activa.
+- **Lluvia.** `rain` (de 0 a 1) hace anillos en los charcos de cerca. Se leen por lo que reflejan: con un cielo liso y sin luz directa casi no se notan. Las gotas que caen las pone el juego.
 - **La ola solo se ve.** `show_wave` no mueve la colisión, ni las huellas, ni lo que está parado encima: a los personajes los sube el juego, si hace falta. Con TAA, FSR 2 o MetalFX puede quedar una estela suave donde pasa, porque Godot no sabe que ese suelo se movió.
 - **Costo.** En una Apple M4, a 1600×900 y con cuatro capas, unos 3,3 ms de GPU más la sombra de la luz. Para bajarlo: menos `cells`, o apagar `fine_shadows` (0,8 ms) o `cast_shadows` (0,5 ms). `water_reflections` suma entre 1,4 y 1,6 ms, medido adentro de un juego con el bosque a los costados; los del `Environment`, en la misma escena, 5,3. Con agua en todo el suelo que se ve, 3,1 ms.
 
@@ -94,7 +95,7 @@ Un `GroundMark` es una imagen vista desde arriba, con el frente hacia arriba: gr
 | `marks.count()`, `marks.clear()`, `marks.near(at)` | Las que hay |
 | `height_at(where)`, `layers_at(where)` | Qué hay en un lugar |
 | `SoftGround3D.of(node)` | El suelo de la escena |
-| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `reflection_steps`, `appear_s`, `max_marks`, `collision_layer` | Detalle y costo |
+| `finest_cell_m`, `cells`, `reach_m`, `detail_reach_m`, `fine_shadows`, `cast_shadows`, `water_reflections`, `reflection_steps`, `rain`, `appear_s`, `max_marks`, `collision_layer` | Detalle y costo |
 
 | Lo demás | |
 | --- | --- |

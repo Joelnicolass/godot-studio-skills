@@ -39,7 +39,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Un bosque, árboles listos, rocas, vegetación, y el navmesh que cortan | PropKit | [godot-prop-kit](../godot-prop-kit/SKILL.md) | `/add-props` | 2D y 3D; los ocho árboles y los lotes, 3D | `addons/prop_kit/examples/minimal_3d/` |
 | Miles de árboles o casas hasta el horizonte; un juego lento por los modelos lejanos | ImpostorKit | [godot-impostor-kit](../godot-impostor-kit/SKILL.md) | `/add-impostors` | 3D, **solo Forward+** | `addons/impostor_kit/examples/minimal/` |
 | Pasto, y viento que mece árboles y plantas | GrassKit | [godot-grass-kit](../godot-grass-kit/SKILL.md) | `/add-grass` | 3D | `addons/grass_kit/examples/minimal_3d/` |
-| Huellas que se hunden en barro, nieve o arena; charcos | GroundKit | [godot-ground-kit](../godot-ground-kit/SKILL.md) | `/add-ground` | 3D, **Forward+ y Mobile, no la web** | `addons/ground_kit/examples/surfaces/` |
+| Huellas que se hunden en barro, nieve o arena; charcos, también bajo la lluvia | GroundKit | [godot-ground-kit](../godot-ground-kit/SKILL.md) | `/add-ground` | 3D, **Forward+ y Mobile, no la web** | `addons/ground_kit/examples/surfaces/` |
 | Enemigos o guardias que ven, oyen y recuerdan (sigilo) | PerceptionKit | [godot-perception-kit](../godot-perception-kit/SKILL.md) | `/add-perception` | 2D y 3D | `addons/perception_kit/examples/minimal_3d/` |
 | Bots que juegan como una persona (shooter, arena) | BotKit | [godot-bot-kit](../godot-bot-kit/SKILL.md) | `/add-bots` | 3D | `addons/bot_kit/examples/minimal_3d/` |
 | Un rival por turnos o de cartas que elige por puntaje | BotKit (`BotBrain`) | [godot-bot-kit](../godot-bot-kit/SKILL.md) | `/add-bots` | 2D y 3D | `addons/bot_kit/examples/turn_based/` |
@@ -60,6 +60,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Fondo desenfocado, rayos de sol, ondas de explosión, oclusión, viñeta | PostKit | [godot-post-kit](../godot-post-kit/SKILL.md) | `/add-post` | 3D | `addons/post_kit/examples/minimal/` |
 | Look de toda la pantalla: pixelado, paleta, CRT, Game Boy, sepia, película, cámara corporal; aire caliente o un portal que deforma la imagen; mirar por un círculo (mira, catalejo); un mareo, un sueño, ver doble | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D y 3D | `addons/filter_kit/examples/minimal/` |
 | Un tajo, garras, un espadazo, una estela con efecto, un círculo mágico, una grieta, una ráfaga; algo que rasga la pantalla | StrokeKit | [godot-stroke-kit](../godot-stroke-kit/SKILL.md) | `/add-stroke` | 2D y 3D | `addons/stroke_kit/examples/minimal/` |
+| Fuego: una fogata, una antorcha, un enemigo o un objeto en llamas, un aro o una carga que arde, un título en llamas | FireKit | [godot-fire-kit](../godot-fire-kit/SKILL.md) | `/add-fire` | 2D y 3D | `addons/fire_kit/examples/minimal/` |
 | Pelo, barba, una trenza o una cola de caballo, un animal peludo | HairKit | [godot-hair-kit](../godot-hair-kit/SKILL.md) | `/add-hair` | 3D | `addons/hair_kit/examples/minimal/` |
 | Partes blandas que tiemblan: orejas, un sombrero, una panza, una gelatina | JiggleKit | [godot-jiggle-kit](../godot-jiggle-kit/SKILL.md) | `/add-jiggle` | 3D | `addons/jiggle_kit/examples/minimal/` |
 | Animación a pasos: stop motion, tipo Spider-Verse | RotoKit | [godot-roto-kit](../godot-roto-kit/SKILL.md) | `/add-rotoscope` | 2D y 3D | `addons/roto_kit/examples/minimal/` |
@@ -82,6 +83,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Una cola | De caballo, o de pelo: HairKit. De un animal, sin huesos: JiggleKit |
 | Un efecto sobre toda la pantalla | Usa la distancia (desenfoque del fondo, oclusión, rayos de sol): PostKit. Solo la imagen (paleta, píxeles, película), o el barrido al girar la cámara: FilterKit. El desenfoque al correr: PostKit. La imagen deformada: quieta alrededor de algo (aire caliente, un portal) o entera (un mareo, un sueño), FilterKit; un anillo que se expande (una explosión), PostKit; a lo largo de un camino (un tajo), StrokeKit |
 | Una estela | De color y nada más, detrás de una bala o una rueda: `TrailFx` de `godot-juicy`. Con borde, dibujo o aire que se deforma: StrokeKit. Manchas o huellas que quedan: SpillKit o GroundKit |
+| Algo con fuego | Que arde un rato en un lugar, en un cuerpo o en un dibujo: FireKit. Un tajo o un látigo de fuego, de un golpe: StrokeKit. Una explosión, humo o chispas: partículas (skill `godot-juicy`). El aire que ondula encima: FilterKit |
 | Niebla | Al ras del suelo y se abre, o alta y con siluetas: MistKit. De guerra, en un tablero: GridKit. La del horizonte: el `Environment` |
 | Una onda que se expande | Sobre la imagen, y no toca nada: PostKit. Que levanta el suelo a su paso: `show_wave` de GroundKit (el suelo) y de GrassKit (el pasto y los árboles) |
 | El juego se traba | Solo la primera vez que aparece algo: WarmupKit. Siempre: el perfilador, no un kit |
@@ -91,7 +93,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 - **Temblor de cámara, hit-stop, partículas, estelas simples, sonidos de la interfaz:** skill `godot-juicy` (`/add-juicy`).
 - **Qué mecánica sumar, el loop central, el ritmo:** skill `godot-game-design`. Dice también qué kit ayuda a cada mecánica.
 - **Texturas y materiales:** skill `godot-material-maker`. **Modelos con variantes:** `godot-infinigen`.
-- **Lluvia o nieve que cae:** partículas del juego. SkyKit trae la tormenta, la luz y los relámpagos.
+- **Lluvia o nieve que cae:** partículas del juego. SkyKit trae la tormenta, la luz y los relámpagos; GroundKit, los anillos de las gotas en los charcos (`rain`).
 - **Sangre, pasto o cielo en 2D:** esos kits son 3D.
 - **Inventario, tienda, misiones, menús, guardar la partida, minimapa del mundo:** código del juego. Los datos de WalletKit, StatKit, DeckKit y UnlockKit se guardan con su `to_dict` o su equivalente.
 

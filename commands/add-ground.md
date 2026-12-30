@@ -51,7 +51,7 @@ Seguí `godot-ground-kit` y `addons/ground_kit/README.md`.
 
 - Capas y marcas: copias de las del kit en las carpetas del juego, ajustadas en el inspector mientras se ven en el editor.
 - Una marca propia: vista desde arriba, el frente hacia arriba, el pie derecho.
-- La lluvia sube `wetness` de a poco; un charco en un lugar exacto es la cuarta imagen de `set_shape`.
+- La lluvia sube `wetness` de a poco, y `rain` hace los anillos de las gotas; un charco en un lugar exacto es la cuarta imagen de `set_shape`.
 - Decile a la persona cómo revisarlo: caminar en cada material, y mirar que los dedos vayan hacia adelante.
 
 ## 4. Listo cuando
