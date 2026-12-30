@@ -88,6 +88,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 ## 4. There is no kit
 
 - **Camera shake, hit-stop, particles, plain trails, interface sounds:** skill `godot-juicy` (`/add-juicy`).
+- **Which mechanic to add, the core loop, the pacing:** skill `godot-game-design`. It also says which kit helps each mechanic.
 - **Textures and materials:** skill `godot-material-maker`. **Models with variants:** `godot-infinigen`.
 - **Falling rain or snow:** the game's particles. SkyKit brings the storm, the light and the lightning.
 - **Blood, grass or a sky in 2D:** those kits are 3D.

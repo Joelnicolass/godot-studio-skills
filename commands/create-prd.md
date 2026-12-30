@@ -20,6 +20,8 @@ The file is still named `PRD.md` (the other commands look for it), but the conte
 
 Ask and document: fantasy and pillars, non-goals, core loop, feel (camera, juicy, how-to-fail), session length, platforms, input devices, **2D / 3D / both**, **multiplayer type** (none · local/Wi-Fi · online), playable vertical slice.
 
+For the core loop, the hooks and the pacing, load `godot-game-design`: write one line per scale with the template of its `loops.md`, and propose two or three mechanics, not twenty. The user chooses.
+
 Skip unless the user asks: business model, SQL/injection, user auth, responsive web, REST APIs, marketing personas. Instead: loop, feel, content (types as data), and what is out of the first slice.
 
 Ask the project size (by entity, the recommended one, or systems + content) if it is not already in RULES.md / this chat (see skill `godot-layered-architecture`). Ask MP type if it is not already (see `godot-mp-kit`): no MP → do not copy the addon; local/Wi-Fi = listen-server; online = dedicated (same project, VPS). Ask 2D/3D: Aseprite MCP only with OK; if 3D, ask and install the Blender MCP ([lab/mcp-server](https://www.blender.org/lab/mcp-server/)) only with OK + references. If there is visual style or references, write them down; then `/create-visual-guide` → `VISUAL.md` (do not leave them only in chat).
