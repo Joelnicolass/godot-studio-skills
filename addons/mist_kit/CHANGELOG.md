@@ -1,5 +1,13 @@
 # Cambios de MistKit
 
+## 0.4.0
+
+- **Lomos:** la alfombra puede ondular como un mar de niebla. En `MistField3D`, grupo Billows: `billows` (cuánto sube y baja su tope), `billow_size`, `billow_stretch` y `billow_turn` (de qué tamaño, qué tan largos y hacia dónde corren), y `hollow` (cuánto más fina y oscura es entre dos). El viento los lleva.
+- `shadow_depth` (1): cuán oscuras caen las sombras del sol sobre la bruma. En una alfombra espesa, con 1 parece nieve. Las luces `OmniLight3D` y `SpotLight3D` no cambian.
+- **Tests:** 52. En el lab, `probe/billows_check.gd` mira lo que se dibuja.
+
+Qué actualizar: nada. Todo viene apagado.
+
 ## 0.3.0
 
 - **Bruma alta: `MistBanks3D`**, un hijo de `MistField3D`. Un `FogVolume` con su shader (`mist_banks.gdshader`): espesa en el suelo, cada banco con su altura, y rota en velos más arriba, así quien está parado en ella se ve por partes que cambian con el viento. Toma del campo el suelo, la ventana, el viento, la máscara y los surcos. `height`, `density`, `color`, `coverage`, `torn`, `bank_size`, `evolve`, `clear_near`. Solo Forward+, con la niebla volumétrica prendida. Medido en un juego (M4, 1600 × 900 a escala 0,75): menos de 0,5 ms sobre una niebla volumétrica que ya estaba prendida. Avisa en el editor si está corrido de su campo, si el renderer es otro o si el Environment tiene apagada la niebla volumétrica; la vista 3D muestra hasta dónde trepa.

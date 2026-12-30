@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FlameStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/fire_kit/core/flame_style.gd" id="1"]
+
+[sub_resource type="Gradient" id="Colors"]
+offsets = PackedFloat32Array(0, 0.12, 0.3, 0.5, 0.7, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0.2902, 0.051, 0.0078, 0.1, 0.7608, 0.2275, 0.0235, 0.45, 1, 0.5412, 0.1098, 0.6, 1, 0.7765, 0.2902, 0.7, 1, 0.9451, 0.7216, 0.8)
+
+[resource]
+script = ExtResource("1")
+fuel = 4.0
+steady = 0.55
+colors = SubResource("Colors")
+energy = 1.4
+halo = 0.12
+halo_color = Color(1, 0.45, 0.12, 1)
+ember = 0.0
+ember_width = 0.4
+tip = 0.35

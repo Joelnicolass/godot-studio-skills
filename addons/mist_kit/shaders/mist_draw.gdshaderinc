@@ -38,6 +38,14 @@ uniform float breakup = 0.3;
 uniform float noise_size = 6.0;
 // Where the wind has carried the noise, in metres.
 uniform vec2 noise_drift = vec2(0.0);
+// The billows the carpet's top rolls in: how much they raise and sink it (0: flat), from one crest to the next in
+// metres, how many times as long as wide, which way they run (x, z) and how much thinner and darker the mist is between
+// two of them.
+uniform float billows = 0.0;
+uniform float billow_size = 5.0;
+uniform float billow_stretch = 3.0;
+uniform vec2 billow_along = vec2(1.0, 0.0);
+uniform float hollow = 0.0;
 uniform int steps = 8;
 // The view smooths over frames (TAA, FSR 2): the march's dither changes every frame.
 uniform bool temporal_dither = false;
@@ -46,6 +54,8 @@ uniform bool temporal_dither = false;
 uniform float glow = 1.0;
 // How much of the lights' own light it takes (the ambient light, whole).
 uniform float direct_light = 1.0;
+// How dark the sun's shadow falls on it: 1 as on a solid, less as light spreads inside the mist and gets into the shadow.
+uniform float shadow_depth = 1.0;
 
 // Interleaved gradient noise (J. Jimenez, "Next Generation Post Processing in Call of Duty: Advanced
 // Warfare", SIGGRAPH 2014): a different start for each pixel, so few steps leave no bands.
@@ -53,9 +63,27 @@ float ign(vec2 pixel) {
 	return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
 }
 
-// How high the carpet's top is over the ground, from the simulation's texel `sim` there.
-float top_of(vec4 sim) {
-	return height * sim.r * 2.0 + sim.g * lift_height;
+// How high the billow at `at` (the field's x and z) is: 1 on a crest, 0 between two. Long tongues, with smaller ones
+// across them, bent by the broad noise so that no two run alike.
+float billow_at(vec2 at) {
+	vec2 moved = at - noise_drift;
+	vec2 across = vec2(-billow_along.y, billow_along.x);
+	vec2 p = vec2(dot(moved, billow_along) / max(billow_stretch, 1.0), dot(moved, across)) / max(billow_size, 0.1);
+	// The noise's own broad shapes are about a third of it across.
+	p *= 0.36;
+	// Bent as wide as they are, at two sizes: neighbours part, meet and turn, and none runs straight for long.
+	vec2 round_p = moved / max(billow_size, 0.1) * 0.36;
+	vec2 bend = vec2(textureLod(mist_noise, round_p * 0.23 + vec2(0.17, 0.59), 1.0).r, textureLod(mist_noise, round_p * 0.23 + vec2(0.71, 0.05), 1.0).r) - 0.5;
+	bend += (vec2(textureLod(mist_noise, round_p * 0.7 + vec2(0.37, 0.83), 1.0).r, textureLod(mist_noise, round_p * 0.7 + vec2(0.91, 0.29), 1.0).r) - 0.5) * 0.4;
+	p += bend * vec2(0.5, 1.5);
+	float big = textureLod(mist_noise, p, 1.0).r;
+	float small = textureLod(mist_noise, p * vec2(1.7, 2.6) + vec2(0.43, 0.11), 1.0).r;
+	return smoothstep(0.22, 0.8, big * 0.72 + small * 0.28);
+}
+
+// How high the carpet's top is over the ground, from the simulation's texel `sim` there and the billow over it.
+float top_of(vec4 sim, float billow) {
+	return height * sim.r * 2.0 * (1.0 + billows * (billow * 2.0 - 1.0)) + sim.g * lift_height;
 }
 
 // How much of the carpet lies between `y0` and `y1` metres over the ground, on average, for a top
@@ -91,7 +119,8 @@ float mist_between(vec3 p0, vec3 p1, vec3 p, float lod) {
 	}
 	vec4 sim = textureLod(mist_sim, uv, 0.0);
 	float ground = textureLod(mist_ground, uv, 0.0).r;
-	float profile = profile_between(p0.y - ground, p1.y - ground, top_of(sim));
+	float billow = billows > 0.0 || hollow > 0.0 ? billow_at(p.xz) : 0.5;
+	float profile = profile_between(p0.y - ground, p1.y - ground, top_of(sim, billow));
 	if (profile <= 0.0) {
 		return 0.0;
 	}
@@ -105,6 +134,7 @@ float mist_between(vec3 p0, vec3 p1, vec3 p, float lod) {
 		float fine = textureLod(mist_noise, n_at * 2.7 + vec2(0.37, 0.71) + p.y * 0.3, lod + 1.43).g;
 		wisps = mix(1.0, 0.4 + fine * 1.2, breakup);
 	}
+	wisps *= mix(1.0, mix(0.12, 1.5, billow), hollow);
 	return density * min(sim.r * 2.0, 1.5) * profile * edge * wisps;
 }
 
@@ -113,11 +143,17 @@ float mist_between(vec3 p0, vec3 p1, vec3 p, float lod) {
 vec3 top_normal(vec2 uv) {
 	vec2 texel = 1.0 / vec2(textureSize(mist_sim, 0));
 	vec2 ground_texel = 1.0 / vec2(textureSize(mist_ground, 0));
-	float dx = top_of(textureLod(mist_sim, uv + vec2(texel.x, 0.0), 0.0)) - top_of(textureLod(mist_sim, uv - vec2(texel.x, 0.0), 0.0));
-	float dz = top_of(textureLod(mist_sim, uv + vec2(0.0, texel.y), 0.0)) - top_of(textureLod(mist_sim, uv - vec2(0.0, texel.y), 0.0));
+	float dx = top_of(textureLod(mist_sim, uv + vec2(texel.x, 0.0), 0.0), 0.5) - top_of(textureLod(mist_sim, uv - vec2(texel.x, 0.0), 0.0), 0.5);
+	float dz = top_of(textureLod(mist_sim, uv + vec2(0.0, texel.y), 0.0), 0.5) - top_of(textureLod(mist_sim, uv - vec2(0.0, texel.y), 0.0), 0.5);
 	float gx = textureLod(mist_ground, uv + vec2(ground_texel.x, 0.0), 0.0).r - textureLod(mist_ground, uv - vec2(ground_texel.x, 0.0), 0.0).r;
 	float gz = textureLod(mist_ground, uv + vec2(0.0, ground_texel.y), 0.0).r - textureLod(mist_ground, uv - vec2(0.0, ground_texel.y), 0.0).r;
 	vec2 slope = vec2(dx, dz) / (2.0 * texel * size) + vec2(gx, gz) / (2.0 * ground_texel * size);
+	if (billows > 0.0) {
+		vec2 at = (uv - 0.5) * size + center;
+		float reach = billow_size * 0.12;
+		vec2 rolls = vec2(billow_at(at + vec2(reach, 0.0)) - billow_at(at - vec2(reach, 0.0)), billow_at(at + vec2(0.0, reach)) - billow_at(at - vec2(0.0, reach)));
+		slope += rolls * height * 2.0 * billows / (2.0 * reach);
+	}
 	return normalize(vec3(-slope.x, 1.0, -slope.y));
 }
 
@@ -198,10 +234,11 @@ void fragment() {
 	if (taken < 1e-4) {
 		discard;
 	}
-	ALBEDO = mist_color;
 	ALPHA = 1.0 - transmittance;
 	// Lit where most of the mist is, facing the way the carpet's top slopes there.
 	vec3 lit_local = middle / taken;
+	// Between two billows less light gets down to it.
+	ALBEDO = mist_color * (hollow > 0.0 ? mix(1.0, mix(0.35, 1.2, billow_at(lit_local.xz)), hollow) : 1.0);
 	vec3 lit_world = (world_from_local * vec4(lit_local, 1.0)).xyz;
 	LIGHT_VERTEX = (VIEW_MATRIX * vec4(lit_world, 1.0)).xyz;
 	vec3 facing = mat3(world_from_local) * top_normal((lit_local.xz - center) / size + 0.5);
@@ -216,5 +253,7 @@ void light() {
 	float above = smoothstep(-0.6, -0.1, lit);
 	float facing = clamp((lit + 0.6) / 1.6, 0.0, 1.0);
 	float forward = pow(clamp(dot(LIGHT, -VIEW), 0.0, 1.0), 3.0);
-	DIFFUSE_LIGHT += direct_light * LIGHT_COLOR * ATTENUATION * above * (0.45 + 0.75 * facing + glow * forward) / PI;
+	// Only the sun reaches everywhere: what any other light loses with the distance is not a shadow.
+	float reaches = LIGHT_IS_DIRECTIONAL ? mix(1.0, ATTENUATION, shadow_depth) : ATTENUATION;
+	DIFFUSE_LIGHT += direct_light * LIGHT_COLOR * reaches * above * (0.45 + 0.75 * facing + glow * forward) / PI;
 }

@@ -33,6 +33,7 @@ No hay nada que habilitar. Pedido acotado: `/add-ground`. Composición: [godot-c
 - **El terreno son dos imágenes.** `set_shape(heights, cover, area)`: metros en el rojo de una, y cuánto hay de cada capa en los cuatro canales de la otra. El juego las genera o las carga; el kit no trae un editor de terreno.
 - **La colisión sigue a las alturas, no a las huellas.** Son centímetros, y así la cámara no tiembla. No la uses para que alguien se hunda: eso es del movimiento del juego.
 - **Que los charcos reflejen lo que hay alrededor es una casilla.** `water_reflections`, apagada de fábrica: árboles, paredes, quien pasa. No prendas los reflejos del `Environment` (`ssr_enabled`) solo por los charcos: los paga toda la pantalla. Para una opción gráfica, `reflection_steps` (24; con 10 cuesta menos y pierde lo fino).
+- **La lluvia son dos valores del suelo:** `wetness` lo moja de a poco, y `rain` hace los anillos de las gotas en los charcos. Moverlos juntos, desde el clima del juego. Las gotas que caen son partículas.
 - **Solo presentación.** Ninguna regla lee las huellas. Lo que frena en el barro se pregunta con `layers_at(where)`.
 - **No las guarda ni las manda por red.** Cada peer dibuja las suyas desde sus propios personajes; no se guardan en la partida.
 - **La sombra de lo que hay encima entra como imagen.** `set_shade(image)` toma cualquier imagen (rojo, de 0 a 1) y `shade_feet(places, radii)` oscurece al pie de árboles y postes. Con GrassKit, el juego las une: `ground.set_shade(grass_ground.shade_image())`. Ningún kit nombra al otro.

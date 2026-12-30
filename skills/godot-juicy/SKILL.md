@@ -39,6 +39,7 @@ No hay default. Evaluá el clip, igual que en animación.
 | Impacto / dust / sparks | `GPUParticles2D` / `GPUParticles3D` one-shot (o CPU si el presupuesto es bajo) |
 | Una estela detrás de una espada, un proyectil, una rueda (3D) | `TrailFx` ([trail_fx.gd](trail_fx.gd): el `Trail3D` de Godot 4.8 con dos de sus fallas corregidas), que emite solo mientras se mueve rápido: [catálogo](catalog.md#estela-3d-godot-48). En 2D no hay: un `Line2D` al que le das los puntos |
 | Un tajo, garras, una estela con borde de fuego o que deforma lo de atrás, un círculo mágico (2D o 3D) | StrokeKit: skill [godot-stroke-kit](../godot-stroke-kit/SKILL.md), `/add-stroke`. No escribas otro shader |
+| Fuego que arde un rato: una fogata, una antorcha, un enemigo o un título en llamas (2D o 3D) | FireKit: skill [godot-fire-kit](../godot-fire-kit/SKILL.md), `/add-fire`. Las chispas, el humo y el sonido van acá |
 | Flash / viñeta / hit tint | `ColorRect` + modulate, o un pass |
 | Bloom, grain, chromatic, freeze-frame look | Pass packed (`BackBufferCopy` + `ColorRect` + shader). Catálogo Godot Shaders / port Shadertoy |
 | 3D: un anillo de onda expansiva donde hay una explosión, destellos, desenfoque de velocidad, profundidad de campo, rayos de sol, viñeta (también en la web) | `PostStack` de PostKit (`fire(punto, fuerza, kick)`; `godot-post-kit`, `/add-post`) |

@@ -45,6 +45,7 @@ SKILL_NAMES=(
   godot-ground-kit
   godot-impostor-kit
   godot-stroke-kit
+  godot-fire-kit
   godot-material-maker
   godot-infinigen
   godot-blender-skills
@@ -99,6 +100,7 @@ COMMAND_FILES=(
   add-ground.md
   add-impostors.md
   add-stroke.md
+  add-fire.md
   create-material.md
   research-feature.md
   manage-changes.md
