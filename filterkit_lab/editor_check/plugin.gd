@@ -51,6 +51,7 @@ func _run() -> void:
 	await _check_example()
 	await _check_warp()
 	await _check_spot()
+	await _check_adrift()
 	await _check_load_palette()
 	await _check_a_2d_scene()
 	_check(
@@ -241,6 +242,27 @@ func _check_spot() -> void:
 	filter.spot_strength = 1.0
 	await _frames(3)
 	_check("o: and comes back", _overlay_count() > 0)
+	filter.style = look
+
+
+func _check_adrift() -> void:
+	EditorInterface.open_scene_from_path(WARP)
+	await _frames(20)
+	var filter := EditorInterface.get_edited_scene_root().get_node(^"%ScreenFilter") as ScreenFilter
+	await _select(filter)
+	await _set_in_inspector(filter, &"adrift", 0.5)
+	_check("p: adrift in the inspector reaches the 3D view", _param(_overlay(), &"adrift") == 0.5)
+	_check("p: still", not _param(_overlay(), &"warp_time"))
+	await _editor_undo()
+	_check("p: undone with the shortcut", _param(_overlay(), &"adrift") == 0.0)
+	var look := filter.style
+	filter.style = FilterStyle.new()
+	await _frames(3)
+	_check("p: a style that does nothing leaves the view", _overlay_count() == 0)
+	filter.echoes = 0.5
+	await _frames(3)
+	_check("p: with echoes it is there", _overlay_count() > 0 and _param(_overlay(), &"echoes") == 0.5)
+	filter.echoes = 0.0
 	filter.style = look
 
 

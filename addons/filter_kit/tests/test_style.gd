@@ -102,7 +102,7 @@ func test_uniforms_are_the_shaders() -> void:
 		shader_names[StringName(info["name"])] = true
 	var fed := {&"linear_screen": true, &"grain_frame": true, &"turn": true}
 	fed.merge({&"warps": true, &"warp_count": true, &"warp_time": true})
-	fed.merge({&"spot": true, &"spot_stir": true, &"spot_reach": true})
+	fed.merge({&"spot": true, &"spot_stir": true, &"spot_reach": true, &"adrift": true, &"echoes": true})
 	var style_names := FilterStyle.new().uniforms()
 	for key: StringName in style_names:
 		check(shader_names.has(key), "the shader has %s" % key)

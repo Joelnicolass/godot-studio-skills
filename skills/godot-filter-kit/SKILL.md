@@ -5,8 +5,8 @@ description: >-
   maqueta, cámara corporal. Addon FilterKit: un ScreenFilter vuelve a dibujar la imagen debajo del HUD con una paleta
   (de Lospec, por ejemplo), píxeles grandes, tramado, contorno, corrección de color, resplandor,
   líneas de televisor, grano y viñeta; 22 estilos listos, se ve en el editor y anda en la web; un
-  ScreenWarp3D deforma la imagen alrededor de algo; un círculo claro sirve de mira o linterna. Usar para un filtro de color, una LUT, dithering,
-  1 bit, noir, blanco y negro, tilt-shift, aire caliente sobre un fuego, un portal que distorsiona, un
+  ScreenWarp3D deforma la imagen alrededor de algo; un círculo claro sirve de mira o linterna; la imagen entera puede ondular y verse doble. Usar para un filtro de color, una LUT, dithering,
+  1 bit, noir, blanco y negro, tilt-shift, aire caliente sobre un fuego, un portal que distorsiona, un mareo, un sueño, un
   shader de pantalla, opciones de look en un menú o /add-filter. No lee la profundidad: desenfoque de fondo,
   oclusión y rayos de sol son PostKit.
 ---
@@ -36,6 +36,7 @@ Habilitá el plugin **FilterKit** (solo para **Load palette** y la manija de `Sc
 - **Una cámara corporal, de teléfono o de vigilancia** son las etapas de lente, obturador y compresión de un estilo propio (la receta está en el README). El barrido sigue solo el giro de la `Camera3D`: no lo conectes. Con `lens_curve`, abrí la cámara con `style.lens_fov(fov, aspect)`. Ofrecé apagar el barrido y la lente en las opciones, para quien se marea.
 - **Lo que deforma la imagen alrededor de algo es `ScreenWarp3D`**: aire caliente, un portal, una aparición. Va adentro de la escena de la cosa (`radius`, su tamaño); el look va una sola vez, en el estilo del `ScreenFilter` (`warp_bend`, `warp_smear`, `warp_fringe`) o en sus `overrides`, y es el mismo para todos. El juego mueve solo `strength`, con un tween. Hasta 8 a la vez. No lee la profundidad: detrás de una pared deforma la pared. La onda que se expande de una explosión es de PostKit, y un tajo que rasga la pantalla, de StrokeKit.
 - **Mirar por un círculo (mira, catalejo, linterna, una lente que se carga) es el grupo Spot.** El look va en el estilo (`spot_dim`, `spot_blur`, `spot_soft`, `spot_warp`); el juego mueve en cada frame, después de la cámara, `spot_strength`, `spot_center` y `spot_radius` del `ScreenFilter`. Una carga o una tensión que crece se anima con `spot_stir` (cuánto hierve el aire) y `spot_reach` (hasta dónde llega). Para seguir algo en 3D copiá `follow()` de `examples/spot/spot.gd`. No escribas otro shader ni pongas una textura con un agujero en el HUD. Es un efecto de la pantalla, no una luz: una linterna que ilumina el mundo es un `SpotLight3D`.
+- **Un mareo, un sueño, un golpe, un lugar que cambia: la imagen entera es `adrift` y `echoes`**, en el `ScreenFilter`. `adrift` toma el empuje, las vetas y los colores del grupo Warp del estilo (sin eso no hace nada, y avisa); `echoes` (ver doble) anda con cualquier estilo. El juego los mueve con un tween que siempre vuelve a 0. No pongas un `ScreenWarp3D` enorme para eso ni escribas otro shader. Cuestan más que todo lo demás del kit (entre 1,5 y 3,5 ms los dos en una M4): son para un momento. A quien se marea, ofrecele una opción que los apague.
 - **No es PostKit.** FilterKit lee solo la imagen terminada (también 2D); la profundidad de campo, la oclusión ambiental, los rayos de sol y el encandilamiento que leen la profundidad son de PostKit (`/add-post`). Pueden correr los dos: el filtro dibuja encima de las pasadas de PostKit.
 - **Ningún kit depende de otro.** El juego pone `style` desde su propio menú.
 
@@ -57,7 +58,7 @@ Level (Node2D)
 └── Hud (CanvasLayer)                 # capa 2
 ```
 
-Arrancá desde `addons/filter_kit/examples/minimal/minimal.tscn` (← / → estilos, ↑ / ↓ cantidad, P conserva los propios píxeles de la imagen). La deformación: `examples/warp/warp.tscn`. El círculo: `examples/spot/spot.tscn`.
+Arrancá desde `addons/filter_kit/examples/minimal/minimal.tscn` (← / → estilos, ↑ / ↓ cantidad, P conserva los propios píxeles de la imagen). La deformación: `examples/warp/warp.tscn` (con 3, la imagen entera). El círculo: `examples/spot/spot.tscn`.
 
 ## Qué va dónde
 
