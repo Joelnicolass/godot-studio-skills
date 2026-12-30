@@ -55,5 +55,6 @@ func test_no_other_kit() -> void:
 				"graph_kit", "LinkGraph", "LinkCurves", "LinkLayout",
 				"ground_kit", "SoftGround3D", "GroundLayer", "GroundMark", "GroundSteps3D", "GroundBlocks",
 				"impostor_kit", "Impostor3D", "ImpostorSet",
+				"stroke_kit", "Stroke2D", "Stroke3D", "StrokeStyle", "StrokeRun", "StrokeLine", "StrokeTrace", "StrokeShapes",
 			]:
 				check(not code.contains(kit), "%s names no other kit (%s)" % [file, kit])

@@ -1,0 +1,11 @@
+# strokekit_lab
+
+- **Qué es:** un proyecto Godot chico que corre los ejemplos, los tests, el chequeo de píxeles, el chequeo en el editor y las sondas de StrokeKit, sin juego.
+- **Qué no es:** un juego. `addons/stroke_kit` es un symlink a la copia canónica del kit. Usa el renderer Compatibility, el que recibe un build web.
+- **Verificar:** `godot --headless --path strokekit_lab --script res://addons/stroke_kit/tests/stroke_test_runner.gd` → `STROKEKIT TESTS PASS (n)`. La primera vez, importá antes (`godot --headless --path strokekit_lab --import`).
+- **Jugar:** abrí el proyecto y apretá F5: arrastrá para dar un tajo. Los otros ejemplos, con F6.
+- **Los píxeles:** `godot --path strokekit_lab --resolution 640x360 res://checks/stroke_check.tscn` → `STROKE CHECK PASS`, una vez por renderer (sumá `--rendering-method forward_plus` o `mobile`). Quieto, terminado o más lejos de su alcance, la imagen es la misma bit a bit; el relleno tapa o suma luz con sus colores, también con HDR 2D; el ancho en metros da los píxeles que dice la cámara, también ortogonal, y en 2D los del zoom; el aire mueve la imagen; cada estilo es igual con la grilla repartida de otra forma, sin costuras; un poste tapa al que está en el mundo y no al que va sobre la imagen; una línea que pasa por detrás de la cámara se corta ahí; en 2D uno deforma al que tiene debajo, y un `CanvasModulate` no oscurece dos veces. Revisado en una Mac en los tres renderers.
+- **Mirar los estilos:** `godot --path strokekit_lab --resolution 960x540 res://probe/shot.tscn -- --out=<carpeta>` guarda los ocho en una imagen; `--beat`, cada uno en cuatro momentos; `--world`, en el mundo; `--only=claw,ink`, algunos.
+- **Medir:** `godot --path strokekit_lab --resolution 1600x900 res://probe/cost.tscn` da los milisegundos de cada estilo (`-- --world`, en el mundo).
+- **Chequeo en el editor:** `godot --editor --path strokekit_lab -- --strokekit-editor-check` → `STROKEKIT EDITOR CHECK PASS (n)`. Necesita una ventana. Revisa las clases y sus íconos, la vista previa en 3D y en 2D, `preview_at`, un punto de la curva movido y deshecho, los botones de formas, **Play**, el paso a `World`, y que una escena guardada no lleve nada de la vista previa. Sin ese argumento, el lab abre normal.
+- **El ruido:** `tools/noise.gd` vuelve a hacer `textures/stroke_noise.png`.

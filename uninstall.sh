@@ -44,6 +44,7 @@ SKILL_NAMES=(
   godot-graph-kit
   godot-ground-kit
   godot-impostor-kit
+  godot-stroke-kit
   godot-material-maker
   godot-infinigen
   godot-blender-skills
@@ -96,6 +97,7 @@ COMMAND_FILES=(
   add-graph.md
   add-ground.md
   add-impostors.md
+  add-stroke.md
   create-material.md
   research-feature.md
   manage-changes.md

@@ -6,6 +6,7 @@ const ROOT := "res://addons/impostor_kit"
 const OTHER_KITS: Array[String] = [
 	"graph_kit",
 	"ground_kit",
+	"stroke_kit",
 	"mp_kit",
 	"fsm_kit",
 	"rts_kit",
@@ -91,7 +92,14 @@ const OTHER_KITS: Array[String] = [
 	"SkyClouds",
 	"SkyPuff",
 	"SkyForecast",
-	"Mist"
+	"Mist",
+	"Stroke2D",
+	"Stroke3D",
+	"StrokeStyle",
+	"StrokeRun",
+	"StrokeLine",
+	"StrokeTrace",
+	"StrokeShapes"
 ]
 
 

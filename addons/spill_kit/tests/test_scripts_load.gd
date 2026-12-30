@@ -29,6 +29,7 @@ func test_no_other_kit() -> void:
 		"graph_kit", "LinkGraph", "LinkCurves", "LinkLayout",
 		"ground_kit", "SoftGround3D", "GroundLayer", "GroundMark", "GroundSteps3D", "GroundBlocks",
 		"impostor_kit", "Impostor3D", "ImpostorSet",
+		"stroke_kit", "Stroke2D", "Stroke3D", "StrokeStyle", "StrokeRun", "StrokeLine", "StrokeTrace", "StrokeShapes",
 	]
 	var seen := 0
 	for path in _kit_files(["gd", "tscn", "tres", "gdshader", "cfg"], false):

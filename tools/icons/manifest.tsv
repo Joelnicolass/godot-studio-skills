@@ -24,6 +24,7 @@ rts_kit	RtsKit	emblem			addons/rts_kit/icons/rts_kit.svg	rts_kit
 sky_kit	SkyKit	emblem			addons/sky_kit/icons/sky_kit.svg	sky_kit	
 spill_kit	SpillKit	emblem			addons/spill_kit/icons/spill_kit.svg	spill_kit	
 stat_kit	StatKit	emblem			addons/stat_kit/icons/stat_kit.svg	stat_kit	
+stroke_kit	StrokeKit	emblem			addons/stroke_kit/icons/stroke_kit.svg	stroke_kit	
 turn_kit	TurnKit	emblem			addons/turn_kit/icons/turn_kit.svg	turn_kit	
 unlock_kit	UnlockKit	emblem			addons/unlock_kit/icons/unlock_kit.svg	unlock_kit	
 wallet_kit	WalletKit	emblem			addons/wallet_kit/icons/wallet_kit.svg	wallet_kit	
@@ -234,6 +235,9 @@ spill_kit	SpillSource3D	node	Node3D	addons/spill_kit/nodes/spill_source_3d.gd	ad
 spill_kit	SpillType	resource	Resource	addons/spill_kit/core/spill_type.gd	addons/spill_kit/icons/spill_type.svg	flask	
 stat_kit	StatBlock	node	Node	addons/stat_kit/nodes/stat_block.gd	addons/stat_kit/icons/stat_block.svg	stat_sheet	
 stat_kit	StatModifier	resource	Resource	addons/stat_kit/resources/stat_modifier.gd	addons/stat_kit/icons/stat_modifier.svg	plus_minus	
+stroke_kit	Stroke2D	node	Path2D	addons/stroke_kit/nodes/stroke_2d.gd	addons/stroke_kit/icons/stroke_2d.svg	slash	2d
+stroke_kit	Stroke3D	node	Path3D	addons/stroke_kit/nodes/stroke_3d.gd	addons/stroke_kit/icons/stroke_3d.svg	slash	3d
+stroke_kit	StrokeStyle	resource	Resource	addons/stroke_kit/core/stroke_style.gd	addons/stroke_kit/icons/stroke_style.svg	claw_marks	
 turn_kit	TurnClock	node	Node	addons/turn_kit/nodes/turn_clock.gd	addons/turn_kit/icons/turn_clock.svg	clock	
 turn_kit	TurnSeat	node	Node	addons/turn_kit/nodes/turn_seat.gd	addons/turn_kit/icons/turn_seat.svg	chair	
 unlock_kit	UnlockEntry	node	Node	addons/unlock_kit/nodes/unlock_entry.gd	addons/unlock_kit/icons/unlock_entry.svg	padlock_open	
