@@ -9,8 +9,12 @@ extends Node3D
 
 ## The most a filter draws at once (warps[8] in screen_filter.gdshader): the biggest and strongest in sight win.
 const MOST := 8
+## How many times `reach` a ragged one (`fray`) gets to at the most (FRAY_REACH in screen_filter.gdshader).
+const FRAY_REACH := 1.6
 
 static var _all: Array[ScreenWarp3D] = []
+# How many were made: it gives each its own swells.
+static var _made := 0
 
 ## The size of the thing, in metres (the node's scale does not change it): the picture warps from its rim outward, and
 ## little inside.
@@ -23,6 +27,19 @@ static var _all: Array[ScreenWarp3D] = []
 @export_range(0.0, 1.0, 0.01, "or_greater") var strength := 1.0:
 	set(value):
 		strength = maxf(value, 0.0)
+## How ragged its outline is. 0: an even ring around it. Over 0, swells about as wide as the thing cross it, bite into
+## the ring and leave sides of it alone, so no circle can be read. No two warps go alike.
+@export_range(0.0, 1.0, 0.01) var fray := 0.0:
+	set(value):
+		fray = clampf(value, 0.0, 1.0)
+
+# Where in the noise its swells are.
+var _swells := 0.0
+
+
+func _init() -> void:
+	_swells = fmod(_made * 7.3, 512.0)
+	_made += 1
 
 
 func _enter_tree() -> void:
@@ -35,9 +52,13 @@ func _exit_tree() -> void:
 
 ## The warps that `camera` sees, for the shader: the middle in heights of the screen from its middle (down is
 ## positive), the radius in heights, and the strength. `reach` is the style's `warp_reach`: one whose air does not get
-## to the screen is left out. As they are drawn: between two physics ticks, with physics interpolation.
-static func seen_by(camera: Camera3D, reach := 1.0) -> PackedVector4Array:
-	var seen: Array[Vector4] = []
+## to the screen is left out. As they are drawn: between two physics ticks, with physics interpolation. `frays` is
+## filled with what else the shader takes of each, in the same order: its `fray`, and where its own swells are.
+static func seen_by(
+	camera: Camera3D, reach := 1.0, frays: PackedVector2Array = PackedVector2Array()
+) -> PackedVector4Array:
+	# Of each: what is returned, and what goes to `frays`.
+	var seen: Array[Array] = []
 	if not _all.is_empty():
 		var eye := camera.get_global_transform_interpolated().orthonormalized()
 		eye.origin += eye.basis.x * camera.h_offset + eye.basis.y * camera.v_offset
@@ -56,12 +77,19 @@ static func seen_by(camera: Camera3D, reach := 1.0) -> PackedVector4Array:
 			var on_screen := lens * Vector4(at.x, at.y, at.z, 1.0)
 			var middle := Vector2(on_screen.x, -on_screen.y) / on_screen.w * half
 			var size := warp.radius * lens.y.y * 0.5 / on_screen.w
-			if (middle.abs() - half).max(Vector2.ZERO).length() >= size * (1.0 + reach):
+			var farthest := 1.0 + reach * (FRAY_REACH if warp.fray > 0.0 else 1.0)
+			if (middle.abs() - half).max(Vector2.ZERO).length() >= size * farthest:
 				continue
 			# A camera that goes through it: it fades from the rim to the middle, so it does not vanish at once.
-			seen.append(Vector4(middle.x, middle.y, size, warp.strength * minf(-at.z / warp.radius, 1.0)))
-		seen.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.w * a.z > b.w * b.z)
-	return PackedVector4Array(seen.slice(0, MOST))
+			var strong := warp.strength * minf(-at.z / warp.radius, 1.0)
+			seen.append([Vector4(middle.x, middle.y, size, strong), Vector2(warp.fray, warp._swells)])
+		seen.sort_custom(func(a: Array, b: Array) -> bool: return a[0].w * a[0].z > b[0].w * b[0].z)
+	var out := PackedVector4Array()
+	frays.clear()
+	for one in seen.slice(0, MOST):
+		out.append(one[0])
+		frays.append(one[1])
+	return out
 
 
 ## Looks again at every warp's warning (a ScreenFilter calls it in the editor when its style changes).

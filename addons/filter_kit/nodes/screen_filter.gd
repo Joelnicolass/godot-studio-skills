@@ -406,8 +406,9 @@ func _follow_warps() -> void:
 func _write_warps(target: ShaderMaterial, viewport: Viewport) -> void:
 	var camera := viewport.get_camera_3d() if viewport != null else null
 	var seen := PackedVector4Array()
+	var frays := PackedVector2Array()
 	if camera != null and _drawn.warps():
-		seen = ScreenWarp3D.seen_by(camera, _drawn.warp_reach)
+		seen = ScreenWarp3D.seen_by(camera, _drawn.warp_reach, frays)
 	var count := seen.size()
 	# Only what changed: writing the same again would keep the editor drawing.
 	if count != target.get_shader_parameter(&"warp_count"):
@@ -415,6 +416,9 @@ func _write_warps(target: ShaderMaterial, viewport: Viewport) -> void:
 	seen.resize(ScreenWarp3D.MOST)
 	if count > 0 and seen != target.get_shader_parameter(&"warps"):
 		target.set_shader_parameter(&"warps", seen)
+	frays.resize(ScreenWarp3D.MOST)
+	if count > 0 and frays != target.get_shader_parameter(&"warp_frays"):
+		target.set_shader_parameter(&"warp_frays", frays)
 
 
 # How the camera stood is old by the time the filter follows it again.

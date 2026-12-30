@@ -27,6 +27,8 @@ uniform vec3 turn = vec3(0.0);
 // What warps the picture around it (every ScreenWarp3D in sight): where its middle is in the picture (heights of the
 // screen from the middle), its radius (heights) and its strength. And how many whorls have flowed out of them.
 uniform vec4 warps[8];
+// How ragged the outline of each is, and where in the noise the swells that cross it are: no two go alike.
+uniform vec2 warp_frays[8];
 uniform int warp_count = 0;
 uniform float warp_time = 0.0;
 // The spot the picture is clear in: its middle on the screen, its radius (heights of the screen) and how much of what
@@ -57,6 +59,7 @@ uniform float warp_smear = 0.0;
 uniform float warp_fringe = 0.0;
 uniform float warp_size = 160.0;
 uniform float warp_calm = 0.8;
+uniform float warp_full = 0.0;
 
 uniform float spot_dim = 0.0;
 uniform float spot_blur = 0.0;
@@ -141,6 +144,8 @@ const float GOLDEN_ANGLE = 2.39996;
 const int SMEAR_TAPS = 8;
 const int LENS_TAPS = 14;
 const int WARP_TAPS = 18;
+// How much farther than an even one a ragged warp gets (ScreenWarp3D.FRAY_REACH).
+const float FRAY_REACH = 1.6;
 // The farthest a turn moves or smears the picture, a share of the screen.
 const float TURN_LIMIT = 0.06;
 
@@ -212,28 +217,46 @@ vec3 sloped_noise(vec2 at) {
 
 // How much the picture is warped at `p` (heights of the screen from the middle): 1 is as the style says, and a warp's
 // strength can take it over. And the way out of what warps it (one long, and less where no way is out: in the middle of
-// a thing and between two). It is the most at the rim, less inside, and nothing `warp_reach` radii farther out.
-float warp_at(vec2 p, out vec2 outward) {
+// a thing and between two). It is the most at the rim, less inside, and nothing `warp_reach` radii farther out: the
+// same on every side, or in patches as `warp_frays` says. `scale` is how big its whorls are drawn, 1 at the most.
+float warp_at(vec2 p, out vec2 outward, out float scale) {
 	float still = 1.0;
 	float shown = 1.0;
 	float sum = 0.0;
 	float harder = 0.0;
 	outward = vec2(0.0);
+	scale = 0.0;
 	for (int i = 0; i < 8; i++) {
 		if (i >= warp_count) {
 			break;
 		}
 		vec2 away = p - warps[i].xy;
-		float far = length(away) / max(warps[i].z, 0.0001);
+		float size = max(warps[i].z, 0.0001);
+		float far = length(away) / size;
+		float strong = warps[i].w;
+		float fray = warp_frays[i].x;
+		if (fray > 0.0 && far < 1.0 + warp_reach * FRAY_REACH) {
+			// Swells about as wide as the thing cross it: they bite into its outline here and let it out there, and leave
+			// whole sides of it alone. They fade out where the farthest of them ends.
+			vec2 at = away / size;
+			vec2 own = vec2(warp_frays[i].y, -0.7 * warp_frays[i].y);
+			float swell = sloped_noise(at * 0.7 + own + warp_time * vec2(0.5, -0.35)).x;
+			swell += 0.6 * sloped_noise(at * 1.6 + own - warp_time * vec2(0.45, 0.8)).x;
+			strong *= mix(1.0, smoothstep(-0.55, 0.75, swell) * 1.35, fray);
+			strong *= 1.0 - smoothstep(1.0 + warp_reach, 1.0 + warp_reach * FRAY_REACH, far);
+			far = max(far - fray * (0.9 * swell - 0.25) * min(far, 1.5), 0.0);
+		}
 		float near = 1.0 - smoothstep(1.0, 1.0 + warp_reach, far);
-		float much = min(warps[i].w, 1.0) * near * near;
+		float much = min(strong, 1.0) * near * near;
 		still *= 1.0 - much;
-		harder += much * max(warps[i].w, 1.0);
+		harder += much * max(strong, 1.0);
 		shown *= 1.0 - smoothstep(0.0, 0.2, warps[i].w) * warp_calm * (1.0 - smoothstep(0.85, 1.3, far));
 		outward += away / max(length(away), 0.0001) * much * smoothstep(0.0, 0.5, far);
 		sum += much;
+		scale += much * (warp_full > 0.0 ? clamp(size * 1080.0 / warp_full, 0.125, 1.0) : 1.0);
 	}
 	outward /= max(sum, 0.0001);
+	scale = sum > 0.0001 ? scale / sum : 1.0;
 	return (1.0 - still) * shown * harder / max(sum, 0.0001);
 }
 
@@ -263,6 +286,22 @@ float past_spot(vec2 uv, float aspect, float pixel, out float rim, out vec2 outw
 		rim *= spot_warp * spot_stir * spot.w * kept;
 	}
 	return smoothstep(1.0, 1.0 + soft, far) * spot.w * kept;
+}
+
+// The whorls at `p`, `scale` times as big: the slow ones and the fast ones. They do not slide as it changes: the picture
+// goes over from whorls of one size to others half as big.
+void whorls_at(vec2 p, vec2 out_way, float scale, out vec3 slow, out vec3 fast) {
+	float halves = max(-log2(clamp(scale, 0.125, 1.0)), 0.0);
+	float over = fract(halves);
+	vec2 at = p * 1080.0 / max(warp_size, 1.0) * exp2(floor(halves));
+	slow = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
+	fast = sloped_noise(at * 2.3 + slow.yz * 0.25 + warp_time * vec2(-0.6, 1.9));
+	if (over > 0.001) {
+		at *= 2.0;
+		vec3 slower = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
+		fast = mix(fast, sloped_noise(at * 2.3 + slower.yz * 0.25 + warp_time * vec2(-0.6, 1.9)), over);
+		slow = mix(slow, slower, over);
+	}
 }
 
 // What a video keeps of a dark place: the block's mean in steps, and only the detail that stands out from it.
@@ -448,9 +487,13 @@ void fragment() {
 		if (warp_count > 0 || spot_rim > 0.004 || adrift > 0.004) {
 			vec2 p = (sample_uv - 0.5) * vec2(aspect, 1.0);
 			vec2 out_way = vec2(0.0);
+			float scale = 1.0;
 			if (warp_count > 0) {
 				// What boils elsewhere leaves the kept place alone too.
-				warped = warp_at(p, out_way) * mix(1.0, kept, spot.w);
+				warped = warp_at(p, out_way, scale) * mix(1.0, kept, spot.w);
+				// The air of the spot and of the whole picture is always as big.
+				float other = spot_rim + adrift;
+				scale = mix(scale, 1.0, other / max(warped + other, 0.0001));
 			}
 			out_way = (out_way * warped + out_of_spot * spot_rim) / max(warped + spot_rim, 0.0001);
 			warped = max(warped, spot_rim);
@@ -463,13 +506,13 @@ void fragment() {
 				warped = max(warped, drift);
 			}
 			if (warped > 0.004) {
-				vec2 at = p * 1080.0 / max(warp_size, 1.0);
-				vec3 slow = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
-				vec3 fast = sloped_noise(at * 2.3 + slow.yz * 0.25 + warp_time * vec2(-0.6, 1.9));
+				vec3 slow;
+				vec3 fast;
+				whorls_at(p, out_way, scale, slow, fast);
 				// Along the slope's side the noise makes whorls; the way out opens them.
 				vec2 way = vec2(-slow.z, slow.y) * 0.5 + vec2(-fast.z, fast.y) * 0.22 + out_way * 0.55;
 				way += out_of_spot * 0.7 * spot_rim / max(warped, 0.0001);
-				vec2 to_uv = unit * px * warped;
+				vec2 to_uv = unit * px * warped * scale;
 				sample_uv += (way * (0.6 + 0.4 * fast.x)) * warp_bend * to_uv;
 				streak = way * warp_smear * to_uv;
 				curl = vec2(-way.y, way.x) * slow.x * 0.7 * warp_smear * to_uv;

@@ -53,7 +53,7 @@ Follow `godot-filter-kit` and `addons/filter_kit/README.md`.
 - A pixel-art game: `set_override(&"pixel_size", 0.0)` (and `dither_size` the size of its pixel).
 - A style that hides the picture: `palette_keep_light`, a smaller `pixel_size`, or `amount` under 1.
 - A body camera: the lens, shutter and compression stages in a style of the game's own (recipe in the README), `camera.fov = style.lens_fov(fov, aspect)`, and an option that turns the smear off.
-- Hot air, a portal: a `ScreenWarp3D` in the thing's scene, `warp_bend` and `warp_smear` in the style (or in `overrides`), and the game moves `strength`. Start from `examples/warp/warp.tscn`.
+- Hot air, a portal: a `ScreenWarp3D` in the thing's scene, `warp_bend` and `warp_smear` in the style (or in `overrides`), and the game moves `strength`. For no circle to be read: `fray` on the node, and `warp_full` in the style if it is seen from afar. Start from `examples/warp/warp.tscn`.
 - A daze, a dream, seeing double: `warp_bend` and `warp_smear` in the style (or in `overrides`), and the game takes the `ScreenFilter`'s `adrift` and `echoes` with a tween that comes back to 0. `daze()` in `examples/warp/warp.gd`. An option that turns them off.
 - A scope, a torch, a lens that looks for something: `spot_dim` and `spot_blur` in the style (or in `overrides`), and the game moves the `ScreenFilter`'s `spot_strength`, `spot_center` and `spot_radius` (with a charge, `spot_stir` and `spot_reach` too). Start from `examples/spot/spot.tscn`.
 - A settings menu sets `style` (null: none) and shows `title`.

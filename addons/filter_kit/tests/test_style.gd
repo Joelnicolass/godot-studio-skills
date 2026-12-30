@@ -101,7 +101,7 @@ func test_uniforms_are_the_shaders() -> void:
 	for info in ScreenFilter.SHADER.get_shader_uniform_list():
 		shader_names[StringName(info["name"])] = true
 	var fed := {&"linear_screen": true, &"grain_frame": true, &"turn": true}
-	fed.merge({&"warps": true, &"warp_count": true, &"warp_time": true})
+	fed.merge({&"warps": true, &"warp_frays": true, &"warp_count": true, &"warp_time": true})
 	fed.merge({&"spot": true, &"spot_stir": true, &"spot_reach": true, &"adrift": true, &"echoes": true})
 	var style_names := FilterStyle.new().uniforms()
 	for key: StringName in style_names:
