@@ -1,5 +1,13 @@
 # MistKit changes
 
+## 0.4.0
+
+- **Billows:** the carpet can roll as a sea of mist. In `MistField3D`, group Billows: `billows` (how much its top rises and sinks), `billow_size`, `billow_stretch` and `billow_turn` (how big, how long and which way they run), and `hollow` (how much thinner and darker it is between two). The wind carries them.
+- `shadow_depth` (1): how dark the sun's shadows fall on the mist. On a thick carpet, 1 looks like snow. `OmniLight3D` and `SpotLight3D` do not change.
+- **Tests:** 52. In the lab, `probe/billows_check.gd` looks at what is drawn.
+
+What to update: nothing. All of it is off.
+
 ## 0.3.0
 
 - **Tall mist: `MistBanks3D`**, a child of `MistField3D`. A `FogVolume` with a shader of its own (`mist_banks.gdshader`): thick at the ground, each bank as high as it wants, and torn into veils higher up, so whoever stands in it shows in parts that change with the wind. It takes the ground, the window, the wind, the mask and the furrows from the field. `height`, `density`, `color`, `coverage`, `torn`, `bank_size`, `evolve`, `clear_near`. Forward+ only, with the volumetric fog on. Measured in a game (M4, 1600 × 900 at scale 0.75): less than 0.5 ms over a volumetric fog that was already on. It warns in the editor when it is moved off its field, when the renderer is another one or when the Environment's volumetric fog is off; the 3D view shows how high it climbs.

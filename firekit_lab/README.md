@@ -1,0 +1,11 @@
+# firekit_lab
+
+- **What it is:** a small Godot project that runs FireKit's examples, tests, pixel check, editor check and probes, with no game.
+- **What it is not:** a game. `addons/fire_kit` is a symlink to the canonical copy of the kit. It uses the Compatibility renderer, the one a web build gets.
+- **Verify:** `godot --headless --path firekit_lab --script res://addons/fire_kit/tests/fire_test_runner.gd` → `FIREKIT TESTS PASS (n)`. The first time, import before (`godot --headless --path firekit_lab --import`).
+- **Play:** open the project and press F5: Space charges the ring, B sets the dummy on fire. The other example, with F6.
+- **The pixels:** `godot --path firekit_lab --script res://checks/fire_check.gd` → `FIRE CHECK PASS`, once per renderer (add `--rendering-method forward_plus` or `mobile`). The flames are as tall as `flame_height` says; its window is not seen, with fog either; put out, the picture is the one of before to the bit; a ring half charged burns on one side only; a drawing burns where it is drawn and in the order of its green; a body burns from below and the one next to it does not; a wall hides it; moving, it leaves its flames behind; at 30 steps a second it is as big as at 60; with 8-bit textures it goes out too; in 2D, the same. With a folder after `--`, it saves what each failing case saw. Checked on a Mac in the three renderers.
+- **Look at the styles:** `godot --path firekit_lab --script res://probe/look.gd -- <folder>` saves the six in 3D and in 2D. `res://probe/shot.gd -- <folder> 2.0 0.5:B 3.0` opens an example, presses keys and saves pictures.
+- **Measure:** `godot --path firekit_lab --resolution 1600x900 --script res://probe/cost.gd` gives the milliseconds of each kind of fire.
+- **Editor check:** `godot --editor --path firekit_lab -- --firekit-editor-check` → `FIREKIT EDITOR CHECK PASS (n)`. It needs a window. It goes over the classes and their icons, the preview in 3D and in 2D, the inspector and its undo, that a body on fire keeps its layers, and that a saved scene carries none of the preview. Without that argument, the lab opens as usual.
+- **The textures:** `tools/noise.gd` makes the noise again, and `tools/runes.gd`, the runes of the example.

@@ -35,6 +35,7 @@ const OTHER_KITS: Array[String] = [
 	"impostor_kit",
 	"filter_kit",
 	"post_kit",
+	"fire_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
@@ -113,6 +114,11 @@ const OTHER_KITS: Array[String] = [
 	"GroundMark",
 	"GroundSteps",
 	"GroundBlocks",
+	"Flames2D",
+	"Flames3D",
+	"FlameStyle",
+	"FlameFluid",
+	"FlameOutline",
 ]
 
 

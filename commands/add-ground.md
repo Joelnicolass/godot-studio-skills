@@ -51,7 +51,7 @@ Follow `godot-ground-kit` and `addons/ground_kit/README.md`.
 
 - Layers and marks: copies of the kit's in the game's folders, adjusted in the inspector while they are seen in the editor.
 - A mark of your own: seen from above, the front pointing up, the right foot.
-- Rain raises `wetness` little by little; a puddle in an exact place is the fourth image of `set_shape`.
+- Rain raises `wetness` little by little, and `rain` makes the rings of the drops; a puddle in an exact place is the fourth image of `set_shape`.
 - Tell the person how to check it: walk on each material, and see that the toes point ahead.
 
 ## 4. Done when

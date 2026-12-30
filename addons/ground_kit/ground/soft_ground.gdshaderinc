@@ -13,6 +13,8 @@ const float SMALL_CLODS_M = 2.3;
 const mat2 CLODS_TURN = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
 // How far the clods twist the shape and the edges of the layers, against their height.
 const float TWIST = 2.2;
+// How much a ring of the rain tilts the water.
+const float RINGS = 0.34;
 
 uniform vec3 origin;
 uniform vec3 eye; // from the node, also while the shadows are drawn
@@ -42,6 +44,8 @@ uniform vec4 wave = vec4(0.0);
 uniform float wave_width = 1.0;
 
 uniform float detail_reach_m = 12.0;
+// How hard it rains: the drops make rings in the water.
+uniform float rain : hint_range(0.0, 1.0) = 0.0;
 uniform bool fine_shadows = true;
 
 #ifdef REFLECTIONS
@@ -244,6 +248,31 @@ vec4 seen_along(vec3 from, vec3 way, mat4 projection, float start, float slack) 
 }
 #endif
 
+// Which way the rings of the drops tilt the water at `p`. Each square of two grids has a drop after another. `pixel_m` is
+// how much of the ground a pixel covers there: rings too fine for it would only flicker.
+vec2 rings_at(vec2 p, float pixel_m) {
+	vec2 tilt = vec2(0.0);
+	for (int i = 0; i < 2; i++) {
+		float per_m = 4.6 + float(i) * 2.9;
+		vec2 grid = p * per_m + float(i) * 7.1;
+		vec2 square = floor(grid);
+		float luck = fract(sin(dot(square, vec2(127.1, 311.7))) * 43758.5453);
+		float turns = TIME * (1.15 + luck * 0.6) + luck * 13.0;
+		float age = fract(turns);
+		vec2 seed = square + floor(turns) * 0.73;
+		vec2 drop = fract(sin(vec2(dot(seed, vec2(269.5, 183.3)), dot(seed, vec2(113.5, 271.9)))) * 43758.5453) - 0.5;
+		vec2 from_drop = fract(grid) - 0.5 - drop * 0.45;
+		float away = length(from_drop);
+		float crest = away - age * 0.46;
+		// A ring ends before its square does.
+		vec2 to_edge = 0.5 - abs(fract(grid) - 0.5);
+		float fades = (1.0 - age) * (1.0 - age) * smoothstep(0.0, 0.12, min(to_edge.x, to_edge.y));
+		fades *= smoothstep(0.12, 0.04, pixel_m * per_m);
+		tilt += from_drop / max(away, 0.01) * sin(crest * 44.0) * smoothstep(0.11, 0.0, abs(crest)) * fades;
+	}
+	return tilt;
+}
+
 void fragment() {
 	vec2 p = at.xz;
 	vec2 dx = dFdx(p);
@@ -315,12 +344,16 @@ void fragment() {
 	float depth = max(level, pond) - ground;
 	float shore = max(fwidth(depth), 0.002);
 	water = smoothstep(-shore, shore, depth);
+	vec2 rings = vec2(0.0);
+	if (rain > 0.0 && water > 0.0 && away < detail_reach_m) {
+		rings = rings_at(p, sqrt(abs(dx.x * dy.y - dx.y * dy.x))) * RINGS * rain * water * smoothstep(detail_reach_m, detail_reach_m * 0.5, away);
+	}
 #ifdef REFLECTIONS
 	float reflects = water * (1.0 - smoothstep(reflected_m * 0.7, reflected_m, away));
 	vec4 mirrored = vec4(0.0);
 	// An orthogonal camera has no point that its rays leave from: there the water reflects only the sky.
 	if (reflects > 0.02 && PROJECTION_MATRIX[3][3] == 0.0) {
-		vec3 to_sky = reflect(-VIEW, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
+		vec3 to_sky = reflect(-VIEW, normalize((VIEW_MATRIX * vec4(-rings.x, 1.0, -rings.y, 0.0)).xyz));
 		// Each pixel starts at another place: the gaps between the steps turn into fine noise.
 		float grain = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
 		float slack = 4.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * max(eye.y - at.y, 0.1));
@@ -360,7 +393,7 @@ void fragment() {
 	rough = mix(rough, 0.045, water * water * water);
 
 	whole_slope = slope + clods;
-	vec2 lean = (whole_slope + rise) * (1.0 - water);
+	vec2 lean = (whole_slope + rise) * (1.0 - water) + rings;
 	bump.xy *= mix(1.0, 0.3, pressed) * (1.0 - water);
 	vec3 across = is_side && is_across ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
 	vec3 along = is_side ? vec3(0.0, -1.0, 0.0) : vec3(0.0, 0.0, 1.0);

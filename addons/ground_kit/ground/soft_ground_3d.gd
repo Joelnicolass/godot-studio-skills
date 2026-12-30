@@ -76,6 +76,11 @@ const FOOT_TEXEL_M := 0.25
 	set(value):
 		water_reflections = value
 		_show_water()
+## How hard it rains on the puddles, from 0 to 1: each drop makes a ring. It can change in play.
+@export_range(0.0, 1.0, 0.01) var rain := 0.0:
+	set(value):
+		rain = clampf(value, 0.0, 1.0)
+		_set_in_shaders(&"rain", rain)
 ## In how many steps a reflection looks for what it meets: fewer cost less, miss thin things, like far trunks, and leave
 ## grain at the edges. It can change in play (a graphics option).
 @export_range(4, 64) var reflection_steps := 24:

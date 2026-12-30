@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/fire_kit/examples/minimal_2d/minimal_2d.gd" id="1"]
+[ext_resource type="Script" path="res://addons/fire_kit/nodes/flames_2d.gd" id="2"]
+[ext_resource type="Script" path="res://addons/fire_kit/core/flame_style.gd" id="3"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/campfire.tres" id="4"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/crimson.tres" id="5"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/blue_gas.tres" id="6"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/witch.tres" id="7"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/shadow.tres" id="8"]
+[ext_resource type="Resource" path="res://addons/fire_kit/styles/cartoon.tres" id="9"]
+
+[node name="Minimal2D" type="Node2D"]
+script = ExtResource("1")
+styles = Array[ExtResource("3")]([ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+
+[node name="Letters" type="SubViewport" parent="."]
+unique_name_in_owner = true
+disable_3d = true
+transparent_bg = true
+size = Vector2i(520, 130)
+render_target_update_mode = 1
+
+[node name="Text" type="Label" parent="Letters"]
+offset_right = 520.0
+offset_bottom = 130.0
+theme_override_font_sizes/font_size = 110
+text = "BURNING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Back" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+color = Color(0.09, 0.1, 0.14, 1)
+
+[node name="Name" type="Label" parent="."]
+offset_left = 316.0
+offset_top = 115.0
+offset_right = 836.0
+offset_bottom = 245.0
+theme_override_colors/font_color = Color(0.24, 0.22, 0.24, 1)
+theme_override_font_sizes/font_size = 110
+text = "BURNING"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(576, 180)
+script = ExtResource("2")
+style = ExtResource("4")
+burning = false
+lit = 0.0
+flame_height = 80.0
+shape = 2
+width = 520.0
+catches = 2
+resolution = 512
+
+[node name="Ring" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(576, 440)
+script = ExtResource("2")
+style = ExtResource("4")
+lit = 0.0
+flame_height = 70.0
+shape = 1
+width = 170.0
+thickness = 12.0
+unlit = 0.3
+unlit_gaps = 0.5
+
+[node name="Torch" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(240, 420)
+
+[node name="Stick" type="Polygon2D" parent="Torch"]
+color = Color(0.36, 0.25, 0.17, 1)
+polygon = PackedVector2Array(-9, 0, 9, 0, 5, 120, -5, 120)
+
+[node name="TorchFlames" type="Node2D" parent="Torch"]
+unique_name_in_owner = true
+script = ExtResource("2")
+style = ExtResource("4")
+width = 26.0
+thickness = 18.0
+room = 1.8
+
+[node name="Help" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 38.0

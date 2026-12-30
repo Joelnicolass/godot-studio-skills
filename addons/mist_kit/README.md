@@ -137,6 +137,8 @@ Your own: in the FileSystem dock, **New Resource ▸ MistPush**, set its numbers
 | Motion: `refill_seconds` (3), `calm_seconds` (1.2), `lift_height` (1.5 m), `settle_seconds` (2.5) | |
 | Look: `edge_fade` (6 m), `glow` (1), `receive_shadows` (true) | Off: no shadow falls on the mist |
 | Look: `direct_light` (1) | How much direct light the carpet takes, next to the ambient light, which it takes whole. Under a strong sun or moon, less keeps it from being a white sheet |
+| Look: `shadow_depth` (1) | How dark the sun's shadows fall. With less, the light spreads inside the mist; lamps do not change |
+| Billows: `billows` (0), `billow_size` (5 m), `billow_stretch` (3), `billow_turn`, `hollow` (0) | The carpet rolls as a sea of mist. `hollow` thins it between two billows: with a lot, raise `steps` to 16 or a fine pattern shows. It reads the texture several more times a step: measure it on the slowest target |
 | Look: `gi_mode` (Disabled) | How global illumination (SDFGI, VoxelGI, LightmapGI) takes the box the mist is drawn in, as a `GeometryInstance3D`'s. Disabled: out of it, the mist's own light the Environment's ambient light (what shows through it still takes the GI's). Static: SDFGI takes the box's faces, a lid over what lies under the mist. Dynamic: the mist lit by SDFGI's light without that lid (a cave, under trees), but a VoxelGI takes the box every frame; with a LightmapGI, lit from its probes |
 | Ground: `ground_from` (`COLLIDERS`, `FLAT`), `ground_mask` (1) | Button **Read ground** |
 | Cost: `resolution` (128), `sim_hz` (60), `steps` (8), `preview_in_editor` | |

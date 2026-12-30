@@ -105,6 +105,36 @@ const GROUND_READS_PER_FRAME := 256
 		breakup = value
 		_set_draw(&"breakup", breakup)
 
+@export_group("Billows")
+## How much the carpet's top rolls: it rises to so much more than `height` on a crest and sinks as much between two, as
+## a low sea of mist does. 0: flat.
+@export_range(0.0, 1.0, 0.01) var billows := 0.0:
+	set(value):
+		billows = clampf(value, 0.0, 1.0)
+		_set_draw(&"billows", billows)
+		# The box it is drawn in has to reach the crests.
+		_shape_changed()
+## From one crest to the next, in metres.
+@export_range(0.5, 100.0, 0.1, "or_greater", "suffix:m") var billow_size := 5.0:
+	set(value):
+		billow_size = maxf(value, 0.5)
+		_set_draw(&"billow_size", billow_size)
+## How many times as long as wide they are: 1 is round heaps, more is tongues drawn out by the wind.
+@export_range(1.0, 10.0, 0.1) var billow_stretch := 3.0:
+	set(value):
+		billow_stretch = maxf(value, 1.0)
+		_set_draw(&"billow_stretch", billow_stretch)
+## Which way they run, around the field's up. 0: along its x.
+@export_range(-180.0, 180.0, 1.0, "radians_as_degrees") var billow_turn := 0.0:
+	set(value):
+		billow_turn = value
+		_set_draw(&"billow_along", Vector2.from_angle(billow_turn))
+## How much thinner and darker the mist is between two of them: 0 as thick everywhere, 1 almost clear.
+@export_range(0.0, 1.0, 0.01) var hollow := 0.0:
+	set(value):
+		hollow = value
+		_set_draw(&"hollow", hollow)
+
 @export_group("Mask")
 ## Where the mist can lie: a MistMap over the ground (paint it with the field selected, or make one
 ## from an image). None: everywhere.
@@ -155,6 +185,12 @@ const GROUND_READS_PER_FRAME := 256
 	set(value):
 		direct_light = value
 		_set_draw(&"direct_light", direct_light)
+## How dark the sun's shadows fall on the mist: 1 as on a solid, which on a thick carpet looks like snow; less, as light
+## spreads inside the mist and gets into the shadow. Omni and spot lights keep theirs whole.
+@export_range(0.0, 1.0, 0.01) var shadow_depth := 1.0:
+	set(value):
+		shadow_depth = value
+		_set_draw(&"shadow_depth", shadow_depth)
 ## The lights' shadows (the sun's) fall on the mist. Off: it is lit everywhere and costs less (no
 ## shadow is looked up).
 @export var receive_shadows := true:
@@ -614,10 +650,16 @@ func _build() -> void:
 	_set_draw(&"density", density)
 	_set_draw(&"mist_color", color)
 	_set_draw(&"breakup", breakup)
+	_set_draw(&"billows", billows)
+	_set_draw(&"billow_size", billow_size)
+	_set_draw(&"billow_stretch", billow_stretch)
+	_set_draw(&"billow_along", Vector2.from_angle(billow_turn))
+	_set_draw(&"hollow", hollow)
 	_set_draw(&"noise_size", bank_size)
 	_set_draw(&"edge_fade", edge_fade)
 	_set_draw(&"glow", glow)
 	_set_draw(&"direct_light", direct_light)
+	_set_draw(&"shadow_depth", shadow_depth)
 	_set_draw(&"steps", steps)
 	_mask_changed()
 	_shape_changed()
@@ -664,7 +706,7 @@ func _ground_changed() -> void:
 	var ground := patch.ground_range()
 	var middle := patch.center
 	var low := Vector3(middle.x - size.x * 0.5, ground.x - 0.25, middle.y - size.y * 0.5)
-	var high := Vector3(middle.x + size.x * 0.5, ground.y + height * 2.0 + lift_height + 0.25, middle.y + size.y * 0.5)
+	var high := Vector3(middle.x + size.x * 0.5, ground.y + _crest() + lift_height + 0.25, middle.y + size.y * 0.5)
 	# About a vertex a metre (the draw raises the faces under the carpet onto the ground). A BoxMesh
 	# builds itself again on every set, so only what changed is set.
 	var box := _mesh.mesh as BoxMesh
@@ -783,8 +825,13 @@ func _match_temporal() -> void:
 
 # The top of the box the draw marches through: the mist's highest top now.
 func _clip_box() -> void:
-	var top := _ground_top + height * 2.0 + _lift * lift_height + 0.25
+	var top := _ground_top + _crest() + _lift * lift_height + 0.25
 	_draw.set_shader_parameter(&"box_high", Vector3(patch.center.x + size.x * 0.5, top, patch.center.y + size.y * 0.5))
+
+
+# How high over the ground the thickest mist stands on the highest billow, before anything lifts it.
+func _crest() -> float:
+	return height * 2.0 * (1.0 + billows)
 
 
 # A world direction or offset on x and z, in the field's space.
