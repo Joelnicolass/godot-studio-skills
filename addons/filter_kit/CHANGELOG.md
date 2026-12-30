@@ -1,5 +1,15 @@
 # Cambios de FilterKit
 
+## 0.7.0
+
+- **`spot_reach`**, en el `ScreenFilter`: hasta dónde hierve el aire afuera del círculo, en radios (1; en 0 no hierve). Antes salía de `spot_soft` y de `spot_stir`, así que un borde ancho hervía siempre lejos; ahora puede arrancar pegado al borde y crecer con una carga.
+- **Lo que hierve va en lenguas** que se mueven alrededor del círculo: algunas se quedan cortas y otras llegan casi al doble de `spot_reach`.
+- **Mientras el círculo hierve, el aire va en segundos reales**, como el obturador: en cámara lenta ya no se congela. Con `spot_stir` de más de 1 también hierve más rápido. Las dos cosas valen para todo el aire de ese filtro, también el de los `ScreenWarp3D`; con el círculo apagado, el de ellos sigue yendo con el tiempo del juego.
+- `examples/spot/`: con Espacio, el aire también llega más lejos.
+- **Tests:** 50. `filterkit_lab`: el chequeo de píxeles mira también el alcance.
+
+Qué actualizar: si usabas `spot_warp`, elegí `spot_reach`; lo de antes era `spot_soft * (0.7 + spot_stir)`. `spot_soft` ahora solo dice qué tan ancho es el borde de lo oscuro y lo borroso.
+
 ## 0.6.0
 
 - **Mirar por un círculo**: una mira, una linterna, una cámara que busca algo. Adentro la imagen queda como es; afuera se oscurece, se desenfoca y el aire hierve. Dónde y cuánto lo dice el `ScreenFilter`: `spot_strength` (0 apagado), `spot_center`, `spot_radius` y `spot_stir` (cuánto hierve, para que crezca con una carga). Los cuatro se pueden mover en cada frame: solo cambian números del shader. Cómo se ve va en el grupo **Spot** de `FilterStyle`, apagado en 0: `spot_dim`, `spot_blur`, `spot_soft`, `spot_warp` (con el empuje, las vetas y los colores del grupo Warp), y `spot_keep_center` y `spot_keep_radius`, un segundo lugar que se respeta, para lo que se tiene en las manos. `spots()` dice si un estilo lo hace. Si el estilo solo tiene ese grupo, con el círculo apagado el filtro no cuesta nada; el filtro avisa si está prendido y el estilo no cambia nada afuera.

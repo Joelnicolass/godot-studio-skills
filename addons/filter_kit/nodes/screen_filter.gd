@@ -70,10 +70,17 @@ static var _names := {}
 	set(value):
 		spot_radius = maxf(value, 0.0)
 		_place_spot()
-## How hard the air boils outside it, times the style's `spot_warp`: over 1 it goes farther out too.
+## How hard the air boils outside it, times the style's `spot_warp`: over 1 it pushes and smears the picture that many
+## times farther, and boils that much faster too.
 @export_range(0.0, 1.0, 0.01, "or_greater") var spot_stir := 1.0:
 	set(value):
 		spot_stir = maxf(value, 0.0)
+		_place_spot()
+## How far out from the rim the air boils, in radii of the spot. It goes in tongues: some fall short, and some get
+## nearly twice as far. 0: it does not boil.
+@export_range(0.0, 6.0, 0.01, "or_greater") var spot_reach := 1.0:
+	set(value):
+		spot_reach = maxf(value, 0.0)
 		_place_spot()
 @export_group("")
 ## Values that win over every style's own, by name (`pixel_size` 0 keeps a pixel-art game's own pixels in every
@@ -99,7 +106,8 @@ var _grain_frame := -1.0
 var _camera: Camera3D
 var _camera_basis := Basis.IDENTITY
 var _turn := Vector3.ZERO
-# How many whorls have flowed out of every ScreenWarp3D: added up, so a new `warp_speed` does not make them jump.
+# How many whorls have flowed out of every ScreenWarp3D and of the spot: added up, so a new `warp_speed` does not make
+# them jump.
 var _warp_time := 0.0
 # The editor's 3D views each get a rectangle of their own over the picture, and its own material (a view's screen
 # may be linear when the game's is not).
@@ -160,7 +168,7 @@ func _process(delta: float) -> void:
 		_follow_turn(delta)
 	if _drawn != null and _drawn.warps():
 		if not Engine.is_editor_hint():
-			_warp_time = fmod(_warp_time + delta * _drawn.warp_speed, 4096.0)
+			_warp_time = fmod(_warp_time + _air_seconds(delta) * _drawn.warp_speed, 4096.0)
 		_follow_warps.call_deferred()
 
 
@@ -306,6 +314,7 @@ func _place_spot() -> void:
 func _write_spot(target: ShaderMaterial) -> void:
 	target.set_shader_parameter(&"spot", Vector4(spot_center.x, spot_center.y, spot_radius, spot_strength))
 	target.set_shader_parameter(&"spot_stir", spot_stir)
+	target.set_shader_parameter(&"spot_reach", spot_reach)
 
 
 func _follow_screen(target: ShaderMaterial, rect: CanvasItem) -> void:
@@ -337,6 +346,14 @@ func _follow_turn(delta: float) -> void:
 		_camera_basis = basis
 	_camera = camera
 	_set_turn(turn)
+
+
+# How many seconds go by for the air that boils. Around the things of the world, the game's: slow motion slows it with
+# them. While the spot boils, real ones, as the shutter's (it is in front of the lens), and faster when it is stirred.
+func _air_seconds(delta: float) -> float:
+	if spot_strength * _drawn.spot_warp * spot_reach <= 0.0 or Engine.time_scale <= 0.0:
+		return delta
+	return lerpf(delta, delta / Engine.time_scale * maxf(spot_stir, 1.0), spot_strength)
 
 
 # Where every ScreenWarp3D is on the screen now. Always deferred: every node has moved by then, so the picture warps

@@ -86,12 +86,14 @@ func test_spot_runs() -> void:
 	check(left < 0.5 and filter.spot_center.x > 0.5, "it goes with the lantern")
 	var open := filter.spot_radius
 	var calm := filter.spot_stir
+	var near := filter.spot_reach
 	var key := InputEventKey.new()
 	key.pressed = true
 	key.keycode = KEY_SPACE
 	scene.call(&"_unhandled_key_input", key)
 	await tree.create_timer(0.15).timeout
 	check(filter.spot_radius < open * 0.8 and filter.spot_stir > calm, "Space: it closes, and the air boils harder")
+	check(filter.spot_reach > near, "and farther out")
 	key.pressed = false
 	scene.call(&"_unhandled_key_input", key)
 	await tree.create_timer(0.15).timeout
