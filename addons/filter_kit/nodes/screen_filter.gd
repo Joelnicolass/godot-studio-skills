@@ -82,6 +82,28 @@ static var _names := {}
 	set(value):
 		spot_reach = maxf(value, 0.0)
 		_place_spot()
+@export_group("Adrift")
+## How much the whole picture warps, with nothing in the scene that does it (a dream, a blow to the head, a world that
+## changes), in swells that come and go: 1 is as the style's **Warp** group says (`warp_bend`, `warp_smear`,
+## `warp_fringe`), and over 1 it goes that many times farther. 0: none. As `echoes`, it only changes a number in the
+## shader: it can be tweened.
+@export_range(0.0, 1.0, 0.01, "or_greater") var adrift := 0.0:
+	set(value):
+		var was_on := adrift > 0.0
+		adrift = maxf(value, 0.0)
+		_place_spot()
+		if was_on != (adrift > 0.0):
+			update_configuration_warnings()
+## How much of the picture is seen again over itself, a little bigger and with its colours apart, in patches that come
+## and go: two exposures on one film. It takes nothing from the style, and shows with any. 0: none.
+@export_range(0.0, 1.0, 0.01) var echoes := 0.0:
+	set(value):
+		var was_on := echoes > 0.0
+		echoes = clampf(value, 0.0, 1.0)
+		_place_spot()
+		if was_on != (echoes > 0.0):
+			# A style that changes nothing is drawn while there are echoes.
+			_show()
 @export_group("")
 ## Values that win over every style's own, by name (`pixel_size` 0 keeps a pixel-art game's own pixels in every
 ## style). The style's file is not changed. From code, `set_override()` and `clear_override()`, or assign a whole new
@@ -106,8 +128,8 @@ var _grain_frame := -1.0
 var _camera: Camera3D
 var _camera_basis := Basis.IDENTITY
 var _turn := Vector3.ZERO
-# How many whorls have flowed out of every ScreenWarp3D and of the spot: added up, so a new `warp_speed` does not make
-# them jump.
+# How many whorls have flowed out of every ScreenWarp3D and of the spot, and through a picture adrift: added up, so a
+# new `warp_speed` does not make them jump.
 var _warp_time := 0.0
 # The editor's 3D views each get a rectangle of their own over the picture, and its own material (a view's screen
 # may be linear when the game's is not).
@@ -166,7 +188,7 @@ func _process(delta: float) -> void:
 					(overlay.material as ShaderMaterial).set_shader_parameter(&"grain_frame", fmod(frame, 4096.0))
 	if _drawn != null and not Engine.is_editor_hint():
 		_follow_turn(delta)
-	if _drawn != null and _drawn.warps():
+	if _drawn != null and (_drawn.warps() or echoes > 0.0):
 		if not Engine.is_editor_hint():
 			_warp_time = fmod(_warp_time + _air_seconds(delta) * _drawn.warp_speed, 4096.0)
 		_follow_warps.call_deferred()
@@ -253,6 +275,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		out.append("The style's lut_picture is not a strip as wide as its height squared (1024 x 32): it draws no LUT.")
 	if drawn != null and spot_strength > 0.0 and not drawn.spots():
 		out.append("The spot is on and the style changes nothing outside it: raise spot_dim or spot_blur (group Spot).")
+	if drawn != null and adrift > 0.0 and not drawn.warps():
+		out.append("adrift is on and the style does not warp: raise warp_bend or warp_smear (group Warp).")
 	if Engine.is_editor_hint() and is_inside_tree() and layer <= 0:
 		var root := get_tree().edited_scene_root
 		if root != null and _has_world_2d(root):
@@ -273,9 +297,10 @@ func _refresh() -> void:
 		ScreenWarp3D.refresh_warnings()
 
 
-# Shown or hidden, and the amount: all that `amount`, `enabled` and turning the spot on or off change.
+# Shown or hidden, and the amount: all that `amount`, `enabled` and turning the spot or the echoes on or off change.
 func _show(rewrite := false) -> void:
-	var showing := _drawn != null and enabled and amount > 0.0 and _drawn.draws(spot_strength > 0.0)
+	var showing := _drawn != null and enabled and amount * _drawn.amount > 0.0
+	showing = showing and (echoes > 0.0 or _drawn.draws(spot_strength > 0.0))
 	if Engine.is_editor_hint() and not preview_in_editor:
 		showing = false
 	var mixed := _drawn.amount * amount if _drawn != null else 0.0
@@ -310,11 +335,14 @@ func _place_spot() -> void:
 			_write_spot(overlay.material as ShaderMaterial)
 
 
-# The spot, in the shader's order: its middle, its radius and how much of it.
+# What the game moves in every frame. The spot, in the shader's order: its middle, its radius and how much of it.
 func _write_spot(target: ShaderMaterial) -> void:
 	target.set_shader_parameter(&"spot", Vector4(spot_center.x, spot_center.y, spot_radius, spot_strength))
 	target.set_shader_parameter(&"spot_stir", spot_stir)
 	target.set_shader_parameter(&"spot_reach", spot_reach)
+	# With a style that does not warp it would cost its taps and move nothing.
+	target.set_shader_parameter(&"adrift", adrift if _drawn != null and _drawn.warps() else 0.0)
+	target.set_shader_parameter(&"echoes", echoes)
 
 
 func _follow_screen(target: ShaderMaterial, rect: CanvasItem) -> void:
@@ -349,11 +377,16 @@ func _follow_turn(delta: float) -> void:
 
 
 # How many seconds go by for the air that boils. Around the things of the world, the game's: slow motion slows it with
-# them. While the spot boils, real ones, as the shutter's (it is in front of the lens), and faster when it is stirred.
+# them. While the whole picture is adrift or the spot boils, real ones, as the shutter's (it is in front of the lens),
+# and faster when the spot is stirred.
 func _air_seconds(delta: float) -> float:
-	if spot_strength * _drawn.spot_warp * spot_reach <= 0.0 or Engine.time_scale <= 0.0:
+	if Engine.time_scale <= 0.0:
 		return delta
-	return lerpf(delta, delta / Engine.time_scale * maxf(spot_stir, 1.0), spot_strength)
+	var real := delta / Engine.time_scale
+	var seconds := lerpf(delta, real, minf(maxf(adrift, echoes), 1.0))
+	if _drawn.spot_warp * spot_reach > 0.0:
+		seconds = lerpf(seconds, real * maxf(spot_stir, 1.0), spot_strength)
+	return seconds
 
 
 # Where every ScreenWarp3D is on the screen now. Always deferred: every node has moved by then, so the picture warps

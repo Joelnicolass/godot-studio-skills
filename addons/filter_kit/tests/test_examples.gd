@@ -43,7 +43,8 @@ func test_minimal_runs() -> void:
 	scene.free()
 
 
-## The warp example: its filter sees the warp in both looks, and Space takes it away and brings it back.
+## The warp example: its filter sees the warp in both looks, Space takes it away and brings it back, and 3 sets the
+## whole picture adrift for a moment.
 func test_warp_runs() -> void:
 	var scene := (load(WARP) as PackedScene).instantiate() as Node3D
 	tree.root.add_child(scene)
@@ -65,6 +66,13 @@ func test_warp_runs() -> void:
 	scene.call(&"_unhandled_key_input", key)
 	await tree.create_timer(0.15).timeout
 	check(warp.strength == 1.0, "and brings it back")
+	scene.set("daze_time", 0.2)
+	key.keycode = KEY_3
+	scene.call(&"_unhandled_key_input", key)
+	await tree.create_timer(0.06).timeout
+	check(filter.adrift > 0.0 and filter.echoes > 0.0, "3: the whole picture adrift, and seen twice")
+	await tree.create_timer(0.3).timeout
+	check(filter.adrift == 0.0 and filter.echoes == 0.0, "and it calms down")
 	scene.free()
 
 

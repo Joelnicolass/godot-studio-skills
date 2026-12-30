@@ -1,5 +1,15 @@
 # Cambios de FilterKit
 
+## 0.8.0
+
+- **La imagen entera a la deriva**, en el `ScreenFilter`: `adrift` la deforma toda, en olas que van y vienen, sin nada en la escena que lo haga (un sueño, un golpe en la cabeza, un mundo que cambia). Usa el empuje, las vetas y los colores del grupo **Warp** del estilo, y pasa de 1. Con un estilo que no deforma no hace nada, y el filtro avisa.
+- **`echoes`**, al lado: la imagen se ve otra vez encima de sí misma, un poco más grande y con los colores separados, por partes, como dos fotos en una. No toma nada del estilo: anda con cualquiera, también con uno que no cambia nada, y sus colores se ven en blanco y negro.
+- Los dos solo cambian un número del shader, así que se animan con un tween, y en 0 no cuestan nada. En cámara lenta siguen en segundos reales, como lo que hierve alrededor del círculo, y respetan el lugar que ese círculo guarda (`spot_keep_center`).
+- `examples/warp/`: 3 es un mareo, la imagen entera a la deriva que se calma sola.
+- **Tests:** 53. `filterkit_lab`: el chequeo de píxeles y el del editor miran también los dos.
+
+Qué actualizar: nada. Los 22 estilos se ven igual.
+
 ## 0.7.0
 
 - **`spot_reach`**, en el `ScreenFilter`: hasta dónde hierve el aire afuera del círculo, en radios (1; en 0 no hierve). Antes salía de `spot_soft` y de `spot_stir`, así que un borde ancho hervía siempre lejos; ahora puede arrancar pegado al borde y crecer con una carga.
