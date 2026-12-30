@@ -53,7 +53,7 @@ Seguí `godot-filter-kit` y `addons/filter_kit/README.md`.
 - Un juego de pixel art: `set_override(&"pixel_size", 0.0)` (y `dither_size` del tamaño de su píxel).
 - Un estilo que tapa la imagen: `palette_keep_light`, un `pixel_size` más chico, o `amount` debajo de 1.
 - Una cámara corporal: las etapas de lente, obturador y compresión en un estilo propio (receta en el README), `camera.fov = style.lens_fov(fov, aspect)`, y una opción que apague el barrido.
-- Aire caliente, un portal: un `ScreenWarp3D` en la escena de la cosa, `warp_bend` y `warp_smear` en el estilo (o en `overrides`), y el juego mueve `strength`. Arrancá desde `examples/warp/warp.tscn`.
+- Aire caliente, un portal: un `ScreenWarp3D` en la escena de la cosa, `warp_bend` y `warp_smear` en el estilo (o en `overrides`), y el juego mueve `strength`. Que no se lea un círculo: `fray` en el nodo, y `warp_full` en el estilo si se ve de lejos. Arrancá desde `examples/warp/warp.tscn`.
 - Un mareo, un sueño, ver doble: `warp_bend` y `warp_smear` en el estilo (o en `overrides`), y el juego lleva `adrift` y `echoes` del `ScreenFilter` con un tween que vuelve a 0. `daze()` en `examples/warp/warp.gd`. Una opción que los apague.
 - Una mira, una linterna, una lente que busca algo: `spot_dim` y `spot_blur` en el estilo (o en `overrides`), y el juego mueve `spot_strength`, `spot_center` y `spot_radius` del `ScreenFilter` (con una carga, también `spot_stir` y `spot_reach`). Arrancá desde `examples/spot/spot.tscn`.
 - Un menú de opciones pone `style` (null: ninguno) y muestra `title`.

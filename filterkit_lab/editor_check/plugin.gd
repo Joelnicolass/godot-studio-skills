@@ -218,6 +218,11 @@ func _check_warp() -> void:
 	_check("n: radius in the inspector", is_equal_approx(warp.radius, 0.9))
 	await _editor_undo()
 	_check("n: undone with the shortcut", is_equal_approx(warp.radius, 0.6))
+	await _set_in_inspector(warp, &"fray", 1.0)
+	await _frames(3)
+	var frays: PackedVector2Array = _param(_overlay(), &"warp_frays")
+	_check("n: fray in the inspector reaches the 3D view", not frays.is_empty() and frays[0].x == 1.0)
+	await _editor_undo()
 
 
 func _check_spot() -> void:

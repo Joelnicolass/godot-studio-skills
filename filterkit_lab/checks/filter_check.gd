@@ -35,7 +35,9 @@ extends Node
 ##   warp        around a ScreenWarp3D the picture moves; farther than its reach, inside with `warp_calm` 1, and
 ##               everywhere at strength 0, it is the picture to the bit; the same with HDR 2D; its whorls flow; with
 ##               `warp_fringe` it colours a black and white picture there; every big pixel is still one colour; a
-##               strength of 2 pushes farther than 1.
+##               strength of 2 pushes farther than 1. An even one moves every side of its outline; with `fray` 1 it
+##               leaves some alone and not others, and nothing moves past its own reach. As big as `warp_full` it is
+##               the same to the bit, and much smaller it is pushed less.
 ##   spot        inside a ScreenFilter's spot, in the place that is kept, and everywhere while it is off, the picture
 ##               to the bit; outside, as dark as `spot_dim` says and out of focus, up to a cut with `spot_soft` 0 and
 ##               all of it with the spot closed; the air boils from the rim outward, as far as `spot_reach` says and not
@@ -47,6 +49,7 @@ extends Node
 ##               HDR 2D; their colours show in black and white. With both, the place a spot keeps is the picture to the
 ##               bit, and every big pixel is still one colour.
 
+const Pictures := preload("res://checks/pictures.gd")
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
 
@@ -338,7 +341,57 @@ func _warp_cases(reference: Image) -> void:
 	)
 	warp.strength = 0.0
 	await _case("warp: strength 0", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
+	await _ragged_cases(warp, middle, rim)
 	warp.free()
+
+
+# A ScreenWarp3D's `fray` and the style's `warp_full`, over a board of squares: every side of the outline shows.
+func _ragged_cases(warp: ScreenWarp3D, middle: Vector2, rim: float) -> void:
+	var height := get_viewport().get_visible_rect().size.y
+	var camera := get_viewport().get_camera_3d()
+	var board := MeshInstance3D.new()
+	board.mesh = QuadMesh.new()
+	(board.mesh as QuadMesh).size = Vector2(8.0, 8.0)
+	board.material_override = Pictures.squares()
+	add_child(board)
+	board.global_basis = camera.global_basis
+	board.global_position = warp.global_position - camera.global_basis.z
+	var values := {"warp_bend": 60.0, "warp_calm": 1.0, "warp_speed": 0.0}
+	_filter.style = _style(values)
+	# The cases before this one let it flow by the clock: the same swells in every run.
+	_filter._warp_time = 3.0
+	warp._swells = 0.0
+	await _frames(3)
+	var still := await _shot()
+	warp.strength = 1.0
+	await _frames(3)
+	var even := await _shot()
+	var sides := _sides_off(even, still, middle, rim, rim * 1.4)
+	_report("warp: even, on every side", -sides[0], -0.1)
+	warp.fray = 1.0
+	await _frames(3)
+	var ragged := await _shot()
+	var ragged_sides := _sides_off(ragged, still, middle, rim, rim * 1.4)
+	_report("warp: ragged, it leaves a side alone", ragged_sides[0], sides[0] * 0.5)
+	_report("warp: ragged, and not another", -ragged_sides[7], -0.1)
+	var past := rim * (1.0 + ScreenWarp3D.FRAY_REACH) + 2.0
+	_report("warp: ragged, nothing past its reach", _ring_off(ragged, still, middle, past, height * 4.0), 0.0)
+	warp.fray = 0.0
+	values["warp_full"] = rim / height * 1080.0 * 0.9
+	_filter.style = _style(values)
+	await _case(
+		"warp: bigger than warp_full, the same",
+		still,
+		func(img: Image) -> float: return _max_diff(img, even, _all()),
+		0.0
+	)
+	values["warp_full"] = rim / height * 1080.0 * 8.0
+	_filter.style = _style(values)
+	await _frames(3)
+	var around := Rect2i(Vector2i(middle - Vector2(rim, rim) * 2.0), Vector2i(Vector2(rim, rim) * 4.0))
+	var pushed := _mean_off(await _shot(), still, around)
+	_report("warp: an eighth of warp_full, pushed less", pushed, _mean_off(even, still, around) * 0.5)
+	board.free()
 
 
 # A ScreenFilter's spot, over both halves.
@@ -553,6 +606,40 @@ func _ring_off(a: Image, b: Image, middle: Vector2, from: float, to: float) -> f
 	return float(off) / maxi(count, 1)
 
 
+# _ring_off() of each of 8 sides of the ring, the least first.
+func _sides_off(a: Image, b: Image, middle: Vector2, from: float, to: float) -> PackedFloat32Array:
+	var off := PackedFloat32Array()
+	var count := PackedFloat32Array()
+	off.resize(8)
+	count.resize(8)
+	var area := _all()
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			var away := Vector2(x, y) + Vector2(0.5, 0.5) - middle
+			if away.length() < from or away.length() > to:
+				continue
+			var side := int((away.angle() + PI) / TAU * 8.0) % 8
+			count[side] += 1.0
+			off[side] += float(_apart(a.get_pixel(x, y), b.get_pixel(x, y), TOLERANCE))
+	for side in 8:
+		off[side] /= maxf(count[side], 1.0)
+	off.sort()
+	return off
+
+
+# How far apart the pixels of an area are, on average.
+func _mean_off(a: Image, b: Image, area: Rect2i) -> float:
+	var sum := 0.0
+	var count := 0
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			var p := a.get_pixel(x, y)
+			var q := b.get_pixel(x, y)
+			sum += absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)
+			count += 3
+	return sum / count
+
+
 func _lut_cases(reference: Image) -> void:
 	var neutral := load("res://addons/filter_kit/luts/neutral.png") as Texture2D
 	_filter.style = _style({"lut_picture": neutral})
@@ -597,14 +684,14 @@ func _build(size: Vector2i) -> void:
 	quad.mesh = mesh
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_texture = ImageTexture.create_from_image(_stripes())
+	material.albedo_texture = ImageTexture.create_from_image(Pictures.stripes())
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	quad.material_override = material
 	quad.position = Vector3(0.0, 0.0, -5.0)
 	add_child(quad)
 	# The 2D half on layer 0: patches and a ramp.
 	_picture = TextureRect.new()
-	_picture.texture = ImageTexture.create_from_image(_patches(Vector2i(size.x / 2, size.y)))
+	_picture.texture = ImageTexture.create_from_image(Pictures.patches(Vector2i(size.x / 2, size.y)))
 	_picture.position = Vector2.ZERO
 	_picture.size = Vector2(size.x / 2, size.y)
 	add_child(_picture)
@@ -621,25 +708,6 @@ func _build(size: Vector2i) -> void:
 	_filter = ScreenFilter.new()
 	_filter.layer = 1
 	add_child(_filter)
-
-
-func _patches(size: Vector2i) -> Image:
-	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for y in size.y:
-		for x in size.x:
-			var band := y * 6 / size.y
-			var t := float(x) / size.x
-			var color := Color.from_hsv(band / 6.0, 0.7, 0.2 + 0.8 * t) if band < 5 else Color(t, t, t)
-			image.set_pixel(x, y, color)
-	return image
-
-
-func _stripes() -> Image:
-	var image := Image.create_empty(64, 16, false, Image.FORMAT_RGBA8)
-	for y in 16:
-		for x in 64:
-			image.set_pixel(x, y, Color.from_hsv(x / 64.0, 0.6, 0.3 + 0.04 * y))
-	return image
 
 
 func _style(values: Dictionary) -> FilterStyle:

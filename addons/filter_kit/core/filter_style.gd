@@ -146,6 +146,13 @@ const MAX_ROWS := 16
 	set(value):
 		warp_size = value
 		emit_changed()
+## How big a ScreenWarp3D has to look for the push, the streaks and the whorls to be as big as they say here: its radius
+## on the screen, in pixels at 1080 lines. A smaller one, because it is little or far away, gets them smaller to match.
+## 0: always as big, so far away the warp is bigger than the thing and reads as a disc.
+@export_range(0.0, 400.0, 1.0, "suffix:px") var warp_full := 0.0:
+	set(value):
+		warp_full = value
+		emit_changed()
 ## How fast the whorls flow, in whorls a second.
 @export_range(0.0, 4.0, 0.01) var warp_speed := 0.4:
 	set(value):
@@ -578,6 +585,7 @@ func uniforms() -> Dictionary:
 		&"warp_reach": warp_reach,
 		&"warp_calm": warp_calm,
 		&"warp_size": warp_size,
+		&"warp_full": warp_full,
 		&"spot_dim": spot_dim,
 		&"spot_blur": spot_blur,
 		&"spot_soft": spot_soft,

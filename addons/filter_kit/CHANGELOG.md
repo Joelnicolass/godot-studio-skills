@@ -1,5 +1,15 @@
 # Cambios de FilterKit
 
+## 0.9.0
+
+- **`ScreenWarp3D.fray`**: cuán desparejo es el borde de lo que se deforma. En 0 es un anillo parejo, como hasta ahora; de ahí para arriba lo cruzan olas del tamaño de la cosa, que lo muerden de un lado y dejan otro quieto, y ya no se lee un círculo. Cada nodo tiene sus propias olas: dos antorchas no se mueven iguales.
+- **`warp_full`**, en el grupo **Warp** del estilo: un `ScreenWarp3D` que en la pantalla se ve más chico que eso, por chico o por lejano, tiene el empuje, las vetas y los remolinos igual de más chicos. En 0 miden siempre lo mismo, así que de lejos la deformación es más grande que la cosa y se lee como un disco.
+- `seen_by()` acepta un tercer parámetro, `frays`, donde deja lo que el shader recibe de cada uno.
+- `examples/warp/`: las brasas tienen el borde desparejo.
+- **Tests:** 55. `filterkit_lab`: el chequeo de píxeles y el del editor miran también el borde.
+
+Qué actualizar: nada, los dos vienen en 0. Para algo que se ve de lejos, probá `fray` cerca de 0.9 y `warp_full` cerca de 60.
+
 ## 0.8.0
 
 - **La imagen entera a la deriva**, en el `ScreenFilter`: `adrift` la deforma toda, en olas que van y vienen, sin nada en la escena que lo haga (un sueño, un golpe en la cabeza, un mundo que cambia). Usa el empuje, las vetas y los colores del grupo **Warp** del estilo, y pasa de 1. Con un estilo que no deforma no hace nada, y el filtro avisa.
