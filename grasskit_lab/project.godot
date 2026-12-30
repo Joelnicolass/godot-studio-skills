@@ -80,6 +80,14 @@ grasskit_wind_flow={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+grasskit_wave={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+grasskit_wave_shape={
+"type": "vec4",
+"value": Vector4(0, 1, 0, 0)
+}
 grasskit_stain_map={
 "type": "sampler2D",
 "value": "res://addons/grass_kit/core/grass_full.tres"

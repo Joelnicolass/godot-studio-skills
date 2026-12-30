@@ -83,6 +83,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Un efecto sobre toda la pantalla | Usa la distancia (desenfoque del fondo, oclusión, rayos de sol): PostKit. Solo la imagen (paleta, píxeles, película), o el barrido al girar la cámara: FilterKit. El desenfoque al correr: PostKit. La imagen deformada: quieta alrededor de algo (aire caliente, un portal), FilterKit; un anillo que se expande (una explosión), PostKit; a lo largo de un camino (un tajo), StrokeKit |
 | Una estela | De color y nada más, detrás de una bala o una rueda: `TrailFx` de `godot-juicy`. Con borde, dibujo o aire que se deforma: StrokeKit. Manchas o huellas que quedan: SpillKit o GroundKit |
 | Niebla | Al ras del suelo y se abre, o alta y con siluetas: MistKit. De guerra, en un tablero: GridKit. La del horizonte: el `Environment` |
+| Una onda que se expande | Sobre la imagen, y no toca nada: PostKit. Que levanta el suelo a su paso: `show_wave` de GroundKit (el suelo) y de GrassKit (el pasto y los árboles) |
 | El juego se traba | Solo la primera vez que aparece algo: WarmupKit. Siempre: el perfilador, no un kit |
 
 ## 4. No hay kit

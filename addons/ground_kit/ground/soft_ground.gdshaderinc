@@ -37,6 +37,10 @@ uniform vec4 pressed_tints[LAYERS];
 uniform vec4 shapes[LAYERS]; // tile, relief, wetness and pixels per meter of `details`
 uniform vec4 lumps_m = vec4(0.0); // the height of the clods of each layer
 
+// A wave that runs over it (`show_wave`): its middle, how far from it the crest is, and how high; then how wide.
+uniform vec4 wave = vec4(0.0);
+uniform float wave_width = 1.0;
+
 uniform float detail_reach_m = 12.0;
 uniform bool fine_shadows = true;
 
@@ -150,6 +154,18 @@ float surface(vec2 p) {
 	return max(height + clods, textureLod(still_water, area_uv(p), 0.0).r);
 }
 
+// How high the wave lifts `p`, and how that rises across and along.
+vec3 wave_at(vec2 p) {
+	if (wave.w <= 0.0) {
+		return vec3(0.0);
+	}
+	vec2 away = p - wave.xy;
+	float far = max(length(away), 0.1);
+	float from_crest = (far - wave.z) / wave_width;
+	float crest = exp(-from_crest * from_crest) * wave.w;
+	return vec3(crest, away / far * crest * -2.0 * from_crest / wave_width);
+}
+
 void vertex() {
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec2 p = world.xz - origin.xz;
@@ -161,7 +177,8 @@ void vertex() {
 	} else {
 		height = surface(p);
 	}
-	VERTEX.y = height;
+	vec3 lifted = wave_at(p);
+	VERTEX.y = height + lifted.x;
 	at = vec3(p.x, height, p.y);
 	if (!IN_SHADOW_PASS) {
 		float texel_m = max(distance(p, eye.xz) * cell_per_m, finest_m);
@@ -169,7 +186,7 @@ void vertex() {
 		base = twisted_height_at(p, texel_m);
 		slope.x = twisted_height_at(p + vec2(step_m, 0.0), texel_m) - base;
 		slope.y = twisted_height_at(p + vec2(0.0, step_m), texel_m) - base;
-		slope /= step_m;
+		slope = slope / step_m + lifted.yz;
 		NORMAL = normalize(vec3(-slope.x, 1.0, -slope.y));
 	}
 }

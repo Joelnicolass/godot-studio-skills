@@ -1,5 +1,13 @@
 # Changelog de GrassKit
 
+## 0.12.0
+
+- **Una ola que corre por el suelo:** `GrassWind.show_wave(center, radius, speed, height, width, leans)` levanta el pasto y todo lo que se mece con el kit donde está la cresta, y lo dobla a su paso. Se llama en cada cuadro mientras corre. Termina con `height` en 0, o sola un instante después de la última llamada: un nivel que se deja a mitad de camino no le pasa la ola al siguiente. Un shader propio la lee con `grasskit_wave_offset(xz, above)`, de `field/grass_wind.gdshaderinc`.
+- **Uniforms globales nuevos:** `grasskit_wave` y `grasskit_wave_shape`. El plugin los agrega solo.
+- **Tests:** 104.
+
+Nada que actualizar en tu proyecto.
+
 ## 0.11.0
 
 - **`sharp_in_wind`**, en `GrassQuality` (el pasto) y en `GrassSway` (sus `materials`): prendido, como hasta ahora, lo que mueve el viento se ve nítido con TAA, FSR 2 y MetalFX. Apagado, Godot calcula cada vértice una sola vez y queda una estela suave en las ráfagas. Se puede cambiar en el juego, para un menú de opciones gráficas.

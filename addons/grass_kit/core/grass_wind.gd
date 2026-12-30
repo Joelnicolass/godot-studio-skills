@@ -11,6 +11,11 @@ extends Resource
 ## frame. A field ticks its wind once a frame, or a GrassWindTicker in a world with no field; several
 ## can share one. The uniforms are in GrassGlobals.
 
+## How high the wave that is running lifts things, in metres (`show_wave()`); 0 with none.
+static var wave_height := 0.0
+static var _wave_frame := 0
+static var _wave_ms := 0
+
 ## Where the wind blows to on the ground plane (x, z).
 @export var direction := Vector2(0.8, 0.6)
 ## 0 calm, 1 a storm.
@@ -40,6 +45,28 @@ var _ticked_frame := -1
 static func write_calm() -> void:
 	GrassGlobals.declare()
 	RenderingServer.global_shader_parameter_set(&"grasskit_wind", Vector4(1.0, 0.0, 0.0, 55.0))
+
+
+## A wave running over the ground: it lifts the grass and everything that sways with GrassKit by `height` metres where
+## its crest is, `radius` metres from `center`, and leans it out of its way (`leans` metres per metre of height). Call it
+## every frame while it runs, with the `speed` it goes at (m/s): it ends with a `height` of 0, or a moment after the
+## last call, so a level left halfway does not leave it behind. The ground itself is the game's to lift.
+static func show_wave(center: Vector3, radius: float, speed: float, height: float, width := 5.0, leans := 0.3) -> void:
+	GrassGlobals.declare()
+	wave_height = maxf(height, 0.0)
+	_wave_frame = Engine.get_process_frames()
+	_wave_ms = Time.get_ticks_msec()
+	var shape := Vector4(wave_height, maxf(width, 0.01), leans, 0.0)
+	RenderingServer.global_shader_parameter_set(&"grasskit_wave", Vector4(center.x, center.z, radius, speed))
+	RenderingServer.global_shader_parameter_set(&"grasskit_wave_shape", shape)
+
+
+## Ends a wave no one has shown for a while. Every field and every GrassWindTicker does it in each frame.
+static func forget_wave() -> void:
+	# Both: shown from the physics it is not called in every frame, and one slow frame is a long time.
+	var frames := Engine.get_process_frames() - _wave_frame
+	if wave_height > 0.0 and frames >= 10 and Time.get_ticks_msec() - _wave_ms >= 250:
+		show_wave(Vector3.ZERO, 0.0, 0.0, 0.0)
 
 
 ## Moves the wind on by `delta` seconds and writes it to the global uniforms. Once a frame, however

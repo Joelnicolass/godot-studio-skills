@@ -1,5 +1,12 @@
 # Cambios de GroundKit
 
+## 0.6.0
+
+- **Una ola que corre por el suelo:** `SoftGround3D.show_wave(center, radius, height, width)` lo levanta donde está la cresta, con su agua. Solo se ve: ni lo que está parado encima ni la colisión se mueven. Se llama en cada cuadro mientras corre, y con `height` en 0 al terminar.
+- **Tests:** 22.
+
+Qué actualizar: nada.
+
 ## 0.5.0
 
 - **Reflejos más baratos:** `reflection_steps` en `SoftGround3D` (24, de 4 a 64) dice en cuántos pasos busca el agua lo que refleja. Con menos cuesta menos, se pierde lo fino, como los troncos lejanos, y los bordes quedan con grano. Cambia en el momento, para una opción gráfica.

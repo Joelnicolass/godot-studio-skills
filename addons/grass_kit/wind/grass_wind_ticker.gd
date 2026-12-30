@@ -23,6 +23,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	GrassWind.forget_wave()
 	if wind != null:
 		wind.tick(delta)
 

@@ -115,13 +115,18 @@ vec3 grasskit_sway_in(float gust, vec3 vertex, vec4 color, mat4 model, vec4 cust
 	vec4 data = grasskit_sway_data(custom);
 	float bend_m = data.z;
 	float height_m = max(data.w, 0.05);
-	if (bend_m <= 0.0 && data.x <= 0.0) {
+	bool is_still = bend_m <= 0.0 && data.x <= 0.0;
+	if (is_still && grasskit_wave_shape.x <= 0.0) {
 		return vertex;
 	}
 	vec3 scale2 = max(
 		vec3(dot(model[0].xyz, model[0].xyz), dot(model[1].xyz, model[1].xyz), dot(model[2].xyz, model[2].xyz)),
 		vec3(0.000001));
 	vec3 local_m = vertex * sqrt(scale2);
+	vec3 wave = grasskit_wave_offset((model * vec4(vertex, 1.0)).xz, local_m.y);
+	if (is_still) {
+		return vertex + (transpose(mat3(model)) * wave) / scale2;
+	}
 	float h = clamp(local_m.y / height_m, 0.0, 1.0);
 	float weight = bend_from_color ? color.r : h * h;
 	float phase = grasskit_hash(grasskit_spot(model)) * TAU;
@@ -178,6 +183,7 @@ vec3 grasskit_sway_in(float gust, vec3 vertex, vec4 color, mat4 model, vec4 cust
 	}
 	// Bent, the top dips a little, so it arcs instead of stretching.
 	offset.y -= lean * lean / height_m * 0.5;
+	offset += wave;
 	// The world offset in the model's space: M = R S, so M^-1 d = S^-1 R^T d = (M^T d) / scale^2.
 	return vertex + (transpose(mat3(model)) * offset) / scale2;
 }
