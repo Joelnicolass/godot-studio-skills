@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StrokeStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="1_15cbt"]
+
+[sub_resource type="Gradient" id="Gradient_pp4ci"]
+colors = PackedColorArray(0.039215688, 0.42352942, 1, 1, 0.49803922, 0.9411765, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_bs7d0"]
+colors = PackedColorArray(0.56078434, 0.9647059, 1, 1, 0.56078434, 0.9647059, 1, 1)
+
+[resource]
+script = ExtResource("1_15cbt")
+title = "Magic circle"
+cuts = 3
+thickness = 0.1
+fill = SubResource("Gradient_bs7d0")
+fill_light = 1.0
+fill_energy = 0.9
+edge = SubResource("Gradient_pp4ci")
+edge_energy = 1.2
+edge_width = 0.03
+edge_glow = 0.45
+edge_glow_size = 0.12
+edge_flicker = 0.3
+arrive_time = 0.6
+arrive_ease = -1.8
+stays_open = true
+close_time = 0.4
+close_from_tail = 0.0
+flow = 1.5

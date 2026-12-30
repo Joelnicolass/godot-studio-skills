@@ -205,6 +205,9 @@ spill_kit	SpillSource3D	node	Node3D	Node3D	addons/spill_kit/nodes/spill_source_3
 spill_kit	SpillType	resource	Resource	Resource	addons/spill_kit/core/spill_type.gd
 stat_kit	StatBlock	node	Node	Node	addons/stat_kit/nodes/stat_block.gd
 stat_kit	StatModifier	resource	Resource	Resource	addons/stat_kit/resources/stat_modifier.gd
+stroke_kit	Stroke2D	node	Path2D	Path2D	addons/stroke_kit/nodes/stroke_2d.gd
+stroke_kit	Stroke3D	node	Path3D	Path3D	addons/stroke_kit/nodes/stroke_3d.gd
+stroke_kit	StrokeStyle	resource	Resource	Resource	addons/stroke_kit/core/stroke_style.gd
 turn_kit	TurnClock	node	Node	Node	addons/turn_kit/nodes/turn_clock.gd
 turn_kit	TurnSeat	node	Node	Node	addons/turn_kit/nodes/turn_seat.gd
 unlock_kit	UnlockEntry	node	Node	Node	addons/unlock_kit/nodes/unlock_entry.gd

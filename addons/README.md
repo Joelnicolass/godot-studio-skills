@@ -32,6 +32,7 @@ Reusable pieces of the framework. Copy them to `res://addons/<name>/` in **each*
 | `graph_kit` | Points joined by links: a `LinkGraph` (links both ways or one way, that open and close without cutting anybody off, paths with your own cost, saving), an organic map or a grid from one call and the match's rng, your scene on each point and each link (`LinkGraph2D`, `LinkGraph3D`), curved trails that never touch (`LinkCurves`) and the map (`LinkGraphMap`). No network, no game rules |
 | `ground_kit` | A 3D ground that gives way: up to four layers (mud, snow, sand, your own) with lumps that move the mesh, puddles and wetness, footprints that sink it (`GroundSteps3D`, `press`), the terrain from two images and a contact shade it takes as an image. Forward+ (Mobile too; not Compatibility). No network, no game rules |
 | `impostor_kit` | Photos in place of distant models: `ImpostorSet` takes them by itself from every angle, `Impostor3D` swaps a model at a distance and `make_field()` draws thousands, with light, shadows and a gradual change. Forward+ only. No network, no game rules |
+| `stroke_kit` | Slashes, claws, trails and shapes with effects: `Stroke3D` and `Stroke2D` draw a line (with handles, between two places or behind something that moves) in a `StrokeStyle` (shape, fill, edge, air that bends, wave, beat); eight styles and a preview in the editor. Works on the web. No network, no game rules |
 | `bot_kit` | Bots that play your character like a person, 3D: they press a player's keys (an `Input` of their own), see the nearest enemy with no wall in between, aim with a person's limits, pick the weapon by distance, walk the navmesh to goals and get out of where they are stuck; your own behaviours as child nodes, difficulty presets; `BotBrain` picks by score with no body (turns, cards, strategy). No network, no weapons or health |
 
 Every addon ships a **minimal example** (`examples/minimal_2d/` or `examples/minimal_3d/`: the smallest integration that works, F6) and, in its README, that code explained with **tips and recommendations**. The table with all of them is in the [repo README](../README.md#each-kits-examples).
@@ -73,4 +74,5 @@ Install into a project:
 ./install.sh --addon /path/to/godot-project graph_kit
 ./install.sh --addon /path/to/godot-project ground_kit
 ./install.sh --addon /path/to/godot-project impostor_kit
+./install.sh --addon /path/to/godot-project stroke_kit
 ```
