@@ -1,5 +1,15 @@
 # FilterKit changes
 
+## 0.9.0
+
+- **`ScreenWarp3D.fray`**: how ragged the outline of what warps is. At 0 it is an even ring, as until now; from there up, swells as wide as the thing cross it, bite into one side and leave another still, and no circle can be read. Each node has its own swells: two torches do not move alike.
+- **`warp_full`**, in the style's **Warp** group: a `ScreenWarp3D` that looks smaller than that on the screen, because it is little or far away, gets the push, the streaks and the whorls as much smaller. At 0 they are always as big, so far away the warp is bigger than the thing and reads as a disc.
+- `seen_by()` takes a third parameter, `frays`, where it leaves what the shader gets of each.
+- `examples/warp/`: the coals have a ragged outline.
+- **Tests:** 55. `filterkit_lab`: the pixel check and the editor's look at the outline too.
+
+What to update: nothing, both come at 0. For something seen from afar, try `fray` near 0.9 and `warp_full` near 60.
+
 ## 0.8.0
 
 - **The whole picture adrift**, on the `ScreenFilter`: `adrift` warps all of it, in swells that come and go, with nothing in the scene that does it (a dream, a blow to the head, a world that changes). It uses the push, the streaks and the colours of the style's **Warp** group, and goes over 1. With a style that does not warp it does nothing, and the filter warns.
