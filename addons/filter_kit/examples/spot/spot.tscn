@@ -1,0 +1,206 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/examples/spot/spot.gd" id="1_tdg0g"]
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="2_i1s8i"]
+[ext_resource type="Resource" path="res://addons/filter_kit/examples/spot/lens.tres" id="3_hrejn"]
+[ext_resource type="Resource" path="res://addons/filter_kit/examples/spot/scope.tres" id="4_dws6e"]
+[ext_resource type="Script" path="res://addons/filter_kit/nodes/screen_filter.gd" id="5_v4ywt"]
+
+[sub_resource type="Environment" id="Environment_bcwf0"]
+background_mode = 1
+background_color = Color(0.09, 0.1, 0.17, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.58, 0.8, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rr1og"]
+albedo_color = Color(0.24, 0.24, 0.27, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_7fvvg"]
+material = SubResource("StandardMaterial3D_rr1og")
+size = Vector2(40, 40)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4aebr"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_3aslg"]
+material = SubResource("StandardMaterial3D_4aebr")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8fl35"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_8oksn"]
+material = SubResource("StandardMaterial3D_8fl35")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j6kuk"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_s7sii"]
+material = SubResource("StandardMaterial3D_j6kuk")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nmjrg"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_aqopl"]
+material = SubResource("StandardMaterial3D_nmjrg")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hrffp"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_av8ca"]
+material = SubResource("StandardMaterial3D_hrffp")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q7807"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_035rb"]
+material = SubResource("StandardMaterial3D_q7807")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_obyjn"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_aylba"]
+material = SubResource("StandardMaterial3D_obyjn")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3lq1g"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_auexi"]
+material = SubResource("StandardMaterial3D_3lq1g")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6q1gh"]
+albedo_color = Color(0.62, 0.55, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_rxrmk"]
+material = SubResource("StandardMaterial3D_6q1gh")
+size = Vector3(0.45, 3.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l3mmg"]
+albedo_color = Color(0.5, 0.45, 0.4, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ny0tq"]
+material = SubResource("StandardMaterial3D_l3mmg")
+size = Vector3(10.6, 0.35, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ky65"]
+albedo_color = Color(0.1, 0.06, 0.02, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(1, 0.7, 0.3, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_ershb"]
+material = SubResource("StandardMaterial3D_3ky65")
+radius = 0.3
+height = 0.6
+
+[node name="Spot" type="Node3D" unique_id=1899938396]
+script = ExtResource("1_tdg0g")
+looks = Array[ExtResource("2_i1s8i")]([ExtResource("3_hrejn"), ExtResource("4_dws6e")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=467341911]
+environment = SubResource("Environment_bcwf0")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=259384902]
+transform = Transform3D(0.81915206, -0.3686878, 0.43938506, 0, 0.76604444, 0.6427876, -0.57357645, -0.52654076, 0.62750685, 0, 0, 0)
+light_color = Color(0.7, 0.8, 1, 1)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=40438219]
+mesh = SubResource("PlaneMesh_7fvvg")
+
+[node name="Pillars" type="Node3D" parent="." unique_id=550884396]
+
+[node name="Pillar1" type="MeshInstance3D" parent="Pillars" unique_id=583474207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.6, -3)
+mesh = SubResource("BoxMesh_3aslg")
+
+[node name="Pillar2" type="MeshInstance3D" parent="Pillars" unique_id=1888957874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.6, -3)
+mesh = SubResource("BoxMesh_8oksn")
+
+[node name="Pillar3" type="MeshInstance3D" parent="Pillars" unique_id=1645112222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.6, -3)
+mesh = SubResource("BoxMesh_s7sii")
+
+[node name="Pillar4" type="MeshInstance3D" parent="Pillars" unique_id=773723527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.6, -3)
+mesh = SubResource("BoxMesh_aqopl")
+
+[node name="Pillar5" type="MeshInstance3D" parent="Pillars" unique_id=1003127090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3)
+mesh = SubResource("BoxMesh_av8ca")
+
+[node name="Pillar6" type="MeshInstance3D" parent="Pillars" unique_id=1365240117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.6, -3)
+mesh = SubResource("BoxMesh_035rb")
+
+[node name="Pillar7" type="MeshInstance3D" parent="Pillars" unique_id=920601081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6, -3)
+mesh = SubResource("BoxMesh_aylba")
+
+[node name="Pillar8" type="MeshInstance3D" parent="Pillars" unique_id=1715662645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.6, -3)
+mesh = SubResource("BoxMesh_auexi")
+
+[node name="Pillar9" type="MeshInstance3D" parent="Pillars" unique_id=755744887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, -3)
+mesh = SubResource("BoxMesh_rxrmk")
+
+[node name="Beam" type="MeshInstance3D" parent="Pillars" unique_id=2082306049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, -3)
+mesh = SubResource("BoxMesh_ny0tq")
+
+[node name="Lantern" type="MeshInstance3D" parent="." unique_id=1909956526]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ershb")
+
+[node name="Light" type="OmniLight3D" parent="Lantern" unique_id=534982066]
+light_color = Color(1, 0.75, 0.45, 1)
+light_energy = 2.5
+omni_range = 7.0
+
+[node name="Camera" type="Camera3D" parent="." unique_id=519941288]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 0.9975641, 0.06975647, 0, -0.06975647, 0.9975641, 0, 1.6, 5)
+fov = 50.0
+
+[node name="ScreenFilter" type="Node" parent="." unique_id=551398457]
+unique_name_in_owner = true
+script = ExtResource("5_v4ywt")
+style = ExtResource("3_hrejn")
+spot_strength = 1.0
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=922206082]
+
+[node name="Help" type="Label" parent="Hud" unique_id=310644023]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+text = "1 lens   2 scope   Hold Space: charge it"

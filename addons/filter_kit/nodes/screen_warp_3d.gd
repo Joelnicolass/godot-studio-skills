@@ -18,10 +18,11 @@ static var _all: Array[ScreenWarp3D] = []
 	set(value):
 		radius = maxf(value, 0.0)
 		update_gizmos()
-## How much it warps, 0 to 1. At 0 it costs nothing. It can be tweened.
-@export_range(0.0, 1.0, 0.01) var strength := 1.0:
+## How much it warps: 1 is what the style says, and over 1 it pushes and smears the picture that many times farther. At
+## 0 it costs nothing. It can be tweened.
+@export_range(0.0, 1.0, 0.01, "or_greater") var strength := 1.0:
 	set(value):
-		strength = clampf(value, 0.0, 1.0)
+		strength = maxf(value, 0.0)
 
 
 func _enter_tree() -> void:

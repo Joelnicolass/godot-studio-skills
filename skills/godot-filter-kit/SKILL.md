@@ -5,7 +5,7 @@ description: >-
   miniature, body cam. FilterKit addon: a ScreenFilter redraws the picture under the HUD with a palette (from
   Lospec, for instance), big pixels, dithering, an outline, colour grading, glow, TV lines, grain
   and a vignette; 22 ready styles, seen in the editor, and it runs on the web; a ScreenWarp3D warps
-  the picture around something. Use for a colour filter, a LUT, dithering, 1 bit, noir, black and white,
+  the picture around something; a clear round spot makes a scope or a torch. Use for a colour filter, a LUT, dithering, 1 bit, noir, black and white,
   tilt-shift, heat haze over a fire, a portal that distorts, a screen shader, look options in a menu or
   /add-filter. It does not read depth: background blur, occlusion and god rays are PostKit.
 ---
@@ -34,6 +34,7 @@ Enable the **FilterKit** plugin (only for **Load palette** and the handle of a `
 - **A film's colour is a LUT.** `lut_picture` in the style: a 1024 × 32 strip made in a photo editor from `luts/neutral.png` (the steps are in the README). Do not write a shader for it, and do not make one up: ask for it, or use the grade.
 - **A body camera, a phone's or a security one** is the lens, shutter and compression stages of a style of the game's own (the recipe is in the README). The smear follows the turn of the `Camera3D` by itself: do not wire it. With `lens_curve`, open the camera with `style.lens_fov(fov, aspect)`. Offer to turn the smear and the lens off in the options, for people who get motion sick.
 - **What warps the picture around something is `ScreenWarp3D`**: hot air, a portal, an apparition. It goes inside the thing's own scene (`radius`, its size); the look is set once, in the `ScreenFilter`'s style (`warp_bend`, `warp_smear`, `warp_fringe`) or in its `overrides`, and is the same for all of them. The game moves only `strength`, with a tween. Up to 8 at once. It does not read depth: behind a wall it warps the wall. The ring that grows out of an explosion is PostKit's.
+- **Looking through a spot (a scope, a spyglass, a torch, a lens that charges) is the Spot group.** The look goes in the style (`spot_dim`, `spot_blur`, `spot_soft`, `spot_warp`); the game moves, in every frame and after the camera, the `ScreenFilter`'s `spot_strength`, `spot_center` and `spot_radius`. To follow something in 3D copy `follow()` from `examples/spot/spot.gd`. Do not write another shader or put a texture with a hole in the HUD. It is an effect of the screen, not a light: a torch that lights the world is a `SpotLight3D`.
 - **Not PostKit.** FilterKit reads only the finished picture (2D too); depth of field, AO, god rays and glare that read depth are PostKit's (`/add-post`). Both can run: the filter draws over PostKit's passes.
 - **No kit depends on another.** The game sets `style` from its own menu.
 
@@ -55,7 +56,7 @@ Level (Node2D)
 └── Hud (CanvasLayer)                 # layer 2
 ```
 
-Start from `addons/filter_kit/examples/minimal/minimal.tscn` (← / → styles, ↑ / ↓ amount, P keeps the picture's own pixels). The warp: `examples/warp/warp.tscn`.
+Start from `addons/filter_kit/examples/minimal/minimal.tscn` (← / → styles, ↑ / ↓ amount, P keeps the picture's own pixels). The warp: `examples/warp/warp.tscn`. The spot: `examples/spot/spot.tscn`.
 
 ## What goes where
 

@@ -58,7 +58,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | A sky, day and night, clouds, storms, lightning | SkyKit | [godot-sky-kit](../godot-sky-kit/SKILL.md) | `/add-sky` | 3D | `addons/sky_kit/examples/minimal/` |
 | Low fog that opens when somebody walks; tall mist that hides in parts (Forward+) | MistKit | [godot-mist-kit](../godot-mist-kit/SKILL.md) | `/add-mist` | 3D | `addons/mist_kit/examples/minimal/` |
 | Blurred background, god rays, explosion waves, occlusion, vignette | PostKit | [godot-post-kit](../godot-post-kit/SKILL.md) | `/add-post` | 3D | `addons/post_kit/examples/minimal/` |
-| A look for the whole screen: pixelated, palette, CRT, Game Boy, sepia, film, body cam; heat haze or a portal that warps the picture | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D and 3D | `addons/filter_kit/examples/minimal/` |
+| A look for the whole screen: pixelated, palette, CRT, Game Boy, sepia, film, body cam; heat haze or a portal that warps the picture; looking through a round spot (a scope, a spyglass) | FilterKit | [godot-filter-kit](../godot-filter-kit/SKILL.md) | `/add-filter` | 2D and 3D | `addons/filter_kit/examples/minimal/` |
 | Hair, stubble, a braid or a ponytail, a furry animal | HairKit | [godot-hair-kit](../godot-hair-kit/SKILL.md) | `/add-hair` | 3D | `addons/hair_kit/examples/minimal/` |
 | Soft parts that wobble: ears, a hat, a belly, a jelly | JiggleKit | [godot-jiggle-kit](../godot-jiggle-kit/SKILL.md) | `/add-jiggle` | 3D | `addons/jiggle_kit/examples/minimal/` |
 | Stepped animation: stop motion, Spider-Verse style | RotoKit | [godot-roto-kit](../godot-roto-kit/SKILL.md) | `/add-rotoscope` | 2D and 3D | `addons/roto_kit/examples/minimal/` |
