@@ -61,3 +61,10 @@ func style_with(values: Dictionary) -> FilterStyle:
 func frames(count: int) -> void:
 	for i in count:
 		await tree.process_frame
+
+
+## How many whorls flow out of the filter's warps in a frame of `delta` game seconds.
+func flowed(filter: ScreenFilter, delta: float) -> float:
+	filter._warp_time = 0.0
+	filter._process(delta)
+	return filter._warp_time

@@ -1,7 +1,7 @@
 // FilterKit: one full-screen pass over the finished picture, drawn by `ScreenFilter` on its canvas layer. It reads
 // what is under the layer (every 3D thing and every lower canvas layer) and writes it back in a style. Every stage
 // is off at 0 and then skips its taps: tube curve, pixels, lens, shutter and warp, compression, blur band and bloom,
-// outline, grade, LUT, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount`
+// echoes, outline, grade, LUT, palette or levels with dithering, tube lines, grain, vignette and the lens's barrel; `amount`
 // mixes the result with the picture.
 // The sums, and the mix, are done on the screen's values (sRGB, as a palette's colours are); a linear screen (HDR 2D)
 // is encoded first and decoded back. It writes the screen's alpha back, so a transparent SubViewport stays transparent
@@ -35,6 +35,9 @@ uniform vec4 spot = vec4(0.5, 0.5, 0.3, 0.0);
 // How hard the air boils outside it, and how far out from its rim, in radii of the spot.
 uniform float spot_stir = 1.0;
 uniform float spot_reach = 1.0;
+// How much the whole picture warps with nothing in it that does it, and how much of it is seen again over itself.
+uniform float adrift = 0.0;
+uniform float echoes = 0.0;
 
 uniform float pixel_size = 0.0;
 uniform float pixel_smooth = 0.0;
@@ -442,7 +445,7 @@ void fragment() {
 		if (spot.w > 0.0) {
 			past = past_spot(sample_uv, aspect, px.y, spot_rim, out_of_spot, kept);
 		}
-		if (warp_count > 0 || spot_rim > 0.004) {
+		if (warp_count > 0 || spot_rim > 0.004 || adrift > 0.004) {
 			vec2 p = (sample_uv - 0.5) * vec2(aspect, 1.0);
 			vec2 out_way = vec2(0.0);
 			if (warp_count > 0) {
@@ -451,6 +454,14 @@ void fragment() {
 			}
 			out_way = (out_way * warped + out_of_spot * spot_rim) / max(warped + spot_rim, 0.0001);
 			warped = max(warped, spot_rim);
+			if (adrift > 0.004) {
+				// Never the same all over: swells wider than the picture's things go through it.
+				float swell = sloped_noise(p * 2.1 + warp_time * vec2(0.45, -0.3)).x;
+				swell += 0.5 * sloped_noise(p * 4.6 - warp_time * vec2(0.35, 0.6)).x;
+				float drift = adrift * clamp(0.62 + 0.6 * swell, 0.12, 1.3) * mix(1.0, kept, spot.w);
+				out_way *= warped / max(warped + drift, 0.0001);
+				warped = max(warped, drift);
+			}
 			if (warped > 0.004) {
 				vec2 at = p * 1080.0 / max(warp_size, 1.0);
 				vec3 slow = sloped_noise(at - out_way * 0.35 + vec2(3.7, warp_time));
@@ -579,6 +590,29 @@ void fragment() {
 			c += glow / float(TAPS) * bloom_strength * bloom_tint * 2.0;
 		}
 
+		if (echoes > 0.0) {
+			// The second exposure: a little nearer, sliding, and only where a swell lets it through. It adds its light and
+			// takes none away.
+			vec2 p = (on_screen - 0.5) * vec2(aspect, 1.0);
+			float through = sloped_noise(p * 1.7 + warp_time * vec2(-0.25, 0.4) + 9.3).x * 0.5 + 0.5;
+			float shows = echoes * smoothstep(0.25, 0.75, through) * mix(1.0, kept, spot.w);
+			if (shows > 0.004) {
+				vec2 slide = 0.035 * vec2(sin(warp_time * 0.9), cos(warp_time * 0.7));
+				vec2 twice = 0.5 + (sample_uv - 0.5) * (1.0 - 0.11 * echoes) + slide * echoes;
+				vec2 apart = (twice - 0.5) * 0.022 * echoes + streak * 0.2;
+				vec3 again = read_soft(twice);
+				// Its colours are kept apart up to the grade with the lens's, so a black and white picture gets them too.
+				vec3 seen_red = c + at_red;
+				vec3 seen_blue = c + at_blue;
+				seen_red += max(read_soft(twice + apart) - seen_red, vec3(0.0)) * shows;
+				seen_blue += max(read_soft(twice - apart) - seen_blue, vec3(0.0)) * shows;
+				c += max(again - c, vec3(0.0)) * shows;
+				own += max(again - own, vec3(0.0)) * shows;
+				at_red = seen_red - c;
+				at_blue = seen_blue - c;
+			}
+		}
+
 		float line = 0.0;
 		if (outline_width > 0.0) {
 			vec2 t = max(outline_width * unit, cell_px) * px;
@@ -591,7 +625,7 @@ void fragment() {
 			line = smoothstep(outline_threshold, outline_threshold * 1.6, edge);
 		}
 
-		if (lens_fringe > 0.0 || (warped > 0.0 && warp_fringe > 0.0)) {
+		if (lens_fringe > 0.0 || (warped > 0.0 && warp_fringe > 0.0) || echoes > 0.0) {
 			c = vec3(grade(c + at_red, own).r, grade(c, own).g, grade(c + at_blue, own).b);
 		} else {
 			c = grade(c, own);

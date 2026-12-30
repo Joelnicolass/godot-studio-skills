@@ -41,6 +41,11 @@ extends Node
 ##               all of it with the spot closed; the air boils from the rim outward, as far as `spot_reach` says and not
 ##               at all with 0, and `spot_stir` pushes it more; the blur has no colours of its own; the same with
 ##               HDR 2D; every big pixel is still one colour.
+##   adrift      the whole picture moves, in every quarter of it, and farther with 2; not at all at 0, nor with a style
+##               that does not warp; the same with HDR 2D.
+##   echoes      the picture is seen again, with a style that does nothing too, and no pixel loses light; the same with
+##               HDR 2D; their colours show in black and white. With both, the place a spot keeps is the picture to the
+##               bit, and every big pixel is still one colour.
 
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
@@ -146,6 +151,7 @@ func _ready() -> void:
 	await _camera_cases(reference)
 	await _warp_cases(reference)
 	await _spot_cases(reference)
+	await _adrift_cases(reference)
 
 	var worst := 0.0
 	for file in ResourceLoader.list_directory("res://addons/filter_kit/styles/"):
@@ -428,6 +434,95 @@ func _spot_cases(reference: Image) -> void:
 	_filter.spot_strength = 0.0
 	_filter.spot_stir = 1.0
 	_filter.spot_reach = 1.0
+
+
+# The whole picture adrift, and seen again over itself.
+func _adrift_cases(reference: Image) -> void:
+	var size := Vector2(reference.get_size())
+	var under_hud := Rect2i(Vector2i(0, _hud.end.y), Vector2i(size) - Vector2i(0, _hud.end.y))
+	var values := {"warp_bend": 60.0, "warp_smear": 60.0, "warp_speed": 0.0}
+	# The cases before this one let it flow by the clock: the same swells in every run.
+	_filter._warp_time = 3.0
+	_filter.style = _style(values)
+	await _case("adrift: off", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
+	_filter.adrift = 1.0
+	await _frames(3)
+	var once := await _shot()
+	var least := 1.0
+	for quarter: Vector2 in [Vector2(0.25, 0.3), Vector2(0.75, 0.3), Vector2(0.25, 0.75), Vector2(0.75, 0.75)]:
+		least = minf(least, _ring_off(once, reference, size * quarter, 0.0, size.y * 0.25))
+	_report("adrift: in every quarter of the picture", -least, -0.1)
+	get_viewport().use_hdr_2d = true
+	await _frames(3)
+	_report("adrift, HDR 2D: the same", _share_off(await _shot(), once, _all()), 0.02)
+	get_viewport().use_hdr_2d = false
+	_filter.adrift = 2.0
+	await _case(
+		"adrift: 2 goes farther",
+		reference,
+		func(img: Image) -> float:
+			return _share_off(once, reference, under_hud) - _share_off(img, reference, under_hud),
+		-0.02
+	)
+	_filter.style = _style({"exposure": 1.0001})
+	await _case(
+		"adrift: a style that does not warp",
+		reference,
+		func(img: Image) -> float: return _max_diff(img, reference, _all()),
+		TOLERANCE
+	)
+
+	_filter.adrift = 0.0
+	_filter.echoes = 1.0
+	_filter.style = _style({"warp_speed": 0.0})
+	await _frames(3)
+	var twice := await _shot()
+	var seen := _ring_off(twice, reference, size * 0.5, 0.0, size.x)
+	_report("echoes: seen, with a style that does nothing", -seen, -0.1)
+	_report("echoes: they take no light away", _most_darker(twice, reference), TOLERANCE)
+	get_viewport().use_hdr_2d = true
+	await _frames(3)
+	_report("echoes, HDR 2D: the same", _share_off(await _shot(), twice, _all()), 0.02)
+	get_viewport().use_hdr_2d = false
+	_filter.style = _style({"warp_speed": 0.0, "mono": 1.0})
+	await _case(
+		"echoes: their colours in black and white",
+		reference,
+		func(img: Image) -> float: return -_most_colour(img, under_hud),
+		-0.03
+	)
+
+	# Both, with a spot: what it keeps stays as it is.
+	var hands := size * Vector2(0.75, 0.55)
+	values.merge({"spot_dim": 0.5, "spot_keep_radius": 0.15, "spot_keep_center": hands / size})
+	_filter.style = _style(values)
+	_filter.adrift = 2.0
+	_filter.spot_strength = 1.0
+	await _case(
+		"adrift, echoes: the place a spot keeps",
+		reference,
+		func(img: Image) -> float: return _ring_off(img, reference, hands, 0.0, 0.15 * 0.69 * size.y),
+		0.0
+	)
+	_filter.spot_strength = 0.0
+	values["pixel_size"] = 6.0
+	_filter.style = _style(values)
+	var cell := maxi(1, roundi(6.0 * size.y / 1080.0))
+	await _case("adrift, echoes: big pixels", reference, func(img: Image) -> float: return _cells_mixed(img, cell), 0.0)
+	_filter.adrift = 0.0
+	_filter.echoes = 0.0
+
+
+# The most light any pixel lost.
+func _most_darker(img: Image, picture: Image) -> float:
+	var worst := 0.0
+	var area := _all()
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			var p := img.get_pixel(x, y)
+			var q := picture.get_pixel(x, y)
+			worst = maxf(worst, maxf(q.r - p.r, maxf(q.g - p.g, q.b - p.b)))
+	return worst
 
 
 # The farthest a pixel, more than `from` pixels from `middle`, is from that share of the picture's light.

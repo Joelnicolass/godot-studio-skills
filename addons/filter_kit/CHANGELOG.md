@@ -1,5 +1,15 @@
 # FilterKit changes
 
+## 0.8.0
+
+- **The whole picture adrift**, on the `ScreenFilter`: `adrift` warps all of it, in swells that come and go, with nothing in the scene that does it (a dream, a blow to the head, a world that changes). It uses the push, the streaks and the colours of the style's **Warp** group, and goes over 1. With a style that does not warp it does nothing, and the filter warns.
+- **`echoes`**, next to it: the picture is seen again over itself, a little bigger and with its colours apart, in patches, as two photos in one. It takes nothing from the style: it works with any, one that changes nothing too, and its colours show in black and white.
+- Both only change a number in the shader, so a tween animates them, and at 0 they cost nothing. In slow motion they go on in real seconds, as what boils around the spot does, and they leave alone the place that spot keeps (`spot_keep_center`).
+- `examples/warp/`: 3 is a daze, the whole picture adrift until it calms down by itself.
+- **Tests:** 53. `filterkit_lab`: the pixel check and the editor's look at both too.
+
+What to update: nothing. The 22 styles look the same.
+
 ## 0.7.0
 
 - **`spot_reach`**, on the `ScreenFilter`: how far out from the spot the air boils, in radii (1; at 0 it does not boil). It used to come from `spot_soft` and `spot_stir`, so a wide rim always boiled far out; now it can start at the rim and grow with a charge.
