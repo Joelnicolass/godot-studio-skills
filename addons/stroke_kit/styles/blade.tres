@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="StrokeStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="1_xfmrf"]
+
+[sub_resource type="Gradient" id="Gradient_r1p7p"]
+colors = PackedColorArray(0.3529412, 0.627451, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_8cmji"]
+offsets = PackedFloat32Array(0, 0.45, 0.8, 1)
+colors = PackedColorArray(0.35, 0.6, 1, 0, 0.55, 0.78, 1, 0.45, 0.92, 0.97, 1, 0.95, 1, 1, 1, 1)
+
+[resource]
+script = ExtResource("1_xfmrf")
+title = "Blade"
+thickness = 0.8
+lean = 1.0
+fill = SubResource("Gradient_8cmji")
+fill_light = 0.75
+streaks = 0.7
+streak_length = 7.0
+tail_fade = 0.5
+edge = SubResource("Gradient_r1p7p")
+edge_energy = 0.8
+edge_width = 0.014
+edge_glow = 0.35
+edge_glow_size = 0.14
+edge_side = 1.0
+air_reach = 0.5
+air_drag = 0.18
+air_part = 0.25
+air_smear = 1.0
+air_fringe = 0.6
+arrive_time = 0.08
+arrive_ease = 0.6
+stay_time = 0.02
+close_time = 0.2
+close_from_tail = 1.0

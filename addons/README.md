@@ -32,6 +32,7 @@ Piezas reutilizables del framework. Se copian a `res://addons/<nombre>/` de **ca
 | `graph_kit` | Puntos unidos por conexiones: un `LinkGraph` (conexiones en los dos sentidos o en uno, que se abren y se cierran sin aislar a nadie, caminos con tu costo, guardar), un mapa orgánico o una grilla con una llamada y el rng de la partida, tu escena en cada punto y cada conexión (`LinkGraph2D`, `LinkGraph3D`), senderos curvos que no se tocan (`LinkCurves`) y el mapa (`LinkGraphMap`). Sin red, sin reglas del juego |
 | `ground_kit` | Un suelo 3D que cede: hasta cuatro capas (barro, nieve, arena, las tuyas) con terrones que mueven la malla, charcos y humedad, huellas que lo hunden (`GroundSteps3D`, `press`), el terreno desde dos imágenes y una sombra de contacto que recibe como imagen. Forward+ (Mobile también; Compatibility no). Sin red, sin reglas del juego |
 | `impostor_kit` | Fotos en lugar de los modelos lejanos: `ImpostorSet` las saca solo desde todos los ángulos, `Impostor3D` cambia un modelo a cierta distancia y `make_field()` dibuja miles, con luz, sombras y cambio gradual. Solo Forward+. Sin red, sin reglas del juego |
+| `stroke_kit` | Tajos, garras, estelas y formas con efectos: `Stroke3D` y `Stroke2D` dibujan una línea (con manijas, entre dos lugares o detrás de algo que se mueve) con un `StrokeStyle` (forma, relleno, borde, aire que deforma, onda, ritmo); ocho estilos y vista previa en el editor. Anda en la web. Sin red, sin reglas del juego |
 | `bot_kit` | Bots que juegan a tu personaje como una persona, 3D: aprietan las teclas de un jugador (un `Input` propio), ven al enemigo más cercano sin muros en el medio, apuntan con límites humanos, eligen el arma por la distancia, recorren el navmesh hacia metas y salen de donde se traban; conductas propias como nodos hijos, presets de dificultad; `BotBrain` elige por puntaje sin cuerpo (por turnos, cartas, estrategia). Sin red, sin armas ni vida |
 
 Cada addon trae un **ejemplo mínimo** (`examples/minimal_2d/` o `examples/minimal_3d/`: la integración más chica que anda, F6) y, en su README, ese código explicado con **tips y recomendaciones**. La tabla con todos está en el [README del repo](../README.md#ejemplos-de-cada-kit).
@@ -73,4 +74,5 @@ Instalar en un proyecto:
 ./install.sh --addon /path/to/godot-project graph_kit
 ./install.sh --addon /path/to/godot-project ground_kit
 ./install.sh --addon /path/to/godot-project impostor_kit
+./install.sh --addon /path/to/godot-project stroke_kit
 ```

@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/examples/minimal_2d/minimal_2d.gd" id="1_main"]
+[ext_resource type="Script" path="res://addons/stroke_kit/nodes/stroke_2d.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="3_style"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/claw.tres" id="10_claw"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/blade.tres" id="11_blade"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/crescent.tres" id="12_crescent"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/fire_whip.tres" id="13_fire_whip"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/ink.tres" id="14_ink"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/ice_crack.tres" id="15_ice_crack"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/gust.tres" id="16_gust"]
+
+[sub_resource type="Gradient" id="Dots"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.35)
+colors = PackedColorArray(0.4, 0.44, 0.56, 1, 0.26, 0.29, 0.4, 1)
+
+[sub_resource type="GradientTexture2D" id="DotsTexture"]
+gradient = SubResource("Dots")
+width = 48
+height = 48
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Disc"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.9)
+colors = PackedColorArray(0.95, 0.75, 0.35, 1, 0.95, 0.75, 0.35, 0)
+
+[sub_resource type="GradientTexture2D" id="DiscTexture"]
+gradient = SubResource("Disc")
+width = 56
+height = 56
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve2D" id="Arc"]
+_data = {
+"points": PackedVector2Array(0, 0, 60, -70, -120, 20, -60, -70, 0, 0, 120, 20)
+}
+point_count = 2
+
+[node name="Minimal2D" type="Node2D"]
+script = ExtResource("1_main")
+styles = Array[ExtResource("3_style")]([ExtResource("10_claw"), ExtResource("11_blade"), ExtResource("12_crescent"), ExtResource("13_fire_whip"), ExtResource("14_ink"), ExtResource("15_ice_crack"), ExtResource("16_gust")])
+
+[node name="Background" type="TextureRect" parent="."]
+offset_right = 2400.0
+offset_bottom = 1400.0
+mouse_filter = 2
+texture = SubResource("DotsTexture")
+stretch_mode = 1
+
+[node name="Trail" type="Path2D" parent="." node_paths=PackedStringArray("follows")]
+script = ExtResource("2_stroke")
+style = ExtResource("13_fire_whip")
+width = 70.0
+follows = NodePath("../Ball")
+trace_time = 0.45
+tracing = true
+
+[node name="Ball" type="Sprite2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(300, 220)
+texture = SubResource("DiscTexture")
+
+[node name="Slash" type="Path2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(576, 324)
+curve = SubResource("Arc")
+script = ExtResource("2_stroke")
+style = ExtResource("10_claw")
+width = 80.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 64.0
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)

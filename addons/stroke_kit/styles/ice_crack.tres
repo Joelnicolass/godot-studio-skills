@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StrokeStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="1_ajjnh"]
+
+[sub_resource type="Gradient" id="Gradient_l3thw"]
+colors = PackedColorArray(0.16470589, 0.47058824, 0.78431374, 1, 0.9098039, 0.9843137, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_fwgn8"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.86, 0.96, 1, 0.95, 0.3, 0.55, 0.75, 0.85, 0.86, 0.96, 1, 0.95)
+
+[resource]
+script = ExtResource("1_ajjnh")
+title = "Ice crack"
+cuts = 4
+thickness = 0.4
+uneven = 0.8
+ragged = 0.4
+ragged_size = 0.5
+wander = 0.4
+wander_size = 0.9
+wander_sharp = 1.0
+fill = SubResource("Gradient_fwgn8")
+edge = SubResource("Gradient_l3thw")
+edge_energy = 0.7
+edge_width = 0.01
+edge_glow = 0.3
+edge_glow_size = 0.12
+air_reach = 0.8
+air_slip = 0.22
+air_part = 1.0
+air_fringe = 0.4
+arrive_time = 0.1
+arrive_ease = 0.4
+stay_time = 0.6
+close_time = 0.35
+close_from_tail = 0.4
+flow = 0.0

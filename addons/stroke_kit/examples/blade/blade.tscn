@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/stroke_kit/examples/blade/blade.gd" id="1_main"]
+[ext_resource type="Script" path="res://addons/stroke_kit/nodes/stroke_3d.gd" id="2_stroke"]
+[ext_resource type="Script" path="res://addons/stroke_kit/core/stroke_style.gd" id="3_style"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/blade.tres" id="4_blade"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/fire_whip.tres" id="5_fire"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/ink.tres" id="6_ink"]
+[ext_resource type="Resource" path="res://addons/stroke_kit/styles/crescent.tres" id="7_crescent"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.24, 0.27, 0.36, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.66, 0.85, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Ground"]
+albedo_color = Color(0.36, 0.37, 0.42, 1)
+
+[sub_resource type="PlaneMesh" id="Floor"]
+material = SubResource("Ground")
+size = Vector2(20, 20)
+
+[sub_resource type="StandardMaterial3D" id="Cloth"]
+albedo_color = Color(0.6, 0.34, 0.3, 1)
+
+[sub_resource type="CapsuleMesh" id="Body"]
+material = SubResource("Cloth")
+radius = 0.32
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.85, 0.88, 0.95, 1)
+metallic = 0.4
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="Sword"]
+material = SubResource("Steel")
+size = Vector3(0.05, 1.1, 0.02)
+
+[sub_resource type="Animation" id="Swing"]
+resource_name = "swing"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Fighter/Arm:rotation")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.2, 0.28, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0.5), Vector3(-0.2, 0, 1.1), Vector3(0.5, 0, -1), Vector3(0.6, 0, -2.2), Vector3(0, 0, 0.5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Stroke3D:tracing")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.28),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="Library"]
+_data = {
+&"swing": SubResource("Swing")
+}
+
+[node name="Blade" type="Node3D"]
+script = ExtResource("1_main")
+styles = Array[ExtResource("3_style")]([ExtResource("4_blade"), ExtResource("5_fire"), ExtResource("6_ink"), ExtResource("7_crescent")])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.82, -0.36, 0.44, 0, 0.77, 0.63, -0.57, -0.52, 0.63, 0, 6, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("Floor")
+
+[node name="Fighter" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Fighter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Body")
+
+[node name="Arm" type="Node3D" parent="Fighter"]
+transform = Transform3D(0.8776, -0.4794, 0, 0.4794, 0.8776, 0, 0, 0, 1, 0.1, 1.15, 0.35)
+
+[node name="Sword" type="MeshInstance3D" parent="Fighter/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("Sword")
+
+[node name="Tip" type="Marker3D" parent="Fighter/Arm"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="Stroke3D" type="Path3D" parent="." node_paths=PackedStringArray("follows")]
+unique_name_in_owner = true
+script = ExtResource("2_stroke")
+style = ExtResource("4_blade")
+width = 0.5
+draws_on = 1
+follows = NodePath("../Fighter/Arm/Tip")
+trace_time = 0.3
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+libraries = {
+&"": SubResource("Library")
+}
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0, 1.9, 3.6)
+fov = 55.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 40.0
+text = "Click or Space: swing   1 to 4: style"
