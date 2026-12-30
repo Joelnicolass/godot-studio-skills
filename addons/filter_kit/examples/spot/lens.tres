@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FilterStyle" format=3]
+
+[ext_resource type="Script" path="res://addons/filter_kit/core/filter_style.gd" id="1_nq8ce"]
+
+[resource]
+script = ExtResource("1_nq8ce")
+title = "Lens"
+warp_bend = 20.0
+warp_smear = 60.0
+warp_fringe = 0.3
+spot_dim = 0.6
+spot_blur = 7.0
+spot_soft = 0.9
+spot_warp = 1.0
+palette_colors = PackedColorArray()

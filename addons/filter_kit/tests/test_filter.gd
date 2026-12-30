@@ -280,3 +280,42 @@ func test_the_shutter_follows_the_drawn_camera() -> void:
 func _turn_of(filter: ScreenFilter) -> Vector3:
 	var turn: Variant = filter.material().get_shader_parameter(&"turn")
 	return turn if turn != null else Vector3.ZERO
+
+
+## The spot is only numbers in the shader: it moves without drawing the style again, and the style says if it shows.
+func test_the_spot_moves_alone() -> void:
+	var style := style_with({"spot_dim": 0.5})
+	var filter := filter_in_tree(func(f: ScreenFilter) -> void: f.style = style)
+	check(style.spots(), "a style that dims outside the spot has one")
+	check(not style_with({"spot_warp": 1.0}).spots(), "but not one that would only boil with no warp")
+	check((filter.material().get_shader_parameter(&"spot") as Vector4).w == 0.0, "off until the game turns it on")
+	filter.spot_center = Vector2(0.25, 0.75)
+	filter.spot_radius = 0.2
+	filter.spot_strength = 0.5
+	filter.spot_stir = 2.0
+	check(filter.material().get_shader_parameter(&"spot") == Vector4(0.25, 0.75, 0.2, 0.5), "where the game says")
+	check(filter.material().get_shader_parameter(&"spot_stir") == 2.0, "boiling as hard as the game says")
+	check(filter.drawn_style() == style, "with the same style")
+	filter.spot_radius = -1.0
+	check(filter.spot_radius == 0.0, "closed, and no smaller")
+
+
+## A style that is only a spot costs nothing while it is off, and one that has none says so when it is on.
+func test_a_spot_that_is_off_draws_nothing() -> void:
+	var filter := filter_in_tree(func(f: ScreenFilter) -> void: f.style = style_with({"spot_dim": 0.5}))
+	check(not rect_of(filter).visible and not filter.is_processing(), "off: hidden, and no work each frame")
+	check(filter._get_configuration_warnings().is_empty(), "with no warning: the game turns it on")
+	filter.spot_strength = 0.5
+	check(rect_of(filter).visible, "on: shown")
+	filter.spot_strength = 0.0
+	check(not rect_of(filter).visible, "off again")
+	filter.style = style_with({"mono": 1.0, "spot_dim": 0.5})
+	check(rect_of(filter).visible, "a style with more than a spot is drawn anyway")
+	filter.spot_strength = 1.0
+	check(filter._get_configuration_warnings().is_empty(), "no warning")
+	filter.style = NES
+	check(filter._get_configuration_warnings().size() == 1, "a spot with nothing to do says so")
+	filter.enabled = false
+	filter.spot_strength = 0.0
+	filter.spot_strength = 1.0
+	check(not rect_of(filter).visible, "it does not turn on a filter that is off")

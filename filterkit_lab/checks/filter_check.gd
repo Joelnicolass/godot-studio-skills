@@ -34,7 +34,12 @@ extends Node
 ##   compression the light parts stay as they are and the dark ones do not.
 ##   warp        around a ScreenWarp3D the picture moves; farther than its reach, inside with `warp_calm` 1, and
 ##               everywhere at strength 0, it is the picture to the bit; the same with HDR 2D; its whorls flow; with
-##               `warp_fringe` it colours a black and white picture there; every big pixel is still one colour.
+##               `warp_fringe` it colours a black and white picture there; every big pixel is still one colour; a
+##               strength of 2 pushes farther than 1.
+##   spot        inside a ScreenFilter's spot, in the place that is kept, and everywhere while it is off, the picture
+##               to the bit; outside, as dark as `spot_dim` says and out of focus, up to a cut with `spot_soft` 0 and
+##               all of it with the spot closed; the air boils from the rim outward, and farther with more `spot_stir`;
+##               the blur has no colours of its own; the same with HDR 2D; every big pixel is still one colour.
 
 const TOLERANCE := 1.0 / 255.0 + 0.0001
 const STEP := 3
@@ -139,6 +144,7 @@ func _ready() -> void:
 
 	await _camera_cases(reference)
 	await _warp_cases(reference)
+	await _spot_cases(reference)
 
 	var worst := 0.0
 	for file in ResourceLoader.list_directory("res://addons/filter_kit/styles/"):
@@ -316,9 +322,112 @@ func _warp_cases(reference: Image) -> void:
 	values.erase("mono")
 	values.erase("pixel_size")
 	_filter.style = _style(values)
+	warp.strength = 2.0
+	await _case(
+		"warp: strength 2 pushes farther",
+		reference,
+		func(img: Image) -> float: return -_ring_off(img, still, middle, rim, rim * 1.5),
+		-0.1
+	)
 	warp.strength = 0.0
 	await _case("warp: strength 0", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
 	warp.free()
+
+
+# A ScreenFilter's spot, over both halves.
+func _spot_cases(reference: Image) -> void:
+	var size := Vector2(reference.get_size())
+	var middle := size * Vector2(0.55, 0.55)
+	var rim := size.y * 0.2
+	_filter.spot_center = middle / size
+	_filter.spot_radius = rim / size.y
+	_filter.style = _style({"spot_dim": 0.5, "spot_blur": 24.0, "spot_soft": 0.0})
+	await _case("spot: off", reference, func(img: Image) -> float: return _max_diff(img, reference, _all()), 0.0)
+
+	_filter.spot_strength = 1.0
+	await _frames(3)
+	var cut := await _shot()
+	_report("spot: inside, the picture", _ring_off(cut, reference, middle, 0.0, rim - 1.0), 0.0)
+	get_viewport().use_hdr_2d = true
+	await _frames(3)
+	_report("spot, HDR 2D: the same", _share_off(await _shot(), cut, _all()), 0.02)
+	get_viewport().use_hdr_2d = false
+	_filter.style = _style({"spot_dim": 0.5, "spot_soft": 0.0})
+	await _case(
+		"spot: outside, half as light",
+		reference,
+		func(img: Image) -> float: return _dimmed_off(img, reference, middle, rim + 2.0, 0.5),
+		2.0 * TOLERANCE
+	)
+	_filter.spot_radius = 0.0
+	await _case(
+		"spot: closed, all of it",
+		reference,
+		func(img: Image) -> float: return _dimmed_off(img, reference, middle, 0.0, 0.5),
+		2.0 * TOLERANCE
+	)
+	_filter.spot_radius = rim / size.y
+	_filter.style = _style({"spot_blur": 24.0, "spot_soft": 0.0})
+	await _case(
+		"spot: outside, out of focus",
+		reference,
+		func(img: Image) -> float: return -_ring_off(img, reference, middle, rim * 1.1, rim * 2.0),
+		-0.1
+	)
+
+	# Black and white, and a warp too weak to be seen: its colours are for what it smears, not for the blur.
+	var grey := {"mono": 1.0, "spot_blur": 24.0, "spot_warp": 1.0, "warp_bend": 0.01, "warp_fringe": 1.0}
+	_filter.style = _style(grey)
+	await _case(
+		"spot: a blur with no colours",
+		reference,
+		func(img: Image) -> float: return _most_colour(img, Rect2i(_hud.end, Vector2i(size) - _hud.end)),
+		2.0 * TOLERANCE
+	)
+
+	var boil := {"spot_warp": 1.0, "spot_soft": 0.5, "warp_bend": 60.0, "warp_smear": 60.0, "warp_speed": 0.0}
+	_filter.style = _style(boil)
+	await _frames(3)
+	var calm := await _shot()
+	_report("spot: it boils from the rim", -_ring_off(calm, reference, middle, rim, rim * 1.4), -0.1)
+	_report("spot: not in the middle", _ring_off(calm, reference, middle, 0.0, rim * 0.85), 0.0)
+	_report("spot: nor far out", _ring_off(calm, reference, middle, rim * 1.9, size.x), 0.0)
+	_filter.spot_stir = 2.0
+	await _case(
+		"spot: stirred, farther",
+		reference,
+		func(img: Image) -> float: return -_ring_off(img, reference, middle, rim * 1.9, rim * 2.1),
+		-0.02
+	)
+	var hands := middle + Vector2(rim, 0.0)
+	boil.merge({"spot_dim": 0.5, "spot_blur": 24.0, "spot_keep_radius": 0.15, "spot_keep_center": hands / size})
+	_filter.style = _style(boil)
+	await _case(
+		"spot: the kept place",
+		reference,
+		func(img: Image) -> float: return _ring_off(img, reference, hands, 0.0, 0.15 * 0.69 * size.y),
+		0.0
+	)
+	boil["pixel_size"] = 6.0
+	_filter.style = _style(boil)
+	var cell := maxi(1, roundi(6.0 * size.y / 1080.0))
+	await _case("spot: big pixels", reference, func(img: Image) -> float: return _cells_mixed(img, cell), 0.0)
+	_filter.spot_strength = 0.0
+	_filter.spot_stir = 1.0
+
+
+# The farthest a pixel, more than `from` pixels from `middle`, is from that share of the picture's light.
+func _dimmed_off(img: Image, picture: Image, middle: Vector2, from: float, share: float) -> float:
+	var worst := 0.0
+	var area := _all()
+	for y in range(area.position.y, area.end.y, STEP):
+		for x in range(area.position.x, area.end.x, STEP):
+			if _hud.has_point(Vector2i(x, y)) or (Vector2(x, y) + Vector2(0.5, 0.5)).distance_to(middle) < from:
+				continue
+			var p := img.get_pixel(x, y)
+			var q := picture.get_pixel(x, y) * share
+			worst = maxf(worst, maxf(absf(p.r - q.r), maxf(absf(p.g - q.g), absf(p.b - q.b))))
+	return worst
 
 
 # The share of pixels more than a step away from another image's, from `from` to `to` pixels of `middle`.
