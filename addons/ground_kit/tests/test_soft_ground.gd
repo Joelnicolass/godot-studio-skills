@@ -104,6 +104,29 @@ func test_it_warns_where_it_cannot_be_drawn() -> void:
 	ground.free()
 
 
+func test_a_wave_runs_over_it() -> void:
+	var ground := slope_ground(layer(1.0))
+	ground.global_position = Vector3(10.0, 2.0, -4.0)
+	ground.rotation.y = PI / 2.0
+	ground.show_wave(Vector3(13.0, 0.0, -9.0), 6.0, 1.2, 3.0)
+	var wave: Vector4 = ground._material.get_shader_parameter(&"wave")
+	check(wave.is_equal_approx(Vector4(3.0, -5.0, 6.0, 1.2)), "from a place of the world, turned or not: %s" % wave)
+	check(ground._water.get_shader_parameter(&"wave") == wave, "the water goes with it")
+	var block := ground._mesh.get_child(0) as MeshInstance3D
+	check(block.extra_cull_margin == 2.0, "room for it over the blocks, in whole meters")
+	ground.finest_cell_m = 0.1
+	await tree.process_frame
+	await tree.process_frame
+	block = ground._mesh.get_child(0) as MeshInstance3D
+	check(block.extra_cull_margin == 2.0, "the ones made while it runs have it too")
+	check(absf(ground.height_at(Vector3(10.0, 0.0, -4.0)) - 6.0) < 0.2, "it is only to look at: the height is the same")
+	ground.show_wave(Vector3.ZERO, 0.0, 0.0, 0.0)
+	wave = ground._material.get_shader_parameter(&"wave")
+	check(wave.w == 0.0 and block.extra_cull_margin == 0.0, "over: nothing left")
+	check(ground._material.get_shader_parameter(&"wave_width") > 0.0, "and never as wide as nothing")
+	ground.free()
+
+
 func test_only_near_blocks_draw_reflections() -> void:
 	var ground := slope_ground(layer(1.0))
 	check(_overlaid(ground) == 0, "none until they are asked for")

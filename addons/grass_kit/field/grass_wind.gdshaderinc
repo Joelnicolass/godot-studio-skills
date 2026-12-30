@@ -22,6 +22,12 @@ global uniform float grasskit_wind_time;
 global uniform vec4 grasskit_wind_flow;
 // A seamless noise: the shape of the bands.
 global uniform sampler2D grasskit_wind_noise;
+// A wave that runs over the ground (GrassWind.show_wave()). x, y: its middle (x, z). z: how far from it the crest was
+// when it was written (m). w: how fast it goes (m/s).
+global uniform vec4 grasskit_wave;
+// x: how high it lifts what it passes under (m); 0: no wave. y: how wide it is (m). z: how far it leans a thing out
+// of its way, per metre of height.
+global uniform vec4 grasskit_wave_shape;
 
 // The time from when the wind was written (s): 0 in the frame that is drawn, and less while Godot works
 // out where things were a frame ago.
@@ -36,6 +42,20 @@ float grasskit_wind_since() {
 // The wind's clock (s): what a beat in the wind counts with.
 float grasskit_wind_clock() {
 	return grasskit_wind_time + grasskit_wind_since();
+}
+
+// How far the wave moves, in the world, a point `above` metres over the ground point `xz`: up with the crest, leaning out
+// ahead of it and back behind it.
+vec3 grasskit_wave_offset(vec2 xz, float above) {
+	if (grasskit_wave_shape.x <= 0.0) {
+		return vec3(0.0);
+	}
+	vec2 away = xz - grasskit_wave.xy;
+	float far = max(length(away), 0.1);
+	float from_crest = (far - grasskit_wave.z - grasskit_wave.w * grasskit_wind_since()) / grasskit_wave_shape.y;
+	float crest = exp(-from_crest * from_crest);
+	vec2 aside = away / far * clamp(from_crest, -1.5, 1.5) * crest * grasskit_wave_shape.z * max(above, 0.0);
+	return vec3(aside.x, crest * grasskit_wave_shape.x, aside.y);
 }
 
 // The wind's wave at a ground point (x, z), 0..1: bands of wind crossing the ground. The noise is
