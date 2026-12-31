@@ -1,5 +1,14 @@
 # PropKit changelog
 
+## 0.8.0
+
+- **Solid props with no nodes:** `is_solid` in `PropField3D`. Characters, bodies and rays hit the props that your code plants, with the shapes of the `StaticBody3D` in their scene. All of them are always solid, near or far: 2200 trees of four capsules take 3 MB, against 28 MB with a `StaticBody3D` for each tree, and nothing measurable per frame. It works in Jolt, in Godot Physics and on a server with no display.
+  - `amount_ratio` also takes away the collision of the ones that are no longer seen.
+  - `solid_count()` says how many have a body. With Visible Collision Shapes on, the shapes are seen.
+- **Tests:** 101, with `test_solid.gd`.
+
+Off as it comes: nothing changes in your project. If today you set a `StaticBody3D` for each prop of a `PropField3D`, take them out and turn on `is_solid`.
+
 ## 0.7.0
 
 - **Fewer props without planting again:** `amount_ratio` in `PropField3D`, from 0 (none) to 1 (all). It changes at once, for a "vegetation" graphics option. The ones that go are spread all over, also if you planted them in rows, and are always the same.
