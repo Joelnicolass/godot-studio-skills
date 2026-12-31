@@ -14,7 +14,9 @@ KINDS = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 # Past these it shows.
 MOST_UP = 0.35
-MOST_SKY = 0.22
+MOST_SKY = 0.18
+MOST_SHORT = 0.05  # How far from what was asked a crown may be.
+MOST_CELL = 0.28  # A branch that fills more than this of its cell reads as one giant leaf.
 MOST_HOLLOW = 0.03
 NEAR_BARK_M = 0.04
 FOOT_M = 0.1  # What starts lower than this is a trunk.
@@ -102,8 +104,21 @@ def solid_numbers(wood, pieces):
     return {"solid_m": round(float(top), 2), "hollow": round(float(hollow), 3), "fat": round(float(fat), 3)}
 
 
-def check(path, alpha):
-    """The numbers of a tree, and `notes`: what is off, in words. `alpha`: its sheet of leaves', by rows from above."""
+def thick_branches(crown, alpha, rows):
+    """Which cells of the sheet a crown uses that are too full, as (branch, how full)."""
+    cell = alpha.shape[0] // rows
+    middles = crown["uv"][crown["triangles"]].mean(1)
+    used = np.unique(np.stack([middles[:, 1] * rows, middles[:, 0] * alpha.shape[1] / cell], 1).astype(int), axis=0)
+    fills = [
+        (column, float((alpha[row * cell : (row + 1) * cell, column * cell : (column + 1) * cell] > 0.5).mean()))
+        for row, column in used.tolist()
+    ]
+    return [each for each in fills if each[1] > MOST_CELL]
+
+
+def check(path, alpha, rows=1, asked=None):
+    """The numbers of a tree, and `notes`: what is off, in words. `alpha`: its sheet of leaves', by rows from above, and
+    how many `rows` it has. `asked`: the numbers it was grown from, if they are known."""
     meshes = read_glb(path)
     if "Crown" not in meshes or "Wood" not in meshes:
         raise ValueError(f"{path}: it has no Crown or no Wood, but {', '.join(meshes)}")
@@ -125,6 +140,13 @@ def check(path, alpha):
     notes = []
     if numbers["sky"] > MOST_SKY:
         notes.append(f"thin crown: {numbers['sky']:.0%} of it is sky. Raise `full`")
+    if asked and numbers["sky"] > 1 - asked["full"] + MOST_SHORT:
+        notes.append(
+            f"it asks to be {asked['full']:.0%} full and gets to {1 - numbers['sky']:.0%}: its leaves do not reach. "
+            "Raise `lights`, or choose branches with more leaves"
+        )
+    for branch, fill in thick_branches(crown, alpha, rows):
+        notes.append(f"giant leaf: branch {branch + 1} of its row fills {fill:.0%} of its cell. Choose another one")
     if numbers["looks_up"] > MOST_UP:
         notes.append(f"flat crown: its normals look up ({numbers['looks_up']:.2f}). Grow it again")
     if numbers.get("hollow", 0) > MOST_HOLLOW:

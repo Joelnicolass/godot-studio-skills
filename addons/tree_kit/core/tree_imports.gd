@@ -5,6 +5,8 @@ extends RefCounted
 ## What a tree needs in the game besides its file: how its textures are imported, and its two materials. A TreeRecipe
 ## uses it after it grows; a game does not need to.
 
+# The leaves and the bark that the kit brings, for a recipe with no scans.
+const OWN_LEAVES := "res://addons/tree_kit/examples/minimal/trees"
 const BARK := preload("res://addons/tree_kit/shaders/bark.gdshader")
 const LEAVES := preload("res://addons/tree_kit/shaders/leaves.gdshader")
 # How many times to look, ten per second, before giving up on the editor.
@@ -18,6 +20,20 @@ const _LEAVES := {
 	"mipmaps/preserve_alpha_test_coverage": true,
 	"detect_3d/compress_to": 0
 }
+
+
+## Puts the leaves of the kit in a folder that has none, to start with no scans. Only the files that the program reads:
+## with their imports and materials they would still be the ones of the example.
+static func borrow_leaves(folder: String) -> void:
+	if FileAccess.file_exists(folder.path_join("leaves.json")) or not DirAccess.dir_exists_absolute(OWN_LEAVES):
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	for file in ["leaves.json"] + Array(textures_in(OWN_LEAVES)):
+		if not FileAccess.file_exists(folder.path_join(file)):
+			DirAccess.copy_absolute(
+				ProjectSettings.globalize_path(OWN_LEAVES.path_join(file)),
+				ProjectSettings.globalize_path(folder.path_join(file))
+			)
 
 
 ## Writes the materials that are missing and how each file is imported. The materials that are there stay as they are.
@@ -104,12 +120,25 @@ static func wanted_for(texture: String) -> Dictionary:
 static func _make_materials(folder: String, group: String, tall: float) -> void:
 	for part: String in ["bark", "leaves"]:
 		var path := material_path(folder, group, part)
-		if ResourceLoader.exists(path):
+		if FileAccess.file_exists(path):
+			_make_its_own(path, folder)
 			continue
 		var numbers := {"tall_m": tall, "lean_m": snappedf(tall * 0.045, 0.01), "night": 0.0, "wind_strength": 0.6}
 		if part == "leaves":
 			numbers["branch_flex"] = snappedf(clampf(0.05 + tall * 0.005, 0.06, 0.16), 0.01)
 		_write_material(path, BARK if part == "bark" else LEAVES, _textures_for(folder, part), numbers)
+
+
+# A material that was copied from the example still has the example's leaves: it gets the ones next to it.
+static func _make_its_own(path: String, folder: String) -> void:
+	var text := FileAccess.get_file_as_string(path)
+	if folder.simplify_path() == OWN_LEAVES or not text.contains(OWN_LEAVES):
+		return
+	# The uid goes first for Godot, and it is the example's.
+	var with_uid := RegEx.create_from_string(' uid="[^"]*"(?= path="%s)' % OWN_LEAVES)
+	text = with_uid.sub(text, "", true).replace(OWN_LEAVES, folder)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
 
 
 static func _textures_for(folder: String, part: String) -> Dictionary[String, String]:

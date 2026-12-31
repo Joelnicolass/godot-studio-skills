@@ -14,7 +14,8 @@ signal state_changed
 ## What the program says while it works.
 signal said(line: String)
 
-## Where leaves come from, in the order of the rows of the sheet. With none, the sheet that is in `folder` stays.
+## Where leaves come from, in the order of the rows of the sheet. With none, the sheet that is in `folder` stays, and
+## if there is none, the leaves of the kit go there.
 @export var scans: Array[TreeScan] = []
 @export var species: Array[TreeSpecies] = []
 ## The sheet, the trees and the materials go here.
@@ -48,6 +49,8 @@ func take_leaves() -> bool:
 ## Makes the sheet and the trees, or only `some` of them by their titles, with their materials. Returns whether it went
 ## well. In the editor they are imported at once.
 func grow(some: PackedStringArray = []) -> bool:
+	if scans.is_empty():
+		TreeImports.borrow_leaves(folder)
 	if await _run("grow", some) == {}:
 		return false
 	TreeImports.prepare(folder, species)

@@ -584,7 +584,7 @@ install_addon() {
       copy_one_addon "$project" "tree_kit"
       echo
       echo "Enable the TreeKit plugin (no autoload). It takes Blender 4.2 or newer to make the trees, not to play. Create a TreeRecipe,"
-      echo "or copy examples/minimal/trees/ and open its grove.tres, and press Grow. Start from addons/tree_kit/examples/minimal."
+      echo "or save in your game a copy of examples/minimal/trees/grove.tres, change its folder, and press Grow. Start from addons/tree_kit/examples/minimal."
       ;;
     stroke_kit)
       copy_one_addon "$project" "stroke_kit"

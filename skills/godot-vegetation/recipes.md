@@ -59,7 +59,7 @@ A **park**, with outlines that do not repeat. It is what helps the most: with a 
 
 All of them with `full` 0.9. A tall narrow one, like a poplar, does not come out well: the clumps stay apart.
 
-- **How thick** (`full`): from 0.86 to 0.92. A crown that looks right lets 6 to 15% of sky through; over 20% it already looks thin. If **Check** says that it does not get there, it lacks tips (a higher `lights`) or branches with more leaves.
+- **How thick** (`full`): from 0.86 to 0.92. A crown that looks right lets 6 to 15% of sky through; over 18% it already looks thin. If **Check** says that it does not get there, it lacks tips (a higher `lights`) or branches with more leaves.
 - Another `seed`, another tree. Two or three of each are enough.
 - `solid` is how high up the trunk stops people: 2.4 m. A bush, 0.
 - How thick a limb is comes from what it carries: the sum of its children to the power of 2.1.

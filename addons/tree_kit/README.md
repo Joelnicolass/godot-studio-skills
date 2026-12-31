@@ -15,8 +15,8 @@ It is three steps, with buttons in Godot or from the console in any project: the
 ## In 3 steps
 
 1. Copy `addons/tree_kit/` into the game and enable the **TreeKit** plugin. Open `examples/minimal/minimal.tscn` and press F6: a grove made with the kit. N goes from day to night, and W changes the wind.
-2. Create a `TreeRecipe` (right click › **New Resource**), with its `folder` and one or more `TreeSpecies`. To start with no scans, copy the folder `examples/minimal/trees/` into the game, open `grove.tres` and change `folder` to the new one.
-3. Press **Grow**. The `.glb` files end up in that folder, with their materials on and their collision: drag them into the scene.
+2. Open `examples/minimal/trees/grove.tres`, save it in your game with **Save As**, for example as `res://trees/forest.tres`, and change `folder` to `res://trees`. It is a recipe (`TreeRecipe`) with four trees (`TreeSpecies`): change their numbers or add others. Copy only that file, not the folder.
+3. Press **Grow**. The `.glb` files end up in that folder, with their materials on and their collision: drag them into the scene. With no scans, it uses the leaves that the kit brings.
 
 Blender is looked for in the variable `BLENDER`, in Editor Settings › FileSystem › Import › Blender Path, and in the places where it tends to be installed.
 
@@ -116,12 +116,13 @@ In metres. The same numbers give the same tree; another `seed`, another of its k
 
 | Number | What it is | It tells you if |
 |---|---|---|
-| `sky` | How much sky is seen through the crown | it is over 0.22. A crown that looks right is between 0.06 and 0.15 |
+| `sky` | How much sky is seen through the crown | it is over 0.18, or if it did not get to what `full` asks. A crown that looks right is between 0.06 and 0.15 |
 | `looks_up` | How much the normals of the crown look up | it is over 0.35: a flat crown |
 | `hollow`, `fat` | Trunk that one walks through, and air that stops one. Low limbs do not count: one always walks through them | they are over 3% |
+| (giant leaf) | A branch that fills more than 28% of its place in the sheet | always: choose another one |
 | `triangles`, `crown_triangles` | How many triangles | never: if there are too many, lower `full` or choose branches with more leaves |
 
-It works with any `.glb` that has a `Crown` and a `Wood`. In Godot it looks at how the textures are imported too.
+It works with any `.glb` that has a `Crown` and a `Wood`, with its sheet (`leaves_color.png` and `leaves.json`) in the same folder. In Godot it looks at how the textures are imported too.
 
 What only shows once it is drawn is measured by another program, which opens a small window and closes it on its own. It gives how bright the tree is by day, against the light, from below and at night, and how sharp it stays with wind and temporal smoothing. It saves a sheet with the pictures:
 
@@ -187,7 +188,7 @@ The bark, the same, with `bark_body.gdshaderinc` and no `render_mode`. For what 
 godot --headless --path treekit_lab --script res://addons/tree_kit/tests/tree_test_runner.gd
 ```
 
-It ends with `TREEKIT TESTS PASS (13)`. In the kit's repo, `treekit_lab/README.md` says how to try the program and the shaders.
+It ends with `TREEKIT TESTS PASS (15)`. In the kit's repo, `treekit_lab/README.md` says how to try the program and the shaders.
 
 ## Where it comes from
 

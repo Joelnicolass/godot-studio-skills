@@ -66,7 +66,7 @@ godot --headless --path <game> --script res://addons/tree_kit/tools/make_trees.g
 godot --headless --path <game> --import
 ```
 
-`forest.tres` is a `TreeRecipe`: start from `addons/tree_kit/examples/minimal/trees/grove.tres`. It works with no scans too, with the leaves of the example: copy its whole folder into the game and change `folder`.
+`forest.tres` is a `TreeRecipe`: start from `addons/tree_kit/examples/minimal/trees/grove.tres`. Copy only that file and change `folder`. It works with no scans too, with the leaves that the kit brings.
 
 1. **Scans → branches → sheet.** Four species by four branches are enough for a forest; to start, two.
 2. **Three or four trees and a bush or two** with the same sheet. First choose the kind of forest: in a jungle, tall bare trunks; in a grove or a park, trees of 5 to 12 m, different from one another ([recipe 3](recipes.md)).
@@ -85,7 +85,7 @@ godot --headless --path <game> --import
 | "They look like lollipops" | Leaves in a ball | Growing the limbs: holes and uneven clumps |
 | "Trunks like snakes" | A regular wave | One long uneven curve, with an elbow |
 | "The crowns are grey, like plastic" | A dull colour, no light through, cards too big | The photo's colour, `see_through`, cards of about 1 m |
-| "The crown is thin" | More than 20% of sky is seen through it | Raising `full` ([recipe 3](recipes.md)) |
+| "The crown is thin" | More than 18% of sky is seen through it | Raising `full` ([recipe 3](recipes.md)) |
 | "The crowns are flat" | The normals look up | Growing it again with TreeKit ([recipe 5](recipes.md)) |
 | "The leaves smear when they move" | The temporal smoothing does not know that they move | `TIME` in `vertex()` ([recipe 6](recipes.md)) |
 | "Neon green" | Too much light through, or a tint too many | `through_tint` towards green and not towards yellow; at night, `night` |

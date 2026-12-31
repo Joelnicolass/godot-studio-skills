@@ -4,8 +4,9 @@ import numpy as np
 
 PIXEL_M = 0.025
 HOLE_M = 0.7  # A gap wider than this is not a hole of the crown: it is outside.
-MOST_SPOTS = 80  # The most points along the edge of a triangle.
-AT_ONCE = 2000  # How many triangles to work out together.
+MOST_SPOTS = 96  # The most points along the edge of a triangle.
+STEP = 8
+AT_ONCE = 1000  # How many triangles to work out together.
 TURNS = 4  # From how many sides.
 
 
@@ -20,18 +21,21 @@ def spots_on_triangles(count):
 def leaf_spots(corners, uvs, alpha):
     """Points on the leaves of some triangles, about one per pixel of the grid, and the triangle of each. `corners`
     (n, 3, 3), `uvs` (n, 3, 2) with v from above, `alpha` the sheet's by rows from above."""
-    edges = np.linalg.norm(corners - np.roll(corners, 1, axis=1), axis=2)
-    weights = spots_on_triangles(int(np.clip(np.median(edges.max(1)) / PIXEL_M, 8, MOST_SPOTS)))
+    longest = np.linalg.norm(corners - np.roll(corners, 1, axis=1), axis=2).max(1)
+    # Each one by its own size, in a few steps: the same triangle always gives the same points, whatever goes with it.
+    counts = np.clip(np.ceil(longest / PIXEL_M / STEP) * STEP, STEP, MOST_SPOTS).astype(int)
     high, wide = alpha.shape
-    places, triangles = [], []
-    for start in range(0, len(corners), AT_ONCE):
-        some = slice(start, start + AT_ONCE)
-        uv = np.einsum("sc,ncx->nsx", weights, uvs[some])
-        row = np.clip((uv[..., 1] % 1.0 * high).astype(int), 0, high - 1)
-        column = np.clip((uv[..., 0] % 1.0 * wide).astype(int), 0, wide - 1)
-        triangle, spot = np.nonzero(alpha[row, column] > 0.5)
-        places.append(np.einsum("sc,scx->sx", weights[spot], corners[some][triangle]).astype(np.float32))
-        triangles.append(triangle + start)
+    places, triangles = [np.empty((0, 3), np.float32)], [np.empty(0, int)]
+    for count in np.unique(counts):
+        weights, same = spots_on_triangles(count), np.flatnonzero(counts == count)
+        for start in range(0, len(same), AT_ONCE):
+            some = same[start : start + AT_ONCE]
+            uv = np.einsum("sc,ncx->nsx", weights, uvs[some])
+            row = np.clip((uv[..., 1] % 1.0 * high).astype(int), 0, high - 1)
+            column = np.clip((uv[..., 0] % 1.0 * wide).astype(int), 0, wide - 1)
+            triangle, spot = np.nonzero(alpha[row, column] > 0.5)
+            places.append(np.einsum("sc,scx->sx", weights[spot], corners[some[triangle]]).astype(np.float32))
+            triangles.append(some[triangle])
     return np.concatenate(places), np.concatenate(triangles)
 
 

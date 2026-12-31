@@ -184,6 +184,10 @@ def main():
         write(scans=[])
         code, _, _ = run("grow", recipe, "oak")
         check(code == 0 and bytes_of("oak.glb") == first, "with no scan, from the sheet that is there")
+        os.remove(os.path.join(out, "leaves_normal.png"))
+        write(scans=[])
+        code, result, _ = run("check", recipe, "oak")
+        check(code == 0 and "oak" in result["checked"], "to check, the colour of the sheet is enough")
         low = {"lean": 0.55, "crown": 0.2, "hang": 1.0}
         write(trees={"leaning": {**oak, **low}})
         code, result, _ = run("grow", recipe)
@@ -193,6 +197,10 @@ def main():
         run("grow", recipe)
         check(bytes_of("oak.glb") != first, "and another seed, another tree")
 
+        write(trees={"oak": {**oak, "full": 0.98, "lights": 60}})
+        _, result, _ = run("grow", recipe)
+        told = " ".join(result["checked"]["oak"]["notes"])
+        check("do not reach" in told, f"it tells of a crown that does not get to what was asked: {told}")
         meshes = tree_check.read_glb(os.path.join(out, "oak.glb"))
         check(meshes["Wood"]["points"][:, 2].min() > -0.1, "up is up")
         alpha = np.ones((4, 4))
@@ -201,6 +209,11 @@ def main():
         check(tree_leafage.Outline(spots).sky() < 0.45, "a wall of leaves has little sky")
         sparse = spots[(spots[:, 2] % 0.4) < 0.1]
         check(tree_leafage.Outline(sparse).sky() > 0.6, "and one in stripes, a lot")
+        crown = {"uv": np.array([[0.1, 0.1], [0.2, 0.1], [0.1, 0.2]]), "triangles": np.array([[0, 1, 2]])}
+        half = np.zeros((64, 128))
+        half[:, 64:] = half[:32, :64] = 1
+        told = tree_check.thick_branches(crown, half, 1)
+        check(told == [(0, 0.5)], f"a branch that fills its cell is told, and only if it is used: {told}")
         numbers = {**tree_grow.SETTINGS}
         check(tree_grow.settings_of("a", {})["tall"] == numbers["tall"], "what is not given is as usual")
     print("PROGRAM CHECK", "PASS" if not fails else f"FAIL: {fails}")
