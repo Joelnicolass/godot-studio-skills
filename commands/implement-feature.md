@@ -11,7 +11,7 @@ If `godot-studio-workflow` is loaded, the **orchestrator** (this chat) does not 
 
 When the playtester returns, classify: broken criterion → developer, one correction; the debug scene already shows the outcome → reviewer; cache or CLI → this chat imports and relaunches; missing scene → `NEED_SETUP`, not a new tech lead.
 
-Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality`. Motion: `godot-animation`. Juicy feel on an event that already exists: `/add-juicy` + `godot-juicy`. FSM: `/add-state-machine` + `godot-fsm`. 2D platformer: `/add-platformer-2d` + `godot-platformer-2d`. Materials / textures: `/create-material` + `godot-material-maker`. A mechanic “like in X”: `/research-feature` + `godot-feature-research` before planning. If there is MP: `godot-mp-kit`. If not: do not load the kit. Before planning, look in the skill `godot-kits` for a kit that already covers part of the request, and load its skill.
+Load `godot-layered-architecture`, `godot-composition-first`, and `godot-code-quality`. Motion: `godot-animation`. Juicy feel on an event that already exists: `/add-juicy` + `godot-juicy`. A moment with weight (a death, a power, an attack that has to be read): `godot-vfx-direction`, and its card goes into the `F<n>`. FSM: `/add-state-machine` + `godot-fsm`. 2D platformer: `/add-platformer-2d` + `godot-platformer-2d`. Materials / textures: `/create-material` + `godot-material-maker`. A mechanic “like in X”: `/research-feature` + `godot-feature-research` before planning. If there is MP: `godot-mp-kit`. If not: do not load the kit. Before planning, look in the skill `godot-kits` for a kit that already covers part of the request, and load its skill.
 
 ## 1. Scope (before code)
 

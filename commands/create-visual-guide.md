@@ -12,8 +12,9 @@ If there is **no** style and no refs: ask first (pixel, FUT, flat, …; 2–5 im
 2. **References** — links or repo paths + what to take from each (full chrome, foil not a rarity chip, breathing not rocking…).
 3. **On-screen hierarchy** — what is hero (score, CTA, card) vs chrome.
 4. **Type and filter** — font, nearest vs linear, design viewport (e.g. 720×1280).
-5. **Non-goals** — what they already rejected (microtext, shader void with a tiny stamp…).
-6. **Screens covered** — lobby, table, menu… whatever exists.
+5. **Non-goals** — what they already rejected, with the reason (microtext, shader void with a tiny stamp, a ring as something dies…).
+6. **Effect pieces** — if the game has VFX: four to six, and everything is built with those (a thread of fire, embers, air that bends…). Skill `godot-vfx-direction`.
+7. **Screens covered** — lobby, table, menu… whatever exists.
 
 Authority: below RULES.md, above the RFC (see skill `godot-studio-workflow` / spec-loop). The `studio-visual` pass is measured against this file.
 

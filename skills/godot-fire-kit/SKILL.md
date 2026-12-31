@@ -34,6 +34,7 @@ There is no plugin to enable. A bounded request: `/add-fire`. Composition: [godo
 - **What a real campfire still needs:** sparks (`GPUParticles3D`, with no shadow), sound, and the air that shimmers above (FilterKit's `ScreenWarp3D`). The game adds them; the example has the sparks.
 - **There is one wind.** If the game has GrassKit or MistKit, give `wind` the same wind.
 - **On the web or on a phone:** `resolution` at 128 or 192, and few bodies on fire at once. The first fire compiles its shader: with WarmupKit, warm it up.
+- **Burning someone is a moment, not just flames:** what is anticipated, what hits and what stays, in [godot-vfx-direction](../godot-vfx-direction/SKILL.md).
 - **In multiplayer** each machine draws its own: sync that it is lit, not the flames.
 
 ## Which one

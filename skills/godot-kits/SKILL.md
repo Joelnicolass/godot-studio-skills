@@ -91,6 +91,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 ## 4. There is no kit
 
 - **Camera shake, hit-stop, particles, plain trails, interface sounds:** skill `godot-juicy` (`/add-juicy`).
+- **Making a blow, a death or a power feel like it has weight:** not a kit, it is direction: §7.
 - **Which mechanic to add, the core loop, the pacing:** skill `godot-game-design`. It also says which kit helps each mechanic.
 - **Textures and materials:** skill `godot-material-maker`. **Models with variants:** `godot-infinigen`.
 - **Falling rain or snow:** the game's particles. SkyKit brings the storm, the light and the lightning; GroundKit, the rings of the drops in the puddles (`rain`).
@@ -116,3 +117,13 @@ bash <repo>/install.sh --addon-only /ABS/GODOT_ROOT <kit>
 ## 6. Passing it to a subagent
 
 A subagent does not see this chat. Paste into its prompt the row of each kit involved, whether the game already has it and its version, and the absolute path of its `SKILL.md`.
+
+## 7. Making it felt: the direction skills
+
+A kit gives the piece; a direction skill (`godot-*-direction`) says how it is used so that it is felt: the idea, the numbers to start from, and what was already tried and did not work. They install nothing. Load it **before** choosing the kit.
+
+| If the request is | Skill | It is not |
+|---|---|---|
+| Giving weight to a blow, a death, a power or a capture; an effect that is flat, dull, cheap or "like interface"; an attack that has to be read | [godot-vfx-direction](../godot-vfx-direction/SKILL.md) | A shake or some particles on their own: `godot-juicy` |
+
+To write another with what was learnt in a game: `docs/direction-skills.md`, in the kits' repo (§5 says where it is).

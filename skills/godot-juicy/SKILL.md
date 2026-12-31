@@ -15,6 +15,8 @@ Presentation that makes a hit, a jump, or UI **feel juicy**. Not gameplay (lives
 
 Composition: [godot-composition-first](../godot-composition-first/SKILL.md). Scale/pose motion: [godot-animation](../godot-animation/SKILL.md) (12 principles; Tween **or** `AnimationPlayer` per clip). Shaders: [assets.md](../godot-composition-first/assets.md). Recipes: [catalog.md](catalog.md). Bounded request: command `/add-juicy`.
 
+**A whole moment** (a death, a power, a capture, an ending), or an effect that came out flat, cheap or weightless: first [godot-vfx-direction](../godot-vfx-direction/SKILL.md), which says what is anticipated, what hits and what stays. The pieces are here.
+
 **No** extra subagent: `studio-developer` implements (or this chat if 1–3 files) with this skill.
 
 ## What it is / is not

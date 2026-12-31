@@ -88,7 +88,7 @@ Scale: **moment** (up to a few seconds), **encounter** (up to a few minutes), **
 | Fighting is pressing the same button | 4, 7, 9 | They have to look and choose, not repeat |
 | The player hides and waits | 3, 8, 12 | Going forward pays; waiting costs |
 | Everyone plays the same | 5, 6, 20 | The game depends on what each one chose |
-| "It killed me out of nowhere" | 9; 1c and 4 (the signal in sight) | The loss becomes their own fault |
+| "It killed me out of nowhere" | 9; 1c and 4 (the signal in sight) | The loss becomes their own fault. How the warning has to look: [recipe 10](../godot-vfx-direction/recipes.md#10-an-attack-that-reads) |
 | They lose and close the game | 13, 14; 11 if there are rivals | They are back before getting angry, with something close |
 | Halfway through they know who won | 11, 12 | There is always a chance and always an end |
 | Everything is intense and nothing lands | 18, 10 | The peak is felt because the rest is low |
@@ -105,7 +105,7 @@ Scale: **moment** (up to a few seconds), **encounter** (up to a few minutes), **
 - **It has to hurt or fall short.** The whole pot is lost (2), there is never enough for both (8), the other two upgrades leave (5).
 - **It is earned by playing, not by waiting.** The combo (3) and the energy (8) rise by hitting.
 - **What is rare stays rare.** The power spike (10) and the enormous prize (15) are worth it because they are hardly ever there.
-- **It is celebrated.** A flash, a sound of its own, music that changes (3, 4, 10, 15). With `/add-juicy`.
+- **It is celebrated.** A flash, a sound of its own, music that changes (3, 4, 10, 15). With `/add-juicy`, or with [godot-vfx-direction](../godot-vfx-direction/SKILL.md) if it is a whole moment (a power spike, a blow's warning).
 - **Rules, not cases.** Tags and general rules (6, 20), never an `if` for each pair of objects.
 - **The player is not lied to.** No fake "almost" (13), no secretly slowing whoever is winning (11), no selling the surprise for money (15). It shows, and they stop trusting.
 
