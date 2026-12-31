@@ -23,14 +23,14 @@ Con el kit:
 - Código estándar de Godot: patrones probados (señales, bus `Events`, FSM, componentes…), tipado real, `gdformat` / `gdlint`, y GUT + CI si hay tests (skill `godot-code-quality`).
 - Un RFC a la vez, con **árbol de archivos** aprobado, review, playtest y pase visual si los pedís
 - MpKit aparte del gameplay; notas entre sesiones en Engram o `.studio/MEMORY.md` si hace falta.
-- El juego vive en **otro** repo; acá hay skills, commands, agentes y addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit, GraphKit, GroundKit, ImpostorKit, StrokeKit, FireKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
+- El juego vive en **otro** repo; acá hay skills, commands, agentes y addons (MpKit, FsmKit, PlatKit, RtsKit, PropKit, GrassKit, PerceptionKit, SpillKit, BotKit, GridKit, TurnKit, WalletKit, CommandKit, UnlockKit, StatKit, DeckKit, DiceKit, GestureKit, WarmupKit, JiggleKit, PostKit, SkyKit, MistKit, RotoKit, HairKit, FilterKit, GraphKit, GroundKit, ImpostorKit, StrokeKit, FireKit, TreeKit). AgentKit / playtester: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest)
 
 | Pieza               | Dónde                                                                          | Qué es                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orquestador         | `skills/godot-studio-workflow/`                                                | El agente del chat: entrevista + `/implement-feature` (PRD/RFC opcionales)                       |
 | Cómo escribir Godot | `skills/`                                                                      | Arquitectura, composición, calidad de código, MpKit, FSM, plataformas 2D, controles de RTS, props y su navmesh, pasto, percepción, sangre y otras sustancias, bots, tableros, turnos, recursos y jugadas, gestos táctiles, una pantalla de carga que precalienta shaders, juicy, materiales, diseño de mecánicas y loops, dirección de efectos y de golpes (que una muerte tenga peso, que un golpe se sienta en quien lo recibe), investigar features, visual, memoria, tests y CI, un banco de determinismo (con AgentKit) |
 | Subagentes          | `agents/`                                                                      | Tech lead, developer, reviewer; tester y visual opcionales. Playtester: módulo playtest          |
-| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/add-stroke`, `/add-fire`, `/create-prd`, … |
+| Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/add-stroke`, `/add-fire`, `/add-trees`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer con nodos y sin RPCs a mano: el juego en un `.tres` (`MpGame`), el mundo en un nodo (`MpWorld`), los verbos de la partida en `Mp`, más `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (las jugadas de un juego por turnos o sin peones), `MpSeatState` (lo que solo ve un asiento) y `MpSeatBots` (bots en los asientos libres). Predicción, buffers adaptativos, compensación de lag y calidad de red; LAN, dedicated, salas online, partida privada, web, relay para servidores sin IP pública (Railway), deploy a VPS y asistente *Setup game*. **Cero** gameplay. Empezá por `addons/mp_kit/QUICKSTART.md` (paso a paso: `GUIDE.md`); pruebas sin juego en `mpkit_lab/run/all.sh`. |
 | AgentKit            | [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest) | CLI de agentes + harness. Este kit lo instala; no se mantiene acá.                               |
 | FsmKit              | `addons/fsm_kit/`                                                              | `FsmMachine` + `FsmState`. Sin autoload.                                                         |
@@ -63,6 +63,7 @@ Con el kit:
 | ImpostorKit         | `addons/impostor_kit/`                                                         | Miles de árboles, rocas o casas a lo lejos por casi nada: un `ImpostorSet` le saca fotos a cada modelo desde todos los ángulos y un shader las mezcla según la cámara, con la luz y las sombras del momento. `Impostor3D` cambia un modelo por su foto a cierta distancia y `make_field()` dibuja miles. Solo para Forward+. Sin reglas del juego. Empezá por `addons/impostor_kit/README.md`; tests en `impostorkit_lab/`. |
 | StrokeKit           | `addons/stroke_kit/`                                                           | Tajos, garras, estelas y formas que brillan sin escribir un shader: un `Stroke3D` o `Stroke2D` dibuja una línea (con las manijas de Godot, entre dos lugares o detrás de un arma) con un `StrokeStyle`: forma, relleno, borde de brasa, aire que deforma la imagen, onda y ritmo del golpe. Ocho estilos, vista previa en el editor, sobre la imagen o en el mundo. Anda en la web. Sin daño ni sonido. Empezá por `addons/stroke_kit/README.md`; tests en `strokekit_lab/`. |
 | FireKit             | `addons/fire_kit/`                                                             | Fuego que se mueve como fuego: un `Flames3D` o `Flames2D` es un fluido chico cuyas llamas suben, se retuercen y quedan atrás al moverse. Quema una línea (fogata, antorcha), un aro que se llena como una carga, un dibujo (letras, runas) o las mallas de las que cuelga, desde los pies. Seis estilos y vista previa en el editor. Anda en la web. Sin daño, sonido ni chispas. Empezá por `addons/fire_kit/README.md`; tests en `firekit_lab/`. |
+| TreeKit             | `addons/tree_kit/`                                                             | Hace árboles y arbustos que pasan por una foto: saca ramas enteras de un árbol escaneado, las fotografía en una lámina y hace crecer árboles que las llevan en las puntas, con el tronco sólido, luz que atraviesa las hojas, viento y noche. Tres botones en un `TreeRecipe`, o el mismo programa fuera de Godot. Necesita Blender para hacerlos, no para jugar. Empezá por `addons/tree_kit/README.md`; tests en `treekit_lab/`. |
 
 Qué **no** entra acá: puntaje, copy, escenas de un título, `GameSession`, `SceneDirector`. Eso es código del juego.
 
@@ -142,10 +143,11 @@ Camino corto (default):
 30. `/add-impostors` — fotos en lugar de los modelos lejanos: miles de árboles, rocas o casas hasta el horizonte, en Forward+ (addon ImpostorKit)
 31. `/add-stroke` — tajos, garras, estelas o formas que brillan y deforman la imagen, 2D o 3D (addon StrokeKit)
 32. `/add-fire` — fuego 2D o 3D: fogata, antorcha, un enemigo en llamas, un aro que se carga, un título que arde (addon FireKit)
-32. `/new-mp-feature` — solo scaffold de un actor MpKit
-33. `/create-material` — material / textura procedural con [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
-34. `/research-feature` — entender una mecánica de un juego similar (investigación web, y decompilarlo si se puede abrir) antes de implementarla
-35. `/workflow-status`
+33. `/add-trees` — hacer árboles y arbustos 3D que pasen por una foto, sólidos y con viento (addon TreeKit)
+34. `/new-mp-feature` — solo scaffold de un actor MpKit
+35. `/create-material` — material / textura procedural con [Material Maker](https://github.com/RodZill4/material-maker) → `.tres`
+36. `/research-feature` — entender una mecánica de un juego similar (investigación web, y decompilarlo si se puede abrir) antes de implementarla
+37. `/workflow-status`
 
 Contrato escrito, si lo pedís:
 
@@ -194,12 +196,13 @@ Contrato escrito, si lo pedís:
 ./install.sh --addon /path/to/godot-project impostor_kit # ImpostorKit
 ./install.sh --addon /path/to/godot-project stroke_kit # StrokeKit
 ./install.sh --addon /path/to/godot-project fire_kit # FireKit
+./install.sh --addon /path/to/godot-project tree_kit # TreeKit
 ./install.sh --addon /path/to/godot-project agent_kit  # AgentKit (lo trae del repo playtest)
 ```
 
 Habilitá cada plugin en Proyecto → Plugins. MpKit además necesita el autoload (`MpKit="*res://addons/mp_kit/mp_kit.gd"`); primeros pasos en `addons/mp_kit/QUICKSTART.md`, referencia en `addons/mp_kit/README.md`, editor en `skills/godot-mp-kit/editor.md`, online/VPS en `skills/godot-mp-kit/dedicated.md`. AgentKit vive en [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest): JSON/harness en `res://agent/` del juego; detalle en el README de ese repo. PlatKit no es un clon de Celeste: dash/stamina quedan en el juego. RtsKit manda y el juego actúa: le da a cada unidad su orden y el juego camina y pelea (`addons/rts_kit/README.md`). PropKit planta los props y mantiene barato su navmesh; lo que hace un prop queda en el juego (`addons/prop_kit/README.md`). GrassKit dibuja pasto alrededor de la cámara sobre el suelo del juego; los datos del suelo y cuándo cambia son del juego (`addons/grass_kit/README.md`). PerceptionKit dice qué ve, oye y recuerda un actor; lo que hace con eso queda en el juego (`addons/perception_kit/README.md`).
 
-Herramientas externas que el flujo **ofrece** cuando hacen falta (nunca las instala sin preguntar): [Material Maker](https://github.com/RodZill4/material-maker) para materiales y texturas procedurales (skill `godot-material-maker`), [Infinigen](https://github.com/princeton-vl/infinigen) para muchas variantes de un prop 3D realista (skill `godot-infinigen`, con el script que las lleva a un `.glb` liviano), y un decompilador (gdsdecomp, ILSpy, …) para abrir un juego similar al investigar una mecánica (skill `godot-feature-research`). Igual que los MCP de Aseprite y Blender. Hay una skill más por cada herramienta de afuera que sirve para Godot: `godot-blender-skills`, `godot-blender-mcp`, `godot-unirig`, `godot-meshoptimizer`, `godot-rapier`, `godot-lygia` y `godot-hyperframes` (tráiler). Para hacer árboles y bosques que pasen por una foto, con escaneos libres y Blender: `godot-vegetation`, con sus programas y sus shaders. El índice, con las que no aplican: [`skills/godot-composition-first/tools.md`](skills/godot-composition-first/tools.md).
+Herramientas externas que el flujo **ofrece** cuando hacen falta (nunca las instala sin preguntar): [Material Maker](https://github.com/RodZill4/material-maker) para materiales y texturas procedurales (skill `godot-material-maker`), [Infinigen](https://github.com/princeton-vl/infinigen) para muchas variantes de un prop 3D realista (skill `godot-infinigen`, con el script que las lleva a un `.glb` liviano), y un decompilador (gdsdecomp, ILSpy, …) para abrir un juego similar al investigar una mecánica (skill `godot-feature-research`). Igual que los MCP de Aseprite y Blender. Hay una skill más por cada herramienta de afuera que sirve para Godot: `godot-blender-skills`, `godot-blender-mcp`, `godot-unirig`, `godot-meshoptimizer`, `godot-rapier`, `godot-lygia` y `godot-hyperframes` (tráiler). El índice, con las que no aplican: [`skills/godot-composition-first/tools.md`](skills/godot-composition-first/tools.md).
 
 Hay una demo lista en [`example/`](example/README.md) (1P, LAN, dedicated, mundos 2D y 3D con placeholders, flujo PRD→RFC). Snippets VS Code/Cursor: `.vscode/mpkit.code-snippets` (el instalador los copia).
 
@@ -240,6 +243,7 @@ Cada kit trae un **ejemplo mínimo**: la integración más chica que anda, para 
 | ImpostorKit | `addons/impostor_kit/examples/minimal/minimal.tscn`: un árbol y una casa al lado de sus fotos, y 4000 atrás | — | [README](addons/impostor_kit/README.md) | `impostorkit_lab/` |
 | StrokeKit | `addons/stroke_kit/examples/minimal/minimal.tscn`: arrastrar da un tajo, con ocho estilos; `examples/blade`: una espada que dibuja el suyo; `examples/minimal_2d`: en 2D | — | [README](addons/stroke_kit/README.md) | `strokekit_lab/` |
 | FireKit | `addons/fire_kit/examples/minimal/minimal.tscn`: una fogata, un aro que se carga y un muñeco que se prende; `examples/minimal_2d`: una antorcha, un aro y un título en llamas | — | [README](addons/fire_kit/README.md) | `firekit_lab/` |
+| TreeKit | `addons/tree_kit/examples/minimal/minimal.tscn`: una arboleda hecha con el kit, de día y de noche | — | [README](addons/tree_kit/README.md) | `treekit_lab/` |
 
 Cada lab es un proyecto Godot chico, con el kit por symlink; su README dice cómo correr los tests.
 
@@ -279,6 +283,7 @@ addons/ground_kit/
 addons/impostor_kit/
 addons/stroke_kit/
 addons/fire_kit/
+addons/tree_kit/
 mpkit_lab/                     # tests, pruebas de red y ejemplos de MpKit, sin juego
 fsmkit_lab/                    # tests y ejemplo de FsmKit, sin juego
 platkit_lab/                   # tests y ejemplo de PlatKit, sin juego
@@ -306,6 +311,7 @@ groundkit_lab/                 # tests, ejemplo, chequeo del editor y sonda de c
 impostorkit_lab/               # tests y ejemplo de ImpostorKit (Forward+), sin juego
 strokekit_lab/                 # tests, ejemplos, chequeo de píxeles, chequeo del editor y sondas de StrokeKit, sin juego
 firekit_lab/                   # tests, ejemplos, chequeo de píxeles, chequeo del editor y sondas de FireKit, sin juego
+treekit_lab/                   # tests, ejemplo, chequeo del programa, de los shaders y del editor de TreeKit, sin juego
 meadow_lab/                    # GrassKit, SkyKit y PostKit juntos: una pradera fotorrealista con un reloj, sin juego
 grasskit_lab/                  # tests y ejemplos de GrassKit, sin juego
 perceptionkit_lab/             # tests y ejemplos de PerceptionKit, sin juego

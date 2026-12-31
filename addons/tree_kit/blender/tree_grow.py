@@ -1,34 +1,28 @@
-"""Grows a tree and writes it as a .glb: a tall trunk, limbs that reach for the light, photographed branches at the tips.
-
-blender -b -P grow_tree.py -- <out.glb> <sheet> <row> [key=value ...]     <sheet>: what branch_sheet.py wrote, no ending
-
-  seed=1 tall=22 trunk=14 radius=.2 lean=.05 wave=.5     metres; `trunk` is where the trunk ends and only limbs go on
-  crown=.6                                               where the crown starts, as a share of the trunk
-  wide=4.5 lobes=8 lobe=1.8 lights=1400 step=.28         the crown: how far out, how many clumps, their size, how fine
-  leaves=.85 double=.6 card=1                            how many tips carry a branch, how many carry two, and their size
-  solid=2.4                                              up to where one bumps into the trunk; 0 for a bush
+"""Grows a tree: a trunk, or several, limbs that reach for the light, and photographed branches at the tips.
 
 Meshes: `Wood` (material `bark`) and `Crown` (material `leaves`). In the crown the normals are those of its clump, the red
 of the vertex colour is how much sky gets there, the blue is a random number per card, and UV2 is painted for the wind:
 x goes from 0 where the branch grows to 1 at its tip, and y is how far to the sides it is. The wood has no use for UV2.
-
 Godot reads the names that end in -convcolonly as colliders: the trunk comes with its StaticBody3D, one piece per bend.
 
 The limbs grow by space colonization: Runions, Lane and Prusinkiewicz, "Modeling Trees with a Space Colonization
 Algorithm" (2007).
 """
 
-import json
 import math
-import sys
 
 import bpy
 import numpy as np
 
+import tree_leafage
+
+# What a tree is made of, in metres: README.md says what each one does.
 SETTINGS = {
+    "leaves": 0,
     "seed": 1,
-    "tall": 22,
-    "trunk": 14,
+    "tall": 22.0,
+    "trunk": 14.0,
+    "stems": 1,
     "radius": 0.2,
     "lean": 0.05,
     "wave": 0.5,
@@ -36,11 +30,11 @@ SETTINGS = {
     "wide": 4.5,
     "lobes": 8,
     "lobe": 1.8,
+    "hang": 0.62,
     "lights": 1400,
     "step": 0.28,
-    "leaves": 0.85,
-    "double": 0.6,
-    "card": 1,
+    "full": 0.88,
+    "card": 1.0,
     "solid": 2.4,
 }
 TAU = 2 * math.pi
@@ -48,6 +42,9 @@ TWIG_M = 0.0088  # The radius of the last bit of a limb.
 FORK = 2.12  # A limb is as thick as all that it carries: the sum of its children's radii to this power.
 LEAFY_M = 0.026  # Only wood thinner than this carries leaves.
 BARK_M = 1.2  # The bark repeats every so many metres.
+LOWEST_M = 0.12  # No light is lower than this: leaves do not go into the ground.
+COPIES = 4  # The most cards on a tip.
+CARD_FACES = np.array([(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)])
 SOLID_AT = (0, 0.35, 1.05)  # Where the pieces of the collider start: the foot is wider than the rest (m).
 
 
@@ -106,32 +103,39 @@ class Mesh:
         material.use_backface_culling = material_name == "bark"
         mesh.materials.append(material)
         bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, mesh))
-        print("TREE", name, len(faces), "triangles")
 
 
 class Tree:
     def __init__(self, given):
         self.given = given
         self.rng = np.random.default_rng(int(given["seed"]))
-        self._grow_trunk()
+        self._grow_trunks()
         self._reach_for_light()
 
-    def _grow_trunk(self):
-        """One long uneven curve: a regular wave reads as a snake."""
+    def _grow_trunks(self):
+        """Each one, a long uneven curve: a regular wave reads as a snake. Several of them open up from one foot."""
         given, rng = self.given, self.rng
-        phase, side = rng.uniform(0, TAU, 4), rng.uniform(0, TAU)
-        z = np.arange(0, given["trunk"] + 0.01, 0.35)
+        z = np.arange(0, given["trunk"] + 0.01, min(0.35, given["trunk"] / 4))
         free = 1 - np.exp(-z / 2.2)  # The foot stays put.
-
-        def bend(a, b):
-            long_wave = np.sin(z * rng.uniform(0.17, 0.25) + a) - math.sin(a)
-            return given["wave"] * free * (long_wave + 0.18 * np.sin(z * 0.8 + b))
-
-        x = given["lean"] * z * math.cos(side) + bend(phase[0], phase[1])
-        y = given["lean"] * z * math.sin(side) + bend(phase[2], phase[3])
-        self.heights, self.trunk = z, np.stack([x, y, z], 1)
         taper = np.maximum(1 - z / (given["trunk"] * 1.12), 0.02) ** 0.75
-        self.trunk_radius = given["radius"] * (taper + 0.30 * np.exp(-z / 0.6) + 0.25 * np.exp(-z / 0.15))
+        flare = 0.30 * np.exp(-z / 0.6) + 0.25 * np.exp(-z / 0.15)
+        self.heights, self.trunk_radius, self.trunks = z, given["radius"] * (taper + flare), []
+        stems = max(1, int(given["stems"]))
+        first = 0.0
+        for stem in range(stems):
+            phase, side = rng.uniform(0, TAU, 4), rng.uniform(0, TAU)
+            first = side if stem == 0 else first
+            if stems > 1:
+                side = first + stem * TAU / stems + (side / TAU - 0.5) * 0.8
+
+            def bend(a, b):
+                long_wave = np.sin(z * rng.uniform(0.17, 0.25) + a) - math.sin(a)
+                return given["wave"] * free * (long_wave + 0.18 * np.sin(z * 0.8 + b))
+
+            apart = given["radius"] * 1.2 if stems > 1 else 0.0
+            x = (given["lean"] * z + apart) * math.cos(side) + bend(phase[0], phase[1])
+            y = (given["lean"] * z + apart) * math.sin(side) + bend(phase[2], phase[3])
+            self.trunks.append(np.stack([x, y, z], 1))
 
     def _lights(self, low, axis):
         """The points of light, in clumps: the outer ones hang lower."""
@@ -140,20 +144,27 @@ class Tree:
             out = 0 if i == 0 else rng.uniform(0.45, 1)
             turn = i * 2.4 + rng.uniform(-0.5, 0.5)
             size = given["lobe"] * rng.uniform(0.7, 1.25)
-            drop = (given["tall"] - low) * 0.62 * out**1.6 * rng.uniform(0.6, 1.15)
+            drop = (given["tall"] - low) * given["hang"] * out**1.6 * rng.uniform(0.6, 1.15)
             far = given["wide"] * out
             middle = axis + [math.cos(turn) * far, math.sin(turn) * far, given["tall"] - size * 0.5 - drop]
             ways = unit(rng.normal(size=(int(given["lights"] / given["lobes"]), 3)))
             found.append(middle + ways * [size, size, size * 0.55] * rng.uniform(0.15, 1, (len(ways), 1)) ** 0.5)
-        return np.concatenate(found)
+        light = np.concatenate(found)
+        light[:, 2] = np.maximum(light[:, 2], LOWEST_M)
+        return light
 
     def _reach_for_light(self):
         """Limbs grow towards the points of light closest to them: uneven forks, elbows and holes come on their own."""
         given, rng, step = self.given, self.rng, self.given["step"]
-        low, axis = given["crown"] * given["trunk"], self.trunk[-1] * [1, 1, 0]
+        low = given["crown"] * given["trunk"]
+        axis = np.mean([trunk[-1] for trunk in self.trunks], 0) * [1, 1, 0]
         light = self._lights(low, axis)
         on_trunk = np.flatnonzero(self.heights >= low)
-        knots, mother = [self.trunk[i] for i in on_trunk], [-1, *range(len(on_trunk) - 1)]
+        knots, mother = [], []
+        for trunk in self.trunks:
+            for i in on_trunk:
+                mother.append(len(knots) - 1 if i != on_trunk[0] else -1)
+                knots.append(trunk[i])
         roots, fresh = len(knots), 0
         near, far = np.zeros(len(light), int), np.full(len(light), 1e9)
         for _ in range(260):
@@ -182,12 +193,12 @@ class Tree:
                 fresh -= 1
                 if len(light) < 4:
                     break
-        self._cut_into_limbs(np.array(knots), mother, on_trunk)
+        self._cut_into_limbs(np.array(knots), mother, np.tile(self.trunk_radius[on_trunk], len(self.trunks)))
         self.middle = axis + [0, 0, low * 0.45 + given["tall"] * 0.55]
 
-    def _cut_into_limbs(self, knots, mother, on_trunk):
+    def _cut_into_limbs(self, knots, mother, trunk_radius):
         """`limbs`: path and radius of each one. `tips`: place, direction and whether it ends there."""
-        roots, children = len(on_trunk), [[] for _ in knots]
+        roots, children = len(trunk_radius), [[] for _ in knots]
         for i, above in enumerate(mother):
             if above >= 0:
                 children[above].append(i)
@@ -205,7 +216,7 @@ class Tree:
                 run.append(thickest)
             path, thick = knots[run].copy(), radius[run].copy()
             if run[0] < roots:
-                thick[0] = min(thick[1] * 1.25, self.trunk_radius[on_trunk[run[0]]] * 0.8)
+                thick[0] = min(thick[1] * 1.25, trunk_radius[run[0]] * 0.8)
             else:
                 thick[0] = min(thick[1] * 1.15, radius[run[0]])
             thick = np.minimum(thick, thick[0])
@@ -218,7 +229,8 @@ class Tree:
 
     def wood(self):
         mesh = Mesh()
-        mesh.tube(self.trunk, self.trunk_radius, 14)
+        for trunk in self.trunks:
+            mesh.tube(trunk, self.trunk_radius, 14 if self.given["radius"] > 0.06 else 7)
         for path, radius in self.limbs:
             mesh.tube(path, radius, 7 if radius[0] > 0.035 else 4)
         return mesh
@@ -227,21 +239,25 @@ class Tree:
         """The trunk up to where one bumps into it, in pieces with no hollows."""
         up_to, pieces = min(self.given["solid"], self.heights[-1]), []
         starts = [each for each in SOLID_AT if each < up_to]
-        for ends in zip(starts, [*starts[1:], up_to]):
-            first, last = np.searchsorted(self.heights, np.array(ends) - 0.01)
-            piece = Mesh()
-            piece.tube(self.trunk[first : last + 1], self.trunk_radius[first : last + 1], 8)
-            pieces.append(piece)
+        for trunk in self.trunks if up_to > 0 else ():
+            for ends in zip(starts, [*starts[1:], up_to]):
+                first, last = np.searchsorted(self.heights, np.array(ends) - 0.01)
+                piece = Mesh()
+                piece.tube(trunk[first : last + 1], self.trunk_radius[first : last + 1], 8)
+                pieces.append(piece)
         return pieces
 
-    def crown(self, sheet, row):
-        """A photographed branch on each tip, as a card bent in two."""
+    def crown(self, sheet, alpha):
+        """A photographed branch on each tip, as a card bent in two; and more of them until the crown is as `full` as
+        asked. `sheet`: how many metres each cell measures, by rows. `alpha`: the sheet's, by rows from above."""
         given, rng, middle = self.given, self.rng, self.middle
+        row = int(given["leaves"])
         rows, columns = len(sheet), max(map(len, sheet))
         at, way, is_end = (np.array(each) for each in zip(*self.tips))
-        some = np.flatnonzero((rng.random(len(at)) < given["leaves"]) | is_end)
-        some = np.concatenate([some, some[rng.random(len(some)) < given["double"]]])
-        at, way, count = at[some], way[some], len(some)
+        # First one on each end, so that no limb is left bare, and then all over.
+        ends, rest = np.flatnonzero(is_end), np.tile(np.arange(len(at)), COPIES)
+        order = np.concatenate([rng.permutation(ends), rng.permutation(rest)])
+        at, way, count = at[order], way[order], len(order)
         way = unit(way * 0.8 + rng.normal(0, 0.55, (count, 3)) + [0, 0, 0.12])
         out = unit((at - middle) * [1, 1, 0.8]) * 0.6 + rng.normal(0, 0.7, (count, 3)) + [0, 0, 0.5]
         out = unit(out - way * (out * way).sum(1, keepdims=True))
@@ -254,7 +270,15 @@ class Tree:
         points = at[:, None] + way[:, None] * metres * along[..., None] * 0.97
         points = points + np.cross(way, out)[:, None] * metres * 0.5 * side[..., None]
         points = points - out[:, None] * metres * (0.26 * (2 * along - 1) ** 2 - 0.06)[..., None]
+        mirrored = np.where(luck < 0.5, -1, 1)[:, None]
+        u = (column[:, None] + 0.5 + 0.485 * side * mirrored) / columns
+        uv = np.stack([u, np.repeat((row + 0.985 - 0.97 * along) / rows, count, 0)], -1)
 
+        # None in the ground.
+        over = np.flatnonzero(points[..., 2].min(1) > LOWEST_M * 0.3)
+        points, uv, at, out, luck = points[over], uv[over], at[over], out[over], luck[over]
+        some = self._enough(points, uv, alpha, int((over < len(ends)).sum()))
+        at, out, points, uv, luck, count = at[some], out[some], points[some], uv[some], luck[some], len(some)
         cells = {}
         for each in at:
             cells.setdefault(tuple(np.floor(each / 1.5).astype(int)), []).append(each)
@@ -262,16 +286,18 @@ class Tree:
         flat = points.reshape(-1, 3)
         light = self._sky_on(flat, clumps)
         color = np.stack([light, np.ones(len(flat)), np.repeat(luck, 6), np.ones(len(flat))], 1)
-        mirrored = np.where(luck < 0.5, -1, 1)[:, None]
-        u = (column[:, None] + 0.5 + 0.485 * side * mirrored) / columns
-        v = np.repeat((row + 0.985 - 0.97 * along) / rows, count, 0)
         wind = np.stack([np.repeat(along, count, 0), np.repeat(np.abs(side) * along, count, 0)], -1)
-        faces = np.arange(count)[:, None, None] * 6 + np.array([(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)])
-        uv = np.stack([u, v], -1).reshape(-1, 2)
+        faces = np.arange(count)[:, None, None] * 6 + CARD_FACES
         mesh = Mesh()
         normals = self._clump_normals(points, at, out, clumps)
-        mesh.add(flat, faces.reshape(-1, 3), uv, wind.reshape(-1, 2), color, normals)
+        mesh.add(flat, faces.reshape(-1, 3), uv.reshape(-1, 2), wind.reshape(-1, 2), color, normals)
         return mesh
+
+    def _enough(self, points, uv, alpha, ends):
+        """Which cards it takes for the crown to be as `full` as asked."""
+        corners, uvs = points[:, CARD_FACES].reshape(-1, 3, 3), uv[:, CARD_FACES].reshape(-1, 3, 2)
+        spots, triangle = tree_leafage.leaf_spots(corners, uvs, alpha)
+        return tree_leafage.Outline(spots).fill(triangle // len(CARD_FACES), ends, self.given["full"])
 
     def _clump_normals(self, points, at, out, clumps):
         """Mostly those of the clump, then those of the crown, and a little of the card's own."""
@@ -292,27 +318,21 @@ class Tree:
         return 0.30 + 0.70 * np.clip((np.clip(np.exp(-covered), 0, 1) - 0.10) / 0.65, 0, 1)
 
 
-def main(out, sheet_path, row, *more):
-    given = dict(SETTINGS)
-    for each in more:
-        key, _, value = each.partition("=")
-        if key not in given:
-            sys.exit(f"there is no {key}: {', '.join(given)}")
-        given[key] = float(value)
-    with open(sheet_path + ".json") as file:
-        sheet = json.load(file)["metres"]
+def settings_of(name, given):
+    """All the numbers of a tree: what is not given is SETTINGS'."""
+    unknown = sorted(set(given) - set(SETTINGS))
+    if unknown:
+        raise ValueError(f"{name}: there is no {', '.join(unknown)}. There is {', '.join(SETTINGS)}")
+    return {**SETTINGS, **given}
+
+
+def grow(given, sheet, alpha, out):
+    """Writes a tree as a .glb."""
     tree = Tree(given)
-    wood, crown, solid = tree.wood(), tree.crown(sheet, int(row)), tree.solid()
+    wood, crown, solid = tree.wood(), tree.crown(sheet, alpha), tree.solid()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     wood.to_scene("Wood", "bark")
     crown.to_scene("Crown", "leaves")
     for i, piece in enumerate(solid):
         piece.to_scene(f"Solid{i + 1}-convcolonly", "bark")
     bpy.ops.export_scene.gltf(filepath=out, export_vertex_color="ACTIVE", export_yup=True)
-
-
-if __name__ == "__main__":
-    arguments = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    if len(arguments) < 3:
-        sys.exit(__doc__)
-    main(*arguments)

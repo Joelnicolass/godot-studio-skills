@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="TreeRecipe" format=3]
+
+[ext_resource type="Script" path="res://addons/tree_kit/core/tree_scan.gd" id="1_0fasw"]
+[ext_resource type="Script" path="res://addons/tree_kit/core/tree_recipe.gd" id="2_hl75l"]
+[ext_resource type="Script" path="res://addons/tree_kit/core/tree_species.gd" id="3_a4i4u"]
+
+[sub_resource type="Resource" id="Resource_nhxpt"]
+script = ExtResource("3_a4i4u")
+title = "tall"
+tall = 20.0
+trunk = 13.0
+radius = 0.24
+wide = 4.6
+lobes = 10
+lobe = 1.7
+full = 0.86
+
+[sub_resource type="Resource" id="Resource_jhe6a"]
+script = ExtResource("3_a4i4u")
+title = "round"
+seed = 3
+tall = 12.0
+trunk = 7.0
+radius = 0.18
+crown = 0.35
+wide = 3.8
+lobes = 11
+lobe = 1.5
+lights = 1700
+step = 0.26
+full = 0.9
+
+[sub_resource type="Resource" id="Resource_inksg"]
+script = ExtResource("3_a4i4u")
+title = "small"
+seed = 8
+tall = 9.0
+trunk = 5.5
+radius = 0.14
+crown = 0.35
+wide = 3.0
+lobes = 10
+lobe = 1.3
+step = 0.24
+full = 0.9
+
+[sub_resource type="Resource" id="Resource_7s5d4"]
+script = ExtResource("3_a4i4u")
+title = "bush"
+seed = 6
+group = "bush"
+tall = 2.0
+trunk = 0.9
+stems = 5
+radius = 0.025
+lean = 0.7
+wave = 0.1
+solid = 0.0
+crown = 0.05
+wide = 1.0
+lobes = 9
+lobe = 0.6
+hang = 0.95
+lights = 600
+step = 0.13
+full = 0.9
+card = 0.5
+
+[resource]
+script = ExtResource("2_hl75l")
+species = Array[ExtResource("3_a4i4u")]([SubResource("Resource_nhxpt"), SubResource("Resource_jhe6a"), SubResource("Resource_inksg"), SubResource("Resource_7s5d4")])
+folder = "res://addons/tree_kit/examples/minimal/trees"
+cell_px = 512

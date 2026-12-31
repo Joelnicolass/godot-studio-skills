@@ -1,9 +1,17 @@
-shader_type spatial;
+// The wood of a tree: any bark that repeats, leaning with the leaves (tree_wind.gdshaderinc).
+//
+// What a game may define before it includes this:
+//   TREE_OWN_WIND                    its own wind: see tree_wind.gdshaderinc
+//   TREE_IS_GONE(away_m, pixel)      whether something else draws this pixel, like a picture of the tree far away.
+//                                    `away_m` is from the camera to the foot of the tree
+//   TREE_PHOTO                       a picture of the tree is being taken: no wind, and the colours of the day
 
-// The wood of grow_tree.py: any bark that repeats, leaning with the leaves (tree_common.gdshaderinc).
-
-#include "tree_common.gdshaderinc"
+#include "tree_wind.gdshaderinc"
 #include "tree_light.gdshaderinc"
+
+#ifndef TREE_IS_GONE
+#define TREE_IS_GONE(away_m, pixel) false
+#endif
 
 uniform sampler2D bark_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D bark_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -19,15 +27,17 @@ void vertex() {
 	float now = TIME; // So that Godot knows that it moves, and TAA leaves no trail.
 	away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, MODEL_MATRIX[3].xyz);
 	float windy = 0.0;
+#ifndef TREE_PHOTO
 	VERTEX = tree_lean(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, windy);
+#endif
 }
 
 void fragment() {
-	if (is_far_photo(away, FRAGCOORD.xy)) {
+	if (TREE_IS_GONE(away, FRAGCOORD.xy)) {
 		discard;
 	}
 	vec3 color = texture(bark_color, UV).rgb * tint;
-#ifndef IMPOSTOR_SHOT
+#ifndef TREE_PHOTO
 	color = tree_by_moon(color, night);
 #endif
 	ALBEDO = color;

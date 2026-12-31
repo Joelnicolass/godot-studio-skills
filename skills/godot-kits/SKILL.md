@@ -37,6 +37,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Saltos de plataformas que perdonan (coyote time, jump buffer) | PlatKit | [godot-platformer-2d](../godot-platformer-2d/SKILL.md) | `/add-platformer-2d` | 2D | `addons/plat_kit/examples/minimal_2d/` |
 | Seleccionar unidades, darles órdenes, formaciones, cámara de estrategia (RTS, MOBA) | RtsKit | [godot-rts-kit](../godot-rts-kit/SKILL.md) | `/add-rts-controls` | 2D y 3D | `addons/rts_kit/examples/minimal_2d/` |
 | Un bosque, árboles listos, rocas, vegetación, y el navmesh que cortan | PropKit | [godot-prop-kit](../godot-prop-kit/SKILL.md) | `/add-props` | 2D y 3D; los ocho árboles y los lotes, 3D | `addons/prop_kit/examples/minimal_3d/` |
+| Hacer árboles y arbustos propios que pasen por una foto; un bosque que «parece un juego» | TreeKit | [godot-vegetation](../godot-vegetation/SKILL.md) | `/add-trees` | 3D; hace falta Blender para hacerlos | `addons/tree_kit/examples/minimal/` |
 | Miles de árboles o casas hasta el horizonte; un juego lento por los modelos lejanos | ImpostorKit | [godot-impostor-kit](../godot-impostor-kit/SKILL.md) | `/add-impostors` | 3D, **solo Forward+** | `addons/impostor_kit/examples/minimal/` |
 | Pasto, y viento que mece árboles y plantas | GrassKit | [godot-grass-kit](../godot-grass-kit/SKILL.md) | `/add-grass` | 3D | `addons/grass_kit/examples/minimal_3d/` |
 | Huellas que se hunden en barro, nieve o arena; charcos, también bajo la lluvia | GroundKit | [godot-ground-kit](../godot-ground-kit/SKILL.md) | `/add-ground` | 3D, **Forward+ y Mobile, no la web** | `addons/ground_kit/examples/surfaces/` |
@@ -78,7 +79,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Un enemigo con IA | Un guardia que te ve o te oye: PerceptionKit. Un rival que juega como un jugador: BotKit. Qué hace en cada estado: FsmKit |
 | Algo queda marcado en el piso | Se hunde (huellas, ruedas): GroundKit. Se tiñe, sobre un piso: SpillKit. Se tiñe, sobre pasto: GrassKit |
 | El suelo de un nivel 3D | Barro, nieve o arena que ceden: GroundKit. En la web, o un piso duro: un material común (skill `godot-material-maker`) |
-| Árboles | Plantarlos, que se choquen, y ocho listos: PropKit. **Hacer** los propios, que pasen por una foto: skill `godot-vegetation`. Que se mezan, y la luz de su copa: GrassKit. Miles hasta el horizonte: ImpostorKit |
+| Árboles | Plantarlos, que se choquen, y ocho listos: PropKit. **Hacer** los propios, que pasen por una foto: TreeKit. Que se mezan, y la luz de su copa: GrassKit. Miles hasta el horizonte: ImpostorKit |
 | El juego va lento por los modelos | Lejos y en Forward+: ImpostorKit. A media distancia, o en la web: los niveles de PropKit y la skill `godot-meshoptimizer` |
 | Una cola | De caballo, o de pelo: HairKit. De un animal, sin huesos: JiggleKit |
 | Un efecto sobre toda la pantalla | Usa la distancia (desenfoque del fondo, oclusión, rayos de sol): PostKit. Solo la imagen (paleta, píxeles, película), o el barrido al girar la cámara: FilterKit. El desenfoque al correr: PostKit. La imagen deformada: quieta alrededor de algo (aire caliente, un portal) o entera (un mareo, un sueño), FilterKit; un anillo que se expande (una explosión), PostKit; a lo largo de un camino (un tajo), StrokeKit |
@@ -93,7 +94,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 - **Temblor de cámara, hit-stop, partículas, estelas simples, sonidos de la interfaz:** skill `godot-juicy` (`/add-juicy`).
 - **Que un golpe, una muerte o un poder se sienta con peso:** no es un kit, es dirección: §7. Ahí está también la reacción de un cuerpo 3D a un golpe.
 - **Qué mecánica sumar, el loop central, el ritmo:** skill `godot-game-design`. Dice también qué kit ayuda a cada mecánica.
-- **Texturas y materiales:** skill `godot-material-maker`. **Modelos con variantes:** `godot-infinigen`. **Hacer un árbol, un arbusto o una selva fotorrealista**, o arreglar un bosque que «parece un juego»: `godot-vegetation`.
+- **Texturas y materiales:** skill `godot-material-maker`. **Modelos con variantes:** `godot-infinigen`.
 - **Lluvia o nieve que cae:** partículas del juego. SkyKit trae la tormenta, la luz y los relámpagos; GroundKit, los anillos de las gotas en los charcos (`rain`).
 - **Sangre, pasto o cielo en 2D:** esos kits son 3D.
 - **Inventario, tienda, misiones, menús, guardar la partida, minimapa del mundo:** código del juego. Los datos de WalletKit, StatKit, DeckKit y UnlockKit se guardan con su `to_dict` o su equivalente.

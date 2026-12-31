@@ -34,6 +34,7 @@ Piezas reutilizables del framework. Se copian a `res://addons/<nombre>/` de **ca
 | `impostor_kit` | Fotos en lugar de los modelos lejanos: `ImpostorSet` las saca solo desde todos los ángulos, `Impostor3D` cambia un modelo a cierta distancia y `make_field()` dibuja miles, con luz, sombras y cambio gradual. Solo Forward+. Sin red, sin reglas del juego |
 | `stroke_kit` | Tajos, garras, estelas y formas con efectos: `Stroke3D` y `Stroke2D` dibujan una línea (con manijas, entre dos lugares o detrás de algo que se mueve) con un `StrokeStyle` (forma, relleno, borde, aire que deforma, onda, ritmo); ocho estilos y vista previa en el editor. Anda en la web. Sin red, sin reglas del juego |
 | `fire_kit` | Fuego: `Flames3D` y `Flames2D` queman una línea, un aro, un dibujo o los cuerpos de los que cuelgan, entero o hasta donde dice `lit`, con un `FlameStyle` (llamas, colores, brasa, halo); viento, llamas que quedan atrás, seis estilos y vista previa en el editor. Anda en la web. Sin red, sin reglas del juego |
+| `tree_kit` | Hace árboles y arbustos que pasan por una foto: `TreeRecipe` corre en Blender el programa que saca ramas de un escaneo (`TreeScan`) y hace crecer cada `TreeSpecies` en un `.glb` con su tronco sólido y sus materiales; shaders de hojas y corteza con viento y noche; revisa lo que los delata. El mismo programa anda fuera de Godot. Sin red, sin reglas del juego |
 | `bot_kit` | Bots que juegan a tu personaje como una persona, 3D: aprietan las teclas de un jugador (un `Input` propio), ven al enemigo más cercano sin muros en el medio, apuntan con límites humanos, eligen el arma por la distancia, recorren el navmesh hacia metas y salen de donde se traban; conductas propias como nodos hijos, presets de dificultad; `BotBrain` elige por puntaje sin cuerpo (por turnos, cartas, estrategia). Sin red, sin armas ni vida |
 
 Cada addon trae un **ejemplo mínimo** (`examples/minimal_2d/` o `examples/minimal_3d/`: la integración más chica que anda, F6) y, en su README, ese código explicado con **tips y recomendaciones**. La tabla con todos está en el [README del repo](../README.md#ejemplos-de-cada-kit).
@@ -77,4 +78,5 @@ Instalar en un proyecto:
 ./install.sh --addon /path/to/godot-project impostor_kit
 ./install.sh --addon /path/to/godot-project stroke_kit
 ./install.sh --addon /path/to/godot-project fire_kit
+./install.sh --addon /path/to/godot-project tree_kit
 ```

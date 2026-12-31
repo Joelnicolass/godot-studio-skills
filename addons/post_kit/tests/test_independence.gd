@@ -35,6 +35,7 @@ const OTHER_KITS: Array[String] = [
 	"ground_kit",
 	"impostor_kit",
 	"stroke_kit",
+	"tree_kit",
 	"fire_kit",
 	"Mp",
 	"Fsm",
