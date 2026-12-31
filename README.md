@@ -28,7 +28,7 @@ Con el kit:
 | Pieza               | Dónde                                                                          | Qué es                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | Orquestador         | `skills/godot-studio-workflow/`                                                | El agente del chat: entrevista + `/implement-feature` (PRD/RFC opcionales)                       |
-| Cómo escribir Godot | `skills/`                                                                      | Arquitectura, composición, calidad de código, MpKit, FSM, plataformas 2D, controles de RTS, props y su navmesh, pasto, percepción, sangre y otras sustancias, bots, tableros, turnos, recursos y jugadas, gestos táctiles, una pantalla de carga que precalienta shaders, juicy, materiales, diseño de mecánicas y loops, investigar features, visual, memoria, tests y CI, un banco de determinismo (con AgentKit) |
+| Cómo escribir Godot | `skills/`                                                                      | Arquitectura, composición, calidad de código, MpKit, FSM, plataformas 2D, controles de RTS, props y su navmesh, pasto, percepción, sangre y otras sustancias, bots, tableros, turnos, recursos y jugadas, gestos táctiles, una pantalla de carga que precalienta shaders, juicy, materiales, diseño de mecánicas y loops, dirección de efectos (que un golpe o una muerte tengan peso), investigar features, visual, memoria, tests y CI, un banco de determinismo (con AgentKit) |
 | Subagentes          | `agents/`                                                                      | Tech lead, developer, reviewer; tester y visual opcionales. Playtester: módulo playtest          |
 | Commands            | `commands/`                                                                    | `/implement-feature`, `/add-juicy`, `/add-state-machine`, `/add-platformer-2d`, `/add-rts-controls`, `/add-props`, `/add-grass`, `/add-perception`, `/add-spill`, `/add-bots`, `/add-grid`, `/add-turns`, `/add-wallet`, `/add-commands`, `/add-unlocks`, `/add-stats`, `/add-deck`, `/add-dice`, `/add-gestures`, `/add-warmup`, `/add-jiggle`, `/add-post`, `/add-sky`, `/add-mist`, `/add-rotoscope`, `/add-hair`, `/add-filter`, `/add-graph`, `/add-ground`, `/add-impostors`, `/add-stroke`, `/add-fire`, `/create-prd`, … |
 | MpKit               | `addons/mp_kit/`                                                               | Multiplayer con nodos y sin RPCs a mano: el juego en un `.tres` (`MpGame`), el mundo en un nodo (`MpWorld`), los verbos de la partida en `Mp`, más `MpActor`, `MpInput`, `MpState`, `MpMatch` `MpOrders` (las jugadas de un juego por turnos o sin peones), `MpSeatState` (lo que solo ve un asiento) y `MpSeatBots` (bots en los asientos libres). Predicción, buffers adaptativos, compensación de lag y calidad de red; LAN, dedicated, salas online, partida privada, web, relay para servidores sin IP pública (Railway), deploy a VPS y asistente *Setup game*. **Cero** gameplay. Empezá por `addons/mp_kit/QUICKSTART.md` (paso a paso: `GUIDE.md`); pruebas sin juego en `mpkit_lab/run/all.sh`. |
@@ -364,6 +364,7 @@ skills/
   godot-hyperframes/
   godot-feature-research/
   godot-game-design/
+  godot-vfx-direction/
   godot-determinism/
 agents/                        # studio-tech-lead, studio-developer, …
 commands/
@@ -372,7 +373,7 @@ install.sh
 
 AgentKit, `/agent-kit`, `studio-playtester` y el editor de flow: [godot-studio-playtest](https://github.com/Joelnicolass/godot-studio-playtest).
 
-Cómo crece el framework: extraer a `addons/` o `skills/` cuando algo se reusa. No copiar un FX o un tracker de puntaje “por las dudas”.
+Cómo crece el framework: extraer a `addons/` o `skills/` cuando algo se reusa. Lo que se aprende dirigiendo un juego (cómo se siente algo, qué se probó y no anduvo) va a una skill de dirección: [docs/direction-skills.md](docs/direction-skills.md). No copiar un FX o un tracker de puntaje “por las dudas”.
 
 ## Licencia
 

@@ -13,7 +13,7 @@ description: >-
 
 # Godot — animación
 
-Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
+El momento entero alrededor del cuerpo (el aviso de un ataque, una muerte con peso, qué pega en qué cuadro): [godot-vfx-direction](../godot-vfx-direction/SKILL.md). Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
 
 ## Antes de dibujar o usar MCP (obligatorio)
 
