@@ -105,12 +105,25 @@ In metres. The same numbers give the same tree; another `seed`, another of its k
 | `lobes`, `lobe` | How many clumps and of what size. With three or four it is a lollipop | 8 and 1.8 |
 | `hang` | How low the outer clumps hang: near 1, almost down to the ground: some 20 cm are left | 0.62 |
 | `lights`, `step` | Points of light that the limbs look for, and the length of each step: finer, more tips | 1400 and 0.28 |
-| `full` | How much the crown covers, seen from the side: 0.8 is thin; 0.92, thick | 0.88 |
+| `full` | How much the crown covers, seen from the side: 0.8 is thin; 0.9, thick. The last points are the dear ones | 0.84 |
 | `card` | Size of each branch of leaves: 1, as in the scan | 1 |
 | `solid` | How high up the trunk stops people. 0: one walks through | 2.4 |
 | `leaves` | Which row of the sheet it uses | 0 |
 
 `grove.tres` brings four to copy: a tall tree, two for a grove and a bush. `group`, only in Godot, joins the ones that share materials: bushes go apart from trees, because they sway less.
+
+### What a thick crown costs
+
+Covering the last holes takes many leaves. Cards that each tree of the example gets, by its `full` (each one is four triangles):
+
+| `full` | 0.80 | 0.84 | 0.88 | 0.90 | 0.92 |
+|---|---|---|---|---|---|
+| `tall` | 587 | 767 | 1073 | 1502 | 2288 |
+| `round` | 531 | 694 | 970 | 1451 | 2080 |
+| `small` | 403 | 563 | 843 | 1532 | 1532 |
+| `bush` | 140 | 193 | 251 | 306 | 553 |
+
+In a real game, on an Apple M4, raising the crowns of a forest from about 0.78 to 0.88 cost 3 to 4 ms more per frame. Raising them to between 0.82 and 0.88, depending on the tree, cost nothing that could be measured. Leave what repeats the most between 0.82 and 0.84, and keep 0.9 for the few that are seen up close. **Grow** tells you when a bit less `full` saves a lot.
 
 ## What Check says
 
@@ -120,7 +133,7 @@ In metres. The same numbers give the same tree; another `seed`, another of its k
 | `looks_up` | How much the normals of the crown look up | it is over 0.35: a flat crown |
 | `hollow`, `fat` | Trunk that one walks through, and air that stops one. Low limbs do not count: one always walks through them | they are over 3% |
 | (giant leaf) | A branch that fills more than 28% of its place in the sheet | always: choose another one |
-| `triangles`, `crown_triangles` | How many triangles | never: if there are too many, lower `full` or choose branches with more leaves |
+| `triangles`, `crown_triangles` | How many triangles | never, but **Grow** does, if a bit less `full` saves a lot |
 
 It works with any `.glb` that has a `Crown` and a `Wood`, with its sheet (`leaves_color.png` and `leaves.json`) in the same folder. In Godot it looks at how the textures are imported too.
 

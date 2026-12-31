@@ -45,8 +45,9 @@ extends Resource
 @export_range(0.05, 1.0, 0.01, "suffix:m") var step := 0.28
 
 @export_group("Leaves")
-## How much of the crown is covered, seen from the side: 0.8 is thin, 0.92 thick. What is left is sky.
-@export_range(0.1, 0.98, 0.01) var full := 0.88
+## How much of the crown is covered, seen from the side: 0.8 is thin, 0.9 thick. What is left is sky. The last points
+## are the dear ones: from 0.84 to 0.9 the leaves are twice as many.
+@export_range(0.1, 0.98, 0.01) var full := 0.84
 ## The size of each branch of leaves: 1, as it is in the scan.
 @export_range(0.2, 2.0, 0.05) var card := 1.0
 

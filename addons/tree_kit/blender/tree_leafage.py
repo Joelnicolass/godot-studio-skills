@@ -61,6 +61,8 @@ class Outline:
 
     def __init__(self, spots):
         self.reach = int(HOLE_M / PIXEL_M / 2)
+        # How covered it was, and with how many cards, each time that some were let in.
+        self.steps = []
         self.sides = []
         for turn in np.arange(TURNS) * np.pi / TURNS:
             across = spots[:, 0] * np.cos(turn) + spots[:, 1] * np.sin(turn)
@@ -91,6 +93,7 @@ class Outline:
                 skies.append(1 - leaves.sum() / max(whole.sum(), 1))
                 gains += np.bincount(card, (whole & ~leaves).ravel()[at], len(is_kept))
             gains[is_kept] = 0
+            self.steps.append((1 - float(np.mean(skies)), int(is_kept.sum())))
             if np.mean(skies) <= 1 - full or gains.max() == 0:
                 return np.flatnonzero(is_kept)
             some = max(4, int(is_kept.sum() * 0.07))
