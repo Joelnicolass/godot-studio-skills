@@ -63,6 +63,7 @@ Los niveles de detalle no alcanzan si de cerca ya es demasiado. Bajalo antes de 
 
 - Rápido: el mismo comando con `-si 0.3` deja cerca del 30 % de los triángulos. Mirá la silueta y las costuras de las UV.
 - Mejor: una malla liviana con las normales horneadas de la pesada. El script de [godot-infinigen](../godot-infinigen/SKILL.md) lo hace con cualquier `.blend`.
+- Una copa de tarjetas de hojas no se simplifica: se le caen hojas. De lejos van fotos (skill [godot-impostor-kit](../godot-impostor-kit/SKILL.md)), y un árbol liviano se hace así desde el principio (skill [godot-vegetation](../godot-vegetation/SKILL.md)).
 
 ## Anti-patrones
 

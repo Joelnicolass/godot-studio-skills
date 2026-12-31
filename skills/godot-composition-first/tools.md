@@ -12,6 +12,7 @@
 | Necesidad | Herramienta | Skill | Licencia |
 |---|---|---|---|
 | Muchas variantes de un prop realista | Infinigen | [godot-infinigen](../godot-infinigen/SKILL.md) | BSD-3 |
+| Árboles y arbustos que pasen por una foto | Escaneos de Poly Haven y Blender | [godot-vegetation](../godot-vegetation/SKILL.md) | CC0 los escaneos |
 | Materiales y texturas procedurales | Material Maker | [godot-material-maker](../godot-material-maker/SKILL.md) | MIT |
 | Procesar modelos en lote y comprobar un `.glb`, sin abrir Blender | Blender Agent Skills | [godot-blender-skills](../godot-blender-skills/SKILL.md) | MIT |
 | Modelos de catálogo o generados con IA | MCP for Blender | [godot-blender-mcp](../godot-blender-mcp/SKILL.md) | GPL-3.0 |

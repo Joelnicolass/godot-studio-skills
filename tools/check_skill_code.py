@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # The kits that code names.
-KITS = ("filter_kit",)
+KITS = ("filter_kit", "grass_kit", "impostor_kit")
 KINDS = {".gd", ".gdshader", ".gdshaderinc"}
 MAC = "/Applications/Godot.app/Contents/MacOS/Godot"
 SETTINGS = """config_version=5
@@ -62,6 +62,12 @@ def main() -> int:
                 print(f"FAIL {path.name}: two skills hand out a file with this name")
                 return 1
             shutil.copy(path, project / "code" / path.name)
+        # Some of it does more in a game with a kit, once the slashes of a line are out: that is tried too.
+        (project / "code_with_kits").mkdir()
+        for path in files:
+            if path.suffix != ".gd":
+                text = path.read_text(encoding="utf-8").replace("\n//#define WITH_", "\n#define WITH_")
+                (project / "code_with_kits" / path.name).write_text(text, encoding="utf-8")
         run(project, "--headless", "--import")
         tries = [("--headless",)]
         if "--draw" in sys.argv:
