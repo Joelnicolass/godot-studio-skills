@@ -34,6 +34,7 @@ Reusable pieces of the framework. Copy them to `res://addons/<name>/` in **each*
 | `impostor_kit` | Photos in place of distant models: `ImpostorSet` takes them by itself from every angle, `Impostor3D` swaps a model at a distance and `make_field()` draws thousands, with light, shadows and a gradual change. Forward+ only. No network, no game rules |
 | `stroke_kit` | Slashes, claws, trails and shapes with effects: `Stroke3D` and `Stroke2D` draw a line (with handles, between two places or behind something that moves) in a `StrokeStyle` (shape, fill, edge, air that bends, wave, beat); eight styles and a preview in the editor. Works on the web. No network, no game rules |
 | `fire_kit` | Fire: `Flames3D` and `Flames2D` burn a line, a ring, a drawing or the bodies they hang from, whole or as far as `lit` says, in a `FlameStyle` (flames, colours, ember, halo); wind, flames that stay behind, six styles and a preview in the editor. Works on the web. No network, no game rules |
+| `tree_kit` | Makes trees and bushes that pass for a photo: `TreeRecipe` runs in Blender the program that takes branches out of a scan (`TreeScan`) and grows each `TreeSpecies` into a `.glb` with its solid trunk and its materials; shaders for leaves and bark with wind and night; looks for what gives them away. The same program works out of Godot. No network, no game rules |
 | `bot_kit` | Bots that play your character like a person, 3D: they press a player's keys (an `Input` of their own), see the nearest enemy with no wall in between, aim with a person's limits, pick the weapon by distance, walk the navmesh to goals and get out of where they are stuck; your own behaviours as child nodes, difficulty presets; `BotBrain` picks by score with no body (turns, cards, strategy). No network, no weapons or health |
 
 Every addon ships a **minimal example** (`examples/minimal_2d/` or `examples/minimal_3d/`: the smallest integration that works, F6) and, in its README, that code explained with **tips and recommendations**. The table with all of them is in the [repo README](../README.md#each-kits-examples).
@@ -77,4 +78,5 @@ Install into a project:
 ./install.sh --addon /path/to/godot-project impostor_kit
 ./install.sh --addon /path/to/godot-project stroke_kit
 ./install.sh --addon /path/to/godot-project fire_kit
+./install.sh --addon /path/to/godot-project tree_kit
 ```

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/tree_kit/shaders/leaves.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://addons/tree_kit/examples/minimal/trees/leaves_color.png" id="2"]
+[ext_resource type="Texture2D" path="res://addons/tree_kit/examples/minimal/trees/leaves_normal.png" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/leaf_color = ExtResource("2")
+shader_parameter/leaf_normal = ExtResource("3")
+shader_parameter/tall_m = 20.0
+shader_parameter/lean_m = 0.9
+shader_parameter/night = 0.0
+shader_parameter/wind_strength = 0.6
+shader_parameter/branch_flex = 0.15

@@ -35,6 +35,7 @@ local kits = {
 	{ id = "spill_kit", name = "SpillKit", color = "#e5484d" }, -- red
 	{ id = "stat_kit", name = "StatKit", color = "#7cd6ff" }, -- sky
 	{ id = "stroke_kit", name = "StrokeKit", color = "#ffc9e0" }, -- blush
+	{ id = "tree_kit", name = "TreeKit", color = "#7f9c4a" }, -- moss
 	{ id = "turn_kit", name = "TurnKit", color = "#c08a5c" }, -- copper
 	{ id = "unlock_kit", name = "UnlockKit", color = "#5ad368" }, -- green
 	{ id = "wallet_kit", name = "WalletKit", color = "#f4c531" }, -- gold
@@ -305,6 +306,11 @@ local icons = {
 	Stroke2D = { "slash", dim = "2d" },
 	Stroke3D = { "slash", dim = "3d" },
 	StrokeStyle = { "claw_marks" },
+
+	-- tree_kit
+	TreeRecipe = { "tree_card" },
+	TreeScan = { "leafy_branch" },
+	TreeSpecies = { "full_tree" },
 
 	-- turn_kit
 	TurnClock = { "clock" },

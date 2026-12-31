@@ -104,6 +104,7 @@ COMMAND_FILES=(
   add-impostors.md
   add-stroke.md
   add-fire.md
+  add-trees.md
   create-material.md
   research-feature.md
   manage-changes.md

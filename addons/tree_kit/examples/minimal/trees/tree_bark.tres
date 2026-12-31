@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://addons/tree_kit/shaders/bark.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://addons/tree_kit/examples/minimal/trees/bark_color.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://addons/tree_kit/examples/minimal/trees/bark_normal.jpg" id="3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/bark_color = ExtResource("2")
+shader_parameter/bark_normal = ExtResource("3")
+shader_parameter/tall_m = 20.0
+shader_parameter/lean_m = 0.9
+shader_parameter/night = 0.0
+shader_parameter/wind_strength = 0.6

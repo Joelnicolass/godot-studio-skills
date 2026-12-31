@@ -34,7 +34,7 @@ There is nothing to enable. Scoped request: `/add-impostors`. Composition: [godo
 - **The photo's size is the height the model takes on screen at `from_m`.** More does not show and costs memory; with less, the leaves blur away.
 - **A model much bigger than the rest goes in another set**, with bigger photos or the change further away. Up to 32 models per set.
 - **Shadows cost the most.** Shorten `directional_shadow_max_distance`, or turn off `cast_shadow` on the field's nodes.
-- **A model with a shader of its own** needs `impostor_fade.gdshaderinc` to leave when the photo arrives; a `StandardMaterial3D` leaves by itself. The trees of [godot-vegetation](../godot-vegetation/SKILL.md) already bring both shaders, the one of the model and the one of its photos.
+- **A model with a shader of its own** needs `impostor_fade.gdshaderinc` to leave when the photo arrives; a `StandardMaterial3D` leaves by itself. For the trees of TreeKit, the skill [godot-vegetation](../godot-vegetation/SKILL.md) brings both shaders, the one of the model and the one of its photos.
 - **Presentation only.** Collisions and rules stay in the model or in the game's data.
 - **The game joins the data.** `places` are the `Transform3D` of whoever planted, whichever kit it is. With PropKit's trees, `far_m` in `trees/levels.tres` goes at the same distance as `from_m`. No kit names the other.
 

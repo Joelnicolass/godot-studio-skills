@@ -103,10 +103,10 @@ Godot studio kit installer (skills + commands + subagents + addons).
   ./install.sh --all                Cursor and Claude Code
   ./install.sh --project            ./.cursor/ of cwd (./.claude/ with --claude; both with --all)
   ./install.sh --dest DIR           Skills in DIR (commands and agents alongside)
-  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|graph_kit|ground_kit|impostor_kit|stroke_kit|fire_kit|all]
+  ./install.sh --addon GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|graph_kit|ground_kit|impostor_kit|stroke_kit|fire_kit|tree_kit|all]
                                     Copy the addon into the Godot project (default: mp_kit)
                                     agent_kit is installed from godot-studio-playtest
-  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|graph_kit|ground_kit|impostor_kit|stroke_kit|fire_kit|all]
+  ./install.sh --addon-only GODOT_ROOT [mp_kit|agent_kit|fsm_kit|plat_kit|rts_kit|prop_kit|grass_kit|perception_kit|spill_kit|bot_kit|grid_kit|turn_kit|wallet_kit|command_kit|unlock_kit|stat_kit|deck_kit|dice_kit|gesture_kit|warmup_kit|jiggle_kit|post_kit|sky_kit|mist_kit|roto_kit|hair_kit|filter_kit|graph_kit|ground_kit|impostor_kit|stroke_kit|fire_kit|tree_kit|all]
                                     Addon only
   ./install.sh --agent-addon GODOT_ROOT
                                     Alias of --addon GODOT_ROOT agent_kit
@@ -580,6 +580,12 @@ install_addon() {
       echo "ImpostorKit has nothing to enable. It is only for Forward+. Create an ImpostorSet resource, put your scenes in models and press Take the photos;"
       echo "one model is swapped with Impostor3D and thousands with make_field(). Start from addons/impostor_kit/examples/minimal."
       ;;
+    tree_kit)
+      copy_one_addon "$project" "tree_kit"
+      echo
+      echo "Enable the TreeKit plugin (no autoload). It takes Blender 4.2 or newer to make the trees, not to play. Create a TreeRecipe,"
+      echo "or copy examples/minimal/trees/ and open its grove.tres, and press Grow. Start from addons/tree_kit/examples/minimal."
+      ;;
     stroke_kit)
       copy_one_addon "$project" "stroke_kit"
       echo
@@ -652,9 +658,11 @@ install_addon() {
       install_addon "$project" "stroke_kit"
       echo
       install_addon "$project" "fire_kit"
+      echo
+      install_addon "$project" "tree_kit"
       ;;
     *)
-      echo "Unknown addon: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | mist_kit | roto_kit | hair_kit | filter_kit | graph_kit | ground_kit | impostor_kit | stroke_kit | fire_kit | all)" >&2
+      echo "Unknown addon: ${which} (mp_kit | agent_kit | fsm_kit | plat_kit | rts_kit | prop_kit | grass_kit | perception_kit | spill_kit | bot_kit | grid_kit | turn_kit | wallet_kit | command_kit | unlock_kit | stat_kit | deck_kit | dice_kit | gesture_kit | warmup_kit | jiggle_kit | post_kit | sky_kit | mist_kit | roto_kit | hair_kit | filter_kit | graph_kit | ground_kit | impostor_kit | stroke_kit | fire_kit | tree_kit | all)" >&2
       exit 1
       ;;
   esac
@@ -730,6 +738,7 @@ if [[ "$MODE" == "list" ]]; then
   echo "  - addons/impostor_kit (./install.sh --addon /path/to/godot-project impostor_kit)"
   echo "  - addons/stroke_kit (./install.sh --addon /path/to/godot-project stroke_kit)"
   echo "  - addons/fire_kit (./install.sh --addon /path/to/godot-project fire_kit)"
+  echo "  - addons/tree_kit (./install.sh --addon /path/to/godot-project tree_kit)"
   echo
   echo "AgentKit / playtester (separate repo, this installer fetches it):"
   echo "  https://github.com/Joelnicolass/godot-studio-playtest"
@@ -815,7 +824,7 @@ install_harness() {
     echo "  fire:         godot-fire-kit"
     echo "  materials:    godot-material-maker"
     echo "  3D models:    godot-infinigen, godot-blender-skills, godot-blender-mcp, godot-unirig, godot-meshoptimizer"
-    echo "  making trees: godot-vegetation"
+    echo "  making trees: godot-vegetation (TreeKit)"
     echo "  tools:        godot-rapier (physics), godot-lygia (shaders), godot-hyperframes (trailer)"
     echo "  research:     godot-feature-research"
     echo "  mechanics:    godot-game-design"
@@ -827,7 +836,7 @@ install_harness() {
     echo
     install_commands "$CMD_DEST"
     echo
-    echo "Done (commands). In ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /add-mist, /add-rotoscope, /add-hair, /add-filter, /add-graph, /add-ground, /add-impostors, /add-stroke, /add-fire, /create-material, /research-feature, /create-prd, …"
+    echo "Done (commands). In ${label}: /implement-feature, /add-juicy, /add-state-machine, /add-platformer-2d, /add-rts-controls, /add-props, /add-grass, /add-perception, /add-spill, /add-bots, /add-grid, /add-turns, /add-wallet, /add-commands, /add-unlocks, /add-stats, /add-deck, /add-dice, /add-gestures, /add-warmup, /add-jiggle, /add-post, /add-sky, /add-mist, /add-rotoscope, /add-hair, /add-filter, /add-graph, /add-ground, /add-impostors, /add-stroke, /add-fire, /add-trees, /create-material, /research-feature, /create-prd, …"
   fi
 
   if [[ "$DO_AGENTS" -eq 1 ]]; then
