@@ -6,8 +6,8 @@ extends SceneTree
 ##
 ##   godot --path <game> --script res://addons/tree_kit/tools/look_at_trees.gd -- <pictures.jpg> <tree.glb> ...
 ##
-## Any scene will do, so what takes the place of a tree far away can be compared with the tree: the same view, one after
-## the other. The materials are left as they were.
+## Give the pictures a whole path: a short one is from the game. Any scene will do, so what takes the place of a tree
+## far away can be compared with the tree: the same view, one after the other.
 
 const PX := 360
 # The sun's turn and height, where the camera looks from (shares of the tree's height) and whether it is night.
@@ -24,6 +24,8 @@ const FRAME_S := 1.0 / 60.0
 var _camera := Camera3D.new()
 var _sun := DirectionalLight3D.new()
 var _around := Environment.new()
+# Where the tree is over the ground: a leaning one is not over its foot.
+var _middle := Vector3.ZERO
 
 
 func _initialize() -> void:
@@ -63,6 +65,7 @@ func _look_at(path: String, sheet: Image, row: int) -> bool:
 	root.add_child(tree)
 	await process_frame
 	var tall := _size_of(tree)
+	_middle = _middle_of(tree)
 	var said := ""
 	for i in VIEWS.size():
 		var view := VIEWS[i]
@@ -75,9 +78,13 @@ func _look_at(path: String, sheet: Image, row: int) -> bool:
 		sheet.blit_rect(picture, Rect2i(0, 0, PX, PX), Vector2i(i, row) * PX)
 	var is_well := true
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
-		var left := await _sharp_in_wind(tree, tall)
-		said += ", sharp in the wind %.2f" % left
-		is_well = left >= LEAST_SHARP
+		if _materials_of(tree).any(func(paint: ShaderMaterial) -> bool: return _has_wind(paint)):
+			var left := await _sharp_in_wind(tree, tall)
+			said += ", sharp in the wind %.2f" % left
+			is_well = left >= LEAST_SHARP
+		else:
+			# It takes a tree that can be held still to compare with.
+			said += ", sharp in the wind: not measured, its wind is not the kit's"
 	print("TREES %s %s%s" % [path.get_file(), "OK" if is_well else "LOOK", said])
 	tree.free()
 	return is_well
@@ -86,11 +93,12 @@ func _look_at(path: String, sheet: Image, row: int) -> bool:
 func _go_to(view: Array, tall: float, tree: Node3D) -> void:
 	var is_night: bool = view[4]
 	_sun.rotation_degrees = Vector3((view[1] as Vector2).y, (view[1] as Vector2).x, 0.0)
-	_sun.light_energy = 0.5 if is_night else 2.5
+	_sun.light_energy = 1.2 if is_night else 2.5
 	_sun.light_color = Color(0.73, 0.82, 1.0) if is_night else Color(1.0, 0.95, 0.86)
 	_around.background_color = Color.BLACK
-	_around.ambient_light_color = Color(0.03, 0.04, 0.06) if is_night else Color(0.5, 0.58, 0.7)
-	_camera.look_at_from_position((view[2] as Vector3) * tall, Vector3(0.0, (view[3] as float) * tall, 0.0))
+	_around.ambient_light_color = Color(0.08, 0.1, 0.14) if is_night else Color(0.5, 0.58, 0.7)
+	var aim := _middle + Vector3(0.0, (view[3] as float) * tall, 0.0)
+	_camera.look_at_from_position(_middle + (view[2] as Vector3) * tall, aim)
 	_camera.far = tall * 10.0
 	for material in _materials_of(tree):
 		material.set_shader_parameter(&"night", 1.0 if is_night else 0.0)
@@ -99,7 +107,7 @@ func _go_to(view: Array, tall: float, tree: Node3D) -> void:
 # How much of the sharpness of a still tree is left while it moves, drawn at half size and put together over time.
 func _sharp_in_wind(tree: Node3D, tall: float) -> float:
 	_go_to(VIEWS[0], tall * 0.6, tree)
-	_camera.look_at_from_position(Vector3(0.0, tall * 0.55, tall * 0.6), Vector3(0.0, tall * 0.7, 0.0))
+	_camera.look_at_from_position(_middle + Vector3(0.0, 0.55, 0.6) * tall, _middle + Vector3(0.0, tall * 0.7, 0.0))
 	root.scaling_3d_mode = (
 		Viewport.SCALING_3D_MODE_METALFX_TEMPORAL if OS.get_name() == "macOS" else Viewport.SCALING_3D_MODE_FSR2
 	)
@@ -159,6 +167,20 @@ func _size_of(tree: Node3D) -> float:
 		var box := mesh.global_transform * mesh.get_aabb()
 		size = maxf(size, maxf(box.end.y, maxf(box.size.x, box.size.z)))
 	return size
+
+
+func _middle_of(tree: Node3D) -> Vector3:
+	var box := AABB()
+	for mesh: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+		box = box.merge(mesh.global_transform * mesh.get_aabb())
+	var middle := box.get_center()
+	return Vector3(middle.x, 0.0, middle.z)
+
+
+func _has_wind(paint: ShaderMaterial) -> bool:
+	return paint.shader.get_shader_uniform_list().any(
+		func(uniform: Dictionary) -> bool: return uniform.name == "wind_strength"
+	)
 
 
 func _materials_of(tree: Node3D) -> Array[ShaderMaterial]:

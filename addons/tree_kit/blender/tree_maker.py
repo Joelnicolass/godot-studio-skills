@@ -1,8 +1,11 @@
 """Makes trees out of scans, from a recipe. It needs Blender 4.2 or newer and nothing else, and no game engine.
+With --factory-startup, the add-ons that one has in Blender stay out of it.
 
-blender -b -P tree_maker.py -- leaves <recipe.json>             takes branches out of the scans, to choose by eye
-blender -b -P tree_maker.py -- grow <recipe.json> [<tree> ...]  the sheet of leaves and the trees, as .glb
-blender -b -P tree_maker.py -- check <recipe.json> [<tree> ...] what gives a tree away, in numbers
+blender -b --factory-startup -P tree_maker.py -- <step> <recipe.json> [<tree> ...]
+
+  leaves   takes branches out of the scans, to choose by eye
+  grow     the sheet of leaves and the trees, as .glb
+  check    what gives a tree away, in numbers
 
 The recipe, with its files from where it is itself:
 

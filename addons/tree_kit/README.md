@@ -34,12 +34,29 @@ Blender se busca en la variable `BLENDER`, en Editor Settings › FileSystem ›
 
 ## Sin abrir el editor
 
+La primera vez, después de copiar el addon, importá: si no, Godot todavía no conoce `TreeRecipe`.
+
 ```bash
+godot --headless --path <juego> --import
 godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres
 godot --headless --path <juego> --import
 ```
 
 Después de la receta van el paso (`leaves`, `grow` o `check`) y, si querés, los nombres de algunos árboles.
+
+Para escribir la receta a mano, copiá `grove.tres`. Un escaneo se le agrega así, con la ruta completa:
+
+```ini
+[ext_resource type="Script" path="res://addons/tree_kit/core/tree_scan.gd" id="scan_script"]
+
+[sub_resource type="Resource" id="oak_scan"]
+script = ExtResource("scan_script")
+file = "/fuera/del/juego/scans/tree_small_02/tree_small_02_2k.gltf"
+branches = PackedInt32Array(2, 5, 6, 15)
+
+# y adentro de [resource]
+scans = Array[ExtResource("scan_script")]([SubResource("oak_scan")])
+```
 
 ## Sin Godot
 
@@ -57,14 +74,16 @@ La receta es un `.json`, con las rutas desde donde está él:
 ```
 
 ```bash
-blender -b -P addons/tree_kit/blender/tree_maker.py -- leaves forest.json
-blender -b -P addons/tree_kit/blender/tree_maker.py -- grow forest.json
-blender -b -P addons/tree_kit/blender/tree_maker.py -- check forest.json round
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- leaves forest.json
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- grow forest.json
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- check forest.json round
 ```
+
+`--factory-startup` deja afuera los add-ons que tengas en Blender.
 
 Sale una carpeta con los `.glb`, la lámina (`leaves_color.png`, `leaves_normal.png`) y la corteza. En cada `.glb` están:
 
-- `Wood`, con el material `bark`, y `Crown`, con el material `leaves`.
+- `Wood`, con el material `bark`, y `Crown`, con el material `leaves`. No llevan las texturas adentro: en otro motor, conectá las de la carpeta.
 - `Solid1-convcolonly` y los que sigan: el choque del tronco. Godot los convierte en `StaticBody3D`; en otro motor son mallas simples.
 - En la copa, el rojo del vértice dice cuánto cielo llega; el azul es un número al azar por lámina; y UV2 dice cuánto se mueve con el viento, de 0 donde nace la rama a 1 en la punta.
 
@@ -76,15 +95,15 @@ En metros. Los mismos números dan el mismo árbol; otra `seed`, otro de su clas
 
 | Número | Qué es | De fábrica |
 |---|---|---|
-| `tall`, `trunk` | Alto total, y hasta dónde sigue el tronco | 22 y 14 |
+| `tall`, `trunk` | Alto, y hasta dónde sigue el tronco. Con las hojas, termina cerca de 1 m más alto | 22 y 14 |
 | `radius` | Radio del tronco | 0,2 |
 | `stems` | Cuántos tallos salen del mismo pie: varios, para un arbusto o una mata | 1 |
-| `lean` | Cuánto se va de costado por cada metro: 0,05 derecho, 0,35 inclinado. Con varios tallos, cuánto se abren | 0,05 |
+| `lean` | Cuánto se va de costado por cada metro: 0,05 derecho, 0,35 algo inclinado, 0,55 muy inclinado. Con varios tallos, cuánto se abren | 0,05 |
 | `wave` | Cuánto se curva | 0,5 |
 | `crown` | Dónde empiezan las ramas, como parte del tronco | 0,6 |
-| `wide` | Hasta dónde llega la copa | 4,5 |
+| `wide` | A qué distancia del centro van los gajos. De punta a punta la copa mide más del doble: con 3,8, unos 10 m | 4,5 |
 | `lobes`, `lobe` | Cuántos gajos y de qué tamaño. Con tres o cuatro es un chupetín | 8 y 1,8 |
-| `hang` | Cuánto bajan los gajos de afuera: cerca de 1, hasta el piso | 0,62 |
+| `hang` | Cuánto bajan los gajos de afuera: cerca de 1, casi hasta el piso: quedan unos 20 cm | 0,62 |
 | `lights`, `step` | Puntos de luz que buscan las ramas, y largo de cada paso: más fino, más puntas | 1400 y 0,28 |
 | `full` | Cuánto tapa la copa, vista de costado: 0,8 es rala; 0,92, tupida | 0,88 |
 | `card` | Tamaño de cada rama de hojas: 1, como en el escaneo | 1 |
@@ -99,7 +118,7 @@ En metros. Los mismos números dan el mismo árbol; otra `seed`, otro de su clas
 |---|---|---|
 | `sky` | Cuánto cielo se ve a través de la copa | pasa de 0,22. Una copa que se ve bien da entre 0,06 y 0,15 |
 | `looks_up` | Cuánto miran para arriba las normales de la copa | pasa de 0,35: copa chata |
-| `hollow`, `fat` | Madera que se atraviesa, y aire que frena | pasan del 3 % |
+| `hollow`, `fat` | Tronco que se atraviesa, y aire que frena. Las ramas bajas no cuentan: siempre se atraviesan | pasan del 3 % |
 | `triangles`, `crown_triangles` | Cuántos triángulos | no avisa: si son muchos, bajá `full` o elegí ramas con más hojas |
 
 Sirve con cualquier `.glb` que tenga `Crown` y `Wood`. En Godot revisa además la importación de las texturas.
@@ -107,8 +126,10 @@ Sirve con cualquier `.glb` que tenga `Crown` y `Wood`. En Godot revisa además l
 Lo que solo se ve dibujado lo mide otro programa, que abre una ventana chica y la cierra solo. Da el brillo de día, a contraluz, desde abajo y de noche, y cuánta nitidez queda con viento y suavizado temporal. Guarda una lámina con las fotos:
 
 ```bash
-godot --path <juego> --script res://addons/tree_kit/tools/look_at_trees.gd -- fotos.jpg res://trees/round.glb
+godot --path <juego> --script res://addons/tree_kit/tools/look_at_trees.gd -- /ruta/completa/fotos.jpg res://trees/round.glb
 ```
+
+La nitidez solo la mide con el viento del kit, que puede frenar para comparar.
 
 ## En el juego
 
@@ -154,6 +175,8 @@ La corteza, igual, con `bark_body.gdshaderinc` y sin `render_mode`. Para que lo 
 ## Límites
 
 - El pie del tronco es simple: sin raíces ni contrafuertes.
+- Las copas altas y finas, tipo álamo, no salen bien: los gajos quedan separados.
+- Todos los árboles de una receta usan la corteza del primer escaneo. Para otra, dales otro `group` y cambiá las texturas en su material.
 - Los escaneos tienen que traer las hojas como geometría, en materiales con `leaves` en el nombre. Probado con los de Poly Haven.
 - No hace versiones livianas para lejos: Godot arma niveles de detalle al importar, y la copa casi no los usa.
 - Sin probar: un juego exportado a la web o a un teléfono, y Windows y Linux.

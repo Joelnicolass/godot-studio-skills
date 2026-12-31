@@ -34,7 +34,7 @@ Una **selva**, con la copa fuera de cuadro:
 | `lights`, `step` | 2000; 0,30 | 900; 0,24 | 1500; 0,28 | 1000; 0,26 |
 | Además | | | | `lean` 0,35 |
 
-Una **arboleda** o un parque, con ramas bajas, y los arbustos de cualquiera de las dos:
+Una **arboleda**, y los arbustos de cualquiera de las dos:
 
 | | Grande | Chico | Arbusto |
 |---|---|---|---|
@@ -44,7 +44,20 @@ Una **arboleda** o un parque, con ramas bajas, y los arbustos de cualquiera de l
 | `lights`, `step` | 1700; 0,26 | 1400; 0,24 | 600; 0,13 |
 | Además | `crown` 0,35 | `crown` 0,35 | `stems` 5, `lean` 0,7, `crown` 0,05, `hang` 0,95, `card` 0,5, `wave` 0,1, `solid` 0, `group` `bush` |
 
-Son los de `grove.tres`, el ejemplo del kit.
+Son los de `grove.tres`, el ejemplo del kit. Las hojas de los dos primeros empiezan a unos 4 m.
+
+Un **parque**, con siluetas que no se repitan. Es lo que más ayuda: con un solo tipo de copa todos parecen sombrillas.
+
+| | Roble, copa hasta abajo | Bajo, de tres troncos | Muy inclinado |
+|---|---|---|---|
+| `tall` / `trunk` | 10 / 5 m | 5 / 2,4 m | 11 / 7 m |
+| `radius`, `stems`, `lean` | 0,28; 1; 0,05 | 0,09; 3; 0,3 | 0,18; 1; 0,55 |
+| `crown`, `hang` | 0,35; 0,85 | 0,45; 0,75 | 0,35; 0,62 |
+| `wide`, `lobes`, `lobe` | 4,6; 15; 1,7 | 2,2; 11; 1 | 3,6; 10; 1,5 |
+| `lights`, `step` | 2400; 0,28 | 1500; 0,2 | 1700; 0,26 |
+| Además | `wave` 0,3 | `wave` 0,2, `card` 0,8 | |
+
+Todos con `full` 0,9. Uno alto y fino, tipo álamo, no sale bien: los gajos quedan separados.
 
 - **Qué tan tupida** (`full`): de 0,86 a 0,92. Una copa que se ve bien deja ver entre 6 y 15 % de cielo; con más de 20 % ya se nota rala. Si **Check** dice que no llega, faltan puntas (`lights` más alto) o ramas con más hojas.
 - Otra `seed`, otro árbol. Dos o tres de cada uno alcanzan.
@@ -75,13 +88,14 @@ Son los de `grove.tres`, el ejemplo del kit.
 
 ### Una luz para empezar
 
-| | Selva con bruma | Día limpio | Noche de luna |
-|---|---|---|---|
-| Sol: energía, color | 2; (1; 0,95; 0,86) | 3; (1; 0,95; 0,86) | 0,9; (0,73; 0,82; 1) |
-| Niebla (`fog_density`) | 0,012 | de 0,0015 a 0,004 | 0,012, casi negra |
-| Tonos (`tonemap_mode`) | AgX | Filmic | AgX |
+| | Selva con bruma | Día limpio | Atardecer | Noche de luna |
+|---|---|---|---|---|
+| Sol: energía, color | 2; (1; 0,95; 0,86) | 3; (1; 0,95; 0,86) | 2,2; (1; 0,66; 0,4) | 0,9; (0,73; 0,82; 1) |
+| Niebla (`fog_density`) | 0,012 | de 0,0015 a 0,004 | 0,0025, (0,86; 0,6; 0,42) | 0,012, casi negra |
+| Tonos (`tonemap_mode`) | AgX | Filmic | Filmic | AgX |
+| `night` | 0 | 0 | 0 | 1 |
 
-El sol, de costado o de frente a la cámara, a unos 40° de alto: con el sol a la espalda, las hojas quedan chatas. Con SkyKit o PostKit en el juego, mandan ellos.
+El sol, de costado o de frente a la cámara, a unos 40° de alto (al atardecer, a 11°): con el sol a la espalda, las hojas quedan chatas. Con SkyKit o PostKit en el juego, mandan ellos.
 
 ## 6. El viento
 
@@ -89,7 +103,7 @@ El sol, de costado o de frente a la cámara, a unos 40° de alto: con el sol a l
 - **La rama**: `branch_flex` 0,16 m en la punta. El peso está pintado en UV2: 0 donde nace, 1 en la punta, y aparte los costados.
 - **La hoja**: `leaf_flutter` 0,8. Corre un pedacito de la textura y ladea su normal, cada zona a su ritmo; `leaves_across` es cuántas hojas entran a lo ancho de la lámina.
 - **El viento propio**: `wind_dir`, `wind_strength`, `lean_m` y `tall_m` van iguales en la corteza y en las hojas.
-- **Con GrassKit**: copiá al juego `leaves_in_kits.gdshader`, `bark_in_kits.gdshader` y `tree_in_kits.gdshaderinc` de [code/](code/), y ponelos en los materiales en lugar de los del kit. Si el juego no tiene ImpostorKit, sacá su línea arriba de `tree_in_kits.gdshaderinc`. El viento pasa a ser el del pasto, y cuánto se inclinan es un `GrassSway` con los dos materiales en `materials`: `bend_m` 1, `height_m` 22 y `wobble_m` 0,15 en la selva; 0,4, 12 y 0,06 en la arboleda; otro para los arbustos, 0,15, 2,4 y 0,03. Tiene que haber un `GrassField3D` o un `GrassWindTicker` en la escena.
+- **Con GrassKit**: copiá al juego `leaves_in_kits.gdshader`, `bark_in_kits.gdshader` y `tree_in_kits.gdshaderinc` de [code/](code/), y ponelos en los materiales en lugar de los del kit. Si el juego no tiene ImpostorKit, sacá su línea arriba de `tree_in_kits.gdshaderinc`. El viento pasa a ser el del pasto, y cuánto se inclinan es un `GrassSway` con los dos materiales en `materials`: `bend_m` 1, `height_m` 22 y `wobble_m` 0,15 en la selva; 0,4, 12 y 0,06 en la arboleda; otro para los arbustos, 0,15, 2,4 y 0,03. Tiene que haber un `GrassField3D` o un `GrassWindTicker` en la escena, y algo de la escena tiene que guardar los `GrassSway` (un `@export var sways: Array[GrassSway]`): uno que nadie nombra no se carga, y los árboles quedan quietos.
 - **Con suavizado temporal** (TAA, FSR 2, MetalFX), Godot tiene que saber cómo se mueven las hojas o las mezcla con el cuadro anterior. Para eso está `float now = TIME;` en `vertex()`: no lo saques, ni cambies `TIME` por un reloj que escribe el juego. Con MetalFX al 50 %, la nitidez de un arbusto a 2,4 m da 0,22 así y 0,15 con un reloj propio; quieto, 0,24.
 - Se arruina: que la ráfaga sea la misma para todos en el mismo cuadro. Tiene que viajar.
 - **Algo que cuelga** (una liana, un cartel): una cuerda de siete puntos con peso en la punta. Dos que cuelgan juntas necesitan otro peso, otra resistencia, otro largo y un remolino propio, o se hamacan al unísono. Medilo: la correlación entre dos cualquiera debería andar por debajo de 0,3.
@@ -123,7 +137,9 @@ for each: ShaderMaterial in [bark, leaves]:
 ## 8. Sólidos y plantados
 
 - El tronco sale con su `StaticBody3D`, en tres pedazos que siguen la curva. Va en la capa 1; para otra, una escena heredada del `.glb` (clic derecho › **New Inherited Scene**) con otra `collision_layer` en `Solid1`, `Solid2` y `Solid3`.
-- Con PropKit: `field.add(load("res://trees/tall.glb"), lugar)` en un `PropField3D` con `is_solid`, y `moved_m` en 2, que es cuánto los saca de lugar el viento. Las mallas se llaman `Wood` y `Crown`: las dos se dibujan hasta `far_m` (no las llames `Near`: para PropKit es «solo de cerca», y quedarían copas sin tronco). Los arbustos, en otro campo, sin `is_solid` y con sus `levels` (`far_m` 45).
+- Con PropKit: `field.add(load("res://trees/tall.glb"), lugar)` en un `PropField3D` con `is_solid`, y `moved_m` en 2, que es cuánto los saca de lugar el viento. Las mallas se llaman `Wood` y `Crown`: las dos se dibujan hasta `far_m` (no las llames `Near`: para PropKit es «solo de cerca», y quedarían copas sin tronco). Los arbustos, en otro campo, sin `is_solid` y con sus `levels`: `far_m` 45, o 0 si forman un cerco que se ve de lejos.
+- **Si algo toma la capa 1 por suelo** (el pasto de GrassKit, un navmesh), poné los troncos en otra: si no, el suelo sube al pie de cada uno.
+- **Un cerco que no deje ver:** dos filas de arbustos, uno cada 1,3 m, con la segunda 1,1 m más afuera y corrida medio paso. Con `hang` 1,15, `crown` 0 y `full` 0,92, y hundidos 18 cm: las hojas empiezan a esa altura y se vería por debajo.
 - Espaciado de 4 a 4,5 m con árboles de selva, de 5 m en una arboleda. A 3 m tapan la luna.
 - **Cerrar los costados:** alrededor de los árboles sólidos, una franja de 40 m de ancho de árboles que son solo fotos (los lugares de más en `make_field()`, desde donde los de verdad ya son foto) y arbustos en el borde. Para 55 árboles sólidos en 26 m de radio: 420 fotos entre los 36 y los 75 m, y 90 arbustos entre los 20 y los 34.
 - El fino, el doble que los otros. El inclinado, pocos: su ángulo se repite y se nota.

@@ -8,6 +8,7 @@ import bmesh
 import numpy as np
 
 import tree_leafage
+import tree_scan
 
 KINDS = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -16,6 +17,7 @@ MOST_UP = 0.35
 MOST_SKY = 0.22
 MOST_HOLLOW = 0.03
 NEAR_BARK_M = 0.04
+FOOT_M = 0.1  # What starts lower than this is a trunk.
 LAST_RAY_M = 0.02
 
 
@@ -52,18 +54,20 @@ def read_glb(path):
 
 
 def hull_planes(points):
-    """The planes around some points, as normals and offsets."""
+    """The planes around some points, as normals and offsets, and how high the lowest corner of its lid is."""
     mesh = bmesh.new()
     for point in points.tolist():
         mesh.verts.new(point)
     bmesh.ops.convex_hull(mesh, input=mesh.verts)
     mesh.normal_update()
     planes = [(*face.normal, face.normal.dot(face.verts[0].co)) for face in mesh.faces]
+    most_up = max(face.normal.z for face in mesh.faces)
+    lid = min(corner.co.z for face in mesh.faces if face.normal.z > most_up - 0.01 for corner in face.verts)
     middle = points.mean(0)
     mesh.free()
     planes = np.array(planes)
     planes[(planes[:, :3] @ middle) > planes[:, 3]] *= -1
-    return planes
+    return planes, lid
 
 
 def is_inside(points, hulls):
@@ -76,8 +80,18 @@ def is_inside(points, hulls):
 def solid_numbers(wood, pieces):
     """How high the collider gets, and which share of the wood under that is not solid or is out of it."""
     top = max(piece["points"][:, 2].max() for piece in pieces)
-    hulls = [hull_planes(piece["points"]) for piece in pieces]
-    here = (wood["points"][:, 2] > 0.06) & (wood["points"][:, 2] < top - 0.1)
+    hulls, lids = zip(*(hull_planes(piece["points"]) for piece in pieces))
+    # The end of a trunk that leans is not level: what counts is up to its low side.
+    end = min(lid for lid in lids if lid > max(lids) - 0.5)
+    here = (wood["points"][:, 2] > 0.06) & (wood["points"][:, 2] < end - 0.05)
+    # The trunk and not the limbs: one does walk through a low limb.
+    _, label = tree_scan.loose_pieces(wood["points"], wood["triangles"])
+    piece = np.zeros(len(wood["points"]), int)
+    piece[wood["triangles"].ravel()] = np.repeat(label, 3)
+    foot = np.full(label.max() + 1, np.inf)
+    np.minimum.at(foot, piece, wood["points"][:, 2])
+    if (foot[piece] < FOOT_M).any():
+        here &= foot[piece] < FOOT_M
     points, normals = wood["points"][here], wood["normals"][here]
     if not len(points):
         return {"solid_m": round(float(top), 2), "hollow": 0.0, "fat": 0.0}
@@ -114,7 +128,7 @@ def check(path, alpha):
     if numbers["looks_up"] > MOST_UP:
         notes.append(f"flat crown: its normals look up ({numbers['looks_up']:.2f}). Grow it again")
     if numbers.get("hollow", 0) > MOST_HOLLOW:
-        notes.append(f"one walks through {numbers['hollow']:.0%} of the wood under {numbers['solid_m']} m")
+        notes.append(f"one walks through {numbers['hollow']:.0%} of the trunk under {numbers['solid_m']} m")
     if numbers.get("fat", 0) > MOST_HOLLOW:
         notes.append(f"one bumps into nothing next to {numbers['fat']:.0%} of the wood")
     return {**numbers, "notes": notes}

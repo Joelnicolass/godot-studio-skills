@@ -58,9 +58,10 @@ Hace falta Blender 4.2 o más nuevo para hacer los árboles, no para jugar. Pedi
 Una persona usa los botones del `TreeRecipe`. Un agente hace lo mismo sin abrir el editor:
 
 ```bash
+godot --headless --path <juego> --import     # recién copiado el addon: sin esto no se conoce TreeRecipe
 python3 addons/tree_kit/blender/fetch_scans.py /fuera/del/juego/scans 2k tree_small_02     # solo con OK
 godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres leaves
-# mirá las láminas que nombra y escribí en `branches` de cada TreeScan los números elegidos
+# mirá las láminas que nombra y escribí en `branches` de cada TreeScan los números elegidos (cómo, en el README del kit)
 godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres
 godot --headless --path <juego> --import
 ```
@@ -68,7 +69,7 @@ godot --headless --path <juego> --import
 `forest.tres` es un `TreeRecipe`: arrancá de `addons/tree_kit/examples/minimal/trees/grove.tres`. Sin escaneos anda igual, con las hojas del ejemplo: copiá su carpeta entera al juego y cambiá `folder`.
 
 1. **Escaneos → ramas → lámina.** Cuatro especies por cuatro ramas alcanzan para un bosque; para empezar, dos.
-2. **Tres o cuatro árboles y un arbusto o dos** con la misma lámina. Primero elegí la clase de bosque: en una selva, troncos altos y pelados; en una arboleda, árboles de 10 a 12 m con ramas bajas ([receta 3](recipes.md)).
+2. **Tres o cuatro árboles y un arbusto o dos** con la misma lámina. Primero elegí la clase de bosque: en una selva, troncos altos y pelados; en una arboleda o un parque, árboles de 5 a 12 m, distintos entre sí ([receta 3](recipes.md)).
 3. **Leé lo que dice Check** de cada uno, y corregí lo que avisa: copa rala, copa chata, tronco que se atraviesa.
 4. **Cada uno solo, a la altura de los ojos**, con luz de costado: entero, el pie, y la copa desde abajo.
 5. **En el bosque, a contraluz**, de noche y de día. `tools/look_at_trees.gd` del kit lo mide y guarda las fotos.
