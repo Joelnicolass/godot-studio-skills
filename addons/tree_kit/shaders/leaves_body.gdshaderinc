@@ -1,15 +1,16 @@
-shader_type spatial;
-render_mode cull_disabled;
-
-// Leaves cut out of a sheet of photographed branches (branch_sheet.py), on the cards of grow_tree.py.
+// Leaves cut out of a sheet of photographed branches, on the cards that the program lays (blender/tree_grow.py).
 // The normals of the mesh are those of its clump, not of each card: a crown takes the light as one body, clump by clump.
 // Light goes through the leaves. The tree leans, each branch bends by the weight painted in UV2, and every leaf trembles
-// on its own (the wind is in tree_common.gdshaderinc).
+// on its own (tree_wind.gdshaderinc). What a game may define before it includes this: see bark_body.gdshaderinc.
 // COLOR: red, how much sky gets there; blue, a random number of the card. UV2: 0 where the branch grows to 1 at its tip,
 // and how far to the sides.
 
-#include "tree_common.gdshaderinc"
+#include "tree_wind.gdshaderinc"
 #include "tree_light.gdshaderinc"
+
+#ifndef TREE_IS_GONE
+#define TREE_IS_GONE(away_m, pixel) false
+#endif
 
 uniform sampler2D leaf_color : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D leaf_normal : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -42,7 +43,9 @@ void vertex() {
 	leaf = COLOR;
 	away = distance(MAIN_CAM_INV_VIEW_MATRIX[3].xyz, MODEL_MATRIX[3].xyz);
 	float wind_here = 0.0;
+#ifndef TREE_PHOTO
 	VERTEX = tree_lean(VERTEX, COLOR, MODEL_MATRIX, INSTANCE_CUSTOM, wind_here);
+#endif
 	windy = wind_here;
 	const vec3 UP_WAY = vec3(0.0, 1.0, 0.0);
 	float beat = tree_clock() * TAU * mix(0.55, 0.95, COLOR.b) + COLOR.b * 61.0;
@@ -52,7 +55,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (is_far_photo(away, FRAGCOORD.xy)) {
+	if (TREE_IS_GONE(away, FRAGCOORD.xy)) {
 		discard;
 	}
 	// Each leaf trembles at its own beat: it slides its bit of the texture, and as it tilts it takes another light.
@@ -66,7 +69,7 @@ void fragment() {
 	vec4 photo = textureLod(leaf_color, at, clamp(blur, 0.0, 3.5));
 	vec3 across = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	ALPHA = photo.a;
-#ifndef IMPOSTOR_SHOT
+#ifndef TREE_PHOTO
 	// Seen on edge a card is a line: its leaves go away before that.
 	float turn = fract(sin(dot(floor(UV * 90.0), vec2(12.9898, 78.233)) + leaf.b * 17.0) * 43758.5453);
 	ALPHA *= step(turn, smoothstep(0.06, 0.34, abs(dot(across, VIEW))) * 1.01);
@@ -78,12 +81,22 @@ void fragment() {
 	vec3 bump = vec3(texture(leaf_normal, at).xy * 2.0 - 1.0, 0.0);
 	bump.z = sqrt(max(1.0 - dot(bump.xy, bump.xy), 0.0));
 	bump = normalize(bump + vec3(tremble * leaf_flutter * windy * 0.45, 0.0));
-	vec3 aside = normalize(TANGENT) * bump.x + normalize(BINORMAL) * bump.y;
+	// Which way the photo lies on its card: the mesh can't tell, its normals are the clump's. A card is seen from both
+	// sides, and from behind a leaf leans the other way.
+	vec3 step_x = dFdx(VERTEX);
+	vec3 step_y = dFdy(VERTEX);
+	vec2 uv_x = dFdx(UV);
+	vec2 uv_y = dFdy(UV);
+	float turned = sign(uv_x.x * uv_y.y - uv_y.x * uv_x.y);
+	vec3 to_right = normalize((step_x * uv_y.y - step_y * uv_x.y) * turned);
+	vec3 to_top = normalize((step_x * uv_y.x - step_y * uv_x.x) * turned);
+	float side = dot(cross(to_right, to_top), VIEW) < 0.0 ? -1.0 : 1.0;
+	vec3 aside = (to_right * bump.x + to_top * bump.y) * side;
 	NORMAL = normalize(mass + aside * bumps);
 	blade = normalize(across * sign(dot(across, VIEW)) * max(bump.z, 0.1) + aside);
 
 	vec3 color = photo.rgb * tint * mix(0.9, 1.1, leaf.b) * mix(0.5, 1.0, leaf.r);
-#ifndef IMPOSTOR_SHOT
+#ifndef TREE_PHOTO
 	color = tree_by_moon(color, night);
 #endif
 	ALBEDO = color;
@@ -92,8 +105,8 @@ void fragment() {
 	float open = 0.5 + 0.5 * dot(normalize(mass + blade), VIEW_MATRIX[1].xyz);
 	AO = mix(0.2, 1.0, leaf.r) * mix(0.3, 1.0, open * open);
 	AO_LIGHT_AFFECT = 0.0;
-#ifdef IMPOSTOR_SHOT
-	// Photos have no place for how much sky gets to a leaf. Nothing here is metal: it goes there (far_trees.gdshader).
+#ifdef TREE_PHOTO
+	// Pictures have no place for how much sky gets to a leaf. Nothing here is metal: it goes there.
 	METALLIC = leaf.r;
 #else
 	AO *= sky;

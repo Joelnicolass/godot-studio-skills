@@ -15,6 +15,8 @@ These are not bans: if your case is different, say why.
 | 36 sides with photos 384 pixels high for trees of 25 m | Watercolour | 24 sides, photos of 768 |
 | One normal for the whole crown | A single lump, with no volume | The clump's |
 | Far photos with ImpostorKit's plain material | At night, a background much brighter than what is near | A shader with the same light as the leaves |
+| Crown normals pushed upwards | A flat crown, with no side in shade | No push: the cards already lean on their own |
+| A clock of its own for the wind, written by the game | With MetalFX at half scale, leaves smeared like watercolour | `TIME` in `vertex()` |
 | Judging at top quality and loading the level straight | The player saw something else, at half resolution | Coming in through the menu, with their options |
 
 ## Adding a row

@@ -7,6 +7,7 @@ const OTHER_KITS: Array[String] = [
 	"graph_kit",
 	"impostor_kit",
 	"stroke_kit",
+	"tree_kit",
 	"fire_kit",
 	"mp_kit",
 	"fsm_kit",

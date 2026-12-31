@@ -12,7 +12,7 @@ Index of outside programs that help make a Godot game, and of other well-known o
 | Need | Tool | Skill | License |
 |---|---|---|---|
 | Many variants of a realistic prop | Infinigen | [godot-infinigen](../godot-infinigen/SKILL.md) | BSD-3 |
-| Trees and bushes that pass for a photo | Scans from Poly Haven, and Blender | [godot-vegetation](../godot-vegetation/SKILL.md) | The scans, CC0 |
+| Trees and bushes that pass for a photo | TreeKit, with Blender and scans from Poly Haven | [godot-vegetation](../godot-vegetation/SKILL.md) | The scans, CC0 |
 | Procedural materials and textures | Material Maker | [godot-material-maker](../godot-material-maker/SKILL.md) | MIT |
 | Processing models in a batch and checking a `.glb`, without opening Blender | Blender Agent Skills | [godot-blender-skills](../godot-blender-skills/SKILL.md) | MIT |
 | Catalog or AI-generated models | MCP for Blender | [godot-blender-mcp](../godot-blender-mcp/SKILL.md) | GPL-3.0 |
