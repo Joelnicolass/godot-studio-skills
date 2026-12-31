@@ -32,8 +32,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01, "suffix:s") var travel_s := 0.13
 
 @export_group("Settling")
-## How far past shut it goes, as a share of the way.
-@export_range(0.0, 1.0, 0.01) var overshoot := 0.2
+## How far past shut it goes, as a share of the way. Over 0.1 or so it reads as growing back.
+@export_range(0.0, 1.0, 0.01) var overshoot := 0.05
 ## How soon the trembling dies: at 8, little is left after half a second.
 @export_range(0.5, 30.0, 0.1) var calm := 8.0
 ## How fast it trembles, in radians per second.

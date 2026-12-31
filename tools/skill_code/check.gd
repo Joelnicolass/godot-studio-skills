@@ -15,6 +15,7 @@ func _initialize() -> void:
 	await _try_heat_tongues()
 	if DisplayServer.get_name() != "headless":
 		await _try_heat_air()
+		await _try_over_ground()
 	print("SKILL CODE %s" % ("PASS" if _fails == 0 else "FAIL: %d" % _fails))
 	quit(mini(_fails, 1))
 
@@ -128,6 +129,50 @@ func _try_heat_air() -> void:
 	var bright := picture.get_pixel(290, 90).r
 	_check(dark > 0.9 and bright < 0.1, "there is room for light over the dark only: %.2f, %.2f" % [dark, bright])
 	world.free()
+
+
+## A white sheet half buried in a black floor, with a black pillar in front of one side.
+func _try_over_ground() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var camera := Camera3D.new()
+	world.add_child(camera)
+	camera.look_at_from_position(Vector3(0.0, 1.5, 4.0), Vector3.ZERO)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color.BLACK
+	for box: AABB in [
+		AABB(Vector3(-10.0, -0.1, -10.0), Vector3(20.0, 0.1, 20.0)),
+		AABB(Vector3(-1.0, 0.0, 1.0), Vector3(0.6, 2.0, 0.2))
+	]:
+		var solid := MeshInstance3D.new()
+		var shape := BoxMesh.new()
+		shape.size = box.size
+		solid.mesh = shape
+		solid.position = box.get_center()
+		solid.material_override = paint
+		world.add_child(solid)
+	var sheet := _plane(Vector2(3.0, 2.0), Vector3.ZERO)
+	var white := ShaderMaterial.new()
+	white.shader = load("res://checks/buried_sheet.gdshader") as Shader
+	sheet.material_override = white
+	world.add_child(sheet)
+
+	var above := Vector3(0.6, 0.6, 0.0)
+	var buried := Vector3(0.6, -0.5, 0.0)
+	var hidden := Vector3(-0.95, 0.6, 0.0)
+	var picture := await _picture()
+	_check(_light_at(picture, camera, above) > 0.9, "the part over the ground is seen")
+	_check(_light_at(picture, camera, buried) > 0.9, "and the buried one too")
+	_check(_light_at(picture, camera, hidden) < 0.1, "what stands in front hides it")
+	white.set_shader_parameter(&"ground", Vector4(0.0, 1.0, 0.0, -1000.0))
+	picture = await _picture()
+	_check(_light_at(picture, camera, buried) < 0.1, "with no ground there, the floor hides it")
+	world.free()
+
+
+func _light_at(picture: Image, camera: Camera3D, where: Vector3) -> float:
+	return picture.get_pixelv(Vector2i(camera.unproject_position(where))).r
 
 
 func _plane(size: Vector2, at: Vector3) -> MeshInstance3D:
