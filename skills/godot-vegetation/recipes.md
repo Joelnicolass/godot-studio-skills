@@ -57,9 +57,9 @@ Un **parque**, con siluetas que no se repitan. Es lo que más ayuda: con un solo
 | `lights`, `step` | 2400; 0,28 | 1500; 0,2 | 1700; 0,26 |
 | Además | `wave` 0,3 | `wave` 0,2, `card` 0,8 | |
 
-Todos con `full` 0,9. Uno alto y fino, tipo álamo, no sale bien: los gajos quedan separados.
+Todos con `full` 0,9 si son pocos; con 0,84 si se repiten. Uno alto y fino, tipo álamo, no sale bien: los gajos quedan separados.
 
-- **Qué tan tupida** (`full`): de 0,86 a 0,92. Una copa que se ve bien deja ver entre 6 y 15 % de cielo; con más de 18 % ya se nota rala. Si **Check** dice que no llega, faltan puntas (`lights` más alto) o ramas con más hojas.
+- **Qué tan tupida** (`full`): de 0,82 a 0,84 para lo que más se repite, y hasta 0,9 para los pocos que se miran de cerca. Los últimos puntos son los caros: de 0,84 a 0,9 las hojas se duplican, y en un bosque se notan en los milisegundos. Una copa que se ve bien deja ver entre 6 y 15 % de cielo; con más de 18 % ya se nota rala. Si **Check** dice que no llega, faltan puntas (`lights` más alto) o ramas con más hojas.
 - Otra `seed`, otro árbol. Dos o tres de cada uno alcanzan.
 - `solid` es hasta qué altura frena el tronco: 2,4 m. Un arbusto, 0.
 - El grosor de una rama sale de lo que carga: la suma de sus hijas elevada a 2,1.

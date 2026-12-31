@@ -105,12 +105,25 @@ En metros. Los mismos números dan el mismo árbol; otra `seed`, otro de su clas
 | `lobes`, `lobe` | Cuántos gajos y de qué tamaño. Con tres o cuatro es un chupetín | 8 y 1,8 |
 | `hang` | Cuánto bajan los gajos de afuera: cerca de 1, casi hasta el piso: quedan unos 20 cm | 0,62 |
 | `lights`, `step` | Puntos de luz que buscan las ramas, y largo de cada paso: más fino, más puntas | 1400 y 0,28 |
-| `full` | Cuánto tapa la copa, vista de costado: 0,8 es rala; 0,92, tupida | 0,88 |
+| `full` | Cuánto tapa la copa, vista de costado: 0,8 es rala; 0,9, tupida. Los últimos puntos son los caros | 0,84 |
 | `card` | Tamaño de cada rama de hojas: 1, como en el escaneo | 1 |
 | `solid` | Hasta qué altura frena el tronco. 0: se atraviesa | 2,4 |
 | `leaves` | Qué fila de la lámina usa | 0 |
 
 `grove.tres` trae cuatro para copiar: un árbol alto, dos de arboleda y un arbusto. `group`, solo en Godot, junta los que comparten materiales: los arbustos van aparte de los árboles, porque se mecen menos.
+
+### Cuánto cuesta una copa tupida
+
+Tapar los últimos huecos lleva muchas hojas. Láminas que pone cada árbol del ejemplo, según `full` (cada una son cuatro triángulos):
+
+| `full` | 0,80 | 0,84 | 0,88 | 0,90 | 0,92 |
+|---|---|---|---|---|---|
+| `tall` | 587 | 767 | 1073 | 1502 | 2288 |
+| `round` | 531 | 694 | 970 | 1451 | 2080 |
+| `small` | 403 | 563 | 843 | 1532 | 1532 |
+| `bush` | 140 | 193 | 251 | 306 | 553 |
+
+En un juego de verdad, en un Apple M4, subir las copas de un bosque de unos 0,78 a 0,88 costó de 3 a 4 ms más por cuadro. Subirlas a entre 0,82 y 0,88, según el árbol, no costó nada que se pudiera medir. Dejá lo que más se repite entre 0,82 y 0,84, y guardá 0,9 para los pocos que se miran de cerca. **Grow** avisa cuando un poco menos de `full` ahorra mucho.
 
 ## Qué dice Check
 
@@ -120,7 +133,7 @@ En metros. Los mismos números dan el mismo árbol; otra `seed`, otro de su clas
 | `looks_up` | Cuánto miran para arriba las normales de la copa | pasa de 0,35: copa chata |
 | `hollow`, `fat` | Tronco que se atraviesa, y aire que frena. Las ramas bajas no cuentan: siempre se atraviesan | pasan del 3 % |
 | (hoja gigante) | Una rama que llena más del 28 % de su lugar en la lámina | siempre: elegí otra |
-| `triangles`, `crown_triangles` | Cuántos triángulos | no avisa: si son muchos, bajá `full` o elegí ramas con más hojas |
+| `triangles`, `crown_triangles` | Cuántos triángulos | no avisa, pero **Grow** sí, si bajar un poco `full` ahorra mucho |
 
 Sirve con cualquier `.glb` que tenga `Crown` y `Wood`, con su lámina (`leaves_color.png` y `leaves.json`) en la misma carpeta. En Godot revisa además la importación de las texturas.
 

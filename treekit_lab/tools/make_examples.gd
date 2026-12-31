@@ -11,7 +11,7 @@ const BRANCHES: Array[int] = [2, 5, 6, 15]
 const BARK_PX := 1024
 const SPECIES := {
 	"tall":
-	{"seed": 1, "tall": 20.0, "trunk": 13.0, "radius": 0.24, "wide": 4.6, "lobes": 10, "lobe": 1.7, "full": 0.86},
+	{"seed": 1, "tall": 20.0, "trunk": 13.0, "radius": 0.24, "wide": 4.6, "lobes": 10, "lobe": 1.7, "full": 0.84},
 	"round":
 	{
 		"seed": 3,
@@ -24,7 +24,7 @@ const SPECIES := {
 		"lobe": 1.5,
 		"lights": 1700,
 		"step": 0.26,
-		"full": 0.9
+		"full": 0.86
 	},
 	"small":
 	{
@@ -38,7 +38,7 @@ const SPECIES := {
 		"lobe": 1.3,
 		"lights": 1400,
 		"step": 0.24,
-		"full": 0.9
+		"full": 0.86
 	},
 	"bush":
 	{
@@ -58,7 +58,7 @@ const SPECIES := {
 		"card": 0.5,
 		"wave": 0.1,
 		"solid": 0.0,
-		"full": 0.9,
+		"full": 0.86,
 		"group": "bush"
 	}
 }

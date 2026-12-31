@@ -1,5 +1,11 @@
 # Cambios de TreeKit
 
+## 0.1.1
+
+- `full` viene en 0,84 en lugar de 0,88: los últimos puntos de densidad duplican las hojas y casi no se ven. Un árbol que no lo tenía escrito sale con menos láminas; para el de antes, escribí 0,88.
+- **Grow** avisa cuando un poco menos de `full` ahorra mucho, y el README dice cuánto cuesta cada punto.
+- El ejemplo, con un 41 % menos de triángulos en las copas.
+
 ## 0.1.0
 
 Primera versión:
