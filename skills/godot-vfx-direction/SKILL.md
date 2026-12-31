@@ -21,7 +21,7 @@ Un efecto fuerte no es una partícula más grande: es una **escena de un segundo
 | Este | Siempre: la idea, las reglas, el método |
 | [recipes.md](recipes.md) | Al armarlo: cada pieza, sus números de arranque y cómo se arruina |
 | [discarded.md](discarded.md) | **Antes de proponer algo**: lo que ya se probó y no anduvo, y qué fue en su lugar |
-| [code/](code/) | Para copiar al juego: [snap_shut.gd](code/snap_shut.gd), [heat_tongues.gd](code/heat_tongues.gd), [heat_air.gdshaderinc](code/heat_air.gdshaderinc), [dramatic_lut.py](code/dramatic_lut.py) |
+| [code/](code/) | Para copiar al juego: [snap_shut.gd](code/snap_shut.gd), [heat_tongues.gd](code/heat_tongues.gd), [heat_air.gdshaderinc](code/heat_air.gdshaderinc), [over_ground.gdshaderinc](code/over_ground.gdshaderinc), [dramatic_lut.py](code/dramatic_lut.py) |
 
 De acá se copian la estructura y los tiempos. La paleta y las piezas salen de cada juego.
 
@@ -31,7 +31,7 @@ De acá se copian la estructura y los tiempos. La paleta y las piezas salen de c
 |---|---|---|---|
 | **Anticipar** | Va para el lado contrario: se abre antes de cerrarse, se encoge antes de saltar, se calla antes de romper | 0,15 a 0,2 s si lo hace el jugador, hasta 0,3 si además cierra un nivel; 0,5 s o más si es un enemigo y hay que leerlo; hasta 0,6 s de silencio antes de un final | Arranca rápido y se frena, como tomando aire |
 | **Pegar** | Todo lo fuerte en el **mismo cuadro**: brillo, chispas, distorsión, color, sacudida, sonido, y la reacción del que lo recibe | 0,1 a 0,15 s de viaje, y un instante | Cada vez más rápido hasta el final (al cubo). Nunca llega frenando |
-| **Resolver** | Se pasa, vuelve temblando, y lo que se soltó se va por su cuenta: sube, cae, se enfría | 0,6 a 1,5 s | Cada cosa se apaga a su ritmo; nada se corta |
+| **Resolver** | Se pasa apenas, tiembla y queda como terminó. Lo que se soltó se va por su cuenta: sube, cae, se enfría | 0,6 a 1,5 s | Cada cosa se apaga a su ritmo; nada se corta ni vuelve a empezar |
 
 Si algo se siente flojo, casi siempre falta un acto. Los más olvidados son el primero y el último.
 
@@ -49,7 +49,7 @@ Si algo se siente flojo, casi siempre falta un acto. Los más olvidados son el p
 5. **Qué viene y cuándo son dos señales.** Una pose sostenida dice *qué*; un gesto de cuerpo entero dice *ahora*, siempre a la misma distancia del golpe (0,35 a 0,45 s). Con menos de 0,3 s casi nadie llega a reaccionar.
 6. **El botón contesta en el acto.** La anticipación de algo que hace el jugador no demora la respuesta: en el cuadro en que aprieta ya se mueve, suena o brilla algo. Lo que espera es el golpe.
 7. **Para un solo lado.** Lo que se arranca, se arranca hacia un lado; lo que se quema, sube; lo que pesa, cae. Unas chispas pueden salir de toda la vuelta, pero desparejas: lo que sale parejo hacia todos lados se lee como una explosión genérica.
-8. **El color también actúa.** La gradación cambia en el golpe, de una, y vuelve despacio. Es barato y se siente sin que se note.
+8. **El color también puede actuar.** Una gradación que cambia en el golpe, de una, y vuelve despacio. No siempre suma: mostrala con y sin antes de dejarla ([LUT dramático](recipes.md#5-lut-dramático)).
 9. **Nada queda huérfano.** Lo que tuerce el aire se apaga con el fuego que lo causa. Una mancha de color flotando sola medio segundo después arruina todo lo anterior.
 10. **No le saca el control al jugador ni le hace mal.** Ni la cámara, ni el tiempo frenado más de lo justo (0,1 a 0,25 s). Si el momento cierra un nivel, el control lo saca el juego, no el efecto (§6). Sacudida, distorsión y apertura de lente llevan su opción para bajarlas: marean. Nunca más de tres destellos de pantalla en un segundo: pueden dar una convulsión ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
 
@@ -70,7 +70,7 @@ Si algo se siente flojo, casi siempre falta un acto. Los más olvidados son el p
 2. **Mirá qué hay hecho**: los efectos aprobados del juego, y los kits ([godot-kits](../godot-kits/SKILL.md)). Fuego, FireKit; pantalla que se tuerce y LUT, FilterKit; desenfoque y ondas, PostKit; tajos y trazos, StrokeKit. Con la ficha aprobada, el árbol de archivos (`[+]` / `[~]` / `[-]`) y su OK, como en cualquier corte.
 3. **Armá primero el movimiento, en gris**: lo que pega, quien lo recibe, y un sonido seco de prueba en el golpe. Si con formas lisas y las curvas puestas no pega, el fuego no lo salva.
 4. **Sumá de a una pieza**, en este orden: luz en el entorno, fuego o material, copias, chispas, distorsión, color, y al final cámara y tiempo. Pará cuando agregar una más ya no cambia lo que se siente.
-5. **Miralo cuadro por cuadro**, no en vivo ni en una sola foto. Sacá de 12 a 20 capturas, más seguidas alrededor del golpe, y ponelas en una hoja con el efecto anterior al lado. Ahí se ven el tramo lineal, la mancha que quedó, el cuadro quemado. Después, una pasada a velocidad normal.
+5. **Miralo cuadro por cuadro**, no en vivo ni en una sola foto. Sacá de 12 a 20 capturas, más seguidas alrededor del golpe, y ponelas en una hoja con el efecto anterior al lado. Ahí se ven el tramo lineal, la mancha que quedó, el cuadro quemado. Después, una pasada a velocidad normal. **Y no solo el golpe:** anotá cuánto ocupa en pantalla, en grados o en alturas, desde que aparece hasta que se va. Lo que vuelve a crecer se ve ahí, no en las fotos del golpe.
 6. **Probalo en el peor lugar**: contra el fondo más claro, de lejos, de muy cerca, moviendo la cámara.
 7. **Mostrá con y sin** lo dudoso, el mismo cuadro. Elegir entre dos fotos es fácil; opinar sobre una, no.
 8. **Lo que rechazaron se anota** en los no-goals de `VISUAL.md`, con el motivo. Es lo que más sirve en el efecto siguiente.
@@ -86,6 +86,8 @@ Cada número va en un `@export` agrupado por acto (anticipación, golpe, lo que 
 | «Está apagado» | El núcleo no llega a quemarse, o la bruma lo come de lejos | Subir el centro, no todo; compensar por distancia |
 | «Parece de la interfaz», «fuera de lugar» | No ilumina nada, no lo tapa nada, está siempre igual | Que alumbre piso y niebla, que se hunda detrás de las cosas, que aparezca solo cuando sirve |
 | «Parece barato» | Se ve la forma de la técnica: un círculo, un cuadrado, una lámina | Partirla en varias fuentes desparejas pegadas al cuerpo |
+| «Vuelve a agrandarse» | El rebote es grande, reaparece, o crece porque se acerca | [Una sola vez, y con tope](recipes.md#1-cerrarse-de-golpe) |
+| «Se corta contra el piso» | Está medio enterrado y el suelo lo tapa en línea recta | [Medio enterrado](recipes.md#3-fuego-que-se-deshilacha) |
 | «Es un shake» | Movimiento al azar sin causa | Sacarlo, o darle dirección: para dónde pegó |
 | «En cámara lenta» | Los tiempos parejos | La mitad de tiempo al viaje, el doble a las pausas |
 | «Está de más» | Dos efectos compiten por el mismo instante | Sacar uno. Casi siempre el que explota |
@@ -96,6 +98,7 @@ Cada número va en un `@export` agrupado por acto (anticipación, golpe, lo que 
 - Se puede señalar en la hoja de capturas dónde empieza cada acto.
 - Todo lo fuerte cae en el mismo cuadro, y alguien o algo del mundo reacciona en ese cuadro.
 - Dos segundos después del golpe no queda nada en el aire. Lo que cayó puede terminar de apagarse en el suelo.
+- Lo que se cerró o se apagó no vuelve a crecer ni a aparecer en lo que queda del momento.
 - Contra el fondo más claro se sigue leyendo la silueta.
 - Al lado de los otros efectos del juego parece de la misma familia.
 - El costo está medido: milisegundos por cuadro con y sin el efecto, en el peor momento y en la máquina más floja.
@@ -114,6 +117,6 @@ Los eventos (`hit`, `died`) los emite el juego. El efecto solo escucha y nunca d
 
 ## 7. De dónde sale
 
-De un juego de terror en primera persona, 3D, en Forward+, casi todo de noche: ahí se aprobaron los tiempos, las recetas y los descartes. Del kit son las reglas del botón (6) y de los destellos por segundo (10), la receta del sonido, y lo que se dice para 2D y para un juego claro.
+De un juego de terror en primera persona, 3D, en Forward+, casi todo de noche: ahí se probaron, jugando, los tiempos, las recetas y los descartes. Lo que no quedó en ese juego lo dice su receta: el LUT dramático. Del kit son las reglas del botón (6) y de los destellos por segundo (10), la receta del sonido, y lo que se dice para 2D y para un juego claro.
 
 En un juego 2D alegre se probó una sola vez, midiendo cuadro por cuadro y sin verlo: sirvieron los actos, el cuadro único y los descartes; hubo que rehacer las medidas y la luz. Sin probar: uno visto desde arriba, un teléfono, la web.

@@ -11,6 +11,8 @@ Leela antes de proponer un efecto. Son los errores que uno repite: todos parecí
 | El suelo que se levanta en una ola | Un efecto que mueve todo compite con todo | Una reacción chica y cerca: luz en el piso, polvo, niebla que se abre |
 | Tirones de cámara de costado | Sacudir sin causa no es impacto | La cámara que baja cuando algo pesado cae |
 | Algo que se achica a velocidad pareja | No tiene masa | [Cerrarse de golpe](recipes.md#1-cerrarse-de-golpe) |
+| Algo que se cierra sobre alguien, vuelve a su dueño y reaparece grande | Se lee como que falló, y le saca el peso al golpe | Se cierra una vez y queda chico hasta el final |
+| Un LUT más duro en los golpes | Andaba, pero se prefirió la imagen de siempre | El color de siempre; el peso lo dan la quietud, la luz y la reacción |
 | Una marca siempre a la vista | Se lee como interfaz, y confunde | Que aparezca cuando sirve, alumbre el lugar y la tapen las cosas |
 | Un brillo prudente en el golpe | Se ve apagado, sin poder | Un núcleo que se quema. En un juego de brillo suave, el máximo de ese mismo brillo, no otro |
 | Todo quemado | Contra un fondo claro se borra el dibujo | Bajar solo lo que sobra: [Contra algo claro](recipes.md#9-contra-algo-claro) |

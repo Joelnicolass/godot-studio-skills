@@ -12,10 +12,12 @@ Para algo que atrapa, encierra, marca o vuelve a su dueño: un aro, un escudo, u
 |---|---|---|
 | Toma impulso: se **abre** un 12 % de lo que tiene que recorrer | 0,16 s | `sin`, se frena al final |
 | Se cierra | 0,13 s | al cubo, cada vez más rápido |
-| Se pasa un 20 % y tiembla | ~0,5 s | `exp(-8t) · cos(30t)` |
+| Se pasa un 5 % y tiembla | ~0,5 s | `exp(-8t) · cos(30t)`. Con un 20 % se lee como que vuelve a crecer |
 
 - En el cuadro en que cierra: brillo, chispas, distorsión ×5 (baja en 0,6 s), color, y **el atrapado se retuerce ahí**, no cuando se cargó.
 - La posición también viaja con la curva. Si solo cambia el tamaño, parece un zoom.
+- **Se cierra una sola vez.** Queda chico hasta que termina el momento. Si vuelve a su dueño o reaparece grande, parece que falló.
+- **Con tope en pantalla.** Algo cerrado sobre un enemigo que se acerca vuelve a crecer solo. Achicá el radio con la distancia, hasta lo que rodea el cuerpo: `clampf(tan(deg_to_rad(14.0)) * distance, body_radius, shut_radius)`.
 - **Si se mete en algo** (la mano, el arma, un cofre), `overshoot` en 0, o lo atraviesa: el que tiembla y se enciende es quien lo recibe, con `tremble_at()`.
 - **Si arranca cerca** (algo que se junta al tocarlo), el 12 % no se ve: subí `gather` hasta 0,5.
 
@@ -36,6 +38,7 @@ El fuego que convence es el que **recuerda dónde estuvo**: las llamas quedan at
 - **Alumbra.** Una luz en el mismo lugar, con el mismo temblor. El suelo teñido es la mitad del efecto.
 - **De lejos se apaga** si hay bruma: se lo come. Sumale un 20 % de brillo por metro, y mirá que no se queme.
 - Si dibuja algo (una runa, un símbolo), que el fuego nazca del trazo y se suelte de él: ni el dibujo solo, ni una llama que lo tapa.
+- **Medio enterrado**, a la distancia de un cuerpo que pisa el suelo: el piso corta las llamas en una línea recta. En un shader propio, apagá la prueba de profundidad y compará a mano con [over_ground.gdshaderinc](code/over_ground.gdshaderinc): deja pasar el suelo, y lo demás sigue tapando. Los nodos de FireKit no lo hacen: subilos hasta que apoyen.
 
 **Se arruina** con llamas del mismo largo y al mismo ritmo, o con un fuego que no alumbra nada.
 
@@ -59,6 +62,8 @@ Fuerzas de arranque, con 1 como «se nota»: en reposo 0,35 · ardiendo 0,8 · a
 **Se arruina** con un `ScreenFilter` cuyo estilo no deforma (`warp_bend` y `warp_smear` en 0): no se ve nada.
 
 ## 5. LUT dramático
+
+**Para probar, no para dar por hecho:** en el juego del que sale esta skill se armó, anduvo, y quien dirige prefirió dejar la imagen de siempre. Mostralo con y sin.
 
 Un LUT para los momentos fuertes: [dramatic_lut.py](code/dramatic_lut.py) (Python con numpy y Pillow; preguntá antes de instalarlos). Negros cerrados, claros duros, y el color del juego más hondo; lo casi gris, gris del todo. La tira va en `lut_picture` de FilterKit, por `overrides`.
 
