@@ -177,6 +177,9 @@ def main():
             with open(os.path.join(out, name), "rb") as file:
                 return file.read()
 
+        cost = result["costs"]["oak"]
+        check(0 < cost["less_triangles"] <= cost["triangles"], f"it says what its leaves cost: {cost}")
+
         first, sheet = bytes_of("oak.glb"), os.stat(os.path.join(out, "leaves_color.png")).st_mtime_ns
         run("grow", recipe, "oak")
         check(bytes_of("oak.glb") == first, "the same numbers give the same tree")

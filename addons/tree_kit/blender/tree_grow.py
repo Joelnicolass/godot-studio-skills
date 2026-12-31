@@ -33,7 +33,7 @@ SETTINGS = {
     "hang": 0.62,
     "lights": 1400,
     "step": 0.28,
-    "full": 0.88,
+    "full": 0.84,
     "card": 1.0,
     "solid": 2.4,
 }
@@ -43,6 +43,7 @@ FORK = 2.12  # A limb is as thick as all that it carries: the sum of its childre
 LEAFY_M = 0.026  # Only wood thinner than this carries leaves.
 BARK_M = 1.2  # The bark repeats every so many metres.
 LOWEST_M = 0.12  # No light is lower than this: leaves do not go into the ground.
+LESS = 0.04  # How much thinner a crown to compare the cost with.
 COPIES = 7  # The most cards on a tip.
 CARD_FACES = np.array([(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)])
 SOLID_AT = (0, 0.35, 1.05)  # Where the pieces of the collider start: the foot is wider than the rest (m).
@@ -297,7 +298,17 @@ class Tree:
         """Which cards it takes for the crown to be as `full` as asked."""
         corners, uvs = points[:, CARD_FACES].reshape(-1, 3, 3), uv[:, CARD_FACES].reshape(-1, 3, 2)
         spots, triangle = tree_leafage.leaf_spots(corners, uvs, alpha)
-        return tree_leafage.Outline(spots).fill(triangle // len(CARD_FACES), ends, self.given["full"])
+        outline, asked = tree_leafage.Outline(spots), self.given["full"]
+        chosen = outline.fill(triangle // len(CARD_FACES), ends, asked)
+        # The last bits of sky are the dear ones: what a little less would take.
+        less = next((count for cover, count in outline.steps if cover >= asked - LESS), len(chosen))
+        self.costs = {
+            "full": asked,
+            "triangles": len(chosen) * 4,
+            "less": round(asked - LESS, 2),
+            "less_triangles": less * 4,
+        }
+        return chosen
 
     def _clump_normals(self, points, at, out, clumps):
         """Mostly those of the clump, then those of the crown, and a little of the card's own."""
@@ -327,7 +338,7 @@ def settings_of(name, given):
 
 
 def grow(given, sheet, alpha, out):
-    """Writes a tree as a .glb."""
+    """Writes a tree as a .glb. Returns what its leaves cost, and what they would with a crown a bit thinner."""
     tree = Tree(given)
     wood, crown, solid = tree.wood(), tree.crown(sheet, alpha), tree.solid()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -336,3 +347,4 @@ def grow(given, sheet, alpha, out):
     for i, piece in enumerate(solid):
         piece.to_scene(f"Solid{i + 1}-convcolonly", "bark")
     bpy.ops.export_scene.gltf(filepath=out, export_vertex_color="ACTIVE", export_yup=True)
+    return tree.costs

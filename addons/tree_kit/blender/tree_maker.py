@@ -37,6 +37,7 @@ import tree_grow  # noqa: E402
 import tree_scan  # noqa: E402
 import tree_sheet  # noqa: E402
 
+DEAR = 0.7  # A crown a bit thinner that takes less than this is told.
 ALPHA_PX = 128  # Enough pixels per branch to measure a crown.
 KNOWN = {"scans", "folder", "trees", "branch_m", "cell_px"}
 
@@ -158,14 +159,22 @@ def grow(recipe, names):
     trees = recipe.chosen(names)
     metres = make_sheet(recipe)
     alpha = alpha_of(recipe, metres)
-    made = []
+    made, costs = [], {}
     for name, given in trees.items():
         if not 0 <= int(given["leaves"]) < len(metres):
             raise ValueError(f"{name}: there are no leaves {given['leaves']}: the sheet has {len(metres)} rows, from 0")
-        tree_grow.grow(given, metres, alpha, recipe.out(name + ".glb"))
+        costs[name] = tree_grow.grow(given, metres, alpha, recipe.out(name + ".glb"))
         made.append(recipe.out(name + ".glb"))
         print("TREES grown", name, flush=True)
-    return {"trees": made, "checked": check(recipe, names)["checked"]}
+    checked = check(recipe, names)["checked"]
+    for name, cost in costs.items():
+        if cost["less_triangles"] < cost["triangles"] * DEAR:
+            print(
+                f"TREES {name}: with `full` {cost['less']} its leaves take {cost['less_triangles']} triangles "
+                f"instead of {cost['triangles']}. Worth it if there are many of it",
+                flush=True,
+            )
+    return {"trees": made, "checked": checked, "costs": costs}
 
 
 def check(recipe, names):
