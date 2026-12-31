@@ -78,7 +78,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 | Un enemigo con IA | Un guardia que te ve o te oye: PerceptionKit. Un rival que juega como un jugador: BotKit. Qué hace en cada estado: FsmKit |
 | Algo queda marcado en el piso | Se hunde (huellas, ruedas): GroundKit. Se tiñe, sobre un piso: SpillKit. Se tiñe, sobre pasto: GrassKit |
 | El suelo de un nivel 3D | Barro, nieve o arena que ceden: GroundKit. En la web, o un piso duro: un material común (skill `godot-material-maker`) |
-| Árboles | Plantarlos, y ocho listos: PropKit. Que se mezan, y la luz de su copa: GrassKit. Miles hasta el horizonte: ImpostorKit |
+| Árboles | Plantarlos, que se choquen, y ocho listos: PropKit. Que se mezan, y la luz de su copa: GrassKit. Miles hasta el horizonte: ImpostorKit |
 | El juego va lento por los modelos | Lejos y en Forward+: ImpostorKit. A media distancia, o en la web: los niveles de PropKit y la skill `godot-meshoptimizer` |
 | Una cola | De caballo, o de pelo: HairKit. De un animal, sin huesos: JiggleKit |
 | Un efecto sobre toda la pantalla | Usa la distancia (desenfoque del fondo, oclusión, rayos de sol): PostKit. Solo la imagen (paleta, píxeles, película), o el barrido al girar la cámara: FilterKit. El desenfoque al correr: PostKit. La imagen deformada: quieta alrededor de algo (aire caliente, un portal) o entera (un mareo, un sueño), FilterKit; un anillo que se expande (una explosión), PostKit; a lo largo de un camino (un tajo), StrokeKit |

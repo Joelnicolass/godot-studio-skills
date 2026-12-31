@@ -66,14 +66,20 @@ static func _read(scene: PackedScene) -> Array:
 	return found
 
 
+## Where `node` is in the scene that starts at `top`.
+static func place_in(top: Node, node: Node) -> Transform3D:
+	var there := Transform3D.IDENTITY
+	while node is Node3D and node != top:
+		there = (node as Node3D).transform * there
+		node = node.get_parent()
+	return there
+
+
 func _init(from: MeshInstance3D, top: Node) -> void:
 	mesh = from.mesh
 	material = from.material_override
 	layers = from.layers
-	var at: Node = from
-	while at is Node3D and at != top:
-		place = at.transform * place
-		at = at.get_parent()
+	place = place_in(top, from)
 	_span = _SPANS.get(String(from.name), Vector2i(0, 2))
 	_is_shadow = from.name == "Shadow"
 	_casts = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if _is_shadow else from.cast_shadow

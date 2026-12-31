@@ -147,11 +147,35 @@ func _ready() -> void:
 - **`levels`** (`PropTreeLevels`) dice hasta dónde se ve cada malla según su nombre: la tabla está en [Hasta dónde se ve cada nivel](#niveles).
 - **`add(model, place, closest_m, data)`**: `closest_m` es lo más cerca que alguien puede llegar a ese prop, y deja afuera las mallas que nunca se verían. `data` llega al shader como INSTANCE_CUSTOM (sólo con `square_m`).
 - **`moved_m`**: cuánto corre tu shader a los props, por ejemplo con el viento, para que no desaparezcan en el borde de la pantalla.
-- **`amount_ratio`**: qué parte de los props se dibuja, de 0 a 1. Cambia en el momento, sin volver a plantar: sirve para una opción gráfica. Los que se van salen repartidos por todos lados y son siempre los mismos. Usalo en la vegetación que solo se mira: si tu juego le pone colisión a esos props, la colisión sigue ahí aunque no se vean.
+- **`is_solid`**: que se pueda chocar con ellos. Abajo, [Props sólidos](#props-sólidos).
+- **`amount_ratio`**: qué parte de los props hay, de 0 a 1. Cambia en el momento, sin volver a plantar: sirve para una opción gráfica. Los que se van salen repartidos por todos lados, son siempre los mismos y dejan de ser sólidos. En un juego en red no lo cambies en un campo con `is_solid`: cada jugador caminaría por un bosque distinto.
 - **`materials()`** da los materiales de todo lo agregado, para pasarles lo que tus shaders pidan.
 - **`clear()`** saca todo. Se ve también en el editor; en un servidor dedicado o headless no dibuja.
 
-Sólo dibuja: no hay colisión y los scripts de la escena no corren. Si hay que chocar con los props, talarlos o editarlos a mano, van como nodos con `PropScatter3D` y `PropBatch3D`.
+Los scripts de la escena no corren. Si hay que talar los props, editarlos a mano o que corten el navmesh, van como nodos con `PropScatter3D` y `PropBatch3D`.
+
+#### Props sólidos
+
+Con **`is_solid`** prendido, los personajes, los cuerpos y los rayos chocan con los props, estén cerca o lejos, sin ningún nodo:
+
+- **Las formas salen de la escena del prop**: el `StaticBody3D` con sus `CollisionShape3D`, con sus capas, su máscara y su material de física. Un prop sin cuerpo sólo se dibuja, y un `CollisionShape3D` deshabilitado no cuenta. Los ocho árboles del kit ya traen el suyo, en la capa 2.
+- **Lo que choca recibe el `PropField3D`** en `collider`, no un nodo del prop. Para que un disparo sepa si le dio a madera o a piedra, usá un campo por material y ponelo en un grupo.
+- **Escala pareja**: las cápsulas, las esferas y los cilindros no se estiran. Con una escala despareja, Jolt avisa con un error y usa el promedio.
+- **En un servidor dedicado** es igual de sólido, aunque no dibuje. Plantá lo mismo en todas las máquinas, con la misma semilla.
+- **No corta el navmesh.** Si hay enemigos que caminan entre estos árboles, el mapa de caminos no los ve.
+- **Para ver las formas**: Depurar > Formas de Colisión Visibles, y corré el juego. `solid_count()` dice cuántos props tienen cuerpo; si no hay ninguno, el kit avisa en la consola.
+
+**Cuánto cuesta.** Los props de cada cuadrado de 16 m comparten un cuerpo del servidor de física. Medido en una Mac M4 con Jolt, con cuatro cápsulas por árbol:
+
+| | Al cargar | Memoria | Por cuadro |
+|---|---|---|---|
+| 2200 árboles, un `StaticBody3D` cada uno | 17 ms | 28 MB | nada medible |
+| 2200 árboles, `is_solid` | 7 ms | 3 MB | nada medible |
+| 12.000 árboles, `is_solid` | 38 ms | 16 MB | nada medible |
+
+Por eso no hay que elegir una distancia ni a quién seguir: todo es sólido siempre, también para un disparo lejano o la vista de un enemigo. Con un cuerpo por árbol, 12.000 pasarían el tope de Jolt (10.240).
+
+**Un árbol inclinado o de varios troncos necesita más de una forma.** El pie puede estar lejos del camino y el tronco, a la altura del cuerpo, un metro más allá. Poné varias cápsulas a lo largo de cada tronco, hasta unos 2 m de alto; más arriba nadie llega.
 
 ## Árboles listos para plantar
 
@@ -325,7 +349,7 @@ Las zonas se hornean en tareas propias del kit, no en el horneado asíncrono del
 godot --headless --path propkit_lab --script res://addons/prop_kit/tests/prop_test_runner.gd
 ```
 
-El resultado es `PROPKIT TESTS PASS (n)`. Los tests cubren:
+El resultado es `PROPKIT TESTS PASS (n)`. Usan el motor de física del proyecto; para probar los props sólidos con el otro, mirá el README del lab. Los tests cubren:
 
 - **el planner**: determinismo, espacio, zonas prohibidas, máscaras (raleo parcial, invertidas), contornos, variantes y el tope;
 - **el scatter**: hijos guardados, suelo por rayos, pendientes, normales, 2D, guardar una escena;
@@ -335,6 +359,7 @@ El resultado es `PROPKIT TESTS PASS (n)`. Los tests cubren:
 - **las zonas 3D y 2D**: zonas que se tocan, props que bloquean, ready y updated, props liberados, agregados y movidos que el nodo sigue, parcial = completo, `follow_props` apagado, aplicar en MANUAL los cambios en el juego mientras los horneados propios del kit se aplican solos, cambios que se juntan, horneados guardados y vencidos (por los props, la configuración o el fingerprint del juego), merge, una costura después de que el suelo bajó, un rango de altura fijo, `can_reach` cerca del navmesh, el punto más cercano en el plano y salteando islas, la soldadura 2D, iteraciones de navegación síncronas;
 - **los lotes**;
 - **los props por código** (`PropField3D`): solos o por cuadrados, los niveles por nombre, la distancia al pie, lo que nadie ve queda afuera;
+- **los props sólidos**: cada tipo de forma, en tres tamaños, frena rayos y cuerpos en el mismo lugar que la escena puesta como nodo; capas, formas deshabilitadas, menos props, mover el campo, un servidor sin pantalla, y que no quede nada después de `clear()`;
 - **los árboles**: enteros, con sus materiales, los niveles y la luz de las copas;
 - **los ejemplos, de punta a punta.**
 

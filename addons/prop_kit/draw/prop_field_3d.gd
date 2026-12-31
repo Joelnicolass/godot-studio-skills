@@ -6,11 +6,14 @@ extends Node3D
 ## Draws thousands of props that the game sets by code, without a node for each one:
 ##     field.add(tree, place)   # for each prop
 ##     field.build()
-## A prop is any scene with meshes, or a PropTree3D of the kit. Only its meshes are drawn: it has no collision and its
-## scripts do not run. When the props should be nodes (to edit them by hand, hit them or cut the navmesh), use
-## PropScatter3D and PropBatch3D. It draws in the editor too, and nothing with no display.
+## A prop is any scene with meshes, or a PropTree3D of the kit. Only its meshes are drawn, and with `is_solid` its
+## StaticBody3D is there to bump into; its scripts do not run. When the props should be nodes (to edit them by hand,
+## chop them down or cut the navmesh), use PropScatter3D and PropBatch3D. It draws in the editor too. With no display it
+## draws nothing, and it is as solid as anywhere.
 
 const PropPart := preload("res://addons/prop_kit/draw/prop_part.gd")
+const PropShapes := preload("res://addons/prop_kit/solid/prop_shapes.gd")
+const PropSolids := preload("res://addons/prop_kit/solid/prop_solids.gd")
 # The golden ratio: its multiples, without their whole part, never crowd together.
 const _SPREAD := 0.618034
 # How many props in a row share a start: see _luck_of.
@@ -38,9 +41,17 @@ const _RUN := 8
 	set(value):
 		moved_m = value
 		_build_again()
-## How many of the props are drawn, from none (0) to all (1). It can change in play, at once: a graphics option. The
-## ones that go are spread all over, and are always the same. Leave alone the props that the game gives a collision of
-## its own: it would stay where nothing is seen.
+## Whether the props are solid: characters, bodies and rays hit them, near or far. Each one has the shapes, the layers
+## and the physics material of the StaticBody3D in its scene; a prop with none is only drawn. There is no node for each
+## one: what hits a prop gets this PropField3D. Scale the props evenly: capsules, spheres and cylinders do not take
+## another scale. To see the shapes in play, turn on Debug > Visible Collision Shapes.
+@export var is_solid := false:
+	set(value):
+		is_solid = value
+		_build_again()
+## How many of the props there are, from none (0) to all (1). It can change in play, at once: a graphics option. The
+## ones that go are spread all over, are always the same, and stop being solid. So in a networked game leave alone the
+## fields with `is_solid`: each player would walk in a different forest.
 @export_range(0.0, 1.0, 0.01) var amount_ratio := 1.0:
 	set(value):
 		amount_ratio = clampf(value, 0.0, 1.0)
@@ -55,6 +66,9 @@ var _places: Array[Transform3D] = []
 var _lots: Array[MultiMesh] = []
 # For each instance, the luck of its props, from least to most.
 var _lucks: Array[PackedFloat32Array] = []
+# What is there to bump into.
+var _solids := PropSolids.new()
+var _solid_count := 0
 
 
 ## Sets a prop of `model` at `place`, as if it was a child of this node. It is drawn from the next `build` on.
@@ -66,32 +80,16 @@ func add(model: PackedScene, place: Transform3D, closest_m := 0.0, data := Color
 	_props.append(prop)
 
 
-## Draws all that was added.
+## Draws all that was added, and makes it solid with `is_solid`.
 func build() -> void:
 	_take_down()
 	_is_built = true
-	if not is_inside_tree() or not _can_draw():
+	if not is_inside_tree():
 		return
-	var told: Dictionary[PropPart, bool] = {}
-	var together: Dictionary[Array, Array] = {}
-	for prop in _props:
-		var on := Vector2(prop.place.origin.x, prop.place.origin.z)
-		var square := Vector2i((on / square_m).floor()) if square_m > 0.0 else Vector2i.ZERO
-		for part: PropPart in PropPart.of(prop.model):
-			if part not in told:
-				told[part] = true
-				part.tell(levels)
-			var end := part.reach(levels).y
-			if end > 0.0 and prop.closest_m > end:
-				continue
-			if square_m > 0.0:
-				together.get_or_add([square, part], []).append(prop)
-			else:
-				var one := _draw(part.mesh.get_rid(), prop.place * part.place, part, part.reach(levels))
-				RenderingServer.instance_set_custom_aabb(one, part.box(levels))
-				_lucks.append(PackedFloat32Array([prop.luck]))
-	for lot in together:
-		_draw_lot(lot[1], together[lot])
+	if is_solid:
+		_build_solids()
+	if _can_draw():
+		_build_drawn()
 	_show_amount()
 
 
@@ -110,6 +108,11 @@ func prop_count() -> int:
 ## How many draws they take, if all of them were in view and `amount_ratio` was 1.
 func draw_count() -> int:
 	return _drawn.size()
+
+
+## How many props are solid, if `amount_ratio` was 1: the ones with a StaticBody3D in their scene.
+func solid_count() -> int:
+	return _solid_count
 
 
 ## The materials of all that was added, to give them what their shaders ask for.
@@ -139,6 +142,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_TRANSFORM_CHANGED:
 			for i in _drawn.size():
 				RenderingServer.instance_set_transform(_drawn[i], global_transform * _places[i])
+			_solids.move(global_transform)
 		NOTIFICATION_VISIBILITY_CHANGED:
 			_show_amount()
 
@@ -159,6 +163,42 @@ func _show_amount() -> void:
 		RenderingServer.instance_set_visible(_drawn[i], is_any and is_visible_in_tree())
 	for i in _lots.size():
 		_lots[i].visible_instance_count = _lucks[i].bsearch(amount_ratio)
+	_solids.keep(amount_ratio)
+
+
+func _build_drawn() -> void:
+	var told: Dictionary[PropPart, bool] = {}
+	var together: Dictionary[Array, Array] = {}
+	for prop in _props:
+		var on := Vector2(prop.place.origin.x, prop.place.origin.z)
+		var square := Vector2i((on / square_m).floor()) if square_m > 0.0 else Vector2i.ZERO
+		for part: PropPart in PropPart.of(prop.model):
+			if part not in told:
+				told[part] = true
+				part.tell(levels)
+			var end := part.reach(levels).y
+			if end > 0.0 and prop.closest_m > end:
+				continue
+			if square_m > 0.0:
+				together.get_or_add([square, part], []).append(prop)
+			else:
+				var one := _draw(part.mesh.get_rid(), prop.place * part.place, part, part.reach(levels))
+				RenderingServer.instance_set_custom_aabb(one, part.box(levels))
+				_lucks.append(PackedFloat32Array([prop.luck]))
+	for lot in together:
+		_draw_lot(lot[1], together[lot])
+
+
+func _build_solids() -> void:
+	_solids.are_seen = get_tree().debug_collisions_hint
+	for prop in _props:
+		var bodies := PropShapes.of(prop.model)
+		_solid_count += int(not bodies.is_empty())
+		for its: PropShapes in bodies:
+			_solids.add(its, prop.place, prop.luck)
+	if _props and _solid_count == 0:
+		push_warning("%s: is_solid is on, but no scene of its props has a StaticBody3D with a shape." % name)
+	_solids.stand(get_world_3d(), global_transform, self)
 
 
 # The props of one square, with one part of their model.
@@ -216,6 +256,8 @@ func _take_down() -> void:
 	_places.clear()
 	_lots.clear()
 	_lucks.clear()
+	_solids.clear()
+	_solid_count = 0
 
 
 # After a change in the inspector: once, however many changes there were.
