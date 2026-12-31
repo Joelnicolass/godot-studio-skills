@@ -88,7 +88,7 @@ Escala: **momento** (hasta unos segundos), **encuentro** (hasta unos minutos), *
 | Pelear es apretar el mismo botón | 4, 7, 9 | Hay que mirar y elegir, no repetir |
 | El jugador se esconde y espera | 3, 8, 12 | Avanzar paga; esperar cuesta |
 | Todos juegan igual | 5, 6, 20 | La partida depende de lo que eligió cada uno |
-| "Me mató de la nada" | 9; 1c y 4 (la señal a la vista) | La pérdida pasa a ser culpa propia |
+| "Me mató de la nada" | 9; 1c y 4 (la señal a la vista) | La pérdida pasa a ser culpa propia. Cómo se tiene que ver el aviso: [receta 10](../godot-vfx-direction/recipes.md#10-un-ataque-que-se-lee) |
 | Pierden y cierran el juego | 13, 14; 11 si hay rivales | Vuelven antes de enojarse, con algo cerca |
 | Ya saben que ganaron o perdieron a mitad de partida | 11, 12 | Siempre hay una chance y siempre hay un final |
 | Todo es intenso y nada impacta | 18, 10 | El pico se siente por lo bajo que es el resto |
@@ -105,7 +105,7 @@ Escala: **momento** (hasta unos segundos), **encuentro** (hasta unos minutos), *
 - **Tiene que doler o faltar.** Se pierde el pozo entero (2), nunca alcanza para las dos cosas (8), las otras dos mejoras se van (5).
 - **Se gana jugando, no esperando.** El combo (3) y la energía (8) suben al pegar.
 - **Lo raro queda raro.** El pico de poder (10) y el premio enorme (15) valen porque casi nunca están.
-- **Se festeja.** Destello, sonido propio, música que cambia (3, 4, 10, 15). Con `/add-juicy`.
+- **Se festeja.** Destello, sonido propio, música que cambia (3, 4, 10, 15). Con `/add-juicy`, o con [godot-vfx-direction](../godot-vfx-direction/SKILL.md) si es un momento entero (un pico de poder, el aviso de un golpe).
 - **Reglas, no casos.** Etiquetas y reglas generales (6, 20), nunca un `if` por cada par de objetos.
 - **No se le miente al jugador.** Nada de "casi" falsos (13), frenar en secreto al que va ganando (11) ni vender la sorpresa por plata (15). Se nota, y dejan de confiar.
 

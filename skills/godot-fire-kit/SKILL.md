@@ -35,6 +35,7 @@ No hay plugin que habilitar. Pedido acotado: `/add-fire`. Composición: [godot-c
 - **Lo que falta para una fogata de verdad:** chispas (`GPUParticles3D`, sin sombra), sonido, y el aire que ondula arriba (`ScreenWarp3D` de FilterKit). El juego los pone; el ejemplo tiene las chispas.
 - **El viento es uno solo.** Si el juego tiene GrassKit o MistKit, pasale a `wind` el mismo viento.
 - **En la web o en un teléfono:** `resolution` en 128 o 192, y pocos cuerpos en llamas a la vez. El primer fuego compila su shader: con WarmupKit, precalentalo.
+- **Quemar a alguien es un momento, no solo llamas:** qué se anticipa, qué pega y qué queda, en [godot-vfx-direction](../godot-vfx-direction/SKILL.md).
 - **En multijugador** cada máquina dibuja el suyo: sincronizá que está prendido, no las llamas.
 
 ## Cuál uso
