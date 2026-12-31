@@ -56,7 +56,7 @@ Order for a **new game**:
    - **2D**: sprites via Aseprite MCP **only** if the user wants (references). Skill [godot-animation](../godot-animation/SKILL.md).
    - **3D**: **ask** if they want the Blender MCP ([official docs](https://www.blender.org/lab/mcp-server/)). If yes: install it, ask for references, and the model comes in as the `.blend` itself or as a `.glb`. If no: 3D placeholder. Guide: [assets.md](../godot-composition-first/assets.md).
    - **Materials / textures** (2D or 3D): when a surface stops being a placeholder and the user has no texture, say it can be created with **Material Maker** (procedural, exports PNGs + `.tres`). Only with OK + references. Skill [godot-material-maker](../godot-material-maker/SKILL.md) / `/create-material`.
-   - **Many variants of a realistic 3D prop** (rocks, furniture): say they can be generated with **Infinigen**. Only with OK + references. Skill [godot-infinigen](../godot-infinigen/SKILL.md). The other outside tools, each with its skill, and the ones that do not apply: [tools.md](../godot-composition-first/tools.md).
+   - **Many variants of a realistic 3D prop** (rocks, furniture): say they can be generated with **Infinigen**. Only with OK + references. Skill [godot-infinigen](../godot-infinigen/SKILL.md). Photorealistic trees and forests: if the ones of PropKit are not enough, skill [godot-vegetation](../godot-vegetation/SKILL.md). The other outside tools, each with its skill, and the ones that do not apply: [tools.md](../godot-composition-first/tools.md).
 4. `/create-prd` → `PRD.md` (for games: a short GDD; see that command). Document MP type and 2D/3D.
 5. If style or refs already exist: `/create-visual-guide` → `VISUAL.md`. If not, **ask** before any visual pass.
 6. `/verify-prd`

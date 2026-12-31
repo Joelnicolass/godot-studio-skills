@@ -59,6 +59,7 @@ SKILL_NAMES=(
   godot-fire-kit
   godot-material-maker
   godot-infinigen
+  godot-vegetation
   godot-blender-skills
   godot-blender-mcp
   godot-unirig
@@ -814,6 +815,7 @@ install_harness() {
     echo "  fire:         godot-fire-kit"
     echo "  materials:    godot-material-maker"
     echo "  3D models:    godot-infinigen, godot-blender-skills, godot-blender-mcp, godot-unirig, godot-meshoptimizer"
+    echo "  making trees: godot-vegetation"
     echo "  tools:        godot-rapier (physics), godot-lygia (shaders), godot-hyperframes (trailer)"
     echo "  research:     godot-feature-research"
     echo "  mechanics:    godot-game-design"
