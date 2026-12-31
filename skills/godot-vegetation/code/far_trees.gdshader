@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
-// The photos that ImpostorKit takes of these trees, in the light of leaves.gdshader: put it in the `material` of the
-// ImpostorSet, with the same numbers as the leaves. It needs that kit in the game; without it, delete this file.
+// The photos that ImpostorKit takes of TreeKit's trees, in the light of the trees themselves: put it in the `material` of
+// the ImpostorSet, with the same numbers as the leaves. It needs both kits in the game.
 
 uniform vec3 through_tint : source_color = vec3(0.86, 1.0, 0.7);
 uniform float see_through : hint_range(0.0, 3.0) = 1.5;
@@ -10,9 +10,9 @@ uniform float sky : hint_range(0.0, 3.0) = 1.2;
 uniform float night : hint_range(0.0, 1.0) = 0.0;
 
 #include "res://addons/impostor_kit/shaders/impostor.gdshaderinc"
-#include "tree_light.gdshaderinc"
+#include "res://addons/tree_kit/shaders/tree_light.gdshaderinc"
 
-// How much sky gets to a leaf; 0 on the wood. leaves.gdshader leaves it in the photos as if it was metal.
+// How much sky gets to a leaf; 0 on the wood. The leaves put it in the photos as if it was metal.
 varying float leaf_sky;
 
 void vertex() {

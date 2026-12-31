@@ -2,12 +2,12 @@
 name: godot-vegetation
 description: >-
   Hacer árboles, arbustos y bosques 3D fotorrealistas: cuando el bosque «parece un juego», los
-  árboles son chupetines o caños, las copas se ven grises, chatas o de plástico, las hojas no se
-  mueven o el fondo parece acuarela. Trae el método y los programas: bajar escaneos CC0 de Poly
-  Haven, sacarles ramas enteras, fotografiarlas en una lámina, hacer crecer un árbol alto con Blender
-  y exportarlo; y los shaders de hojas, corteza y árbol lejano (luz que atraviesa, viento, noche).
-  Usar para hacer un árbol, un arbusto, una selva, follaje, tree generator o foliage shader. Plantar
-  y dibujar miles, o árboles ya hechos: godot-prop-kit; fotos para lo muy lejano,
+  árboles son chupetines o caños, las copas se ven ralas, grises, chatas o de plástico, las hojas no
+  se mueven o el fondo parece acuarela. Addon TreeKit: saca ramas enteras de un escaneo CC0 y hace
+  crecer con Blender árboles que las llevan en las puntas, sólidos, con shaders de hojas y corteza
+  (luz que atraviesa, viento, noche); con botones en el editor, por consola o fuera de Godot. Usar
+  para hacer un árbol, un arbusto, una selva, follaje, tree generator, foliage shader o /add-trees.
+  Plantar y dibujar miles, o árboles ya hechos: godot-prop-kit; fotos para lo muy lejano,
   godot-impostor-kit; pasto y viento, godot-grass-kit; rocas y muebles, godot-infinigen. No es para
   low poly ni pixel art.
 ---
@@ -21,9 +21,15 @@ Un bosque convence por **estructura** antes que por textura: troncos altos, vari
 | Este | Siempre: el método y las reglas |
 | [recipes.md](recipes.md) | Al armarlo: cada paso, sus números de arranque y cómo se arruina |
 | [discarded.md](discarded.md) | **Antes de proponer algo**: lo que ya se probó y no anduvo |
-| [code/](code/) | Los programas ([fetch_polyhaven.py](code/fetch_polyhaven.py), [pick_branches.py](code/pick_branches.py), [branch_sheet.py](code/branch_sheet.py), [grow_tree.py](code/grow_tree.py)) y los shaders ([bark](code/bark.gdshader), [leaves](code/leaves.gdshader), [far_trees](code/far_trees.gdshader), y lo que comparten: [tree_common](code/tree_common.gdshaderinc), [tree_light](code/tree_light.gdshaderinc)) |
+| [code/](code/) | Los shaders que unen TreeKit con GrassKit e ImpostorKit: [leaves_in_kits](code/leaves_in_kits.gdshader) y [bark_in_kits](code/bark_in_kits.gdshader), con [lo que comparten](code/tree_in_kits.gdshaderinc), y [far_trees](code/far_trees.gdshader) para las fotos lejanas |
 
-Hace falta Blender 4.2 o más nuevo, y Python con numpy y scipy. Los programas quedan fuera del juego; al juego entran los shaders, los `.glb` y las texturas.
+Los programas y los shaders son del addon **TreeKit** (`addons/tree_kit/`); esta skill es el método. Referencia: `addons/tree_kit/README.md`, con cada número y cada paso. Si el addon no está:
+
+```bash
+bash <repo>/install.sh --addon-only /path/to/godot-project tree_kit  # <repo>: el clon de los kits (skill godot-kits, §5)
+```
+
+Hace falta Blender 4.2 o más nuevo para hacer los árboles, no para jugar. Pedido acotado: `/add-trees`.
 
 **Preguntá antes de bajar algo:** qué modelos, de dónde y cuánto pesan (de 5 a 220 MB cada uno). Y antes de hacer árboles, si no alcanza con los ocho que trae [PropKit](../godot-prop-kit/SKILL.md).
 
@@ -49,21 +55,24 @@ Hace falta Blender 4.2 o más nuevo, y Python con numpy y scipy. Los programas q
 
 ## 3. El método
 
+Una persona usa los botones del `TreeRecipe`. Un agente hace lo mismo sin abrir el editor:
+
 ```bash
-python3 -I fetch_polyhaven.py scans 2k tree_small_02 island_tree_02
-python3 pick_branches.py scans/tree_small_02/tree_small_02_2k.gltf .6 1.5 small.npz
-blender -b -P branch_sheet.py -- try 220 small.npz:0,1,2,3,4,5,6,7      # chica, para elegir a ojo
-blender -b -P branch_sheet.py -- sheet 1024 small.npz:2,5,6,4            # la definitiva
-blender -b -P grow_tree.py -- tall_a.glb sheet 0 seed=1 tall=24 trunk=16 radius=.27 wide=5.5
+godot --headless --path <juego> --import     # recién copiado el addon: sin esto no se conoce TreeRecipe
+python3 addons/tree_kit/blender/fetch_scans.py /fuera/del/juego/scans 2k tree_small_02     # solo con OK
+godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres leaves
+# mirá las láminas que nombra y escribí en `branches` de cada TreeScan los números elegidos (cómo, en el README del kit)
+godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres
+godot --headless --path <juego> --import
 ```
 
-En macOS, `blender` es `/Applications/Blender.app/Contents/MacOS/Blender`. El `0` después de `sheet` es la fila de la lámina: la especie.
+`forest.tres` es un `TreeRecipe`: arrancá de `addons/tree_kit/examples/minimal/trees/grove.tres`. Copiá solo ese archivo y cambiá `folder`. Sin escaneos anda igual, con las hojas que trae el kit.
 
 1. **Escaneos → ramas → lámina.** Cuatro especies por cuatro ramas alcanzan para un bosque; para empezar, dos.
-2. **Tres o cuatro árboles y un arbusto o dos** con la misma lámina. Primero elegí la clase de bosque: en una selva, troncos altos y pelados; en una arboleda, árboles de 10 a 12 m con ramas bajas ([receta 3](recipes.md)).
-3. **Al juego:** las importaciones y los materiales ([receta 4](recipes.md)). El tronco ya sale sólido.
+2. **Tres o cuatro árboles y un arbusto o dos** con la misma lámina. Primero elegí la clase de bosque: en una selva, troncos altos y pelados; en una arboleda o un parque, árboles de 5 a 12 m, distintos entre sí ([receta 3](recipes.md)).
+3. **Leé lo que dice Check** de cada uno, y corregí lo que avisa: copa rala, copa chata, tronco que se atraviesa.
 4. **Cada uno solo, a la altura de los ojos**, con luz de costado: entero, el pie, y la copa desde abajo.
-5. **En el bosque, a contraluz**, de noche y de día.
+5. **En el bosque, a contraluz**, de noche y de día. `tools/look_at_trees.gd` del kit lo mide y guarda las fotos.
 6. **Versión lejana, y los costados cerrados** ([recetas 7 y 8](recipes.md)). Recién ahí reemplaza a los de antes.
 7. **Un video del viento.** En una foto no se ve.
 8. **Medir:** milisegundos en los mismos lugares, antes y después; que se llegue a todos lados; chocar contra cada tipo.
@@ -76,6 +85,9 @@ En macOS, `blender` es `/Applications/Blender.app/Contents/MacOS/Blender`. El `0
 | «Parecen chupetines» | Hojas en una esfera | Hacer crecer las ramas: huecos y gajos desiguales |
 | «Troncos como víboras» | Una onda pareja | Una curva larga, despareja, con un codo |
 | «Las copas son grises, de plástico» | Color apagado, sin luz que atraviese, tarjetas muy grandes | Color de la foto, `see_through`, tarjetas de alrededor de 1 m |
+| «La copa es rala» | Se ve más de un 18 % de cielo a través | Subir `full` ([receta 3](recipes.md)) |
+| «Las copas son chatas» | Las normales miran para arriba | Volver a hacerlo crecer con TreeKit ([receta 5](recipes.md)) |
+| «Las hojas se corren al moverse» | El suavizado temporal no sabe que se mueven | `TIME` en `vertex()` ([receta 6](recipes.md)) |
 | «Verde flúor» | Mucha luz atravesando, o un tinte de más | `through_tint` hacia el verde y no hacia el amarillo; de noche, `night` |
 | «Las hojas no se mueven» | El material no lee el viento, o solo gira la tarjeta entera | Regla 7 |
 | «Se ve el horizonte entre los troncos» | El bosque termina donde terminan los árboles sólidos | Una franja de fotos y arbustos alrededor ([receta 8](recipes.md)) |
@@ -96,14 +108,14 @@ En macOS, `blender` es `/Applications/Blender.app/Contents/MacOS/Blender`. El `0
 
 ## 6. Con los kits
 
-Los shaders andan solos. Si el juego ya tiene estos kits, usalos; si no, ofrecelos (skill [godot-kits](../godot-kits/SKILL.md)). Cómo se conecta cada uno está en su receta.
+Los árboles andan solos. Si el juego ya tiene estos kits, usalos; si no, ofrecelos (skill [godot-kits](../godot-kits/SKILL.md)). Cómo se conecta cada uno está en su receta.
 
 | Pregunta | Quién contesta |
 |---|---|
-| Cómo se **hace** un árbol que pase por una foto | Esta skill |
+| Cómo se **hace** un árbol que pase por una foto | Esta skill, con TreeKit |
 | Dónde va cada uno, dibujar miles, que se choquen, el navmesh | [PropKit](../godot-prop-kit/SKILL.md): `PropField3D`, con `is_solid` |
-| Que se mueva con el mismo viento que el pasto | [GrassKit](../godot-grass-kit/SKILL.md): una línea de `tree_common.gdshaderinc` |
-| El bosque hasta el horizonte (Forward+) | [ImpostorKit](../godot-impostor-kit/SKILL.md): otra línea, y `far_trees.gdshader` |
+| Que se mueva con el mismo viento que el pasto | [GrassKit](../godot-grass-kit/SKILL.md), con los shaders de [code/](code/) |
+| El bosque hasta el horizonte (Forward+) | [ImpostorKit](../godot-impostor-kit/SKILL.md), con los mismos y `far_trees.gdshader` |
 | Que no se trabe la primera vez que aparece | [WarmupKit](../godot-warmup-kit/SKILL.md) |
 | Rocas, muebles, piedras distintas | [godot-infinigen](../godot-infinigen/SKILL.md) |
 | Un `.glb` que pesa demasiado | [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md), pero no la copa: al bajarle triángulos se pierden hojas. Los niveles que arma la importación no molestan: en la copa recién actúan a cientos de metros |
@@ -112,6 +124,6 @@ Los shaders andan solos. Si el juego ya tiene estos kits, usalos; si no, ofrecel
 
 De un juego de terror en primera persona, 3D, en Forward+, en una selva de noche: de ahí son las reglas, los números y los descartes. Los árboles nuevos costaron menos que los que reemplazaron: en los mismos lugares y en la calidad más alta, de 38 a 41 ms por cuadro antes y de 33 a 35 después, en una notebook de 2024.
 
-El kit rehízo el código y lo probó en proyectos vacíos, con tres escaneos de Poly Haven: una selva de 113 árboles, de día y de noche, y una arboleda de día. En Forward+, Mobile y Compatibility, con el viento propio y con el de GrassKit, y con las fotos de ImpostorKit en Forward+. De ahí salen la importación, la corteza, el tronco sólido, los arbustos, la arboleda, la inclinación del árbol entero y la luz de las fotos.
+Después se rehízo como TreeKit y se probó en proyectos vacíos, con tres escaneos de Poly Haven: una selva de 113 árboles, de día y de noche, y una arboleda. En Forward+, Mobile y Compatibility, con el viento propio y con el de GrassKit, y con las fotos de ImpostorKit en Forward+. De ahí salen la densidad de la copa, la corteza, el tronco sólido, los arbustos, la arboleda, la inclinación del árbol entero y la luz de las fotos.
 
 Sin probar: un juego exportado a la web o a un teléfono, y escaneos que no sean de Poly Haven. Las ramas crecen con el método de Runions, Lane y Prusinkiewicz, «Modeling Trees with a Space Colonization Algorithm» (2007).

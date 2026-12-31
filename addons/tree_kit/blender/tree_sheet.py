@@ -1,14 +1,12 @@
-"""Photographs the branches of pick_branches.py from the front, into one sheet: a row per species, a column per branch.
+"""Photographs the branches of a scan from the front, into one sheet: a row per species, a column per branch.
 
-blender -b -P branch_sheet.py -- <out> <pixels per branch> <picked.npz>:<i>,<i>,... [<picked.npz>:<i>,...]
-
-Writes <out>_color.png (cut out in alpha), <out>_normal.png and <out>.json, with how many metres each cell measures. The
-stem starts at the bottom middle of its cell. First run it small, with every branch, and choose by eye.
+`choose` makes the small sheet to pick from, with the branches numbered; `photograph`, the one that the trees use: colour
+(cut out in alpha) and normals. The stem starts at the bottom middle of its cell. There is no light in it but a little
+shade between the leaves: the light is the game's.
 """
 
 import json
 import os
-import sys
 
 import bpy
 import numpy as np
@@ -16,6 +14,14 @@ import numpy as np
 FILL = 0.97  # How much of its cell a branch takes.
 LIFT = 0.012  # How far from the bottom of the cell the stem starts.
 BLACK = 0.012  # Darker than this is air.
+CHOOSE_PX = 220
+CHOOSE_COLUMNS = 8
+GREY = 0.45
+# The digits from 0 to 9, each of 3 x 5 dots by rows.
+SHAPES = (
+    "111101101101111 010110010010111 111001111100111 111001111001111 101101111001001 "
+    "111100111001111 111100111101111 111001001001001 111101111101111 111101111001111"
+).split()
 
 
 class Nodes:
@@ -142,31 +148,87 @@ def take_photo(branches, is_normal, path):
     bpy.ops.render.render(write_still=True)
 
 
-def main(out, cell, *rows):
-    out, cell = os.path.abspath(out), int(cell)
-    chosen = []
-    for row in rows:
-        path, picks = row.rsplit(":", 1)
-        chosen.append((np.load(path), [int(each) for each in picks.split(",")]))
+def set_up(picks):
+    """The scene with each branch in its cell. `picks`: for each row, the picked branches and which of them."""
     for old in list(bpy.data.objects):
         bpy.data.objects.remove(old)
     branches, metres = [], []
-    for row, (picked, picks) in enumerate(chosen):
+    for row, (picked, chosen) in enumerate(picks):
         metres.append([])
-        for column, index in enumerate(picks):
-            branch, side = put_branch(picked, index, column, len(chosen) - 1 - row)
+        for column, index in enumerate(chosen):
+            branch, side = put_branch(picked, index, column, len(picks) - 1 - row)
             branches.append((branch, picked, index))
             metres[-1].append(round(side, 3))
+    return branches, metres
+
+
+def photograph(picks, cell, color_path, normal_path):
+    """The final sheet. Returns how many metres each cell measures, by rows."""
+    branches, metres = set_up(picks)
     set_up_camera(max(map(len, metres)), len(metres), cell)
-    take_photo(branches, False, out + "_color.png")
-    take_photo(branches, True, out + "_normal.png")
-    with open(out + ".json", "w") as file:
-        json.dump({"metres": metres}, file)
-    print("SHEET", metres)
+    take_photo(branches, False, color_path)
+    take_photo(branches, True, normal_path)
+    return metres
 
 
-if __name__ == "__main__":
-    given = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-    if len(given) < 3:
-        sys.exit(__doc__)
-    main(*given)
+def pixels_of(path):
+    """An image as rows from above, of RGBA from 0 to 1."""
+    image = bpy.data.images.load(path, check_existing=False)
+    image.colorspace_settings.name = "Non-Color"
+    pixels = np.empty(image.size[0] * image.size[1] * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(image.size[1], image.size[0], 4)[::-1]
+    bpy.data.images.remove(image)
+    return pixels
+
+
+def save_pixels(pixels, path):
+    image = bpy.data.images.new("sheet", pixels.shape[1], pixels.shape[0], alpha=True)
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(pixels[::-1].astype(np.float32).ravel())
+    image.filepath_raw, image.file_format = path, "PNG"
+    image.save()
+    bpy.data.images.remove(image)
+
+
+def write_number(pixels, number, x, y, dot=4):
+    for digit in str(number):
+        for i, is_on in enumerate(SHAPES[int(digit)]):
+            if is_on == "1":
+                top, left = y + i // 3 * dot, x + i % 3 * dot
+                pixels[top : top + dot, left : left + dot] = 1.0
+        x += dot * 4
+
+
+def choose(picked, path):
+    """The small sheet to pick from. Returns how much of its cell each branch fills, from 0 to 1."""
+    count = int(picked["count"])
+    columns = min(count, CHOOSE_COLUMNS)
+    numbers = [list(range(i, min(i + columns, count))) for i in range(0, count, columns)]
+    branches, _ = set_up([(picked, row) for row in numbers])
+    set_up_camera(columns, len(numbers), CHOOSE_PX)
+    take_photo(branches, False, path)
+    pixels = pixels_of(path)
+    fills = []
+    for i in range(count):
+        top, left = i // columns * CHOOSE_PX, i % columns * CHOOSE_PX
+        fills.append(round(float((pixels[top : top + CHOOSE_PX, left : left + CHOOSE_PX, 3] > 0.5).mean()), 3))
+    solid = pixels[..., 3:]
+    pixels[..., :3] = pixels[..., :3] * solid + GREY * (1 - solid)
+    pixels[..., 3] = 1.0
+    for i in range(count):
+        write_number(pixels, i, i % columns * CHOOSE_PX + 6, i // columns * CHOOSE_PX + 6)
+    save_pixels(pixels, path)
+    return fills
+
+
+def wood_textures(source):
+    """The files of the bark that repeats in a scan, the one of its branches: colour and normal, or None."""
+    with open(source) as file:
+        gltf = json.load(file)
+    for material in gltf["materials"]:
+        if "branch" in material["name"] and "normalTexture" in material:
+            slots = material["pbrMetallicRoughness"]["baseColorTexture"], material["normalTexture"]
+            uris = [gltf["images"][gltf["textures"][slot["index"]]["source"]]["uri"] for slot in slots]
+            return [os.path.join(os.path.dirname(source), uri) for uri in uris]
+    return None

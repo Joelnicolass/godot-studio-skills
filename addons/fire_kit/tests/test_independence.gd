@@ -36,6 +36,7 @@ const OTHER_KITS: Array[String] = [
 	"filter_kit",
 	"post_kit",
 	"stroke_kit",
+	"tree_kit",
 	"Mp",
 	"Fsm",
 	"Rts",
