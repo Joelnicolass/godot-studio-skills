@@ -82,7 +82,8 @@ The `.gdshaderinc` files go in the same folder as the shaders. With no ImpostorK
 
 ## 5. The light of the leaves
 
-- **Normal**: 60% the clump's, 30% the whole crown's, 35% the card's, and a little upwards. It already comes in the mesh.
+- **Normal**: 60% the clump's, 30% the whole crown's and 35% the card's. It already comes in the mesh. It gets ruined: pushing them upwards, which flattens the crown. On average, the vertical has to be between 0.1 and 0.3; at 0.5 it already shows.
+- **How much each leaf leans** (`bumps`) comes from the sheet, by how the card is placed and which side one looks at. It is worked out in each pixel: the mesh's tangents are no good, they are the clump's.
 - **Red of the vertex**: how much sky gets there, from 0.3 to 1. With a lower floor the heart of the crown turns black by day.
 - **`see_through`** 1.5 by day. What goes through shines more when looking at the light.
 - **`through_tint`**: green, (0.86, 1, 0.7). Yellower, it looks like autumn.
@@ -105,6 +106,7 @@ The sun, from the side or facing the camera, about 40° up: with the sun at your
 - **The leaf**: `leaf_flutter` 0.8. It slides a bit of the texture and tilts its normal, each patch at its own pace; `leaves_across` is how many leaves fit across the sheet.
 - **Its own wind**: `wind_dir`, `wind_strength`, `lean_m` and `tall_m` are the same in the bark and in the leaves.
 - **With GrassKit**: take the slashes off `#define WITH_GRASSKIT` in `tree_common.gdshaderinc`. The wind becomes the grass's, and how much they lean is a `GrassSway` with both materials in `materials`: `bend_m` 1, `height_m` 22 and `wobble_m` 0.15 in the jungle; 0.4, 12 and 0.06 in the grove; another for the bushes, 0.15, 2.4 and 0.03. There has to be a `GrassField3D` or a `GrassWindTicker` in the scene.
+- **With temporal smoothing** (TAA, FSR 2, MetalFX), Godot has to know how the leaves move, or it blends them with the frame before. That is what `float now = TIME;` in `vertex()` is for: do not take it out, nor change `TIME` for a clock that the game writes. With MetalFX at 50%, the sharpness of a bush at 2.4 m is 0.22 like this and 0.15 with a clock of its own; still, 0.24.
 - It gets ruined: the same gust for all of them on the same frame. It has to travel.
 - **Something that hangs** (a vine, a sign): a rope of seven points with weight at the tip. Two that hang together need another weight, another drag, another length and a swirl of their own, or they swing as one. Measure it: the correlation between any two should stay under 0.3.
 

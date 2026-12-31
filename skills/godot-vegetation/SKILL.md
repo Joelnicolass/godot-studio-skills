@@ -76,6 +76,8 @@ On macOS, `blender` is `/Applications/Blender.app/Contents/MacOS/Blender`. The `
 | "They look like lollipops" | Leaves in a ball | Growing the limbs: holes and uneven clumps |
 | "Trunks like snakes" | A regular wave | One long uneven curve, with an elbow |
 | "The crowns are grey, like plastic" | A dull colour, no light through, cards too big | The photo's colour, `see_through`, cards of about 1 m |
+| "The crowns are flat" | The normals look up | Running `grow_tree.py` again with the same numbers ([recipe 5](recipes.md)) |
+| "The leaves smear when they move" | The temporal smoothing does not know that they move | `TIME` in `vertex()` ([recipe 6](recipes.md)) |
 | "Neon green" | Too much light through, or a tint too many | `through_tint` towards green and not towards yellow; at night, `night` |
 | "The leaves don't move" | The material does not read the wind, or only the whole card turns | Rule 7 |
 | "You can see the horizon between the trunks" | The forest ends where the solid trees end | A belt of photos and bushes around it ([recipe 8](recipes.md)) |

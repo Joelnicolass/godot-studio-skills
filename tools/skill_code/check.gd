@@ -22,8 +22,11 @@ func _initialize() -> void:
 		await _try_burst_light()
 		await _try_struck_screen()
 		await _try_looking_around()
+		# None of these count real seconds: they do not wait for the screen.
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		await _try_tree("res://code")
 		await _try_tree("res://code_with_kits")
+		await _try_leaf_axes()
 	print("SKILL CODE %s" % ("PASS" if _fails == 0 else "FAIL: %d" % _fails))
 	quit(mini(_fails, 1))
 
@@ -611,6 +614,55 @@ func _try_tree(folder: String) -> void:
 	world.free()
 
 
+## A card whose normals look up, as those of a clump, with a photo of leaves that lean to its right. It is the photo
+## that says which side is lit, however the card is turned.
+func _try_leaf_axes() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var camera := Camera3D.new()
+	camera.position.z = 2.0
+	world.add_child(camera)
+	var sun := DirectionalLight3D.new()
+	sun.light_energy = 0.4
+	world.add_child(sun)
+	# No light but the sun's.
+	var air := WorldEnvironment.new()
+	air.environment = Environment.new()
+	air.environment.background_mode = Environment.BG_COLOR
+	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+	world.add_child(air)
+	var leaves := ShaderMaterial.new()
+	leaves.shader = load("res://code/leaves.gdshader") as Shader
+	for sheet: Array in [[&"leaf_color", Color.WHITE], [&"leaf_normal", Color(0.9, 0.5, 0.8)]]:
+		var plain := GradientTexture2D.new()
+		plain.gradient = Gradient.new()
+		plain.gradient.colors = [sheet[1], sheet[1]]
+		leaves.set_shader_parameter(sheet[0], plain)
+	leaves.set_shader_parameter(&"wind_strength", 0.0)
+	leaves.set_shader_parameter(&"see_through", 0.0)
+	leaves.set_shader_parameter(&"bumps", 1.0)
+	# From behind, one sees the back of a leaf that leans away: on the screen it leans to the same side. A mirrored card
+	# is that very one.
+	for turn: Array in [
+		["as it is", Vector3.ZERO, false, Vector3.RIGHT],
+		["on its side", Vector3(0.0, 0.0, PI * 0.5), false, Vector3.UP],
+		["from behind", Vector3(0.0, PI, 0.0), false, Vector3.RIGHT],
+		["mirrored", Vector3.ZERO, true, Vector3.RIGHT]
+	]:
+		var card := _strip(-0.5, 0.5, 0.0, leaves, turn[2])
+		card.rotation = turn[1]
+		card.scale.x = 5.0
+		world.add_child(card)
+		var lit: Array[float] = []
+		for from: float in [1.0, -1.0]:
+			var way: Vector3 = turn[3] * from + Vector3(0.0, 0.0, 0.3)
+			sun.look_at_from_position(way, Vector3.ZERO, Vector3.BACK)
+			lit.append(_light_in(await _picture(), camera, Vector3.ZERO, 0.1))
+		_check(lit[0] > lit[1] * 1.5, "a card %s, lit from where its leaves lean and against: %s" % [turn[0], lit])
+		card.free()
+	world.free()
+
+
 ## While a gust goes by, in pixels: how much the top of the trunk moves, how far from it the leaf that is held goes, and
 ## how far from that one goes the tip of a branch.
 func _tree_moves(
@@ -662,8 +714,9 @@ func _middle_of(picture: Image, row: int, channel: int) -> float:
 	return sum / count if count > 0 else NAN
 
 
-## A strip that stands from one height to another, painted like the leaves of grow_tree.py.
-func _strip(low: float, high: float, tip: float, material: ShaderMaterial) -> MeshInstance3D:
+## A strip that stands from one height to another, painted like the leaves of grow_tree.py. A low one has normals that
+## look up, like those of a clump.
+func _strip(low: float, high: float, tip: float, material: ShaderMaterial, is_mirrored := false) -> MeshInstance3D:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 12:
@@ -672,9 +725,9 @@ func _strip(low: float, high: float, tip: float, material: ShaderMaterial) -> Me
 		]:
 			var up := (i + corner.y) / 12.0
 			tool.set_color(Color(1.0, 1.0, 0.3))
-			tool.set_uv(Vector2(corner.x, 1.0 - up))
+			tool.set_uv(Vector2(1.0 - corner.x if is_mirrored else corner.x, 1.0 - up))
 			tool.set_uv2(Vector2(tip, 0.0))
-			tool.set_normal(Vector3.BACK)
+			tool.set_normal(Vector3.UP if high < 1.0 else Vector3.BACK)
 			tool.add_vertex(Vector3((corner.x - 0.5) * 0.2, lerpf(low, high, up), 0.0))
 	tool.generate_tangents()
 	var strip := MeshInstance3D.new()
