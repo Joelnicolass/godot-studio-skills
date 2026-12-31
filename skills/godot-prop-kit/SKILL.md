@@ -4,9 +4,10 @@ description: >-
   Árboles, rocas y arbustos: ocho árboles 3D listos, plantar un bosque y su navmesh; 2D o 3D. Addon
   PropKit: reparte props sobre el suelo como nodos guardados (bosques, claros, zonas prohibidas, una
   máscara pintada), dibuja miles en lotes y hornea el navmesh por zonas, que se rehornean solas
-  donde algo cambió. Usar para un bosque, vegetación, props plantados, un navmesh que cortan los
-  props, rehorneados lentos, regiones conexas o /add-props. No es pasto ni el viento de las hojas
-  (GrassKit), ni lo que hace un prop en el juego. Árboles hasta el horizonte: ImpostorKit.
+  donde algo cambió. Usar para un bosque, vegetación, props plantados, árboles que se atraviesan,
+  un navmesh que cortan los props, rehorneados lentos, regiones conexas o /add-props. No es pasto
+  ni el viento de las hojas (GrassKit), ni lo que hace un prop en el juego. Árboles hasta el
+  horizonte: ImpostorKit.
 ---
 
 # Godot — props y su navmesh (PropKit)
@@ -24,9 +25,10 @@ Habilitá el plugin **PropKit**. Pedido acotado: `/add-props`. Composición: [go
 ## Reglas
 
 - **Tres piezas, cada una por su cuenta.** Scatter (`PropScatter3D` / `PropScatter2D`), dibujo en lotes (`PropBatch3D`) y el navmesh por zonas (`PropNavZones3D` / `PropNavZones2D`). Un juego usa una, dos o las tres.
-- **¿Nodos o solo dibujo?** Props que se editan a mano, se chocan, se talan o cortan el navmesh: nodos, con `PropScatter3D` y `PropBatch3D`. Miles que calcula el juego y solo se miran: `PropField3D`, `field.add(escena, lugar)` por cada uno y `field.build()` al final; `square_m` 0 para árboles (cada uno cambia de nivel a su distancia), 10 a 30 para helechos o piedras (en lotes). No escribas un MultiMesh a mano para esto. Una opción gráfica de "vegetación" es `amount_ratio` (0 a 1, en el momento, sin volver a plantar): en lo que solo se mira, no en props con colisión.
+- **¿Nodos o props por código?** Props que se editan a mano, se talan o cortan el navmesh: nodos, con `PropScatter3D` y `PropBatch3D`. Miles que calcula el juego: `PropField3D`, `field.add(escena, lugar)` por cada uno y `field.build()` al final; `square_m` 0 para árboles (cada uno cambia de nivel a su distancia), 10 a 30 para helechos o piedras (en lotes). No escribas un MultiMesh a mano para esto. Una opción gráfica de "vegetación" es `amount_ratio` (0 a 1, en el momento, sin volver a plantar); en red, sólo en campos sin `is_solid`.
+- **Que se choquen: `is_solid` en el `PropField3D`.** Usa el `StaticBody3D` con sus `CollisionShape3D` de la escena del prop (los árboles del kit ya lo traen; a un `.glb` propio ponele uno en una escena que lo contenga). Todos son sólidos siempre, cerca o lejos, también para los rayos y en un servidor sin pantalla. No agregues un `StaticBody3D` por prop ni prendas y apagues cuerpos por distancia: 2200 árboles pesan 3 MB. Un árbol inclinado o de varios troncos lleva varias cápsulas a lo largo del tronco, hasta unos 2 m. Escala pareja.
 - **Si el juego no tiene árboles, el kit trae ocho.** `trees/*.tscn` (`buttress`, `straight`, `leaning`, `stems`, de a dos) van en las variantes de un `PropScatter3D`, con collider del tronco y el grupo `prop_obstruction` puestos. Hasta dónde llega cada nivel se cambia en `trees/levels.tres` (`near_m`, `far_m`, `melt_m`, `shadow_m`), uno para todos. Si el piso del bosque queda en sombra pareja, `gaps` en `trees/shadow_leaves.tres` deja entrar manchas de sol: no saques árboles ni bajes la sombra para eso. No los pongas en un `PropBatch3D`: los deja afuera, porque cada uno necesita su propia distancia; miles van en un `PropField3D`. Un árbol propio: una escena con mallas llamadas `Near`, `Middle`, `Crown`, `Far` y `Shadow` (las que tenga) en el `model` de un `PropTree3D`. Pesan 57 MB: un juego que no los usa borra `trees/`, `examples/trees_3d/` y `tests/test_trees.gd`. Árboles hasta el horizonte, en Forward+: `far_m` donde empiezan las fotos de [godot-impostor-kit](../godot-impostor-kit/SKILL.md).
-- **Los props son nodos de la escena.** Un scatter planta hijos guardados: se editan con el gizmo, y se vuelve a plantar solo para reemplazarlos todos. Nunca generes props en el juego "para ahorrar la escena" cuando tienen que chocar o cortar el navmesh igual en todos los peers; el scatter ya es determinista.
+- **Los props son nodos de la escena.** Un scatter planta hijos guardados: se editan con el gizmo, y se vuelve a plantar solo para reemplazarlos todos. Nunca generes props en el juego "para ahorrar la escena" cuando tienen que cortar el navmesh igual en todos los peers; el scatter ya es determinista.
 - **El suelo es un contrato.** `PropFlatGround`, `PropRayGround` (3D, cualquier collider) o un script del juego que `extends PropGround` con `@tool`. El kit nunca nombra una clase del juego: las zonas prohibidas son grupos (`PropKeepOut`).
 - **Los props cortan el navmesh como obstrucciones, no como geometría.** Cada escena de prop pone el grupo `prop_obstruction`, y su capa de colisión queda fuera de la máscara de colisión de la plantilla del navmesh.
 - **El navmesh sigue a sus props.** Liberar o agregar un prop rehornea sus zonas solo (`follow_props`). Solo un prop que se movió (`rebake_prop(prop)`) o un cambio del suelo o de un edificio (`rebake(position, radius)`) necesitan una llamada. Caminos: `if not nav.is_ready(): await nav.updated`.
