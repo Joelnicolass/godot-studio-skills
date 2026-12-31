@@ -78,7 +78,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 | An enemy with AI | A guard that sees or hears you: PerceptionKit. A rival that plays like a player: BotKit. What it does in each state: FsmKit |
 | Something leaves a mark on the floor | It sinks (footprints, wheels): GroundKit. It colours a floor: SpillKit. It colours grass: GrassKit |
 | The ground of a 3D level | Mud, snow or sand that give way: GroundKit. On the web, or a hard floor: an ordinary material (skill `godot-material-maker`) |
-| Trees | Planting them, and eight ready: PropKit. Making them sway, and the light of their crown: GrassKit. Thousands up to the horizon: ImpostorKit |
+| Trees | Planting them, bumping into them, and eight ready: PropKit. Making them sway, and the light of their crown: GrassKit. Thousands up to the horizon: ImpostorKit |
 | The game is slow because of the models | Far away and in Forward+: ImpostorKit. At middle distance, or on the web: PropKit's levels and the skill `godot-meshoptimizer` |
 | A tail | A ponytail, or made of hair: HairKit. An animal's, with no bones: JiggleKit |
 | An effect over the whole screen | It uses the distance (background blur, occlusion, god rays): PostKit. Only the picture (palette, pixels, film), or the smear as the camera turns: FilterKit. The blur of running fast: PostKit. A warped picture: around something that stays (hot air, a portal) or all of it (a daze, a dream), FilterKit; a ring that grows (an explosion), PostKit; along a path (a slash), StrokeKit |

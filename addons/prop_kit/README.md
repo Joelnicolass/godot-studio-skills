@@ -147,11 +147,35 @@ func _ready() -> void:
 - **`levels`** (`PropTreeLevels`) says how far each mesh is seen, by its name: the table is in [How far each level is seen](#levels).
 - **`add(model, place, closest_m, data)`**: `closest_m` is the closest anybody can get to that prop, and leaves out the meshes that would never be seen. `data` reaches the shader as INSTANCE_CUSTOM (only with `square_m`).
 - **`moved_m`**: how far your shader moves the props, with the wind for instance, so that they do not disappear at the edge of the screen.
-- **`amount_ratio`**: how many of the props are drawn, from 0 to 1. It changes at once, without planting again: good for a graphics option. The ones that go are spread all over and are always the same. Use it for vegetation that is only looked at: if your game gives those props a collision, it stays there even when they are not seen.
+- **`is_solid`**: whether they can be bumped into. Below, [Solid props](#solid-props).
+- **`amount_ratio`**: how many of the props there are, from 0 to 1. It changes at once, without planting again: good for a graphics option. The ones that go are spread all over, are always the same, and stop being solid. In a networked game do not change it on a field with `is_solid`: each player would walk in a different forest.
 - **`materials()`** gives the materials of all that was added, to hand them what your shaders ask for.
 - **`clear()`** takes everything out. It shows in the editor too; on a dedicated or headless server it draws nothing.
 
-It only draws: there is no collision and the scripts of the scene do not run. If the props have to be hit, chopped or edited by hand, they go as nodes, with `PropScatter3D` and `PropBatch3D`.
+The scripts of the scene do not run. If the props have to be chopped, edited by hand or cut the navmesh, they go as nodes, with `PropScatter3D` and `PropBatch3D`.
+
+#### Solid props
+
+With **`is_solid`** on, characters, bodies and rays hit the props, near or far, with no nodes at all:
+
+- **The shapes come from the scene of the prop**: the `StaticBody3D` with its `CollisionShape3D` nodes, with its layers, its mask and its physics material. A prop with no body is only drawn, and a disabled `CollisionShape3D` does not count. The eight trees of the kit bring theirs, on layer 2.
+- **What hits one gets the `PropField3D`** in `collider`, not a node of the prop. For a shot to know whether it hit wood or stone, use a field for each material and put it in a group.
+- **An even scale**: capsules, spheres and cylinders do not stretch. With an uneven scale, Jolt reports an error and uses the average.
+- **On a dedicated server** it is just as solid, even if it draws nothing. Plant the same on every machine, with the same seed.
+- **It does not cut the navmesh.** If enemies walk among these trees, the navigation map does not see them.
+- **To see the shapes**: Debug > Visible Collision Shapes, and run the game. `solid_count()` says how many props have a body; if none has, the kit warns in the console.
+
+**What it costs.** The props of each 16 m square share one body of the physics server. Measured on an M4 Mac with Jolt, with four capsules for each tree:
+
+| | On load | Memory | Per frame |
+|---|---|---|---|
+| 2200 trees, a `StaticBody3D` each | 17 ms | 28 MB | nothing measurable |
+| 2200 trees, `is_solid` | 7 ms | 3 MB | nothing measurable |
+| 12,000 trees, `is_solid` | 38 ms | 16 MB | nothing measurable |
+
+So there is no distance to choose and nobody to follow: everything is always solid, for a far shot or the sight of an enemy too. With one body for each tree, 12,000 would go over the limit of Jolt (10,240).
+
+**A tree that leans or has several trunks needs more than one shape.** Its foot can be away from the path while the trunk, at body height, is a meter further out. Set several capsules along each trunk, up to about 2 m high; nobody gets higher than that.
 
 ## Trees ready to plant
 
@@ -325,7 +349,7 @@ The zones bake in the kit's own worker tasks, not the server's asynchronous bake
 godot --headless --path propkit_lab --script res://addons/prop_kit/tests/prop_test_runner.gd
 ```
 
-The result is `PROPKIT TESTS PASS (n)`. The tests cover:
+The result is `PROPKIT TESTS PASS (n)`. They use the physics engine of the project; to try the solid props with the other one, see the README of the lab. The tests cover:
 
 - **the planner**: determinism, room, keep-outs, masks (thinning part way, inverted), outlines, variants and the cap;
 - **the scatter**: saved children, ray ground, slopes, normals, 2D, saving a scene;
@@ -335,6 +359,7 @@ The result is `PROPKIT TESTS PASS (n)`. The tests cover:
 - **the 3D and 2D zones**: zones that meet, props that block, ready and updated, freed, added and moved props followed, partial = full, `follow_props` off, MANUAL apply of changes in play while the kit's own bakes apply at once, joined changes, saved and stale bakes (props, settings or the game's fingerprint), merging, a seam after the ground went lower, a fixed height range, `can_reach` near the navmesh, the closest point on the plane and past islands, the 2D weld, synchronous navigation iterations;
 - **the batch**;
 - **the props set by code** (`PropField3D`): one by one or by squares, the levels by name, the distance to the foot, what nobody sees is left out;
+- **the solid props**: each kind of shape, in three sizes, stops rays and bodies at the same place as the scene set as a node; layers, disabled shapes, fewer props, moving the field, a server with no display, and nothing left after `clear()`;
 - **the trees**: whole, with their materials, the levels and the light of the crowns;
 - **the examples, end to end.**
 
