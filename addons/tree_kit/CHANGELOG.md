@@ -1,5 +1,11 @@
 # TreeKit changes
 
+## 0.1.1
+
+- `full` comes at 0.84 instead of 0.88: the last points of density double the leaves and hardly show. A tree that did not have it written comes out with fewer cards; for the one from before, write 0.88.
+- **Grow** tells you when a bit less `full` saves a lot, and the README says what each point costs.
+- The example, with 41% fewer triangles in its crowns.
+
 ## 0.1.0
 
 First version:
