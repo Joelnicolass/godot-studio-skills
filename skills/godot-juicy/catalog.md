@@ -100,10 +100,15 @@ Before 4.8: one `AudioStreamPlayer` in the menu, connected to its buttons' signa
 ```gdscript
 @export var freeze_duration: float = 0.05
 
+var _freezes := 0
+
 func play_freeze(anim: AnimationPlayer) -> void:
-	anim.pause()
+	_freezes += 1
+	anim.speed_scale = 0.0
 	await get_tree().create_timer(freeze_duration).timeout
-	anim.play()
+	_freezes -= 1
+	if _freezes == 0:
+		anim.speed_scale = 1.0
 ```
 
 `Engine.time_scale` only in 1P, restore in the same method. Not the MP default.

@@ -91,6 +91,7 @@ Scale: **moment** (up to a few seconds), **encounter** (up to a few minutes), **
 | "It killed me out of nowhere" | 9; 1c and 4 (the signal in sight) | The loss becomes their own fault. How the warning has to look: [recipe 10](../godot-vfx-direction/recipes.md#10-an-attack-that-reads) |
 | They lose and close the game | 13, 14; 11 if there are rivals | They are back before getting angry, with something close |
 | Halfway through they know who won | 11, 12 | There is always a chance and always an end |
+| The hits are not felt: the enemy does not even notice | None: the rule is fine | Someone has to take them: [godot-impact-direction](../godot-impact-direction/SKILL.md) |
 | Everything is intense and nothing lands | 18, 10 | The peak is felt because the rest is low |
 | The rewards make no difference | 15, 5, 1 | They should change what people do, not just a number |
 | Resources pile up | 8, 2 | Two uses, or something to lose |

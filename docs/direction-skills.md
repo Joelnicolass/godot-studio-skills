@@ -10,6 +10,7 @@ The list of the ones there are lives in a single place: [godot-kits](../skills/g
 |---|---|
 | Another number for something already there | Into that recipe's range |
 | Another moment of the same subject | One more recipe in the `recipes.md` of the one that exists |
+| A recipe that already has numbers, discards and code of its own | It is split into a skill; the old one names it and keeps what is general |
 | Something that did not work | A row in its `discarded.md` |
 | Code that two games already use, or that grew | Into a kit; the recipe names it |
 | How **something else** is felt, and no skill answers it | A new skill |

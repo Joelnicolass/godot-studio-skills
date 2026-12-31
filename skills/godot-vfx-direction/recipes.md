@@ -104,8 +104,10 @@ If the hit came from one side, let more of them go to the other, and never in fr
 
 - **The lens tells the distance.** It closes by 4° while something comes at you and opens by 8° at once when you are safe (on a 75° lens). In 2D it is the camera's `zoom`: +7% and −13%.
 - **The shake has a cause.** Strength squared, soft noise, 0.3 s. Something heavy falling should **lower** it, not stir it.
-- **Time slows so that it registers**: 0.1 to 0.25 real seconds, only on the hit that matters. Slow the effect and whoever takes it (their animations and particles), as [godot-juicy](../godot-juicy/SKILL.md) says. `Engine.time_scale` slows the whole game: only with a single player and in an ending. Come back with a curve, count in real time (`create_timer` has `ignore_time_scale`) and give it back to 1 in `_exit_tree()` too: if the scene changes halfway, the game stays in slow motion.
+- **Time slows so that it registers**: 0.1 to 0.25 real seconds, only on the hit that matters. Slow the effect and whoever takes it (their animations and particles), as [godot-juicy](../godot-juicy/SKILL.md) says. `Engine.time_scale` slows the whole game: only with a single player, in an ending or in a hit you can count on your fingers. Come back with a curve, count in real time (`create_timer` has `ignore_time_scale`) and give it back to 1 in `_exit_tree()` too: if the scene changes halfway, the game stays in slow motion.
 - **With animation in steps**, force a new pose on the frame of the hit (`step()` in RotoKit's `Rotoscope`), and let the freeze last two or more poses, or it is not seen.
+
+For a hit that someone takes, the camera's numbers and its code are in [godot-impact-direction](../godot-impact-direction/recipes.md#2-the-camera).
 
 **It is ruined** by all three at once on every hit. Keep the lens and time for the ones that matter.
 
