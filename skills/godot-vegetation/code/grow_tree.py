@@ -277,9 +277,10 @@ class Tree:
         """Mostly those of the clump, then those of the crown, and a little of the card's own."""
         share = np.exp(-((np.linalg.norm(at[:, None] - clumps[None], axis=2) / 1.1) ** 2))[..., None]
         heart = (share * clumps).sum(1) / np.maximum(share.sum(1), 1e-6)
-        of_clump = unit(points - heart[:, None] + [0, 0, 0.35]) * 0.60
+        of_clump = unit(points - heart[:, None]) * 0.60
         of_crown = unit((points - self.middle) * [1, 1, 1.2]) * 0.30
-        return unit(of_clump + of_crown + out[:, None] * 0.35 + [0, 0, 0.15]).reshape(-1, 3)
+        # With no push upwards: the cards lean up on their own, and a crown that looks at the sky is flat.
+        return unit(of_clump + of_crown + out[:, None] * 0.35).reshape(-1, 3)
 
     def _sky_on(self, points, clumps):
         """How much sky gets to each point, from 0.3 to 1: the clumps above it and further out cover it."""

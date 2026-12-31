@@ -15,6 +15,8 @@ No son prohibiciones: si tu caso es distinto, decí por qué.
 | 36 lados con fotos de 384 píxeles de alto para árboles de 25 m | Acuarela | 24 lados, fotos de 768 |
 | Una normal para toda la copa | Un solo bulto, sin volumen | La del gajo |
 | Fotos lejanas con el material común de ImpostorKit | De noche, un fondo mucho más claro que lo de cerca | Un shader con la misma luz que las hojas |
+| Normales de la copa empujadas hacia arriba | Una copa chata, sin lado de sombra | Sin empuje: las tarjetas ya se inclinan solas |
+| Un reloj propio para el viento, escrito por el juego | Con MetalFX a media escala, hojas corridas como acuarela | `TIME` en `vertex()` |
 | Juzgar en calidad máxima y cargando el nivel directo | Quien juega veía otra cosa, a media resolución | Entrar por el menú, con sus opciones |
 
 ## Sumar una fila

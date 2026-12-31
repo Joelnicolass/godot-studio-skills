@@ -76,6 +76,8 @@ En macOS, `blender` es `/Applications/Blender.app/Contents/MacOS/Blender`. El `0
 | «Parecen chupetines» | Hojas en una esfera | Hacer crecer las ramas: huecos y gajos desiguales |
 | «Troncos como víboras» | Una onda pareja | Una curva larga, despareja, con un codo |
 | «Las copas son grises, de plástico» | Color apagado, sin luz que atraviese, tarjetas muy grandes | Color de la foto, `see_through`, tarjetas de alrededor de 1 m |
+| «Las copas son chatas» | Las normales miran para arriba | Volver a correr `grow_tree.py` con los mismos números ([receta 5](recipes.md)) |
+| «Las hojas se corren al moverse» | El suavizado temporal no sabe que se mueven | `TIME` en `vertex()` ([receta 6](recipes.md)) |
 | «Verde flúor» | Mucha luz atravesando, o un tinte de más | `through_tint` hacia el verde y no hacia el amarillo; de noche, `night` |
 | «Las hojas no se mueven» | El material no lee el viento, o solo gira la tarjeta entera | Regla 7 |
 | «Se ve el horizonte entre los troncos» | El bosque termina donde terminan los árboles sólidos | Una franja de fotos y arbustos alrededor ([receta 8](recipes.md)) |

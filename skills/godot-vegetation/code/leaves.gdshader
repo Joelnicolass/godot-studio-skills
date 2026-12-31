@@ -78,7 +78,17 @@ void fragment() {
 	vec3 bump = vec3(texture(leaf_normal, at).xy * 2.0 - 1.0, 0.0);
 	bump.z = sqrt(max(1.0 - dot(bump.xy, bump.xy), 0.0));
 	bump = normalize(bump + vec3(tremble * leaf_flutter * windy * 0.45, 0.0));
-	vec3 aside = normalize(TANGENT) * bump.x + normalize(BINORMAL) * bump.y;
+	// Which way the photo lies on its card: the mesh can't tell, its normals are the clump's. A card is seen from both
+	// sides, and from behind a leaf leans the other way.
+	vec3 step_x = dFdx(VERTEX);
+	vec3 step_y = dFdy(VERTEX);
+	vec2 uv_x = dFdx(UV);
+	vec2 uv_y = dFdy(UV);
+	float turned = sign(uv_x.x * uv_y.y - uv_y.x * uv_x.y);
+	vec3 to_right = normalize((step_x * uv_y.y - step_y * uv_x.y) * turned);
+	vec3 to_top = normalize((step_x * uv_y.x - step_y * uv_x.x) * turned);
+	float side = dot(cross(to_right, to_top), VIEW) < 0.0 ? -1.0 : 1.0;
+	vec3 aside = (to_right * bump.x + to_top * bump.y) * side;
 	NORMAL = normalize(mass + aside * bumps);
 	blade = normalize(across * sign(dot(across, VIEW)) * max(bump.z, 0.1) + aside);
 

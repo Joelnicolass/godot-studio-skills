@@ -82,7 +82,8 @@ Los archivos `.gdshaderinc` van en la misma carpeta que los shaders. Sin Imposto
 
 ## 5. La luz de las hojas
 
-- **Normal**: 60 % del gajo, 30 % de la copa entera, 35 % de la tarjeta, y un poco para arriba. Ya viene en la malla.
+- **Normal**: 60 % del gajo, 30 % de la copa entera y 35 % de la tarjeta. Ya viene en la malla. Se arruina: empujarlas hacia arriba, que aplana la copa. En promedio, la vertical tiene que andar entre 0,1 y 0,3; con 0,5 ya se nota.
+- **Cuánto se ladea cada hoja** (`bumps`) sale de la lámina, según cómo está puesta la tarjeta y de qué lado se la mira. Se calcula en cada píxel: las tangentes de la malla no sirven, son las del gajo.
 - **Rojo del vértice**: cuánto cielo llega, de 0,3 a 1. Con un piso más bajo el corazón de la copa queda negro de día.
 - **`see_through`** 1,5 de día. Lo que atraviesa brilla más mirando hacia la luz.
 - **`through_tint`**: verde, (0,86; 1; 0,7). Más amarillo parece otoño.
@@ -105,6 +106,7 @@ El sol, de costado o de frente a la cámara, a unos 40° de alto: con el sol a l
 - **La hoja**: `leaf_flutter` 0,8. Corre un pedacito de la textura y ladea su normal, cada zona a su ritmo; `leaves_across` es cuántas hojas entran a lo ancho de la lámina.
 - **El viento propio**: `wind_dir`, `wind_strength`, `lean_m` y `tall_m` van iguales en la corteza y en las hojas.
 - **Con GrassKit**: sacale las barras a `#define WITH_GRASSKIT` en `tree_common.gdshaderinc`. El viento pasa a ser el del pasto, y cuánto se inclinan es un `GrassSway` con los dos materiales en `materials`: `bend_m` 1, `height_m` 22 y `wobble_m` 0,15 en la selva; 0,4, 12 y 0,06 en la arboleda; otro para los arbustos, 0,15, 2,4 y 0,03. Tiene que haber un `GrassField3D` o un `GrassWindTicker` en la escena.
+- **Con suavizado temporal** (TAA, FSR 2, MetalFX), Godot tiene que saber cómo se mueven las hojas o las mezcla con el cuadro anterior. Para eso está `float now = TIME;` en `vertex()`: no lo saques, ni cambies `TIME` por un reloj que escribe el juego. Con MetalFX al 50 %, la nitidez de un arbusto a 2,4 m da 0,22 así y 0,15 con un reloj propio; quieto, 0,24.
 - Se arruina: que la ráfaga sea la misma para todos en el mismo cuadro. Tiene que viajar.
 - **Algo que cuelga** (una liana, un cartel): una cuerda de siete puntos con peso en la punta. Dos que cuelgan juntas necesitan otro peso, otra resistencia, otro largo y un remolino propio, o se hamacan al unísono. Medilo: la correlación entre dos cualquiera debería andar por debajo de 0,3.
 
