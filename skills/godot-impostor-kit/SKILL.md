@@ -34,7 +34,7 @@ No hay nada que habilitar. Pedido acotado: `/add-impostors`. Composición: [godo
 - **El tamaño de la foto es el alto que ocupa el modelo en pantalla a `from_m`.** Más no se nota y gasta memoria; con menos se borran las hojas.
 - **Un modelo mucho más grande que el resto va en otro set**, con fotos más grandes o el cambio más lejos. Hasta 32 modelos por set.
 - **Lo más caro son las sombras.** Acortá `directional_shadow_max_distance`, o apagá `cast_shadow` en los nodos del campo.
-- **Un modelo con shader propio** necesita `impostor_fade.gdshaderinc` para irse cuando llega la foto; un `StandardMaterial3D` se va solo.
+- **Un modelo con shader propio** necesita `impostor_fade.gdshaderinc` para irse cuando llega la foto; un `StandardMaterial3D` se va solo. Los árboles de [godot-vegetation](../godot-vegetation/SKILL.md) ya traen los dos shaders, el del modelo y el de sus fotos.
 - **Solo presentación.** Las colisiones y las reglas siguen en el modelo o en los datos del juego.
 - **Los datos los une el juego.** `places` son los `Transform3D` de quien plantó, sea el kit que sea. Con los árboles de PropKit, `far_m` de `trees/levels.tres` va en el mismo lugar que `from_m`. Ningún kit nombra al otro.
 

@@ -48,6 +48,7 @@ SKILL_NAMES=(
   godot-fire-kit
   godot-material-maker
   godot-infinigen
+  godot-vegetation
   godot-blender-skills
   godot-blender-mcp
   godot-unirig

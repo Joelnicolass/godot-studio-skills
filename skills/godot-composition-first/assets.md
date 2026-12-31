@@ -132,7 +132,7 @@ Un sprite en 3D es un `Sprite3D` (o un nodo componente con un `@export var textu
 
 ## Modelos 3D (Blender MCP)
 
-Muchas variantes de un prop realista (rocas, muebles) salen de un generador, no a mano: skill [godot-infinigen](../godot-infinigen/SKILL.md). Una malla sin huesos: [godot-unirig](../godot-unirig/SKILL.md). Un `.glb` que no abre o pesa demasiado: [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md). Un lote para procesar o comprobar: [godot-blender-skills](../godot-blender-skills/SKILL.md).
+Muchas variantes de un prop realista (rocas, muebles) salen de un generador, no a mano: skill [godot-infinigen](../godot-infinigen/SKILL.md). Árboles y arbustos fotorrealistas: [godot-vegetation](../godot-vegetation/SKILL.md). Una malla sin huesos: [godot-unirig](../godot-unirig/SKILL.md). Un `.glb` que no abre o pesa demasiado: [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md). Un lote para procesar o comprobar: [godot-blender-skills](../godot-blender-skills/SKILL.md).
 
 Fuente oficial: [MCP Server — Blender](https://www.blender.org/lab/mcp-server/).
 

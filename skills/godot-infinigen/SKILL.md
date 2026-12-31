@@ -25,7 +25,7 @@ Ubicar los modelos en el mundo: [godot-prop-kit](../godot-prop-kit/SKILL.md). Su
 |---|---|
 | Diez rocas distintas para un campo | Un look pixel, low poly o cartoon |
 | Muebles, lámparas, puertas y jarrones realistas | Un prop único con diseño propio: Blender |
-| Piezas de una habitación para mirar y elegir | Árboles y plantas con hojas: al bajar los triángulos se rompen |
+| Piezas de una habitación para mirar y elegir | Árboles y plantas con hojas: al bajar los triángulos se rompen. Van con [godot-vegetation](../godot-vegetation/SKILL.md) |
 | Un relieve lejano (montaña, cañón) como malla | El terreno que se pisa y se edita (barro, nieve o arena con huellas: [GroundKit](../godot-ground-kit/SKILL.md)); un mundo que se genera al jugar |
 | | Vidrio, agua, personajes, nada con huesos |
 
