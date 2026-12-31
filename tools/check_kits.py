@@ -4,7 +4,9 @@
     python3 tools/check_kits.py
 
 A kit is a folder of addons/ that ends in _kit. The table of skills/godot-kits/SKILL.md says which skill and which
-command belong to each one; everything else is checked against it.
+command belong to each one; everything else is checked against it. The skills that end in -direction are checked too:
+that they can be found, that they have their files, and that the skills next to them point back
+(docs/direction-skills.md).
 """
 
 import re
@@ -44,6 +46,19 @@ def rows() -> list[tuple[str, str, str, str]]:
     return [(m[4], m[1], m[2], m[3]) for m in re.finditer(pattern, read(TABLE), re.M)]
 
 
+def check_direction(folder: str) -> None:
+    """A direction skill: how something is made to feel, with no addon."""
+    text = read(f"skills/{folder}/SKILL.md")
+    check(f"](../{folder}/SKILL.md)" in read(TABLE), f"{folder}: no row in {TABLE}")
+    for file in ("recipes.md", "discarded.md"):
+        check(f"]({file})" in text and (ROOT / "skills" / folder / file).exists(), f"{folder}: no {file}, or no link")
+    sections = re.findall(r"^## (\d)\. ", text, re.M)
+    check(sections == list("1234567"), f"{folder}: its sections are not the seven of docs/direction-skills.md")
+    for near in sorted(set(re.findall(r"\]\(\.\./([\w-]+)/SKILL\.md", text))):
+        if not near.endswith(("-kit", "-kits")):
+            check(folder in read(f"skills/{near}/SKILL.md"), f"{near}: {folder} names it, and it does not name it back")
+
+
 def names_in(script: str) -> set[str]:
     return set(re.findall(r"^  ([\w.-]+)$", read(script), re.M))
 
@@ -73,7 +88,9 @@ def main() -> int:
         check(folder in uninstaller, f"{folder}: uninstall.sh leaves it")
         text = description_of(f"skills/{folder}/SKILL.md")
         check(0 < len(text) <= MAX_CHARS, f"{folder}: a description of {len(text)} characters (1 to {MAX_CHARS})")
-        if any(row[1] == folder for row in table):
+        if folder.endswith("-direction"):
+            check_direction(folder)
+        if any(row[1] == folder for row in table) or folder.endswith("-direction"):
             start = text[:SEEN_CHARS]
             check(not any(words in start for words in WASTED), f"{folder}: starts with words that say nothing: {start}")
 

@@ -68,6 +68,7 @@ SKILL_NAMES=(
   godot-hyperframes
   godot-feature-research
   godot-game-design
+  godot-vfx-direction
   godot-visual-qa
   godot-studio-memory
 )
@@ -815,6 +816,7 @@ install_harness() {
     echo "  tools:        godot-rapier (physics), godot-lygia (shaders), godot-hyperframes (trailer)"
     echo "  research:     godot-feature-research"
     echo "  mechanics:    godot-game-design"
+    echo "  direction:    godot-vfx-direction (effects with weight)"
   fi
 
   if [[ "$DO_COMMANDS" -eq 1 ]]; then
