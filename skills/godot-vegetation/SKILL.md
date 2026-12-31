@@ -58,9 +58,10 @@ It takes Blender 4.2 or newer to make the trees, not to play. Narrow request: `/
 A person uses the buttons of the `TreeRecipe`. An agent does the same without opening the editor:
 
 ```bash
+godot --headless --path <game> --import     # with the addon just copied: without this, TreeRecipe is not known
 python3 addons/tree_kit/blender/fetch_scans.py /out/of/the/game/scans 2k tree_small_02     # only with an OK
 godot --headless --path <game> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres leaves
-# look at the sheets it names and write the chosen numbers in the `branches` of each TreeScan
+# look at the sheets it names and write the chosen numbers in the `branches` of each TreeScan (how: the kit's README)
 godot --headless --path <game> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres
 godot --headless --path <game> --import
 ```
@@ -68,7 +69,7 @@ godot --headless --path <game> --import
 `forest.tres` is a `TreeRecipe`: start from `addons/tree_kit/examples/minimal/trees/grove.tres`. It works with no scans too, with the leaves of the example: copy its whole folder into the game and change `folder`.
 
 1. **Scans → branches → sheet.** Four species by four branches are enough for a forest; to start, two.
-2. **Three or four trees and a bush or two** with the same sheet. First choose the kind of forest: in a jungle, tall bare trunks; in a grove, trees of 10 to 12 m with low branches ([recipe 3](recipes.md)).
+2. **Three or four trees and a bush or two** with the same sheet. First choose the kind of forest: in a jungle, tall bare trunks; in a grove or a park, trees of 5 to 12 m, different from one another ([recipe 3](recipes.md)).
 3. **Read what Check says** of each one, and fix what it tells of: a thin crown, a flat crown, a trunk one walks through.
 4. **Each one alone, at eye level**, lit from the side: whole, the foot, and the crown from below.
 5. **In the forest, against the light**, by night and by day. The kit's `tools/look_at_trees.gd` measures it and saves the pictures.

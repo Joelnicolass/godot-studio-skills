@@ -184,6 +184,11 @@ def main():
         write(scans=[])
         code, _, _ = run("grow", recipe, "oak")
         check(code == 0 and bytes_of("oak.glb") == first, "with no scan, from the sheet that is there")
+        low = {"lean": 0.55, "crown": 0.2, "hang": 1.0}
+        write(trees={"leaning": {**oak, **low}})
+        code, result, _ = run("grow", recipe)
+        told = [note for note in result["checked"]["leaning"]["notes"] if "walks" in note or "bumps" in note]
+        check(code == 0 and not told, f"a leaning trunk with low limbs is as solid as any: {told}")
         write(trees={"oak": {**oak, "seed": 3}})
         run("grow", recipe)
         check(bytes_of("oak.glb") != first, "and another seed, another tree")

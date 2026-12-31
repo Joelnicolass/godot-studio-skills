@@ -19,6 +19,11 @@ func _initialize() -> void:
 			is_well = await recipe.take_leaves()
 			for scan in recipe.scans:
 				print("TREES choose by eye in %s, and write their numbers in `branches`" % scan.sheet_path)
+				# How much of its cell each one fills: over 0.2 it starts to read as a single leaf.
+				var fills: Array[String] = []
+				for i in scan.fills.size():
+					fills.append("%d: %.2f" % [i, scan.fills[i]])
+				print("TREES how full each one is: %s" % ", ".join(fills))
 		"grow":
 			is_well = await recipe.grow(words.slice(2))
 			print("TREES now import: godot --headless --path <game> --import")

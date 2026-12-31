@@ -34,12 +34,29 @@ Blender is looked for in the variable `BLENDER`, in Editor Settings › FileSyst
 
 ## Without opening the editor
 
+The first time, after copying the addon, import: otherwise Godot does not know `TreeRecipe` yet.
+
 ```bash
+godot --headless --path <game> --import
 godot --headless --path <game> --script res://addons/tree_kit/tools/make_trees.gd -- res://trees/forest.tres
 godot --headless --path <game> --import
 ```
 
 After the recipe go the step (`leaves`, `grow` or `check`) and, if you want, the names of some trees.
+
+To write the recipe by hand, copy `grove.tres`. A scan is added to it like this, with its whole path:
+
+```ini
+[ext_resource type="Script" path="res://addons/tree_kit/core/tree_scan.gd" id="scan_script"]
+
+[sub_resource type="Resource" id="oak_scan"]
+script = ExtResource("scan_script")
+file = "/out/of/the/game/scans/tree_small_02/tree_small_02_2k.gltf"
+branches = PackedInt32Array(2, 5, 6, 15)
+
+# and inside of [resource]
+scans = Array[ExtResource("scan_script")]([SubResource("oak_scan")])
+```
 
 ## Without Godot
 
@@ -57,14 +74,16 @@ The recipe is a `.json`, with the paths from where it is itself:
 ```
 
 ```bash
-blender -b -P addons/tree_kit/blender/tree_maker.py -- leaves forest.json
-blender -b -P addons/tree_kit/blender/tree_maker.py -- grow forest.json
-blender -b -P addons/tree_kit/blender/tree_maker.py -- check forest.json round
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- leaves forest.json
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- grow forest.json
+blender -b --factory-startup -P addons/tree_kit/blender/tree_maker.py -- check forest.json round
 ```
+
+`--factory-startup` keeps the add-ons that you have in Blender out of it.
 
 Out comes a folder with the `.glb` files, the sheet (`leaves_color.png`, `leaves_normal.png`) and the bark. Each `.glb` has:
 
-- `Wood`, with the material `bark`, and `Crown`, with the material `leaves`.
+- `Wood`, with the material `bark`, and `Crown`, with the material `leaves`. They do not carry the textures inside: in another engine, connect the ones in the folder.
 - `Solid1-convcolonly` and the ones that follow: the collision of the trunk. Godot turns them into `StaticBody3D`; in another engine they are simple meshes.
 - In the crown, the red of the vertex says how much sky gets there; the blue is a random number per card; and UV2 says how much it moves with the wind, from 0 where the branch grows to 1 at its tip.
 
@@ -76,15 +95,15 @@ In metres. The same numbers give the same tree; another `seed`, another of its k
 
 | Number | What it is | As it comes |
 |---|---|---|
-| `tall`, `trunk` | The whole height, and how far up the trunk goes | 22 and 14 |
+| `tall`, `trunk` | The height, and how far up the trunk goes. With the leaves, it ends about 1 m taller | 22 and 14 |
 | `radius` | Radius of the trunk | 0.2 |
 | `stems` | How many stems grow from the same foot: several, for a bush or a clump | 1 |
-| `lean` | How far aside it goes for each metre up: 0.05 straight, 0.35 leaning. With several stems, how much they open up | 0.05 |
+| `lean` | How far aside it goes for each metre up: 0.05 straight, 0.35 leaning a little, 0.55 a lot. With several stems, how much they open up | 0.05 |
 | `wave` | How much it bends | 0.5 |
 | `crown` | Where the limbs start, as a share of the trunk | 0.6 |
-| `wide` | How far out the crown goes | 4.5 |
+| `wide` | How far from the middle the clumps go. From end to end the crown measures more than twice that: with 3.8, about 10 m | 4.5 |
 | `lobes`, `lobe` | How many clumps and of what size. With three or four it is a lollipop | 8 and 1.8 |
-| `hang` | How low the outer clumps hang: near 1, down to the ground | 0.62 |
+| `hang` | How low the outer clumps hang: near 1, almost down to the ground: some 20 cm are left | 0.62 |
 | `lights`, `step` | Points of light that the limbs look for, and the length of each step: finer, more tips | 1400 and 0.28 |
 | `full` | How much the crown covers, seen from the side: 0.8 is thin; 0.92, thick | 0.88 |
 | `card` | Size of each branch of leaves: 1, as in the scan | 1 |
@@ -99,7 +118,7 @@ In metres. The same numbers give the same tree; another `seed`, another of its k
 |---|---|---|
 | `sky` | How much sky is seen through the crown | it is over 0.22. A crown that looks right is between 0.06 and 0.15 |
 | `looks_up` | How much the normals of the crown look up | it is over 0.35: a flat crown |
-| `hollow`, `fat` | Wood that one walks through, and air that stops one | they are over 3% |
+| `hollow`, `fat` | Trunk that one walks through, and air that stops one. Low limbs do not count: one always walks through them | they are over 3% |
 | `triangles`, `crown_triangles` | How many triangles | never: if there are too many, lower `full` or choose branches with more leaves |
 
 It works with any `.glb` that has a `Crown` and a `Wood`. In Godot it looks at how the textures are imported too.
@@ -107,8 +126,10 @@ It works with any `.glb` that has a `Crown` and a `Wood`. In Godot it looks at h
 What only shows once it is drawn is measured by another program, which opens a small window and closes it on its own. It gives how bright the tree is by day, against the light, from below and at night, and how sharp it stays with wind and temporal smoothing. It saves a sheet with the pictures:
 
 ```bash
-godot --path <game> --script res://addons/tree_kit/tools/look_at_trees.gd -- pictures.jpg res://trees/round.glb
+godot --path <game> --script res://addons/tree_kit/tools/look_at_trees.gd -- /whole/path/pictures.jpg res://trees/round.glb
 ```
+
+It only measures how sharp it stays with the kit's own wind, which it can stop to compare.
 
 ## In the game
 
@@ -154,6 +175,8 @@ The bark, the same, with `bark_body.gdshaderinc` and no `render_mode`. For what 
 ## Limits
 
 - The foot of the trunk is plain: no roots or buttresses.
+- Tall narrow crowns, like a poplar, do not come out well: the clumps stay apart.
+- All the trees of a recipe use the bark of the first scan. For another, give them another `group` and change the textures in its material.
 - Scans have to bring their leaves as geometry, in materials with `leaves` in their name. Tried with Poly Haven's.
 - It makes no light versions for far away: Godot builds levels of detail when importing, and the crown hardly uses them.
 - Not tried: a game exported to the web or to a phone, nor Windows and Linux.
