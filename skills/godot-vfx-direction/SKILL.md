@@ -21,7 +21,7 @@ A strong effect is not a bigger particle: it is a **one-second scene**, with som
 | This one | Always: the idea, the rules, the method |
 | [recipes.md](recipes.md) | When building it: each piece, its starting numbers and how it is ruined |
 | [discarded.md](discarded.md) | **Before proposing anything**: what was already tried and did not work, and what went in instead |
-| [code/](code/) | To copy into the game: [snap_shut.gd](code/snap_shut.gd), [heat_tongues.gd](code/heat_tongues.gd), [heat_air.gdshaderinc](code/heat_air.gdshaderinc), [dramatic_lut.py](code/dramatic_lut.py) |
+| [code/](code/) | To copy into the game: [snap_shut.gd](code/snap_shut.gd), [heat_tongues.gd](code/heat_tongues.gd), [heat_air.gdshaderinc](code/heat_air.gdshaderinc), [over_ground.gdshaderinc](code/over_ground.gdshaderinc), [dramatic_lut.py](code/dramatic_lut.py) |
 
 What is copied from here is the structure and the times. The palette and the pieces come from each game.
 
@@ -31,7 +31,7 @@ What is copied from here is the structure and the times. The palette and the pie
 |---|---|---|---|
 | **Anticipate** | It goes the other way: it opens before it closes, shrinks before it jumps, goes quiet before it breaks | 0.15 to 0.2 s if the player does it, up to 0.3 if it also ends a level; 0.5 s or more if it is an enemy and has to be read; up to 0.6 s of silence before an ending | Starts fast and slows down, like drawing breath |
 | **Hit** | Everything strong on the **same frame**: glow, sparks, distortion, colour, shake, sound, and the reaction of whoever takes it | 0.1 to 0.15 s of travel, and an instant | Faster and faster to the end (cubed). It never arrives braking |
-| **Settle** | It goes past, comes back trembling, and what came loose goes its own way: it rises, falls, cools down | 0.6 to 1.5 s | Each thing fades at its own pace; nothing is cut |
+| **Settle** | It goes barely past, trembles and stays as it ended. What came loose goes its own way: it rises, falls, cools down | 0.6 to 1.5 s | Each thing fades at its own pace; nothing is cut or begins again |
 
 If something feels weak, an act is nearly always missing. The most forgotten ones are the first and the last.
 
@@ -49,7 +49,7 @@ If something feels weak, an act is nearly always missing. The most forgotten one
 5. **What is coming and when are two signals.** A held pose says *what*; a whole-body gesture says *now*, always at the same distance from the hit (0.35 to 0.45 s). With less than 0.3 s hardly anyone gets to react.
 6. **The button answers at once.** The anticipation of something the player does never delays the answer: on the frame they press, something already moves, sounds or glows. What waits is the hit.
 7. **To one side only.** What is torn off is torn off to one side; what burns, rises; what is heavy, falls. Sparks may come from all around, but unevenly: what goes out evenly every way reads as a generic explosion.
-8. **The colour acts too.** The grade changes on the hit, at once, and comes back slowly. It is cheap, and it is felt without being noticed.
+8. **The colour can act too.** A grade that changes on the hit, at once, and comes back slowly. It does not always add: show it with and without before keeping it ([Dramatic LUT](recipes.md#5-dramatic-lut)).
 9. **Nothing is orphaned.** What bends the air goes out with the fire that causes it. A stain of colour floating alone half a second later ruins everything before it.
 10. **It neither takes control away from the player nor harms them.** Not the camera, nor time slowed for longer than it needs (0.1 to 0.25 s). If the moment ends a level, it is the game that takes control away, not the effect (§6). Shake, distortion and lens widening each have an option to turn them down: they make people sick. Never more than three flashes of the screen in a second: they can cause a seizure ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)).
 
@@ -70,7 +70,7 @@ If something feels weak, an act is nearly always missing. The most forgotten one
 2. **Look at what is already made**: the game's approved effects, and the kits ([godot-kits](../godot-kits/SKILL.md)). Fire, FireKit; a screen that bends and a LUT, FilterKit; blur and shockwaves, PostKit; slashes and strokes, StrokeKit. With the card approved, the file tree (`[+]` / `[~]` / `[-]`) and its OK, as in any cut.
 3. **Build the movement first, in grey**: what hits, who takes it, and a dry test sound on the hit. If it does not hit with plain shapes and the curves in place, fire will not save it.
 4. **Add one piece at a time**, in this order: light on the surroundings, fire or material, copies, sparks, distortion, colour, and camera and time last. Stop when adding one more no longer changes what is felt.
-5. **Look at it frame by frame**, not live and not in a single picture. Take 12 to 20 captures, closer together around the hit, and put them on one sheet with the previous effect beside them. That is where the linear stretch, the stain that stayed and the burnt frame show. Then, one pass at normal speed.
+5. **Look at it frame by frame**, not live and not in a single picture. Take 12 to 20 captures, closer together around the hit, and put them on one sheet with the previous effect beside them. That is where the linear stretch, the stain that stayed and the burnt frame show. Then, one pass at normal speed. **And not only the hit:** write down how much of the screen it takes, in degrees or in heights, from when it appears until it is gone. What grows back shows there, not in the pictures of the hit.
 6. **Try it in the worst place**: against the brightest background, from afar, from very close, moving the camera.
 7. **Show with and without** whatever is in doubt, the same frame. Choosing between two pictures is easy; judging one is not.
 8. **What they turned down is written** in the non-goals of `VISUAL.md`, with the reason. It is what helps most in the next effect.
@@ -86,6 +86,8 @@ Every number goes in an `@export` grouped by act (anticipation, hit, what stays)
 | "It is dull" | The core does not get to burn, or the mist eats it from afar | Raise the centre, not everything; make up for the distance |
 | "It looks like interface", "out of place" | It lights nothing, nothing covers it, it is always the same | Let it light floor and mist, sink behind things, show only when it is useful |
 | "It looks cheap" | The shape of the technique shows: a circle, a square, a sheet | Break it into several uneven sources stuck to the body |
+| "It gets big again" | The rebound is large, it comes back, or it grows because it gets closer | [Only once, and with a limit](recipes.md#1-snapping-shut) |
+| "It is cut against the floor" | It is half buried and the ground hides it in a straight line | [Half buried](recipes.md#3-fire-that-frays) |
 | "It is just a shake" | Random movement with no cause | Take it out, or give it a direction: which way it hit |
 | "It is in slow motion" | Even times | Half the time for the travel, twice as much for the pauses |
 | "It is too much" | Two effects compete for the same instant | Take one out. Nearly always the one that explodes |
@@ -96,6 +98,7 @@ Every number goes in an `@export` grouped by act (anticipation, hit, what stays)
 - You can point at where each act begins on the sheet of captures.
 - Everything strong lands on the same frame, and someone or something in the world reacts on that frame.
 - Two seconds after the hit nothing is left in the air. What fell may finish fading on the ground.
+- What closed or went out does not grow or appear again in what is left of the moment.
 - Against the brightest background the silhouette still reads.
 - Next to the game's other effects it looks like one of the family.
 - The cost is measured: milliseconds per frame with and without the effect, at the worst moment and on the weakest machine.
@@ -114,6 +117,6 @@ The events (`hit`, `died`) are emitted by the game. The effect only listens and 
 
 ## 7. Where it comes from
 
-From a first-person horror game, 3D, in Forward+, nearly all of it at night: that is where the times, the recipes and the discarded ideas were judged. The kit's own are the rules of the button (6) and of the flashes per second (10), the recipe for sound, and what is said for 2D and for a bright game.
+From a first-person horror game, 3D, in Forward+, nearly all of it at night: that is where the times, the recipes and the discarded ideas were tried, by playing. What did not stay in that game is said in its recipe: the dramatic LUT. The kit's own are the rules of the button (6) and of the flashes per second (10), the recipe for sound, and what is said for 2D and for a bright game.
 
 It was tried once in a cheerful 2D game, measured frame by frame and without seeing it: the acts, the single frame and the discarded ideas were useful; the measures and the light had to be redone. Not tried: one seen from above, a phone, the web.

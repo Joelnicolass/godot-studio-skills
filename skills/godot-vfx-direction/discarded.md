@@ -11,6 +11,8 @@ Read it before proposing an effect. They are the mistakes one repeats: all of th
 | The ground rising in a wave | An effect that moves everything competes with everything | A small reaction, close by: light on the floor, dust, mist that opens |
 | Sideways jerks of the camera | Shaking with no cause is not impact | The camera that drops when something heavy falls |
 | Something that shrinks at an even speed | It has no mass | [Snapping shut](recipes.md#1-snapping-shut) |
+| Something that closes on someone, goes back to its owner and appears big again | It reads as if it had failed, and takes the weight off the hit | It closes once and stays small until the end |
+| A harder LUT on the hits | It worked, but the usual picture was preferred | The usual colour; the weight comes from stillness, light and the reaction |
 | A mark that is always in sight | It reads as interface, and it is confusing | Let it show when it is useful, light the place and be covered by things |
 | A cautious glow on the hit | It looks dull, with no power | A core that burns. In a game with a soft glow, the most of that same glow, not another one |
 | Everything burnt out | Against something bright the drawing is erased | Lower only what is extra: [Against something bright](recipes.md#9-against-something-bright) |
