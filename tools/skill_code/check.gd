@@ -13,9 +13,15 @@ func _initialize() -> void:
 			_check(script != null and script.can_instantiate(), "%s loads" % file)
 	_try_snap_shut()
 	await _try_heat_tongues()
+	await _try_hit_recoil()
+	await _try_hit_camera()
+	await _try_hit_burst()
 	if DisplayServer.get_name() != "headless":
 		await _try_heat_air()
 		await _try_over_ground()
+		await _try_burst_light()
+		await _try_struck_screen()
+		await _try_looking_around()
 	print("SKILL CODE %s" % ("PASS" if _fails == 0 else "FAIL: %d" % _fails))
 	quit(mini(_fails, 1))
 
@@ -96,6 +102,302 @@ func _try_heat_tongues() -> void:
 	air.free()
 
 
+## A person's bones, facing +Z.
+func _body(folded := 0.0, centimetres := false) -> Skeleton3D:
+	var units := 100.0 if centimetres else 1.0
+	var body := Skeleton3D.new()
+	body.scale = Vector3.ONE / units
+	var places := {
+		&"hips": Vector3(0.0, 1.0, 0.0),
+		&"chest": Vector3(0.0, 0.35, 0.0),
+		&"head": Vector3(0.0, 0.3, 0.0),
+		&"upper_arm.L": Vector3(0.2, 0.1, 0.0),
+		&"foot": Vector3(0.0, -1.0, 0.0),
+	}
+	for bone: StringName in places:
+		var id := body.add_bone(bone)
+		if id > 0:
+			body.set_bone_parent(id, 0 if bone in [&"chest", &"foot"] else 1)
+		body.set_bone_rest(id, Transform3D(Basis.IDENTITY, places[bone] * units))
+	body.reset_bone_poses()
+	body.set_bone_pose_rotation(1, Quaternion(Vector3.RIGHT, deg_to_rad(folded)))
+	return body
+
+
+## Where each bone is seen from now on.
+func _watch(body: Skeleton3D, recoil: HitRecoil) -> Dictionary[StringName, Transform3D]:
+	var now: Dictionary[StringName, Transform3D] = {}
+	recoil.modification_processed.connect(
+		func() -> void:
+			for bone in body.get_bone_count():
+				now[body.get_bone_name(bone)] = body.global_transform * body.get_bone_global_pose(bone)
+	)
+	return now
+
+
+## How far the chest is from where it stood, on each frame since a hit. `speed` is what the hit slows the game down to:
+## from a node that runs after all the others, with `late`.
+func _recoil(way: Vector3, strength := 1.0, body: Skeleton3D = null, speed := 1.0, late := false) -> Array[Vector3]:
+	if body == null:
+		body = _body()
+	var recoil := HitRecoil.new()
+	body.add_child(recoil)
+	root.add_child(body)
+	var now := _watch(body, recoil)
+	await process_frame
+	await process_frame
+	var stood := now[&"chest"].origin
+	var hit := func() -> void:
+		recoil.hit(way, strength)
+		Engine.time_scale = speed
+	if late:
+		var game := LateCall.new()
+		game.process_priority = 3000
+		game.calls = hit
+		body.add_child(game)
+	else:
+		hit.call()
+	var path: Array[Vector3] = []
+	var goes := way.normalized()
+	for i in 150:
+		await process_frame
+		var chest := now[&"chest"].origin - stood
+		path.append(chest)
+		_check(chest.is_finite(), "the body is somewhere")
+		_check(chest.dot(goes) > -0.01, "it never bounces: %s, hit towards %s" % [chest, way])
+	Engine.time_scale = 1.0
+	body.free()
+	return path
+
+
+func _farthest(path: Array[Vector3]) -> float:
+	return path.map(func(at: Vector3) -> float: return at.length()).max()
+
+
+func _try_hit_recoil() -> void:
+	for strength: float in [0.0, 0.5, 1.0]:
+		var path := await _recoil(Vector3(1.0, 0.0, -1.0), strength)
+		var said := "a hit of %.1f, chest in cm: " % strength
+		for frame: int in [0, 1, 2, 3, 5, 8, 13, 24, 34, 60, 90, 149]:
+			said += "%d: %.0f  " % [frame, path[frame].length() * 100.0]
+		print(said)
+		var most := _farthest(path)
+		_check(path[1].length() < most * 0.3, "it sticks first")
+		_check(path[6].length() > most * 0.7, "and is thrown at once")
+		_check(path[23].length() > most * 0.9 or strength < 1.0, "it stays")
+		_check(path[149].length() < 0.01, "it comes back all the way")
+	# From behind, from the side, and to a body that looks the other way: it always goes the way of the blow.
+	for way: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]:
+		for turned: float in [0.0, 90.0, 180.0]:
+			var body := _body()
+			body.rotation_degrees.y = turned
+			var path := await _recoil(way * 7.0, 1.0, body)
+			var went := path[13].dot(way)
+			_check(went > 0.3, "hit towards %s, turned %.0f, it goes there: %.2f" % [way, turned, went])
+	var hook := Vector3(1.0, 0.0, -1.0)
+	var usual := await _recoil(hook)
+	for late: bool in [false, true]:
+		var slowed := await _recoil(hook, 1.0, null, 0.02, late)
+		for frame: int in [2, 5, 13, 24, 60]:
+			_check(slowed[frame].distance_to(usual[frame]) < 0.03, "slowed down, the same: %s" % slowed[frame])
+	# With time stopped it goes by the frames per second, which are not these: it only has to get there and come back.
+	var stopped := await _recoil(hook, 1.0, null, 0.0)
+	_check(absf(_farthest(stopped) - _farthest(usual)) < 0.05, "with time stopped, as far: %.2f" % _farthest(stopped))
+	_check(stopped[149].length() < _farthest(stopped) * 0.3, "and back: %s" % stopped[149])
+	var small := await _recoil(hook, 1.0, _body(0.0, true))
+	_check(small[13].distance_to(usual[13]) < 0.01, "in centimetres it moves as much: %s" % small[13])
+	await _try_hits_in_a_row()
+
+
+func _try_hits_in_a_row() -> void:
+	var body := _body()
+	var recoil := HitRecoil.new()
+	body.add_child(recoil)
+	root.add_child(body)
+	var now := _watch(body, recoil)
+	await process_frame
+	await process_frame
+	# Three a second: each one has to be seen.
+	for jab in 3:
+		var from := now[&"chest"].origin
+		recoil.hit(Vector3.FORWARD, 0.0)
+		var moved := 0.0
+		for i in 20:
+			await process_frame
+			moved = maxf(moved, from.distance_to(now[&"chest"].origin))
+		_check(moved > 0.1, "jab %d moves it: %.2f" % [jab + 1, moved])
+	for i in 60:
+		await process_frame
+	# Hit while it stands, and again when it was already folding by itself: it is not flipped over in one frame.
+	var standing := now[&"chest"].basis.y
+	recoil.hit(Vector3.FORWARD)
+	for i in 20:
+		await process_frame
+	_check(standing.angle_to(now[&"chest"].basis.y) > 0.5, "it folds")
+	body.set_bone_pose_rotation(1, Quaternion(Vector3.RIGHT, deg_to_rad(50.0)))
+	await process_frame
+	await process_frame
+	recoil.hit(Vector3.FORWARD)
+	var before := now[&"chest"].basis.y
+	var sharpest := 0.0
+	for i in 20:
+		await process_frame
+		sharpest = maxf(sharpest, rad_to_deg(before.angle_to(now[&"chest"].basis.y)))
+		before = now[&"chest"].basis.y
+	_check(sharpest < 45.0, "no jump: %.0f degrees in a frame" % sharpest)
+	_check(rad_to_deg(before.angle_to(Vector3.UP)) < 60.0, "and it ends up straighter: %s" % before)
+	body.free()
+
+
+## Calls something from its `_process`, once or on every frame.
+class LateCall:
+	extends Node
+	var calls: Callable
+	var always := false
+
+	func _process(_delta: float) -> void:
+		calls.call()
+		set_process(always)
+
+
+## Moves the lens on every frame, in the ways a game does.
+class LensMover:
+	extends Node
+	var camera: Camera3D
+	var eases := false
+	var saw := 0.0
+
+	func _process(_delta: float) -> void:
+		saw = maxf(saw, absf(camera.fov - 75.0))
+		camera.fov = lerpf(camera.fov, 75.0, 0.1) if eases else 75.0
+
+
+## Looks at what is about to be drawn.
+class LastLook:
+	extends Node
+	var camera: Camera3D
+	var fovs: Array[float] = []
+	var leans: Array[float] = []
+
+	func _process(_delta: float) -> void:
+		fovs.append(camera.fov)
+		leans.append(camera.rotation_degrees.z)
+
+
+func _try_hit_camera() -> void:
+	for speed: float in [1.0, 0.02, 0.0]:
+		for eases: bool in [false, true]:
+			var camera := Camera3D.new()
+			camera.h_offset = 0.4
+			var hits := HitCamera.new()
+			camera.add_child(hits)
+			var mover := LensMover.new()
+			var look := LastLook.new()
+			for node: Node in [mover, look]:
+				node.set("camera", camera)
+				root.add_child(node)
+			mover.eases = eases
+			look.process_priority = 2000
+			root.add_child(camera)
+			await process_frame
+			await process_frame
+			Engine.time_scale = speed
+			look.fovs.clear()
+			look.leans.clear()
+			hits.hit(Vector3(1.0, 0.0, -1.0))
+			for i in 20:
+				await process_frame
+			var how := "at %.2f, %s" % [speed, "easing" if eases else "setting"]
+			_check(absf(look.fovs[0] - 61.0) < 0.1, "%s: the lens closes at once: %.1f" % [how, look.fovs[0]])
+			_check(look.fovs[1] < 63.0, "%s: and stays closed: %.1f" % [how, look.fovs[1]])
+			_check(look.leans.min() < (-4.0 if speed > 0.0 else -2.0), "%s: it leans: %.1f" % [how, look.leans.min()])
+			_check(mover.saw < 0.001, "%s: whatever moves the lens sees nothing: %.3f" % [how, mover.saw])
+			Engine.time_scale = 1.0
+			for i in 200:
+				await process_frame
+			_check(absf(camera.fov - 75.0) < 0.01 and absf(camera.rotation.z) < 0.001, "%s: it comes back" % how)
+			_check(is_equal_approx(camera.h_offset, 0.4), "%s: to where it was" % how)
+			hits.amount = 0.0
+			hits.hit(Vector3(1.0, 0.0, -1.0))
+			await process_frame
+			await process_frame
+			_check(absf(look.fovs[-1] - 75.0) < 0.01, "%s: turned down, it is still" % how)
+			for node: Node in [mover, look, camera]:
+				node.free()
+
+
+## Turns the camera from the input, setting all of its rotation, as many games do.
+class Looker:
+	extends Node
+	var camera: Camera3D
+	var saw := 0.0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event is InputEventMouseMotion:
+			saw = maxf(saw, absf(camera.fov - 75.0))
+			camera.rotation = Vector3(0.1, 0.2, 0.0)
+			camera.fov = 75.0
+
+
+## Only with a window: with none nothing is drawn, and it is after drawing that the camera is given back.
+func _try_looking_around() -> void:
+	var camera := Camera3D.new()
+	var hits := HitCamera.new()
+	camera.add_child(hits)
+	var looker := Looker.new()
+	looker.camera = camera
+	# macOS does not draw a window that is covered: this one is drawn, where a frame is.
+	var drawer := LateCall.new()
+	drawer.process_priority = 5000
+	drawer.calls = func() -> void: RenderingServer.force_draw()
+	drawer.always = true
+	for node: Node in [looker, camera, drawer]:
+		root.add_child(node)
+	hits.hit(Vector3(1.0, 0.0, -1.0))
+	for i in 200:
+		if i < 60:
+			var moves := InputEventMouseMotion.new()
+			moves.relative = Vector2(3.0, 0.0)
+			Input.parse_input_event(moves)
+		await process_frame
+	_check(looker.saw < 0.001, "the input doesn't see it either: %.3f" % looker.saw)
+	_check(camera.rotation.is_equal_approx(Vector3(0.1, 0.2, 0.0)), "it ends up straight: %s" % camera.rotation)
+	_check(is_equal_approx(camera.fov, 75.0), "with its own lens: %.2f" % camera.fov)
+	for node: Node in [looker, camera, drawer]:
+		node.free()
+
+
+func _try_hit_burst() -> void:
+	var never_used := HitBurst.new()
+	never_used.free()
+	var camera := Camera3D.new()
+	camera.position.z = 3.0
+	var body := Node3D.new()
+	var burst := HitBurst.new()
+	for node: Node in [camera, body, burst]:
+		root.add_child(node)
+	_check(not burst.visible and burst.glare == 0.0, "there is no light before the hit")
+	for speed: float in [1.0, 0.02, 0.0]:
+		Engine.time_scale = speed
+		burst.strike(body, body, Vector3.LEFT)
+		_check(burst.visible, "it is there on the frame of the hit")
+		for i in 5:
+			await process_frame
+		_check(burst.visible and burst.glare > 0.8, "at %.2f it outshines the rest: %.2f" % [speed, burst.glare])
+		Engine.time_scale = 1.0
+		for i in 60:
+			await process_frame
+		_check(not burst.visible and burst.glare == 0.0, "after %.2f it goes out" % speed)
+	burst.strike(body, body, Vector3.LEFT)
+	await process_frame
+	body.free()
+	await process_frame
+	await process_frame
+	_check(not burst.visible and burst.glare == 0.0, "it goes out with the body")
+	burst.free()
+	camera.free()
+
+
 ## A sheet with the include's two functions in front of a wall that is half dark and half bright.
 func _try_heat_air() -> void:
 	var world := Node3D.new()
@@ -169,6 +471,82 @@ func _try_over_ground() -> void:
 	picture = await _picture()
 	_check(_light_at(picture, camera, buried) < 0.1, "with no ground there, the floor hides it")
 	world.free()
+
+
+## A black body in front of the camera, with nothing behind it but the light of a hit.
+func _try_burst_light() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var air := WorldEnvironment.new()
+	air.environment = Environment.new()
+	air.environment.background_mode = Environment.BG_COLOR
+	world.add_child(air)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 1.0, 2.0)
+	world.add_child(camera)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = Color.BLACK
+	var body := _plane(Vector2(0.5, 1.8), Vector3(0.0, 0.9, 0.0))
+	body.material_override = paint
+	world.add_child(body)
+	var wound := Node3D.new()
+	wound.position = Vector3(0.0, 1.3, 0.1)
+	world.add_child(wound)
+	var burst := HitBurst.new()
+	world.add_child(burst)
+	burst.strike(wound, body, Vector3.LEFT)
+	var picture := await _picture()
+	_check(_light_in(picture, camera, Vector3(0.0, 1.3, 0.1), 0.05) > 0.5, "the contact is white")
+	while burst._age < 0.1:
+		picture = await _picture()
+	var on_body := _light_in(picture, camera, Vector3(0.0, 0.6, 0.0), 0.12)
+	var beside := _light_in(picture, camera, Vector3(0.5, 0.9, 0.0), 0.12)
+	_check(on_body < 0.1 and beside > on_body + 0.2, "the body is cut out: %.2f against %.2f" % [on_body, beside])
+	world.free()
+
+
+## Grey all over, with a white bar and a black one near the edge.
+func _try_struck_screen() -> void:
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	for part: Array in [
+		[Rect2(0, 0, 320, 180), Color(0.4, 0.4, 0.4)],
+		[Rect2(20, 0, 30, 180), Color.WHITE],
+		[Rect2(270, 0, 30, 180), Color.BLACK]
+	]:
+		var bar := ColorRect.new()
+		bar.position = part[0].position
+		bar.size = part[0].size
+		bar.color = part[1]
+		layer.add_child(bar)
+	var struck := ColorRect.new()
+	struck.size = Vector2(320, 180)
+	var look := ShaderMaterial.new()
+	look.shader = load("res://code/struck_screen.gdshader") as Shader
+	struck.material = look
+	layer.add_child(struck)
+	var still := await _picture()
+	_check(absf(still.get_pixel(160, 90).r - 0.4) < 0.02, "at 0 it changes nothing: %s" % still.get_pixel(160, 90))
+	look.set_shader_parameter(&"much", 1.0)
+	var hit := await _picture()
+	_check(hit.get_pixel(160, 90).r < 0.25, "what doesn't burn goes dark: %s" % hit.get_pixel(160, 90))
+	_check(hit.get_pixel(35, 90).g > 0.9, "what burns doesn't: %s" % hit.get_pixel(35, 90))
+	var dragged := false
+	for x in range(300, 312):
+		dragged = dragged or hit.get_pixel(x, 90).g < still.get_pixel(x, 90).g * 0.35
+	_check(dragged, "the edges are dragged outwards")
+	layer.free()
+
+
+## How bright a square of the picture is, on average.
+func _light_in(picture: Image, camera: Camera3D, where: Vector3, half_m: float) -> float:
+	var sum := 0.0
+	for x in 5:
+		for y in 5:
+			var off := Vector3(x - 2, y - 2, 0.0) * half_m * 0.5
+			sum += picture.get_pixelv(Vector2i(camera.unproject_position(where + off))).get_luminance()
+	return sum / 25.0
 
 
 func _light_at(picture: Image, camera: Camera3D, where: Vector3) -> float:

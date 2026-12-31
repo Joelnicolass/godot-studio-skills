@@ -8,7 +8,7 @@ Esto **no** es una feature de reglas (`/implement-feature`). **No** es un pase U
 
 Cargar: `godot-juicy` (cómo + `catalog.md` de la skill `godot-juicy`), `godot-animation` (12 principios; Tween o `AnimationPlayer` según el clip), `godot-composition-first` (un pass = packed scene). Si hay MP: lo jugoso es **presentación local**; el servidor no “simula” el shake.
 
-**Un momento entero** (una muerte, un poder, una captura, un final), o un efecto que quedó plano, barato o sin peso: cargá `godot-vfx-direction` y mostrá su ficha con el árbol del paso 2. Leé antes su `discarded.md`.
+**Un momento entero** (una muerte, un poder, una captura, un final), o un efecto que quedó plano, barato o sin peso: cargá `godot-vfx-direction` y mostrá su ficha con el árbol del paso 2. Leé antes su `discarded.md`. **Un golpe que alguien recibe** (combate cuerpo a cuerpo, un parry, «el enemigo no se entera»): lo mismo con `godot-impact-direction`, que trae el código 3D para copiar.
 
 Si está `godot-studio-workflow`: orquestador → árbol de piezas juicy (este chat si 1–3 archivos; si no `studio-tech-lead`) → OK → `studio-developer` → preguntá playtest. Sin subagente extra.
 

@@ -104,8 +104,10 @@ Si el golpe vino de un lado, que salgan más hacia el otro, y nunca por delante 
 
 - **La lente cuenta la distancia.** Se cierra 4° mientras algo se te viene encima y se abre 8° de golpe cuando te salvás (sobre una lente de 75°). En 2D es el `zoom` de la cámara: +7 % y −13 %.
 - **La sacudida tiene causa.** Fuerza al cuadrado, ruido suave, 0,3 s. Que algo pesado cayendo la **baje**, no la revuelva.
-- **El tiempo frena para que se registre**: de 0,1 a 0,25 s reales, solo en el golpe que importa. Frená el efecto y a quien lo recibe (sus animaciones y partículas), como dice [godot-juicy](../godot-juicy/SKILL.md). Con `Engine.time_scale` se frena todo el juego: solo de a un jugador y en un final. Volvé con una curva, contá con tiempo real (`create_timer` tiene `ignore_time_scale`) y devolvelo a 1 también en `_exit_tree()`: si la escena cambia en el medio, el juego queda en cámara lenta.
+- **El tiempo frena para que se registre**: de 0,1 a 0,25 s reales, solo en el golpe que importa. Frená el efecto y a quien lo recibe (sus animaciones y partículas), como dice [godot-juicy](../godot-juicy/SKILL.md). Con `Engine.time_scale` se frena todo el juego: solo de a un jugador, en un final o en un golpe de los que se cuentan con los dedos. Volvé con una curva, contá con tiempo real (`create_timer` tiene `ignore_time_scale`) y devolvelo a 1 también en `_exit_tree()`: si la escena cambia en el medio, el juego queda en cámara lenta.
 - **Con animación a pasos**, forzá una pose nueva en el cuadro del golpe (`step()` en el `Rotoscope` de RotoKit), y que el freno dure dos o más poses, o no se ve.
+
+Para un golpe que alguien recibe, los números y el código de la cámara están en [godot-impact-direction](../godot-impact-direction/recipes.md#2-la-cámara).
 
 **Se arruina** con las tres a la vez en cada golpe. Guardá la lente y el tiempo para los que importan.
 

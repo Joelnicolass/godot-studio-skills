@@ -10,6 +10,7 @@ La lista de las que hay está en un solo lugar: [godot-kits](../skills/godot-kit
 |---|---|
 | Otro número para algo que ya está | Al rango de esa receta |
 | Otro momento del mismo tema | Una receta más en `recipes.md` de la que ya existe |
+| Una receta que ya tiene números, descartes y código propios | Se separa en una skill; la de antes la nombra y se queda con lo general |
 | Algo que no anduvo | Una fila en su `discarded.md` |
 | Código que ya usan dos juegos, o que creció | A un kit; la receta lo nombra |
 | Cómo se siente **otra cosa**, y ninguna skill lo contesta | Una skill nueva |
