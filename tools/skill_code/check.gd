@@ -22,6 +22,8 @@ func _initialize() -> void:
 		await _try_burst_light()
 		await _try_struck_screen()
 		await _try_looking_around()
+		await _try_tree("res://code")
+		await _try_tree("res://code_with_kits")
 	print("SKILL CODE %s" % ("PASS" if _fails == 0 else "FAIL: %d" % _fails))
 	quit(mini(_fails, 1))
 
@@ -537,6 +539,148 @@ func _try_struck_screen() -> void:
 		dragged = dragged or hit.get_pixel(x, 90).g < still.get_pixel(x, 90).g * 0.35
 	_check(dragged, "the edges are dragged outwards")
 	layer.free()
+
+
+## A red trunk with a blue leaf on top, seen from the front with no light but the sky's.
+func _try_tree(folder: String) -> void:
+	var has_kits := folder.ends_with("kits")
+	var world := Node3D.new()
+	root.add_child(world)
+	var air := WorldEnvironment.new()
+	air.environment = Environment.new()
+	air.environment.background_mode = Environment.BG_COLOR
+	air.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	air.environment.ambient_light_color = Color.WHITE
+	world.add_child(air)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 2.6
+	camera.position = Vector3(0.0, 1.1, 5.0)
+	world.add_child(camera)
+	var wind := GrassWind.new()
+	var sway := GrassSway.new()
+	if has_kits:
+		var ticker := GrassWindTicker.new()
+		ticker.wind = wind
+		world.add_child(ticker)
+	var bark := ShaderMaterial.new()
+	var leaves := ShaderMaterial.new()
+	var white := GradientTexture2D.new()
+	white.gradient = Gradient.new()
+	white.gradient.colors = [Color.WHITE, Color.WHITE]
+	bark.shader = load(folder.path_join("bark.gdshader")) as Shader
+	leaves.shader = load(folder.path_join("leaves.gdshader")) as Shader
+	leaves.set_shader_parameter(&"leaf_color", white)
+	bark.set_shader_parameter(&"tint", Color.RED)
+	leaves.set_shader_parameter(&"tint", Color.BLUE)
+	for part: ShaderMaterial in [bark, leaves]:
+		part.set_shader_parameter(&"wind_dir", Vector2(1.0, 0.0))
+		part.set_shader_parameter(&"tall_m", 2.0)
+		part.set_shader_parameter(&"lean_m", 0.5)
+	wind.direction = Vector2(1.0, 0.0)
+	sway.bend_m = 0.5
+	sway.height_m = 2.0
+	sway.materials = [bark, leaves]
+	world.add_child(_strip(0.0, 1.6, 0.0, bark))
+	var held := _strip(1.6, 2.0, 0.0, leaves)
+	world.add_child(held)
+	var loose := _strip(1.6, 2.0, 1.0, leaves)
+	world.add_child(loose)
+
+	var still := await _tree_moves(world, held, loose, wind, 0.0, [bark, leaves])
+	_check(still.lean < 1.0 and still.own < 1.0, "%s: with no wind the tree is still: %s" % [folder, still])
+	var windy := await _tree_moves(world, held, loose, wind, 1.0, [bark, leaves])
+	_check(windy.lean > 6.0, "%s: the wind leans it: %s" % [folder, windy])
+	# It is a bit higher than the trunk's end, so it leans a bit more.
+	_check(windy.apart < 1.0 + windy.lean * 0.15, "%s: the leaf stays on its trunk: %s" % [folder, windy])
+	_check(windy.own > 3.0, "%s: the tip of a branch moves on its own: %s" % [folder, windy])
+
+	loose.hide()
+	var day := (await _picture()).get_pixelv(camera.unproject_position(Vector3(0.0, 0.3, 0.0)))
+	bark.set_shader_parameter(&"night", 1.0)
+	var night := (await _picture()).get_pixelv(camera.unproject_position(Vector3(0.0, 0.3, 0.0)))
+	_check(
+		day.s > 0.9 and night.s < 0.8 and night.v < day.v, "%s: at night, less colour: %s, %s" % [folder, day, night]
+	)
+	if has_kits and RenderingServer.get_current_rendering_method() == "forward_plus":
+		# Its photos are missing: it is here to be compiled.
+		var far := ShaderMaterial.new()
+		far.shader = load(folder.path_join("far_trees.gdshader")) as Shader
+		held.material_override = far
+		await _picture()
+	world.free()
+
+
+## While a gust goes by, in pixels: how much the top of the trunk moves, how far from it the leaf that is held goes, and
+## how far from that one goes the tip of a branch.
+func _tree_moves(
+	world: Node3D, held: Node3D, loose: Node3D, wind: GrassWind, strength: float, parts: Array[ShaderMaterial]
+) -> Dictionary[String, float]:
+	wind.strength = strength
+	for part in parts:
+		part.set_shader_parameter(&"wind_strength", strength)
+	# GrassKit's wind takes a while to change.
+	for i in 90:
+		await process_frame
+	var camera := world.get_viewport().get_camera_3d()
+	var trunk_row := int(camera.unproject_position(Vector3(0.0, 1.55, 0.0)).y)
+	var leaf_row := int(camera.unproject_position(Vector3(0.0, 1.65, 0.0)).y)
+	var least := INF
+	var most := -INF
+	var moves: Dictionary[String, float] = {"lean": 0.0, "apart": 0.0, "own": 0.0}
+	for i in 12:
+		for j in 24:
+			await process_frame
+		# In a covered window nothing is drawn, and the clock of the shaders stands still.
+		RenderingServer.force_draw(true, 0.4)
+		held.show()
+		loose.hide()
+		var one := await _picture()
+		var trunk := _middle_of(one, trunk_row, 0)
+		least = minf(least, trunk)
+		most = maxf(most, trunk)
+		moves.apart = maxf(moves.apart, absf(_middle_of(one, leaf_row, 2) - trunk))
+		var top := int(camera.unproject_position(Vector3(0.0, 1.85, 0.0)).y)
+		var with_trunk := _middle_of(one, top, 2)
+		held.hide()
+		loose.show()
+		moves.own = maxf(moves.own, absf(_middle_of(await _picture(), top, 2) - with_trunk))
+	held.show()
+	moves.lean = maxf(most - least, absf(most - camera.unproject_position(Vector3.ZERO).x))
+	return moves
+
+
+## The middle of what has more of a colour (0 red, 2 blue) in a row of the picture.
+func _middle_of(picture: Image, row: int, channel: int) -> float:
+	var sum := 0.0
+	var count := 0
+	for x in picture.get_width():
+		var pixel := picture.get_pixel(x, row)
+		if pixel[channel] > 0.05 and pixel[channel] > pixel[2 - channel] * 2.0:
+			sum += x
+			count += 1
+	return sum / count if count > 0 else NAN
+
+
+## A strip that stands from one height to another, painted like the leaves of grow_tree.py.
+func _strip(low: float, high: float, tip: float, material: ShaderMaterial) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 12:
+		for corner: Vector2 in [
+			Vector2(0, 0), Vector2(0, 1), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(1, 0)
+		]:
+			var up := (i + corner.y) / 12.0
+			tool.set_color(Color(1.0, 1.0, 0.3))
+			tool.set_uv(Vector2(corner.x, 1.0 - up))
+			tool.set_uv2(Vector2(tip, 0.0))
+			tool.set_normal(Vector3.BACK)
+			tool.add_vertex(Vector3((corner.x - 0.5) * 0.2, lerpf(low, high, up), 0.0))
+	tool.generate_tangents()
+	var strip := MeshInstance3D.new()
+	strip.mesh = tool.commit()
+	strip.material_override = material
+	return strip
 
 
 ## How bright a square of the picture is, on average.

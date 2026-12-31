@@ -132,7 +132,7 @@ A sprite in 3D is a `Sprite3D` (or a component node with an `@export var texture
 
 ## 3D models (Blender MCP)
 
-Many variants of a realistic prop (rocks, furniture) come from a generator, not by hand: skill [godot-infinigen](../godot-infinigen/SKILL.md). A mesh with no bones: [godot-unirig](../godot-unirig/SKILL.md). A `.glb` that does not open or is too heavy: [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md). A batch to process or check: [godot-blender-skills](../godot-blender-skills/SKILL.md).
+Many variants of a realistic prop (rocks, furniture) come from a generator, not by hand: skill [godot-infinigen](../godot-infinigen/SKILL.md). Photorealistic trees and bushes: [godot-vegetation](../godot-vegetation/SKILL.md). A mesh with no bones: [godot-unirig](../godot-unirig/SKILL.md). A `.glb` that does not open or is too heavy: [godot-meshoptimizer](../godot-meshoptimizer/SKILL.md). A batch to process or check: [godot-blender-skills](../godot-blender-skills/SKILL.md).
 
 Official source: [MCP Server — Blender](https://www.blender.org/lab/mcp-server/).
 

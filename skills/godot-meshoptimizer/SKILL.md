@@ -63,6 +63,7 @@ Levels of detail are not enough if it is already too much up close. Cut it down 
 
 - Quick: the same command with `-si 0.3` leaves about 30% of the triangles. Look at the silhouette and the UV seams.
 - Better: a light mesh with the heavy one's normals baked in. The script in [godot-infinigen](../godot-infinigen/SKILL.md) does it with any `.blend`.
+- A crown made of cards of leaves is not simplified: its leaves fall off. Far away it goes as photos (skill [godot-impostor-kit](../godot-impostor-kit/SKILL.md)), and a light tree is made that way from the start (skill [godot-vegetation](../godot-vegetation/SKILL.md)).
 
 ## Anti-patterns
 

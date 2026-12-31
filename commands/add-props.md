@@ -8,7 +8,7 @@ Scatter **props** in the **game's Godot project** with the PropKit addon:
 - a `PropBatch3D` that draws them cheaply (3D), or a `PropField3D` if they are thousands that the game works out (`is_solid` to bump into them);
 - a `PropNavZones3D` / `PropNavZones2D` whose navmesh they cut, re-baked only where something changed.
 
-This is **not** grass (GrassKit, a separate kit) and **not** what a prop does in the game (health, loot, chopping): those stay in the game. **Not** multiplayer: a change in play travels as game data over the game's transport, and every peer makes it (the navmesh follows its props). **Does not** invent the props' art: for trees, the kit brings eight realistic ones (`addons/prop_kit/trees/`); for the rest, the game's scenes.
+This is **not** grass (GrassKit, a separate kit) and **not** what a prop does in the game (health, loot, chopping): those stay in the game. **Not** multiplayer: a change in play travels as game data over the game's transport, and every peer makes it (the navmesh follows its props). **Does not** invent the props' art: for trees, the kit brings eight realistic ones (`addons/prop_kit/trees/`), and the skill `godot-vegetation` says how to make others; for the rest, the game's scenes.
 
 Load: `godot-prop-kit`, `godot-composition-first`.
 
