@@ -1,15 +1,15 @@
 ---
 name: godot-vfx-direction
 description: >-
-  Effects with weight: a blow, a death, a power or a capture that now looks flat, linear, dull or
+  Effects with weight: a death, a power, a capture or an ending that now looks flat, linear, dull or
   cheap. Direction and recipes for a strong moment, 2D or 3D: how it is anticipated, how it hits and
   how it settles, with starting times and curves, what was already tried and did not work, and code to
   copy (something that snaps shut, hot air that splits the colours, a dramatic LUT). Use when
   designing a VFX, an enemy's death, an attack that has to be read, an apparition or an ending; when
   they ask for more impact, drama, anticipation, distortion or "make the power felt"; and if an effect
-  looks like interface, like a shake for no reason or like a generic explosion. The loose pieces
-  (shake, particles) are godot-juicy; the body that moves, godot-animation; the rule,
-  godot-game-design.
+  looks like interface, like a shake for no reason or like a generic explosion. A hit
+  that is not felt in the body is godot-impact-direction; the loose pieces (shake, particles),
+  godot-juicy; the body that moves, godot-animation; the rule, godot-game-design.
 ---
 
 # Godot — directing an effect
@@ -81,7 +81,7 @@ Every number goes in an `@export` grouped by act (anticipation, hit, what stays)
 
 | They say | It usually is | Try |
 |---|---|---|
-| "It has no weight" | There is no silence and no reaction | A breath in the dark before; let them step back, fall, sink the camera |
+| "It has no weight" | There is no silence and no reaction | A breath in the dark before; let them step back, fall, sink the camera. If it is a hit on someone, [godot-impact-direction](../godot-impact-direction/SKILL.md) |
 | "It is linear", "very flat" | No gathering, or it brakes as it arrives | [Snapping shut](recipes.md#1-snapping-shut) |
 | "It is dull" | The core does not get to burn, or the mist eats it from afar | Raise the centre, not everything; make up for the distance |
 | "It looks like interface", "out of place" | It lights nothing, nothing covers it, it is always the same | Let it light floor and mist, sink behind things, show only when it is useful |
@@ -109,6 +109,7 @@ Every number goes in an `@export` grouped by act (anticipation, hit, what stays)
 | Question | Who answers it |
 |---|---|
 | How does this whole moment feel? | This one |
+| What happens in the instant when a hit touches a body? | [godot-impact-direction](../godot-impact-direction/SKILL.md): the second act, in detail |
 | How do I make a shake, a freeze, a burst of particles? | [godot-juicy](../godot-juicy/SKILL.md): the loose pieces. A button or a coin needs no card |
 | How does the body of whoever attacks or takes it move? | [godot-animation](../godot-animation/SKILL.md) |
 | Does the mechanic warn well, is it fair, does it pay? | [godot-game-design](../godot-game-design/SKILL.md) |

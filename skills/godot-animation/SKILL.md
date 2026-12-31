@@ -13,7 +13,7 @@ description: >-
 
 # Godot — animation
 
-The whole moment around the body (an attack's warning, a death with weight, what hits on which frame): [godot-vfx-direction](../godot-vfx-direction/SKILL.md). Composition: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
+The whole moment around the body (an attack's warning, a death with weight, what hits on which frame): [godot-vfx-direction](../godot-vfx-direction/SKILL.md). Making a 3D body take a hit on top of the animation that was playing, without cutting it: [godot-impact-direction](../godot-impact-direction/SKILL.md). Composition: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
 
 ## Before drawing or using MCP (required)
 

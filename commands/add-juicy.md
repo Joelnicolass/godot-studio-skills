@@ -8,7 +8,7 @@ This is **not** a rules feature (`/implement-feature`). **Not** a UI pass vs `VI
 
 Load: `godot-juicy` (how + `catalog.md` in the skill `godot-juicy`), `godot-animation` (12 principles; Tween or `AnimationPlayer` per clip), `godot-composition-first` (one pass = packed scene). If there is MP: juicy is **local presentation**; the server does not “simulate” shake.
 
-**A whole moment** (a death, a power, a capture, an ending), or an effect that came out flat, cheap or weightless: load `godot-vfx-direction` and show its card with the tree of step 2. Read its `discarded.md` first.
+**A whole moment** (a death, a power, a capture, an ending), or an effect that came out flat, cheap or weightless: load `godot-vfx-direction` and show its card with the tree of step 2. Read its `discarded.md` first. **A hit that someone takes** (melee, a parry, "the enemy does not notice"): the same with `godot-impact-direction`, which has the 3D code to copy.
 
 If `godot-studio-workflow` is loaded: orchestrator → juicy piece tree (this chat if 1–3 files; else `studio-tech-lead`) → OK → `studio-developer` → ask playtest. No extra subagent.
 

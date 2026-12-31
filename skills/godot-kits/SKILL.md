@@ -91,7 +91,7 @@ Unless a row says otherwise, they run in every renderer, the web included.
 ## 4. There is no kit
 
 - **Camera shake, hit-stop, particles, plain trails, interface sounds:** skill `godot-juicy` (`/add-juicy`).
-- **Making a blow, a death or a power feel like it has weight:** not a kit, it is direction: §7.
+- **Making a blow, a death or a power feel like it has weight:** not a kit, it is direction: §7. A 3D body's reaction to a hit is there too.
 - **Which mechanic to add, the core loop, the pacing:** skill `godot-game-design`. It also says which kit helps each mechanic.
 - **Textures and materials:** skill `godot-material-maker`. **Models with variants:** `godot-infinigen`.
 - **Falling rain or snow:** the game's particles. SkyKit brings the storm, the light and the lightning; GroundKit, the rings of the drops in the puddles (`rain`).
@@ -124,6 +124,7 @@ A kit gives the piece; a direction skill (`godot-*-direction`) says how it is us
 
 | If the request is | Skill | It is not |
 |---|---|---|
-| Giving weight to a blow, a death, a power or a capture; an effect that is flat, dull, cheap or "like interface"; an attack that has to be read | [godot-vfx-direction](../godot-vfx-direction/SKILL.md) | A shake or some particles on their own: `godot-juicy` |
+| Making a hit felt in whoever takes it: the enemy does not notice, there is no weight, the weapon goes right through; melee, a parry, a wound | [godot-impact-direction](../godot-impact-direction/SKILL.md) | The attack's warning or the death: the one below. The blood, SpillKit; the slash that is seen, StrokeKit |
+| Giving weight to a death, a power, a capture or an ending; an effect that is flat, dull, cheap or "like interface"; an attack that has to be read | [godot-vfx-direction](../godot-vfx-direction/SKILL.md) | A shake or some particles on their own: `godot-juicy` |
 
 To write another with what was learnt in a game: `docs/direction-skills.md`, in the kits' repo (§5 says where it is).

@@ -9,7 +9,7 @@ Read it before proposing an effect. They are the mistakes one repeats: all of th
 | An explosion with a flash to finish | It covered the creature, which was what had to be seen | Let it fall, and let what is light rise |
 | Prisms, glass and shells around someone | Pieces that do not exist in the rest of the game: it looks cheap | The usual four to six pieces |
 | The ground rising in a wave | An effect that moves everything competes with everything | A small reaction, close by: light on the floor, dust, mist that opens |
-| Sideways jerks of the camera | Shaking with no cause is not impact | The camera that drops when something heavy falls |
+| Sideways jerks of the camera | Shaking with no cause is not impact | The camera that drops when something heavy falls. With a hit that goes to that side, yes: [godot-impact-direction](../godot-impact-direction/SKILL.md) |
 | Something that shrinks at an even speed | It has no mass | [Snapping shut](recipes.md#1-snapping-shut) |
 | Something that closes on someone, goes back to its owner and appears big again | It reads as if it had failed, and takes the weight off the hit | It closes once and stays small until the end |
 | A harder LUT on the hits | It worked, but the usual picture was preferred | The usual colour; the weight comes from stillness, light and the reaction |
@@ -19,6 +19,9 @@ Read it before proposing an effect. They are the mistakes one repeats: all of th
 | A frozen hit, copied from a game in another style | However good it is there, it shows that it comes from outside | Bring the idea (the contrast, the pose) with your own pieces |
 | A creature that fades slowly, when others do it at once | Two ways of appearing are two games | A single one for all of them, in one or two tenths |
 | A flash in an attack's warning | It covers the signal that has to be read | The warning clean; the flash, on the hit |
+| A tremble as an attack's warning | It does not say what is coming: it looks like a fault in the animation | A held pose, or a signal on the object it is about to touch |
+
+What was tried for a hit that someone takes is in [godot-impact-direction's list](../godot-impact-direction/discarded.md).
 
 ## Adding a row
 
