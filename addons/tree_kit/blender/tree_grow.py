@@ -43,7 +43,7 @@ FORK = 2.12  # A limb is as thick as all that it carries: the sum of its childre
 LEAFY_M = 0.026  # Only wood thinner than this carries leaves.
 BARK_M = 1.2  # The bark repeats every so many metres.
 LOWEST_M = 0.12  # No light is lower than this: leaves do not go into the ground.
-COPIES = 4  # The most cards on a tip.
+COPIES = 7  # The most cards on a tip.
 CARD_FACES = np.array([(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)])
 SOLID_AT = (0, 0.35, 1.05)  # Where the pieces of the collider start: the foot is wider than the rest (m).
 

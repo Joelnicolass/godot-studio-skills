@@ -92,4 +92,14 @@ func _initialize() -> void:
 				bark.save_jpg(path, 0.88)
 		recipe.scans.clear()
 		ResourceSaver.save(recipe, FOLDER.path_join("grove.tres"))
+		_drop_uid(FOLDER.path_join("grove.tres"))
 	quit(0 if is_well else 1)
+
+
+# People copy this one into their game: with its number, Godot would find two of the same.
+func _drop_uid(path: String) -> void:
+	var text := FileAccess.get_file_as_string(path)
+	var uid := RegEx.create_from_string(' uid="[^"]*"').search(text.get_slice("\n", 0))
+	if uid:
+		var file := FileAccess.open(path, FileAccess.WRITE)
+		file.store_string(text.replace(uid.get_string(), ""))

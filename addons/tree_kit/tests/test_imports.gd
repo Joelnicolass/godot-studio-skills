@@ -50,6 +50,38 @@ func test_prepare_keeps_what_the_game_changed() -> void:
 	drop_folder(folder)
 
 
+func test_a_recipe_with_no_scans_starts_with_the_leaves_of_the_kit() -> void:
+	var folder := new_folder("borrow")
+	TreeImports.borrow_leaves(folder)
+	check(TreeImports.textures_in(folder).size() == 4, "the sheet and the bark: %s" % [TreeImports.textures_in(folder)])
+	check(FileAccess.file_exists(folder.path_join("leaves.json")), "and how big each branch is")
+	check(DirAccess.get_files_at(folder).size() == 5, "and nothing else: %s" % [DirAccess.get_files_at(folder)])
+	var mine := folder.path_join("bark_color.jpg")
+	_touch(mine)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder.path_join("leaves.json")))
+	TreeImports.borrow_leaves(folder)
+	check(FileAccess.get_file_as_bytes(mine).size() == 1, "what the game has there stays")
+	drop_folder(folder)
+
+
+func test_materials_copied_from_the_example_get_their_own_leaves() -> void:
+	var folder := new_folder("copied")
+	var from := EXAMPLE + "trees/"
+	for file in DirAccess.get_files_at(from):
+		DirAccess.copy_absolute(
+			ProjectSettings.globalize_path(from + file), ProjectSettings.globalize_path(folder.path_join(file))
+		)
+	TreeImports.prepare(folder, [species("round")] as Array[TreeSpecies])
+	var text := FileAccess.get_file_as_string(folder.path_join("tree_leaves.tres"))
+	check(text.contains(folder.path_join("leaves_color.png")), "the leaves are the ones next to it")
+	check(not text.contains(TreeImports.OWN_LEAVES), "and nothing is left of the example")
+	var lines := Array(text.split("\n")).filter(func(line: String) -> bool: return line.contains("Texture2D"))
+	check(not lines.any(func(line: String) -> bool: return line.contains("uid=")), "nor by its number: %s" % [lines])
+	text = FileAccess.get_file_as_string(EXAMPLE + "trees/tree_leaves.tres")
+	check(text.contains(TreeImports.OWN_LEAVES), "the example keeps its own")
+	drop_folder(folder)
+
+
 func test_problems() -> void:
 	var folder := new_folder("problems")
 	_touch(folder.path_join("leaves_color.png"))

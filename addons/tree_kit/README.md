@@ -15,8 +15,8 @@ Son tres pasos, con botones en Godot o por consola en cualquier proyecto: el pro
 ## En 3 pasos
 
 1. Copiá `addons/tree_kit/` al juego y habilitá el plugin **TreeKit**. Abrí `examples/minimal/minimal.tscn` y apretá F6: una arboleda hecha con el kit. N cambia de día a noche y W, el viento.
-2. Creá un `TreeRecipe` (clic derecho › **New Resource**), con su carpeta (`folder`) y uno o más `TreeSpecies`. Para empezar sin escaneos, copiá al juego la carpeta `examples/minimal/trees/`, abrí `grove.tres` y cambiá `folder` a la carpeta nueva.
-3. Apretá **Grow**. Los `.glb` quedan en esa carpeta, con sus materiales puestos y su choque: arrastralos a la escena.
+2. Abrí `examples/minimal/trees/grove.tres`, guardalo en tu juego con **Save As**, por ejemplo en `res://trees/forest.tres`, y cambiá `folder` a `res://trees`. Es una receta (`TreeRecipe`) con cuatro árboles (`TreeSpecies`): cambiales los números o agregá otros. Copiá solo ese archivo, no la carpeta.
+3. Apretá **Grow**. Los `.glb` quedan en esa carpeta, con sus materiales puestos y su choque: arrastralos a la escena. Sin escaneos, usa las hojas que trae el kit.
 
 Blender se busca en la variable `BLENDER`, en Editor Settings › FileSystem › Import › Blender Path y en los lugares donde se suele instalar.
 
@@ -116,12 +116,13 @@ En metros. Los mismos números dan el mismo árbol; otra `seed`, otro de su clas
 
 | Número | Qué es | Avisa si |
 |---|---|---|
-| `sky` | Cuánto cielo se ve a través de la copa | pasa de 0,22. Una copa que se ve bien da entre 0,06 y 0,15 |
+| `sky` | Cuánto cielo se ve a través de la copa | pasa de 0,18, o si no llegó a lo que pide `full`. Una copa que se ve bien da entre 0,06 y 0,15 |
 | `looks_up` | Cuánto miran para arriba las normales de la copa | pasa de 0,35: copa chata |
 | `hollow`, `fat` | Tronco que se atraviesa, y aire que frena. Las ramas bajas no cuentan: siempre se atraviesan | pasan del 3 % |
+| (hoja gigante) | Una rama que llena más del 28 % de su lugar en la lámina | siempre: elegí otra |
 | `triangles`, `crown_triangles` | Cuántos triángulos | no avisa: si son muchos, bajá `full` o elegí ramas con más hojas |
 
-Sirve con cualquier `.glb` que tenga `Crown` y `Wood`. En Godot revisa además la importación de las texturas.
+Sirve con cualquier `.glb` que tenga `Crown` y `Wood`, con su lámina (`leaves_color.png` y `leaves.json`) en la misma carpeta. En Godot revisa además la importación de las texturas.
 
 Lo que solo se ve dibujado lo mide otro programa, que abre una ventana chica y la cierra solo. Da el brillo de día, a contraluz, desde abajo y de noche, y cuánta nitidez queda con viento y suavizado temporal. Guarda una lámina con las fotos:
 
@@ -187,7 +188,7 @@ La corteza, igual, con `bark_body.gdshaderinc` y sin `render_mode`. Para que lo 
 godot --headless --path treekit_lab --script res://addons/tree_kit/tests/tree_test_runner.gd
 ```
 
-Termina con `TREEKIT TESTS PASS (13)`. En el repo del kit, `treekit_lab/README.md` dice cómo probar el programa y los shaders.
+Termina con `TREEKIT TESTS PASS (15)`. En el repo del kit, `treekit_lab/README.md` dice cómo probar el programa y los shaders.
 
 ## De dónde sale
 

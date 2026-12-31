@@ -584,7 +584,7 @@ install_addon() {
       copy_one_addon "$project" "tree_kit"
       echo
       echo "Habilitá el plugin TreeKit (sin autoload). Hace falta Blender 4.2 o más nuevo para hacer los árboles, no para jugar. Creá un TreeRecipe,"
-      echo "o copiá examples/minimal/trees/ y abrí su grove.tres, y apretá Grow. Arrancá desde addons/tree_kit/examples/minimal."
+      echo "o guardá en tu juego una copia de examples/minimal/trees/grove.tres, cambiá su folder, y apretá Grow. Arrancá desde addons/tree_kit/examples/minimal."
       ;;
     stroke_kit)
       copy_one_addon "$project" "stroke_kit"

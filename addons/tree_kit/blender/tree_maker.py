@@ -109,7 +109,7 @@ def make_sheet(recipe):
     paths = [branches_of(recipe, index) for index in range(len(recipe.scans))]
     mark = json.dumps([[os.path.basename(path) for path in paths], recipe.branches, recipe.cell_px])
     notes, color, normal = (recipe.out(name) for name in ("leaves.json", "leaves_color.png", "leaves_normal.png"))
-    if os.path.exists(notes) and os.path.exists(color) and os.path.exists(normal):
+    if os.path.exists(notes) and os.path.exists(color) and (os.path.exists(normal) or not recipe.scans):
         with open(notes, encoding="utf-8") as file:
             known = json.load(file)
         # With no scans the sheet is what there is: a game keeps it and not the scans.
@@ -171,11 +171,11 @@ def grow(recipe, names):
 def check(recipe, names):
     metres = make_sheet(recipe)
     alpha, checked = alpha_of(recipe, metres), {}
-    for name in recipe.chosen(names):
+    for name, given in recipe.chosen(names).items():
         path = recipe.out(name + ".glb")
         if not os.path.exists(path):
             raise ValueError(f"{name} is not grown yet")
-        numbers = checked[name] = tree_check.check(path, alpha)
+        numbers = checked[name] = tree_check.check(path, alpha, len(metres), given)
         told = ", ".join(f"{key} {value}" for key, value in numbers.items() if key != "notes")
         print("TREES", name, "OK" if not numbers["notes"] else "LOOK", told, flush=True)
         for note in numbers["notes"]:

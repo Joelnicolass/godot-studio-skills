@@ -66,7 +66,7 @@ godot --headless --path <juego> --script res://addons/tree_kit/tools/make_trees.
 godot --headless --path <juego> --import
 ```
 
-`forest.tres` es un `TreeRecipe`: arrancá de `addons/tree_kit/examples/minimal/trees/grove.tres`. Sin escaneos anda igual, con las hojas del ejemplo: copiá su carpeta entera al juego y cambiá `folder`.
+`forest.tres` es un `TreeRecipe`: arrancá de `addons/tree_kit/examples/minimal/trees/grove.tres`. Copiá solo ese archivo y cambiá `folder`. Sin escaneos anda igual, con las hojas que trae el kit.
 
 1. **Escaneos → ramas → lámina.** Cuatro especies por cuatro ramas alcanzan para un bosque; para empezar, dos.
 2. **Tres o cuatro árboles y un arbusto o dos** con la misma lámina. Primero elegí la clase de bosque: en una selva, troncos altos y pelados; en una arboleda o un parque, árboles de 5 a 12 m, distintos entre sí ([receta 3](recipes.md)).
@@ -85,7 +85,7 @@ godot --headless --path <juego> --import
 | «Parecen chupetines» | Hojas en una esfera | Hacer crecer las ramas: huecos y gajos desiguales |
 | «Troncos como víboras» | Una onda pareja | Una curva larga, despareja, con un codo |
 | «Las copas son grises, de plástico» | Color apagado, sin luz que atraviese, tarjetas muy grandes | Color de la foto, `see_through`, tarjetas de alrededor de 1 m |
-| «La copa es rala» | Se ve más de un 20 % de cielo a través | Subir `full` ([receta 3](recipes.md)) |
+| «La copa es rala» | Se ve más de un 18 % de cielo a través | Subir `full` ([receta 3](recipes.md)) |
 | «Las copas son chatas» | Las normales miran para arriba | Volver a hacerlo crecer con TreeKit ([receta 5](recipes.md)) |
 | «Las hojas se corren al moverse» | El suavizado temporal no sabe que se mueven | `TIME` en `vertex()` ([receta 6](recipes.md)) |
 | «Verde flúor» | Mucha luz atravesando, o un tinte de más | `through_tint` hacia el verde y no hacia el amarillo; de noche, `night` |

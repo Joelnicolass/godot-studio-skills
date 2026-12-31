@@ -59,7 +59,7 @@ Un **parque**, con siluetas que no se repitan. Es lo que más ayuda: con un solo
 
 Todos con `full` 0,9. Uno alto y fino, tipo álamo, no sale bien: los gajos quedan separados.
 
-- **Qué tan tupida** (`full`): de 0,86 a 0,92. Una copa que se ve bien deja ver entre 6 y 15 % de cielo; con más de 20 % ya se nota rala. Si **Check** dice que no llega, faltan puntas (`lights` más alto) o ramas con más hojas.
+- **Qué tan tupida** (`full`): de 0,86 a 0,92. Una copa que se ve bien deja ver entre 6 y 15 % de cielo; con más de 18 % ya se nota rala. Si **Check** dice que no llega, faltan puntas (`lights` más alto) o ramas con más hojas.
 - Otra `seed`, otro árbol. Dos o tres de cada uno alcanzan.
 - `solid` es hasta qué altura frena el tronco: 2,4 m. Un arbusto, 0.
 - El grosor de una rama sale de lo que carga: la suma de sus hijas elevada a 2,1.
