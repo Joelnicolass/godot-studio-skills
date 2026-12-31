@@ -91,7 +91,7 @@ Donde no dice otra cosa, andan en todos los renderers, web incluida.
 ## 4. No hay kit
 
 - **Temblor de cámara, hit-stop, partículas, estelas simples, sonidos de la interfaz:** skill `godot-juicy` (`/add-juicy`).
-- **Que un golpe, una muerte o un poder se sienta con peso:** no es un kit, es dirección: §7.
+- **Que un golpe, una muerte o un poder se sienta con peso:** no es un kit, es dirección: §7. Ahí está también la reacción de un cuerpo 3D a un golpe.
 - **Qué mecánica sumar, el loop central, el ritmo:** skill `godot-game-design`. Dice también qué kit ayuda a cada mecánica.
 - **Texturas y materiales:** skill `godot-material-maker`. **Modelos con variantes:** `godot-infinigen`.
 - **Lluvia o nieve que cae:** partículas del juego. SkyKit trae la tormenta, la luz y los relámpagos; GroundKit, los anillos de las gotas en los charcos (`rain`).
@@ -124,6 +124,7 @@ Un kit da la pieza; una skill de dirección (`godot-*-direction`) dice cómo se 
 
 | Si el pedido es | Skill | No es |
 |---|---|---|
-| Que un golpe, una muerte, un poder o una captura tenga peso; un efecto plano, apagado, barato o «de la interfaz»; un ataque que se tiene que leer | [godot-vfx-direction](../godot-vfx-direction/SKILL.md) | Una sacudida o unas partículas sueltas: `godot-juicy` |
+| Que un golpe se sienta en quien lo recibe: el enemigo no se entera, no hay peso, el arma lo atraviesa; cuerpo a cuerpo, un parry, una herida | [godot-impact-direction](../godot-impact-direction/SKILL.md) | El aviso del ataque o la muerte: la de abajo. La sangre, SpillKit; el tajo que se ve, StrokeKit |
+| Que una muerte, un poder, una captura o un final tenga peso; un efecto plano, apagado, barato o «de la interfaz»; un ataque que se tiene que leer | [godot-vfx-direction](../godot-vfx-direction/SKILL.md) | Una sacudida o unas partículas sueltas: `godot-juicy` |
 
 Para escribir otra con lo que se aprendió en un juego: `docs/direction-skills.md`, en el repo de los kits (§5 dice dónde está).

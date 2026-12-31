@@ -14,7 +14,7 @@ Presentación que hace que un hit, un salto o un UI **se sienta jugoso**. No es 
 
 Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Motion de escala/pose: [godot-animation](../godot-animation/SKILL.md) (12 principios; Tween **o** `AnimationPlayer` según el clip). Shaders: [assets.md](../godot-composition-first/assets.md). Recetas: [catalog.md](catalog.md). Pedido acotado: command `/add-juicy`.
 
-**Un momento entero** (una muerte, un poder, una captura, un final), o un efecto que quedó plano, barato o sin peso: primero [godot-vfx-direction](../godot-vfx-direction/SKILL.md), que dice qué se anticipa, qué pega y qué queda. Acá están las piezas.
+**Un momento entero** (una muerte, un poder, una captura, un final), o un efecto que quedó plano, barato o sin peso: primero [godot-vfx-direction](../godot-vfx-direction/SKILL.md), que dice qué se anticipa, qué pega y qué queda. **Un golpe que no se siente** (el enemigo ni se entera, el arma lo atraviesa): [godot-impact-direction](../godot-impact-direction/SKILL.md), con código 3D para la reacción del cuerpo y la cámara. Acá están las piezas.
 
 **No** hace falta un subagente aparte: implementa `studio-developer` (o este chat si son 1–3 archivos) con esta skill.
 

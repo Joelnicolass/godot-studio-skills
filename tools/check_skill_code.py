@@ -68,7 +68,9 @@ def main() -> int:
             tries += [("--rendering-method", "gl_compatibility"), ("--rendering-method", "forward_plus")]
         fails = 0
         for args in tries:
-            code, said = run(project, *args, "--script", "res://checks/check.gd")
+            # Every frame lasts the same, so what moves can be measured.
+            code, said = run(project, *args, "--fixed-fps", "60", "--script", "res://checks/check.gd")
+            print("\n".join(line for line in said.splitlines() if line.startswith("a hit of")))
             wrong = [line for line in said.splitlines() if "ERROR" in line or line.startswith("FAIL")]
             for line in wrong:
                 print(f"{' '.join(args)}: {line}")

@@ -58,6 +58,7 @@ SKILL_NAMES=(
   godot-feature-research
   godot-game-design
   godot-vfx-direction
+  godot-impact-direction
   godot-visual-qa
   godot-studio-memory
   godot-playtest

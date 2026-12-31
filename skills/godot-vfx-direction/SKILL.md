@@ -1,15 +1,15 @@
 ---
 name: godot-vfx-direction
 description: >-
-  Efectos con peso: un golpe, una muerte, un poder o una captura que hoy se ven planos, lineales,
+  Efectos con peso: una muerte, un poder, una captura o un final que hoy se ven planos, lineales,
   apagados o baratos. Dirección y recetas para un momento fuerte, 2D o 3D: cómo se anticipa, cómo
   pega y cómo se resuelve, con tiempos y curvas de arranque, lo que ya se probó y no anduvo, y código
   para copiar (algo que se cierra de golpe, aire caliente que separa los colores, un LUT dramático).
   Usar al diseñar un VFX, la muerte de un enemigo, un ataque que se tiene que leer, una aparición o
   un final; cuando pidan más impacto, dramatismo, anticipación, distorsión o "que se sienta el
-  poder"; y si un efecto parece de la interfaz, una sacudida porque sí o una explosión genérica. Las
-  piezas sueltas (shake, partículas) son godot-juicy; el cuerpo que se mueve, godot-animation; la
-  regla, godot-game-design.
+  poder"; y si un efecto parece de la interfaz, una sacudida porque sí o una explosión genérica. Un
+  golpe que no se siente en el cuerpo es godot-impact-direction; las piezas sueltas (shake,
+  partículas), godot-juicy; el cuerpo que se mueve, godot-animation; la regla, godot-game-design.
 ---
 
 # Godot — dirigir un efecto
@@ -81,7 +81,7 @@ Cada número va en un `@export` agrupado por acto (anticipación, golpe, lo que 
 
 | Dicen | Suele ser | Probá |
 |---|---|---|
-| «Le falta peso» | No hay silencio ni reacción | Un respiro a oscuras antes; que retroceda, caiga, hunda la cámara |
+| «Le falta peso» | No hay silencio ni reacción | Un respiro a oscuras antes; que retroceda, caiga, hunda la cámara. Si es un golpe a alguien, [godot-impact-direction](../godot-impact-direction/SKILL.md) |
 | «Va lineal», «muy plano» | Falta impulso, o frena al llegar | [Cerrarse de golpe](recipes.md#1-cerrarse-de-golpe) |
 | «Está apagado» | El núcleo no llega a quemarse, o la bruma lo come de lejos | Subir el centro, no todo; compensar por distancia |
 | «Parece de la interfaz», «fuera de lugar» | No ilumina nada, no lo tapa nada, está siempre igual | Que alumbre piso y niebla, que se hunda detrás de las cosas, que aparezca solo cuando sirve |
@@ -109,6 +109,7 @@ Cada número va en un `@export` agrupado por acto (anticipación, golpe, lo que 
 | Pregunta | Quién contesta |
 |---|---|
 | ¿Cómo se siente este momento entero? | Esta |
+| ¿Qué pasa en el instante en que un golpe toca un cuerpo? | [godot-impact-direction](../godot-impact-direction/SKILL.md): el segundo acto, en detalle |
 | ¿Cómo hago una sacudida, un freno, una tanda de partículas? | [godot-juicy](../godot-juicy/SKILL.md): las piezas sueltas. Un botón o una moneda no necesitan ficha |
 | ¿Cómo se mueve el cuerpo del que ataca o recibe? | [godot-animation](../godot-animation/SKILL.md) |
 | ¿La mecánica avisa bien, es justa, paga? | [godot-game-design](../godot-game-design/SKILL.md) |

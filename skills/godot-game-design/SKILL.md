@@ -91,6 +91,7 @@ Escala: **momento** (hasta unos segundos), **encuentro** (hasta unos minutos), *
 | "Me mató de la nada" | 9; 1c y 4 (la señal a la vista) | La pérdida pasa a ser culpa propia. Cómo se tiene que ver el aviso: [receta 10](../godot-vfx-direction/recipes.md#10-un-ataque-que-se-lee) |
 | Pierden y cierran el juego | 13, 14; 11 si hay rivales | Vuelven antes de enojarse, con algo cerca |
 | Ya saben que ganaron o perdieron a mitad de partida | 11, 12 | Siempre hay una chance y siempre hay un final |
+| Los golpes no se sienten: el enemigo ni se entera | Ninguna: la regla está bien | Falta quien lo reciba: [godot-impact-direction](../godot-impact-direction/SKILL.md) |
 | Todo es intenso y nada impacta | 18, 10 | El pico se siente por lo bajo que es el resto |
 | Las recompensas dan igual | 15, 5, 1 | Que cambien lo que se hace, no solo un número |
 | Los recursos sobran | 8, 2 | Dos usos, o algo que perder |

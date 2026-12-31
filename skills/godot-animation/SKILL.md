@@ -13,7 +13,7 @@ description: >-
 
 # Godot — animación
 
-El momento entero alrededor del cuerpo (el aviso de un ataque, una muerte con peso, qué pega en qué cuadro): [godot-vfx-direction](../godot-vfx-direction/SKILL.md). Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
+El momento entero alrededor del cuerpo (el aviso de un ataque, una muerte con peso, qué pega en qué cuadro): [godot-vfx-direction](../godot-vfx-direction/SKILL.md). Que un cuerpo 3D acuse un golpe encima de la animación que venía, sin cortarla: [godot-impact-direction](../godot-impact-direction/SKILL.md). Composición: [godot-composition-first](../godot-composition-first/SKILL.md). Assets / MCP: [assets.md](../godot-composition-first/assets.md).
 
 ## Antes de dibujar o usar MCP (obligatorio)
 
